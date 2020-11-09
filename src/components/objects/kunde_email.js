@@ -1,0 +1,60 @@
+const { exists } = require("fs");
+const { resolve } = require("path");
+
+
+var KundeEmail = {
+
+     "uid": { "value": -1, "type": "number", "label": "UID"},
+
+     "fk_kontakt_uid":  { "value": -1, "type": "number", "label": "Kontakt UID"},
+     "email_art": { "value": "", "type": "text", "label": "Art"},
+     "email": { "value": "", "type": "text", "label": "Email"},
+
+
+     // Emailadressen []
+     // Telefonnummern []
+     // Adressen []
+
+}
+
+printValueObject = function (o_obj)
+{
+    $.each(o_obj, function(i,v) {
+        
+        console.log('i: ' + i);
+        console.log('v: ' + v);            
+        
+    })
+
+};
+module.exports  = printValueObject;
+
+getValueObject = function (o_kunde)
+{
+    var arr = [];
+
+    $.each(o_kunde, function(i,v) {
+
+        if (i != 'uid')
+        {
+            //console.log('i: ' + i);
+            //console.log('v: ' + v.value);
+            
+            arr.push(v.value);
+        }
+
+    })
+
+    return arr;
+
+};
+module.exports  = getValueObject;
+
+
+initKundeEmail = function () 
+{
+    var v_obj = Object.create(KundeEmail);
+
+    return v_obj;
+};
+module.exports  = initKundeEmail;

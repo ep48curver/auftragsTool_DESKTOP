@@ -1,0 +1,385 @@
+window.$ = window.jQuery = require('../../js/jquery.min.js');
+
+console.log('init materialWindows...');
+
+const {ipcRenderer, ipcMain} = require('electron')
+
+require('../../js/menu')
+require('../../js/ipc')
+
+var DateTimePicker = require('../../js/date-time-picker.min.js')
+
+var connectToDB = require('../../js/modules/db/db');
+var db = connectToDB();
+
+var v_UID;
+var v_kz_aktuell;
+var v_letzter_einkauf;
+var v_artikelnummer;
+var v_artikelname;
+var v_lieferant;
+var v_einheit;
+var v_verkaufspreis;
+var v_freundschaftspreis;
+var v_einstandspreis;
+var v_einkaufspreis;
+
+
+var windowTitle = $('#edit_sidebar .inner h2');
+var iF_kz_aktuell = $('#edit_material #aktuell');
+var iF_letzter_einkauf = $('#edit_material #letzterEinkauf');
+var iF_fortl_nummer = $('#edit_material #fortlNummer');
+var iF_artikelnummer = $('#edit_material #artikelnummer');
+var iF_artikelname = $('#edit_material #artikelname');
+//var iF_einheit = $('#edit_material #einheit');
+var sel_einheit = $('#edit_material #einheit');
+var iF_lieferant = $('#edit_material #lieferant');
+var iF_verkaufspreis = $('#edit_material #verkaufspreis');
+var iF_verkaufspreis_freund = $('#edit_material #verkaufspreis_freund');
+var iF_einstandspreis = $('#edit_material #einstandspreis');
+var iF_einkaufspreis = $('#edit_material #einkaufspreis');
+
+
+ipcRenderer.on('empty-input-fields', (event, arg) => 
+{
+    windowTitle.html('Material hinzufügen');
+    
+    iF_kz_aktuell.val("");
+    iF_letzter_einkauf.val("");
+    iF_fortl_nummer.val("");
+    iF_artikelnummer.val("");            
+    iF_artikelname.val("");          
+    sel_einheit.val("");
+    iF_lieferant.val("");          
+    iF_verkaufspreis.val("");                        
+    iF_verkaufspreis_freund.val("");                        
+    iF_einstandspreis.val("");                           
+    iF_einkaufspreis.val("");   
+    
+    $('#addMaterial').show();
+    $('#saveMaterial').hide();
+
+}); // empty-input-fields
+
+ipcRenderer.on('fill-input-fields', (event, arg) => 
+{
+    //alert('Daten angekommen!!!');
+
+    $('#addMaterial').hide();
+    $('#saveMaterial').show();
+
+    var string_arg = arg + ''; // for string casting to use split
+    var arg_values = string_arg.split(",");
+
+    materialUID = arg_values[0];
+
+    let sql = 'SELECT UID, '+
+                     'KZ_AKTUELL, '+
+                        'LETZTER_EINKAUF,'+
+                        'FORTLAUFENDE_NUMMER,'+
+                        'ARTIKELNUMMER,'+
+                        'ARTIKELNAME,'+
+                        'EINHEIT,'+
+                        'LIEFERANT,'+
+                        'VERKAUFSPREIS_OFFIZIEL,'+
+                        'VERKAUFSPREIS_FREUND,'+
+                        'EINSTANDSPREIS,'+
+                        'EINKAUFSPREIS'+
+                ' FROM MATERIAL WHERE UID=' + materialUID;
+    
+    db.all(sql, [], (err, rows) => 
+    {
+
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        rows.forEach((row) => 
+        {  
+            v_kz_aktuell = row.KZ_AKTUELL;
+            v_letzter_einkauf = row.LETZER_EINKAUF;
+            v_artikelnummer = row.ARTIKELNUMMER;
+            v_artikelname = row.ARTIKELNAME;
+            v_fortlnummer = row.FORTLAUFENDE_NUMMER;
+            v_lieferant = row.LIEFERANT;
+            v_einheit = row.EINHEIT;
+            v_verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;
+            v_freundschaftspreis = row.VERKAUFSPREIS_FREUND
+            v_einstandspreis = row.EINSTANDSPREIS;
+            v_einkaufspreis = row.EINKAUFSPREIS;
+
+            console.log('ARTIKELNUMMER: ' + v_artikelnummer);
+
+            // setting title of edit_window            
+            windowTitle.html(v_artikelname + ' bearbeiten');
+                    
+
+            // fill input fields with data
+            iF_kz_aktuell.val(row.KZ_AKTUELL);
+            iF_letzter_einkauf.val(row.LETZTER_EINKAUF);
+            iF_artikelnummer.val(row.ARTIKELNUMMER);            
+            console.log('AN: ' + row.ARTIKELNUMMER);
+            iF_artikelname.val(row.ARTIKELNAME);                    
+            iF_fortl_nummer.val(row.FORTLAUFENDE_NUMMER);
+
+            sel_einheit.val(row.EINHEIT);
+            iF_lieferant.val(row.LIEFERANT);            
+            iF_verkaufspreis.val(row.VERKAUFSPREIS_OFFIZIEL);                        
+            iF_verkaufspreis_freund.val(row.VERKAUFSPREIS_FREUND);                        
+            iF_einstandspreis.val(row.EINSTANDSPREIS);                            
+            iF_einkaufspreis.val(row.EINKAUFSPREIS);               
+
+        });
+
+        
+    }); // db.all
+    
+    
+
+
+
+
+
+});
+
+function fillSelect(targetSelect, targetTable)
+{
+    //target_select = '#select_einheit';
+    //target_table = '_stamm_einheit';
+
+    var t_sel = $('.edit_material_select');
+
+    let sql = 'SELECT * FROM ' + targetTable;
+    
+    db.all(sql, [], (err, rows) => 
+    {
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        rows.forEach((row) => 
+        {  
+            console.log('inner row: ' + row.uid)
+            t_sel.append($('<option value='+ row.uid +'/>').text(row.bezeichnung));
+        });        
+
+    });    
+
+}
+
+function validateInputArtikel()
+{
+    var valid = true;
+
+    if (iF_artikelname.val() == null || iF_artikelname.val() == "")
+    {
+        showErrorMessage('artikelname','Der Artikelnahme fehlt!');
+        valid = false;
+    }
+    else
+    {
+        $("#fehler_artikelname").css("display","none");
+    }
+
+    if (iF_fortl_nummer.val() == null || iF_fortl_nummer.val() == "")
+    {
+        showErrorMessage('fortlNummer','Der fortlaufende Nummer fehlt!');
+        valid = false;
+    }
+    else
+    {
+        $("#fehler_fortlNummer").css("display","none");
+    }    
+
+
+    if (valid)
+    {
+        hideAllErrorMessages();
+        return true;
+    }        
+    else
+    {
+        return false;
+    }   
+    
+}
+
+function hideAllErrorMessages()
+{
+    $("div .alert-danger").each(function(){
+        $(this).hide();
+    })
+}
+
+function showErrorMessage(fieldID, msg)
+{
+    var field = $('#'+fieldID);
+    var fieldContainer = field.parent();
+
+    // already shown
+    if (fieldContainer.find('#fehler_'+fieldID).length) {
+        field.focus();
+        return;
+    }
+
+    var div = '<div id="fehler_'+fieldID+'" class="alert alert-danger" role="alert">'+msg+'</div>';
+
+    fieldContainer.prepend(div);
+    field.focus();
+
+}
+
+
+jQuery(document).ready(function($)
+{
+    $("#fehler_ArtikelName").css("display","none");
+
+    var options = {
+        lang: 'DE', // default 'EN'. One of 'EN', 'zh-CN'
+        format: 'dd.MM.yyyy', // default 'yyyy-MM-dd'
+        default: new Date(), // default `new Date()`. If `default` type is string, then it will be parsed to `Date` instance by `format` . Or it can be a `Date` instance
+        min: '01.01.1980', // min date value, `{String | Date}`, default `new Date(1900, 0, 1, 0, 0, 0, 0)`
+        max: '31.12.2080' // max date value, `{String | Date}`, default `new Date(2100, 11, 31, 23, 59, 59, 999)`
+      }
+
+    var config = {        
+            day: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+            shortDay: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+            MDW: 'D, dd.MM',
+            YM: 'yyyy.MM',
+            OK: 'OK',
+            CANCEL: 'Abbrechen',
+            CLEAR: 'Leeren'          
+    }
+    var datePicker = new DateTimePicker.Date(options,config)
+    datePicker.hide();
+
+    $(document).on('click','#letzterEinkauf', function (event)     
+    {     
+        datePicker.show();
+        datePicker.on('selected', function (formatDate, now) {
+            // formatData = 2016-10-19
+            // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
+
+            console.log('Datum: ' + formatDate);
+            iF_letzter_einkauf.val(formatDate)
+
+
+            datePicker.hide();
+          })
+          datePicker.on('cleared', function () {
+            // clicked clear btn
+          })        
+    });
+
+    $(document).on('click','#addMaterial', function (event)     
+    {                     
+        if (!validateInputArtikel())
+          return;        
+        
+        let data = [ 
+            iF_kz_aktuell.val(),
+            iF_letzter_einkauf.val(),
+            iF_artikelnummer.val(),
+            iF_artikelname.val(),
+            iF_fortl_nummer.val(),
+            sel_einheit.val(),
+            iF_lieferant.val(),
+            iF_verkaufspreis.val(),
+            iF_verkaufspreis_freund.val(),                        
+            iF_einstandspreis.val(),
+            iF_einkaufspreis.val()];        
+        
+
+        let data_sql = 'INSERT INTO MATERIAL (KZ_AKTUELL, '+
+                                             'LETZTER_EINKAUF, '+ 
+                                             'ARTIKELNUMMER, '+ 
+                                             'ARTIKELNAME, '+ 
+                                             'FORTLAUFENDE_NUMMER, '+
+                                             'EINHEIT, '+ 
+                                             'LIEFERANT, '+ 
+                                             'VERKAUFSPREIS_OFFIZIEL, '+ 
+                                             'VERKAUFSPREIS_FREUND, '+ 
+                                             'EINSTANDSPREIS, '+ 
+                                             'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?)';
+
+        db.run(data_sql, data, function(err) {
+
+            if (err)
+            {
+                console.log('Fehler beim Hinzufügen: ' + err.message);
+                return;
+            }
+
+            console.log('--materiajwindows INSERT ipcMain.send draw')
+            ipcRenderer.send('materielWindow-drawTable','');
+            alert('Material erfolgreich hinzugefügt!');
+
+        });
+
+        event.stopPropagation();
+        event.preventDefault();             
+
+    });
+
+    $(document).on('click','#saveMaterial', function (event) 
+    {        
+        if (!validateInputArtikel())
+          return;        
+
+        let data = [ 
+                     iF_kz_aktuell.val(),
+                     iF_letzter_einkauf.val(),
+                     iF_artikelnummer.val(),
+                     iF_artikelname.val(),
+                     iF_fortl_nummer.val(),
+                     sel_einheit.val(),
+                     iF_lieferant.val(),
+                     iF_verkaufspreis.val(),
+                     iF_verkaufspreis_freund.val(),                        
+                     iF_einstandspreis.val(),
+                     iF_einkaufspreis.val(),
+                     materialUID ];
+
+        let data_sql = 'UPDATE MATERIAL SET KZ_AKTUELL = ?, '+ 
+                                           'LETZTER_EINKAUF = ?, '+ 
+                                           'ARTIKELNUMMER = ?, '+ 
+                                           'ARTIKELNAME = ?, '+ 
+                                           'FORTLAUFENDE_NUMMER = ?, '+ 
+                                           'EINHEIT = ?, '+ 
+                                           'LIEFERANT = ?, '+ 
+                                           'VERKAUFSPREIS_OFFIZIEL = ?, '+ 
+                                           'VERKAUFSPREIS_FREUND = ?, '+ 
+                                           'EINSTANDSPREIS = ?, '+
+                                           'EINKAUFSPREIS = ? '+ 
+                                           'WHERE UID = ?';
+
+
+        db.run(data_sql, data, function(err) {
+
+            if (err)
+            {
+                console.log('Fehler beim Update: ' + err.message);
+                return;
+            }
+
+            console.log('--materiajwindows ipcMain.send draw')
+            ipcRenderer.send('materielWindow-drawTable','');
+
+            //alert('Material erfolgreich gespeichert!');
+
+        });
+
+        event.stopPropagation();
+        event.preventDefault();
+
+    });    
+
+
+    fillSelect('.edit_material_select','_stamm_einheit');
+})
+

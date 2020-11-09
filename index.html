@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auftragstool V0.1</title>
+
+    <!--<link rel="stylesheet" href="./src/css/main.css" />-->
+    <link rel="stylesheet" href="./src/css/main_umini.css" />
+		<link rel="stylesheet" href="./src/css/eta-app.css" />
+
+    <link rel="stylesheet" href="./src/css/style.css" />
+    <link rel="stylesheet" href="./src/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="./src/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./src/css/dataTables.bootstrap4.min.css" />
+    <link rel="stylesheet" href="./src/css/bootstrap-toggle.min.css" />
+    <link rel="stylesheet" href="./src/css/date-time-picker.min.css" />
+
+    <link rel="import" href="./src/components/sections/startseite.html">
+    <link rel="import" href="./src/components/sections/material.html">
+    <link rel="import" href="./src/components/sections/kontakt.html">
+    <link rel="import" href="./src/components/sections/dokumente.html">
+  
+  </head>
+  <body>
+
+    
+
+		<!-- Sidebar -->
+			<section id="sidebar">
+				<div class="inner">
+					<nav>
+						<ul>
+							<li><a id="welcome-menu" data-section="welcome" href="#">Übersicht</a></li>
+							<li><a class="navEntry_kundenliste" id="kunden-menu" data-section="kunden" href="#">Kontakte</a></li>
+							<!--<li><a class="navEntry_kontaktliste" id="kontakt-menu" data-section="kontakt" href="#">Kontakte</a></li>-->
+              <!--<li><a id="getintouch-menu" data-section="getintouch" href="#">Materialliste</a></li>-->
+              <li><a class="navEntry_materialliste" id="material-menu" data-section="material" href="#">Materialliste</a></li>
+              <li><a class="navEntry_dokumentenbibliothek" id="dokumente-menu" data-section="dokumente" href="#">Dokumentenbibliothek</a></li>-->
+						</ul>
+					</nav>
+				</div>
+			</section>
+
+      <!-- Wrapper -->
+			<div id="wrapper">        
+
+      </div>
+
+    </div>
+        
+
+
+        
+
+      
+    
+    
+
+      
+
+
+    <!-- You can also require other files to run in this process -->
+    <script src="./index.js"></script>
+    <script src="./src/js/dataTables.bootstrap4.min.js"></script>
+    <script src="./src/js/bootstrap-toggle.min.js"></script>
+    <script src="./src/js/date-time-picker.min.js"></script>
+    <script src="./src/js/jquery.dataTables.min.js"></script>
+
+		<!-- Scripts -->
+    <script src="./src/js/jquery.scrollex.min.js"></script>
+    <script src="./src/js/jquery.scrolly.min.js"></script>
+    <script src="./src/js/skel.min.js"></script>
+    <script src="./src/js/util.js"></script>
+    <script src="./src/js/main.js"></script>
+    <script src="./src/components/objects/kunde.js"></script>
+        
+
+  </body>
+</html>

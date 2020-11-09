@@ -1,0 +1,126 @@
+<!DOCTYPE HTML>
+<!--
+	Hyperspace by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Material bearbeiten</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />        
+		<!--<link rel="stylesheet" href="../../css/main.css" />-->
+		<link rel="stylesheet" href="../../css/main_umini.css" />
+		<link rel="stylesheet" href="../../css/style.css" />
+		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
+		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
+	</head>
+	<body>
+
+		<!-- Sidebar -->
+			<section id="edit_sidebar">
+				<div class="inner">
+					<h2>Material hinzufügen</h2>					
+										
+				</div>
+			</section>
+
+		<!-- Wrapper -->
+			<div>
+				<section id="edit_material" class="wrapper style1">
+					<div class="inner">
+						
+						  
+							  
+							<div class="form-group field">
+								<label for="aktuell">Aktuell</label>
+								<input type="text" class="form-control edit_material_field" id="aktuell" name="aktuell" />
+							</div>
+
+							<div class="form-group field">
+								<label for="letzterEinkauf">letzter Einkauf</label>
+								<input type="text" class="form-control edit_material_field" id="letzterEinkauf" name="letzterEinkauf" />
+							</div>
+
+							<div class="form-group field">
+								<label for="fortlaufende Nummer">fortlaufende Nummer</label>
+								<input type="text" class="form-control edit_material_field" id="fortlNummer" name="fortlNummer" />
+							</div>							
+
+							<div class="form-group field">
+								<label for="artikelnummer">Artikelnummer</label>
+								<input type="text" class="form-control edit_material_field" id="artikelnummer" name="artikelnummer" />
+							</div>			
+							
+							<div class="form-group field">
+								<label for="artikelname">Artikelname</label>
+								<input type="text" class="form-control edit_material_field" id="artikelname" name="artikelname" />
+							</div>								
+
+							<div class="form-group field">
+								<label for="einheit">Einheit</label>
+								<!--<input type="text" class="form-control edit_material_field" id="einheit" name="einheit" />-->
+								<select class="form-control edit_material_select" id="einheit" name="einheit">
+								  </select>
+							</div>								
+
+							<div class="form-group field">
+								<label for="lieferant">Lieferant</label>
+								<input type="text" class="form-control edit_material_field" id="lieferant" name="lieferant" />
+							</div>								
+
+							<div class="form-group field">
+								<label for="verkaufspreis">Verkaufspreis</label>
+								<input type="text" class="form-control edit_material_field" id="verkaufspreis" name="verkaufspreis" />
+							</div>		
+
+
+
+							<div class="form-group field">
+								<label for="verkaufspreis_freund">Freundschaftspreis</label>
+								<input type="text" class="form-control edit_material_field" id="verkaufspreis_freund" name="verkaufspreis_freund" />
+							</div>			
+							
+							<div class="form-group field">
+								<label for="einstandspreis">Einstandspreis</label>
+								<input type="text" class="form-control edit_material_field" id="einstandspreis" name="einstandspreis" />
+							</div>								
+
+							<div class="form-group field">
+								<label for="einkaufspreis">Einkaufspreis</label>
+								<input type="text" class="form-control edit_material_field" id="einkaufspreis" name="einkaufspreis" />
+							</div>								
+
+	
+					
+					</div>
+
+
+				  </section>
+			</div>
+
+
+		<section id="edit_footer">
+
+					<div class="editMaterial_ButtonContainer">
+						<button id="saveMaterial" type="button" class="btn btn-primary">Speichern</button>
+						<button id="addMaterial" type="button" class="btn btn-primary">Hinzufügen</button>
+						<button id="close-me-button" type="button" class="btn btn-warning">Abbrechen</button>
+					</div>
+		</section>
+
+		<!-- Scripts -->
+      
+        <script src="./materialWindows.js"></script>
+        
+        
+        <script src="../../js/jquery.scrollex.min.js"></script>
+        <script src="../../js/jquery.scrolly.min.js"></script>
+        <script src="../../js/skel.min.js"></script>
+        <script src="../../js//util.js"></script>
+		<script src="../../js//main.js"></script>
+		<script src="../../components/objects/kunde.js"></script>
+            
+            		     
+	</body>
+</html>

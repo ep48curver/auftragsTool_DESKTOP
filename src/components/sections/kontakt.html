@@ -1,0 +1,54 @@
+<template class="section-template">
+    <section id="kunden" class="wrapper style3" style="background-color:white !important">
+      
+      <div class="inner">
+          <h2>Kontakte</h2>
+    
+          <div class="add_button">
+            <!--<button id="add_kunde" type="button" class="btn btn-primary btn-sm">Kunden hinzufügen</button>-->
+            <button id="import_kunde" type="button" class="btn btn-warning btn-sm">Googlekontakte importieren</button>
+          </div>
+
+          <br>
+          <br>
+
+          <div class="kundentableContainer">
+
+            <table id="kontaktTable" class="table table-responsive table-striped">
+              <thead>
+                  <tr>
+                      <th style='min-width: 40px'></th>
+                      <th>UID</th>
+                      <th>Google GUID</th>
+                      <th>Kundennummer</th>
+                      <th>Organisation</th>
+                      <th>Name</th>
+                      <th>Name Prefix</th>
+                      <th>Vorname</th>
+                      <th>Nachname</th>
+                      <th>Name Suffix</th>
+                      <th>Notizen</th>          
+                      <th>GruppenLabels (Google)</th>            
+                  </tr>
+              </thead>            
+            </table>
+
+          </div>
+      
+      </div>
+
+      <div id='importSummary'>
+        <div id='importSummaryHeader'>
+          <h2>Zusammenfassung Import:</h2>
+        </div>
+        <div id='importSummaryContent'>
+
+        </div>
+        <div id='importSummaryButtonContainer'>
+          <button id="close_import_summary" type="button" class="btn btn-primary btn-sm">Fenster schliessen</button>        
+        </div>
+      </div>
+
+
+      </section>
+</template>

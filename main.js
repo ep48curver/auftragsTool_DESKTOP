@@ -1,0 +1,440 @@
+// Modules to control application life and create native browser window
+const {app, BrowserWindow, ipcMain, webContents} = require('electron');
+const { dialog } = require('electron')
+const path = require('path');
+const { create } = require('domain');
+var fs = require('fs');
+
+const window = require('electron').BrowserWindow;
+
+const C_SHOW_DEV_TOOLS = false;
+
+let mainWindow
+let materialWindow
+let contactWindow
+let kundenWindow
+let documentWindow
+
+let attachmentWindow
+
+function createWindow () 
+{
+  // Create the browser window.
+  mainWindow = new BrowserWindow({
+    width: 2200,
+    height: 900,
+    frame: true,
+    resizable: true,
+    webPreferences: {
+      nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js
+      preload: path.join(__dirname, 'preload.js')
+    }
+  })
+
+  
+
+  mainWindow.removeMenu();
+
+  // and load the index.html of the app.
+  mainWindow.loadFile('./index.html')
+
+  // Open the DevTools.
+  if (C_SHOW_DEV_TOOLS)
+    mainWindow.webContents.openDevTools()
+
+
+
+
+  /*BearbeiteKunde Window *********************************************************************/
+  kundenWindow = new BrowserWindow({frame: false,
+    width: 1500,
+    height: 950,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  kundenWindow.loadFile('./src/components/windows/kundenWindow.html');
+  kundenWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+  kundenWindow.webContents.openDevTools();
+  //materialWindow.show();
+
+  // for closing with default Windows UI (when its shown)
+  kundenWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    kundenWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeiteKunde Window *********************************************************************/
+
+
+
+
+
+
+  /*BearbeiteMaterial Window *********************************************************************/
+  materialWindow = new BrowserWindow({frame: false,
+    width: 650,
+    height: 950,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  materialWindow.loadFile('./src/components/windows/materialWindow.html');
+  materialWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    materialWindow.webContents.openDevTools();
+  //materialWindow.show();
+
+  // for closing with default Windows UI (when its shown)
+  materialWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    materialWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeiteMaterial Window *********************************************************************/
+
+  /*BearbeiteDokument Window *********************************************************************/
+  documentWindow = new BrowserWindow({frame: false,
+    width: 1250,
+    height: 950,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  documentWindow.loadFile('./src/components/windows/dokumentWindow.html');
+  documentWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    documentWindow.webContents.openDevTools();
+  
+
+  // for closing with default Windows UI (when its shown)
+  documentWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    documentWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeiteMaterial Window *********************************************************************/
+
+  /*BearbeiteKontakte Window *********************************************************************/
+  contactWindow = new BrowserWindow({frame: false,
+    width: 1200,
+    height: 880,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  contactWindow.webContents.openDevTools();
+  //contactWindow.loadFile('./src/components/windows/materialWindow.html');
+  contactWindow.loadURL('https://contacts.google.com')
+  contactWindow.removeMenu();
+
+  // for closing with default Windows UI (when its shown)
+  contactWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    contactWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeiteKontakte Window *********************************************************************/
+  
+
+
+  /*Attachment Window *********************************************************************/
+  attachmentWindow = new BrowserWindow({frame: false,
+    width: 1200,
+    height: 880,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      plugins: true,
+      nodeIntegration: true
+    }
+  })
+
+  if (C_SHOW_DEV_TOOLS)  
+    attachmentWindow.webContents.openDevTools();
+    
+  attachmentWindow.loadFile('./src/components/windows/attachmentWindow.html');
+  attachmentWindow.removeMenu();
+
+  // for closing with default Windows UI (when its shown)
+  attachmentWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    attachmentWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+
+  /*Attachment Window *********************************************************************/
+
+
+
+
+
+
+
+
+
+  /********************************************************************************************************************************************/
+  /*                                                                                                                                          */
+  /*                        IPC Eventhandling                                                                                                 */
+  /*                                                                                                                                          */                                      
+  /********************************************************************************************************************************************/
+
+  ipcMain.on('get-file-from-filedialog',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- get-file-from-filedialog');
+    
+    mainWindow.webContents.send('read-file',arg);
+    //event.sender.send('read-file', arg);       
+  });
+
+  ipcMain.on('materielWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- draw-table Material');
+
+    mainWindow.webContents.send('draw-table',arg);
+    //event.sender.send('draw-table', arg);       
+  });
+  
+  ipcMain.on('dokumentWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- draw-table Dokumente');
+
+    mainWindow.webContents.send('draw-table-dokumente',arg);
+    //event.sender.send('draw-table', arg);       
+  });  
+  
+
+  ipcMain.on('open-kunden-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-kunden-window [arg]: ' + arg);
+    
+    kundenWindow.show();    
+  });
+
+  ipcMain.on('open-material-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-material-window [arg]: ' + arg);
+    
+    materialWindow.show();    
+  });
+
+  ipcMain.on('open-contact-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-contact-window [arg]: ' + arg);
+    
+    kundenWindow.show();    
+  });
+
+  ipcMain.on('open-document-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-document-window [arg]: ' + arg);
+    
+    documentWindow.show();    
+  });  
+
+  ipcMain.on('open-attachment-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-attachment-window [arg]: ' + arg);
+    
+    attachmentWindow.show();    
+  });  
+
+
+  ipcMain.on('empty-fields-material-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-material-window');
+    
+    materialWindow.webContents.send('empty-input-fields', '');
+    event.sender.send('empty-input-fields', '');    
+  });     
+
+  ipcMain.on('empty-fields-kunde-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-kunde-window');
+    
+    kundenWindow.webContents.send('empty-input-fields-kunde', '');
+    event.sender.send('empty-input-fields-kunde', '');    
+  });  
+
+  ipcMain.on('empty-fields-document-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-document-window');
+    
+    documentWindow.webContents.send('empty-input-fields-dokument', '');
+    event.sender.send('empty-input-fields-dokument', '');    
+  });  
+
+
+
+  ipcMain.on('send-data-to-material-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-material-window');
+    
+    materialWindow.webContents.send('fill-input-fields', arg);
+    event.sender.send('fill-input-fields', arg);    
+  });   
+
+  ipcMain.on('send-data-to-kunde-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-kunde-window');
+    console.log('arg: ' + arg);
+    
+    kundenWindow.webContents.send('fill-input-fields-kunde', arg);
+    event.sender.send('fill-input-fields-kunde', arg);    
+  });    
+
+  ipcMain.on('send-data-to-document-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-document-window');
+    console.log('arg: ' + arg);
+    
+    documentWindow.webContents.send('fill-input-fields-dokument', arg);
+    event.sender.send('fill-input-fields-dokument', arg);    
+  });      
+
+  ipcMain.on('send-data-to-attachment-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-attachment-window');
+    console.log('arg: ' + arg);
+    
+    attachmentWindow.webContents.send('open-blob-file', arg);
+    event.sender.send('open-blob-file', arg);    
+  });        
+
+  // for closing with user defined button
+  ipcMain.on('close-material-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
+
+  
+  ipcMain.on('close-kunde-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
+
+
+  ipcMain.on('close-dokument-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
+
+ } // function createWindow
+
+ 
+
+
+// This method will be called when Electron has finished
+// initialization and is ready to create browser windows.
+// Some APIs can only be used after this event occurs.
+app.whenReady().then(() => {
+
+  app.allowRendererProcessReuse = false; // GANZ WICHTIG für die Benutzung sqlite3 
+
+  createWindow()
+  
+  app.on('activate', function () {
+    // On macOS it's common to re-create a window in the app when the
+    // dock icon is clicked and there are no other windows open.
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+// Quit when all windows are closed.
+app.on('window-all-closed', function () {
+  // On macOS it is common for applications and their menu bar
+  // to stay active until the user quits explicitly with Cmd + Q
+  if (process.platform !== 'darwin') app.quit()
+})
+
+// In this file you can include the rest of your app's specific main process
+// code. You can also put them in separate files and require them here.
+
+
+
+
+
+
+
+
+
+

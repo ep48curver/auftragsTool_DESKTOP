@@ -1,0 +1,91 @@
+<template class="section-template">
+    <section id="material" class="wrapper style3" style="background-color:white !important">
+      
+      <div class="inner">
+          <h2>Materialliste</h2>
+
+          <!--a class="navEntry_edit_material" href="#" id="show-material-window">Material hinzufügen</a>-->
+
+          <div class="add_button">
+            <button id="add_material" type="button" class="btn btn-primary btn-sm">Material hinzufügen</button>
+          </div>
+
+          <br>
+          <br>
+
+          <div class="toggle_buttons">
+
+
+            <div class="toggle-vis-cb toggleButton" data-column="1">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Aktuell" data-off="Aktuell" data-onstyle="success" data-width="160"> 
+            </div>
+            
+            <div class="toggle-vis-cb toggleButton" data-column="2">
+              <input type="checkbox" checked data-toggle="toggle" data-on="letzer Einkauf" data-off="letzter Einkauf" data-onstyle="success" data-width="160"> 
+            </div>
+            
+            <div class="toggle-vis-cb toggleButton" data-column="3">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Artikelnummer" data-off="Artikelnummer" data-onstyle="success" data-width="160"> 
+            </div>          
+            
+            <div class="toggle-vis-cb toggleButton" data-column="4">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Artikelname" data-off="Artikelname" data-onstyle="success" data-width="160"> 
+            </div> 
+
+            <div class="toggle-vis-cb toggleButton" data-column="5">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Lieferant" data-off="Lieferant" data-onstyle="success" data-width="160"> 
+            </div>             
+
+            <div class="toggle-vis-cb toggleButton" data-column="7">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Einheit" data-off="Einheit" data-onstyle="success" data-width="160"> 
+            </div>                         
+            
+            <div class="toggle-vis-cb toggleButton" data-column="9">
+              <input type="checkbox" checked data-toggle="toggle" data-on="fortl. Nummer" data-off="fortl. Nummer" data-onstyle="success" data-width="160"> 
+            </div>  
+
+            <div class="toggle-vis-cb toggleButton" data-column="8">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Verkaufspreis" data-off="Verkaufspreis" data-onstyle="success" data-width="160"> 
+            </div>             
+                                
+            <div class="toggle-vis-cb toggleButton" data-column="10">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Freundschaftspreis" data-off="Freundschaftspreis" data-onstyle="success" data-width="160"> 
+            </div>                                   
+
+            <div class="toggle-vis-cb toggleButton" data-column="11">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Einstandspreis" data-off="Einstandspreis" data-onstyle="success" data-width="160"> 
+            </div>                  
+
+            <div class="toggle-vis-cb toggleButton" data-column="12">
+              <input type="checkbox" checked data-toggle="toggle" data-on="Einkaufspreis" data-off="Einkaufspreis" data-onstyle="success" data-width="160"> 
+            </div>                          
+          </div>
+
+          <div class="tableContainer">
+
+            <table id="materialTable" class="table table-responsive table-striped">
+              <thead>
+                  <tr>
+                      <th style='min-width: 40px'></th>
+                      <th>Aktuell</th>
+                      <th>letzter Einkauf</th>
+                      <th>Artikelnummer</th>
+                      <th>Artikelname</th>
+                      <th>Lieferant</th>
+                      <th>Einheit</th>
+                      <th>Einheit</th>
+                      <th>fortl. Nummer</th>                      
+                      <th>Verkaufspreis</th>        
+                      <th>Freundschaftspreis</th>
+                      <th>Einstandspreis</th>
+                      <th>Einkaufspreis</th>
+                  </tr>
+              </thead>            
+            </table>
+
+        </div>
+  
+        </div>
+
+      </section>
+</template>

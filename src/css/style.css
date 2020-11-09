@@ -1,0 +1,351 @@
+html 
+{
+    height: 100%;
+    /*overflow: hidden;*/
+}
+
+body 
+{
+    margin: 0 auto;
+    min-height: 100%;
+}
+
+#mainContainer
+{
+    display: flex; 
+    width: 100%;
+    min-height: 100vh;
+    /*
+    margin: 0 auto;
+    width: 100%;
+    min-height: 100%; 
+    overflow: hidden;
+    */
+}
+
+#leftNav
+{
+    flex: 0 0 auto;
+    flex-direction: column;
+
+    width: 200px;
+    padding: 7px;
+
+    width: 20%;
+    min-height: 100vh;
+    background-color: #2c2e3b;    
+    border-right: 1px solid #23242e;    
+}
+
+#navEntry
+{
+    flex: 0 0 auto;
+    height: 50px;
+    padding-top: 20px;
+    color: lightblue;
+    font-size: 20px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    cursor: pointer;     
+}
+
+
+#rightMain
+{
+    flex: 0 0 auto;
+    width: 80%;
+    min-height: 100vh;
+
+    padding: 20px;
+
+    background-color: white;
+    /*
+    left: 200px;
+    */
+}
+
+#mainWindowTitle{
+    color: rgb(54, 168, 168);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-weight: 200;
+}
+#sendSyncMsgBtn {
+    color: #fff;
+    font-family: sans-serif;
+    font-weight: bold;
+    padding: .5rem;
+    background-color: rgb(31, 173, 62);
+    box-shadow: 2px 2px 2px rgb(31, 173, 62);
+}
+#syncReply {
+    font-family: sans-serif;
+    color: #fff;
+    border: 1px solid rgb(26, 92, 75);
+    border-radius: 4px;
+    padding: .5rem;
+    background-color: rgb(26, 92, 75);
+    box-shadow: inset 0 0 2px rgb(26, 92, 75);
+}
+
+#materialTable 
+{
+    width: 100% !important;
+}
+
+#materialTable th 
+{
+    color: black;
+}
+
+#kontaktTable 
+{
+    width: 100% !important;
+}
+
+#kontaktTable  th 
+{
+    color: black;
+}
+
+#dokumentTable 
+{
+    width: 100% !important;
+}
+
+#dokumentTable  th 
+{
+    color: black;
+}
+
+#importSummary
+{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:600px;  /* adjust as per your needs */
+    height:400px;   /* adjust as per your needs */
+    margin-left:-300px;   /* negative half of width above */
+    margin-top:-200px;   /* negative half of height above */
+
+    background-color: white;
+    border: 1px solid black;
+
+    padding:5px;
+    display:none;
+    overflow-y:scroll;
+}
+
+#edit_sidebar
+{
+    left: 0;
+    line-height: 3.5em;
+    overflow: hidden;
+    padding: 0;
+    text-align: center;
+    top: 0;
+    width: 100%;
+    font-size: 15px;
+    background-color: #033c73;
+    color: white;
+    position: fixed;
+    z-index: 9;    
+}
+
+#edit_footer
+{
+    left: 0;
+    bottom: 0;
+    width: 100%;    
+    line-height: 3.5em;
+    overflow: hidden;
+    padding: 0;
+    text-align: center;    
+    font-size: 15px;
+    background-color: #033c73;
+    color: white;
+    position: fixed;
+    z-index: 9;    
+}
+
+.edit_material_field
+{
+    text-align: left !important;    
+    margin-bottom: 15px;
+    color: black;
+    background-color: #66afe91f !important;
+}
+
+.edit_kunde_field
+{
+    text-align: left !important;    
+    margin-bottom: 15px;
+    color: black;
+    background-color: #66afe91f !important; 
+}
+
+.inner_kontakt
+{
+    margin: 20px;
+    margin-top: 100px;
+    font-size: 20px;
+}
+
+.edit_material_select
+{
+    text-align: left !important;    
+    margin-bottom: 15px;
+    color: black;
+    background-color: #66afe91f !important;
+}
+
+
+label 
+{
+    margin: 0 !important;
+    font-size: 14px;
+    text-transform: capitalize;
+}
+
+#edit_material
+{
+    margin-top: 3.0em;
+    margin-bottom: 1.5em;
+}
+
+#edit_kunde
+{
+    margin-top: 3.0em;
+    margin-bottom: 1.5em;
+}
+
+.action_icon_show
+{
+    font-size:24px;
+}
+
+.action_icon_download
+{
+    font-size:24px;
+}
+
+.action_icon_edit
+{
+    font-size:24px;
+}
+
+.action_icon_delete
+{
+    font-size:24px;
+}
+
+.add_button
+{
+    float: right;
+    font-size:10px;
+}
+
+#a_action_icon_download
+{
+    float: left;
+    padding-right: 7px;
+}
+
+#a_action_icon_show
+{
+    float: left;
+    padding-right: 7px;
+}
+
+#a_action_icon_edit
+{
+    float: left;
+    padding-right: 7px;
+}
+
+.dt_icon
+{
+    width: 30px;
+}
+
+.toggle_buttons
+{
+    display: inline-block;
+    margin-left: 50px;
+    margin-right: 50px;
+    margin-bottom: 20px
+}
+
+.toggleButton
+{
+    float: left;
+    padding-right: 10px;
+    padding-bottom: 10px;
+}
+
+
+.tableContainer label
+{
+    margin: 20px 0px 0px 0px !important;
+    font-size: 18px;
+}
+
+.editMaterial_ButtonContainer
+{
+    margin-top: 10px;
+}
+
+#delete-material-button
+{
+    float: right;
+}
+
+#add_material
+{
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+#add_document
+{
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.drop_document
+{
+    height: 70px;
+    background-color: lightblue;
+    border: 1px solid lightskyblue;
+    border-radius: 3px;
+    text-align: center;
+    padding-top: 16px;
+    font-size: 30px; 
+    margin-bottom: 20px;
+}
+
+.dragging
+{
+    animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+    50% {
+      opacity: 0;
+    }
+  }
+
+
+.date-picker-days i
+{    
+    height: unset !important;
+}
+
+
+.picker-head 
+{
+    background-color: #033c73 !important;
+}
+
+.kontaktartLabel
+{
+    margin: 2px;
+}

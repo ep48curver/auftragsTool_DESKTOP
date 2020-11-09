@@ -1,0 +1,89 @@
+const {ipcRenderer} = require('electron')
+const electron = require('electron')
+const ipc = electron.ipcRenderer
+
+window.ipc = window.ipc || {},
+function(n) {
+    ipc.messaging = {
+
+      sendOpenMaterialWindowEvent: function() {
+        console.log('ipc send open-material-window');
+        ipcRenderer.send('open-material-window', '')
+      },
+
+      sendOpenMaterialContactEvent: function() {
+        console.log('ipc send open-contact-window');
+        ipcRenderer.send('open-contact-window', '')
+      },      
+
+      sendCloseMaterialWindowEvent: function() {
+        console.log('ipc send close-material-window');
+        ipcRenderer.send('close-material-window', '')
+      },
+
+      sendCloseKundeWindowEvent: function() {
+        console.log('ipc send close-kunde-window');
+        ipcRenderer.send('close-kunde-window', '')
+      },
+
+      sendCloseDokumentWindowEvent: function() {
+        console.log('ipc send close-dokumente-window');
+        ipcRenderer.send('close-dokument-window', '')
+      },      
+
+
+      /*
+      sendOpenSecondWindowEvent: function() {
+        ipcRenderer.send('open-second-window', 'an-argument')
+      },
+
+      sendCloseSecondWindowEvent: function() {
+        ipcRenderer.send('close-second-window', 'an-argument')
+      },
+      */
+
+      init: function() {
+
+        console.log('init ipcEvents...');
+
+        $('#open-materialwindow-button').click( function () {
+          console.log('open materialWindow...');
+          ipc.messaging.sendOpenMaterialWindowEvent();
+        })        
+
+
+        $('#open-contactwindow-button').click( function () {
+          console.log('open kotanktWindow...');
+          ipc.messaging.sendOpenContactWindowEvent();
+        })                
+
+        $('#close-me-button').click( function () {
+          console.log('close materialWindow...');
+          ipc.messaging.sendCloseMaterialWindowEvent();
+        })                
+
+        $('#close-me-button-dokument').click( function () {
+          console.log('close dokumentWindow...');
+          ipc.messaging.sendCloseDokumentWindowEvent();
+        })              
+
+
+
+        /*
+        $('#open-secondwindow-button').click( function () {
+          ipc.messaging.sendOpenSecondWindowEvent()
+        })
+
+        $('#close-me-button').click( function () {
+          ipc.messaging.sendCloseSecondWindowEvent()
+        })
+        */
+
+      }
+    };
+
+    n(function() {
+        ipc.messaging.init();
+    })
+
+}(jQuery);

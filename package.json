@@ -1,0 +1,42 @@
+{
+  "name": "electron-quick-start",
+  "productName": "Electron Quick Start",
+  "version": "1.0.0",
+  "description": "A minimal Electron application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "repository": "https://github.com/electron/electron-quick-start",
+  "keywords": [
+    "Electron",
+    "quick",
+    "start",
+    "tutorial",
+    "demo"
+  ],
+  "author": "GitHub",
+  "license": "CC0-1.0",
+  "devDependencies": {
+    "electron": "^9.0.3",
+    "electron-builder": "^22.7.0",
+    "electron-packager": "^14.2.1",
+    "electron-rebuild": "^1.11.0"
+  },
+  "dependencies": {
+    "csv-parser": "^2.3.3",
+    "datatables.net": "^1.10.21",
+    "fs-extra": "^9.0.1",
+    "jquery": "^3.5.1",
+    "sqlite3": "^4.2.0"
+  },
+  "build": {
+    "extraResources": [
+      "./test1.db",
+      "./src/**.*"
+    ]
+  }
+}
