@@ -47,14 +47,52 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
 {
     // arg = row    
     console.log('kundenWindows.js ---- ipc.ON fill-input-fields-kunde');
-    console.log('arg[0]: ' + arg[0].UID);
+    //console.log('arg[0]: ' + arg[0].UID);
     windowTitle.html('Kontaktdaten: '  + arg[0].NACHNAME + ' ' + arg[0].VORNAME);
 
+    $(".email_row1").css("display","none")
     $(".p_email1_art").empty()
     $(".p_email1_email").empty()
+    $(".email_row2").css("display","none")
+    $(".p_email2_art").empty()
+    $(".p_email2_email").empty()    
+    $(".email_row3").css("display","none")
+    $(".p_email3_art").empty()
+    $(".p_email3_email").empty()    
+    $(".email_row4").css("display","none")
+    $(".p_email4_art").empty()
+    $(".p_email4_email").empty()    
 
-    $(".p_email1_art").append(arg[0].ART_1)
-    $(".p_email1_email").append(arg[0].EMAIL_1)
+    var arr_arten
+    var arr_emails
+
+    var x
+
+    if (arg[0].EMAILS != null)
+    {           
+        arr_arten  = arg[0].EMAILS_ARTEN.split(",") 
+        arr_emails = arg[0].EMAILS.split(",")
+
+        console.log('arten Length: ' + arr_arten.length)
+        console.log('Length: ' + arr_emails.length)
+
+        x=1
+        for (let e of arr_emails)
+        {
+//            $(".p_email"+x+"_art").empty()
+//            $(".p_email"+x+"_email").empty()
+            $(".email_row"+x).css("display","block")
+
+            $(".p_email"+x+"_art").append(arr_arten[x-1])
+            $(".p_email"+x+"_email").append(arr_emails[x-1])            
+
+            x=x+1
+        }
+
+    }
+    
+
+    
 
     // var p_email2_art = $(".p_email2_art")
     // var p_email2_email = $(".p_email2_email")
@@ -68,7 +106,7 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
     
     $.each(o_kunde, function(i,v) {
 
-      console.log(i + ' ' + v.value + ' ' + v.type)
+      //console.log(i + ' ' + v.value + ' ' + v.type)
 
       tmp = ""
       val = ""

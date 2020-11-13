@@ -2236,7 +2236,7 @@ table.alt tfoot {
     position: relative;
 }
 .wrapper>.inner {
-    padding: 6em 2em 6em 2em ;    
+    padding: 2em 2em 6em 2em ;    
     max-width: 100%}
 /*    
 @media screen and (max-width: 1680px) {
@@ -2432,7 +2432,7 @@ body.is-ie .wrapper.fullscreen {
 @media screen and (max-width: 1280px) {
     #sidebar+#wrapper {
     margin-left: 0;
-    padding-top: 3.5em;
+    padding-top: 1.5em;
 }
 }@media screen and (max-width: 736px) {
     #sidebar+#wrapper {

@@ -109,12 +109,12 @@ var data_kundenCSV;
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, './test1.db');
+const dbPath = path.resolve(__dirname, './test1.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../test1.db');
+//const dbPath = path.resolve(__dirname, '../test1.db');
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 
