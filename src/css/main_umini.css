@@ -1153,8 +1153,9 @@ a:hover {
     color: #fff;
 }
 strong, b {
-    color: #fff;
+    /*color: #fff;*/
     font-weight: bold;
+    background-color: lightblue;
 }
 em, i {
     font-style: italic;

@@ -35,6 +35,8 @@ var Dokument = {
     "blob_name": { "value": "", "type": "text", "label": "Dateiname"},       
     "blob_type": { "value": "", "type": "text", "label": "Dateityp"},
     "blob_size": { "value": "", "type": "text", "label": "Dateigröße"},  
+    "fk_dokumentenart_uid": { "value": "-1", "type": "fk_dokumentenart", "label": "Dokumentenart"},  
+    "fk_kontakt_uid": { "value": "-1", "type": "fk_kontakt", "label": "Kontakt"},  
     "name": { "value": "", "type": "text", "label": "Name"},    
     "ort": { "value": "ort", "type": "text", "label": "Ort"},
     "anlass": { "value": "anlass", "type": "text", "label": "Anlass"},
@@ -56,6 +58,7 @@ var Dokument = {
 initDokument = function () 
 {
     var v_obj = Object.create(Dokument);
+    //var v_dok_arten = 
 
     return v_obj;
 };

@@ -18,8 +18,6 @@ var filePaths;
 
 const csv = require('csv-parser');
 
-
-
 require('./src/components/objects/kunde');
 require('./src/components/objects/kunde_email');
 require('./src/components/objects/lieferant');
@@ -783,6 +781,7 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Dateityp" },
             { "data" : "Dateiname" },            
             { "data" : "Dateigroesse" },
+            { "data" : "Dokumentenart" },
             { "data" : "Name" },
             { "data" : "Ort" },
             { "data" : "Anlass" },
@@ -1283,8 +1282,7 @@ function getAllKontakte(db)
               mR.UID = row.UID;
               mR.Dateipfad = row.BLOB_PATH;
               mR.Dateiname = row.BLOB_NAME;
-              mR.Dateigroesse = Math.ceil(row.BLOB_SIZE/1024);
-              
+              mR.Dateigroesse = Math.ceil(row.BLOB_SIZE/1024);                          
               mR.Dateityp = row.BLOB_TYPE;
 
               switch (row.BLOB_TYPE)
@@ -1319,7 +1317,7 @@ function getAllKontakte(db)
               mR.Sonstiges = row.SONSTIGES;
               mR.Art = row.ART;
               mR.Rechnungsnummer = row.RECHNUNGSNUMMER;
-              //mR.blob_doc = row.BLOB_DOC;
+              mR.Dokumentenart = row.DOKUMENTEN_ART;
 
               console.log(mR);
               data_mR.push(mR);

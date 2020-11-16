@@ -8,23 +8,19 @@ var app = require('electron').remote;
 var dialog = app.dialog;
 var fs = require('fs');
 
+
 require('../../js/menu')
 require('../../js/ipc')
+require('../objects/dokument');
 
 var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
 
-
-require('../objects/dokument');
-
-var o_dokument = initDokument();
-
-createForm(o_dokument);
-
-
 var windowTitle = $('#edit_sidebar .inner h2');
+
+var o_dokument = initDokument()
 
 $(document).on("dragover", ".drop_document", function(event) {
     event.preventDefault();  
@@ -85,7 +81,6 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('#addDokument').show();
     $('#saveDokument').hide();
         
-
     windowTitle.html('Dokument hinzufügen');
 
     $("#edit_dokument .inner .edit_dokument_field").each(function() {
@@ -93,6 +88,9 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
         $(this).val("");
 
     })
+
+    $('.select-dokumentenart').select2()
+    $('.select-kontakt').select2()
 
 
 }); // empty-input-fields
@@ -133,11 +131,36 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
           case 'blob_size': val = arg[0].BLOB_SIZE; tmp.val(val); break;
           case 'blob_type': val = arg[0].BLOB_TYPE; tmp.val(val); break;
 
+          case 'fk_dokumentenart_uid': 
+            val = arg[0].FK_DOKUMENTENART_UID; 
+            console.log('FK_DOKUMENTENART_UID: ' + arg[0].FK_DOKUMENTENART_UID);
+            $('.select-dokumentenart').val(val); 
+            $('.select-dokumentenart').trigger('change')
+          break;
+
           case 'name': val = arg[0].NAME; tmp.val(val); break;
           case 'ort': val = arg[0].ORT; tmp.val(val); break;
           case 'anlass': val = arg[0].ANLASS; tmp.val(val); break;
-
-          
+          case 'anlass_detail': val = arg[0].ANLASS_DETAIL; tmp.val(val); break;
+          case 'fotograf': val = arg[0].FOTOGRAF; tmp.val(val); break;
+          case 'kz_video': 
+            if (arg[0].KZ_VIDEO == 1)
+            {
+              tmp.prop('checked', true)
+            }
+            else
+            {
+              tmp.prop('checked', false)
+            } 
+          break;
+          case 'rechnungsdatum': val = arg[0].RECHNUNGSDATUM; tmp.val(val); break;
+          case 'rechnungsbetrag': val = arg[0].RECHNUNGSBETRAG; tmp.val(val); break;
+          case 'zahlungsdatum': val = arg[0].ZAHLUNGSDATUM; tmp.val(val); break;
+          case 'belegkreis': val = arg[0].BELEGKREIS; tmp.val(val); break;
+          case 'iban': val = arg[0].IBAN; tmp.val(val); break;
+          case 'kostenstelle': val = arg[0].KOSTENSTELLE; tmp.val(val); break;
+          case 'sonstiges': val = arg[0].SONSTIGES; tmp.val(val); break;
+          case 'art': break; // Dokumentenart
 
           default:                 
             break;
@@ -150,7 +173,7 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
 });
 
 
-function createForm(p_obj)
+function createForm(p_obj, p_dokumentarten, p_kontakte_lieferanten, p_kontakte_kunden)
 {
     console.log('---CREATE FORM----');
 
@@ -190,14 +213,34 @@ function createForm(p_obj)
                     v_field = '<div class="form-group field">' +
                                  '<label for="'+i+'">'+v.label+'</label>' +
                                  str_input + 
-                               '</div>'
-
-                
-                break;
+                               '</div>'              
+                  break;
 
                 case "date": 
-                    
-                break;
+                  break;
+
+                case "fk_dokumentenart":
+
+                  v_field = '<div class="form-group field">' +
+                              '<label for="'+i+'">'+v.label+'</label>' +
+                              '<select class="form-control select-dokumentenart" name="state">' +
+                               p_dokumentarten + 
+                              '</select>' +
+                            '</div>'  
+
+                  break;
+
+                case "fk_kontakt":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-kontakt" name="state">' +
+                                  p_kontakte_lieferanten + 
+                                  p_kontakte_kunden +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;                  
 
 
 
@@ -209,9 +252,6 @@ function createForm(p_obj)
         }
 
     })
-
-
-
 
 }
 
@@ -226,6 +266,70 @@ jQuery(document).ready(function($)
     var sql_insert_fields = "";
     var sql_placeholder = "";
     var j = 0;
+
+    /***** DOKUMENTARTEN SELECT **************/
+    var options_dokumentenart = ""
+    var options_kontakt_lieferanten = ""
+    var options_kontakt_kunden = ""
+
+    var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
+    var sql_query_kontakt_lieferanten = "SELECT * FROM v_sub_lieferanten";
+    var sql_query_kontakt_kunden = "SELECT * FROM v_sub_kunden";
+
+    db.all(sql_query_dokumentenart, [], (err, rows) => 
+    {            
+        if (err)
+        {
+            console.log('error in sql_query_dokumentenart: ' + err.message);
+            resolve(-1);
+        }
+        
+        rows.forEach((row) => 
+        {
+           options_dokumentenart += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+        })
+
+        /***** KONTAKTE SELECT **************/
+        db.all(sql_query_kontakt_lieferanten, [], (err, rows) => 
+        {            
+            if (err)
+            {
+                console.log('error in sql_query_kontakt_lieferanten: ' + err.message);
+                resolve(-1);
+            }
+            
+            options_kontakt_lieferanten += '<optgroup label="Lieferanten">'
+            rows.forEach((row) => 
+            {
+              options_kontakt_lieferanten += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
+            })
+            options_kontakt_lieferanten += '</optgroup>'
+
+            db.all(sql_query_kontakt_kunden, [], (err, rows) => 
+            {            
+                if (err)
+                {
+                    console.log('error in sql_query_kontakt_kunden: ' + err.message);
+                    resolve(-1);
+                }
+                
+                options_kontakt_kunden += '<optgroup label="Kunden">'
+                rows.forEach((row) => 
+                {
+                  options_kontakt_kunden += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
+                })
+                options_kontakt_kunden += '</optgroup>'
+
+                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                createForm(o_dokument, options_dokumentenart, options_kontakt_lieferanten, options_kontakt_kunden)
+            })
+        })       
+
+        
+    })    
+    
+
+    
 
     $(document).on('click','#addDokument', function (event)     
     {     
