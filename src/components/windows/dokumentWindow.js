@@ -100,13 +100,14 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
     // arg = row    
     console.log('dokumentWindows.js ---- ipc.ON fill-input-fields-dokument');
     console.log('arg[0]: ' + arg[0].UID);
+    o_dokument.uid.value = arg[0].UID
 
     console.log('hide addbtn');
     console.log('show savebtn');    
     $('#addDokument').hide();
     $('#saveDokument').show();
 
-    windowTitle.html(arg[0].NAME + ' bearbeiten');
+    windowTitle.html('Dokument: ' + arg[0].UID + ' bearbeiten');
 
     var tmp
     var val
@@ -124,18 +125,25 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
 
         switch (i)
         {
-          case 'blob_doc': break;
+          case 'blob_doc': bData = arg[0].BLOB_DOC; break;
 
-          case 'blob_name': val = arg[0].BLOB_NAME; tmp.val(val); break;
-          case 'blob_path': val = arg[0].BLOB_PATH; tmp.val(val); break;
-          case 'blob_size': val = arg[0].BLOB_SIZE; tmp.val(val); break;
-          case 'blob_type': val = arg[0].BLOB_TYPE; tmp.val(val); break;
+          case 'blob_name': val = arg[0].BLOB_NAME; filename=val; tmp.val(val); break;
+          case 'blob_path': val = arg[0].BLOB_PATH; filepath=val; tmp.val(val); break;
+          case 'blob_size': val = arg[0].BLOB_SIZE; filesize=val; tmp.val(val); break;
+          case 'blob_type': val = arg[0].BLOB_TYPE; filetype=val; tmp.val(val); break;
 
           case 'fk_dokumentenart_uid': 
             val = arg[0].FK_DOKUMENTENART_UID; 
             console.log('FK_DOKUMENTENART_UID: ' + arg[0].FK_DOKUMENTENART_UID);
             $('.select-dokumentenart').val(val); 
             $('.select-dokumentenart').trigger('change')
+          break;
+
+          case 'fk_kontakt_uid':
+            val = arg[0].FK_KONTAKT_UID; 
+            console.log('FK_KONTAKT_UID: ' + arg[0].FK_KONTAKT_UID);
+            $('.select-kontakt').val(val); 
+            $('.select-kontakt').trigger('change')
           break;
 
           case 'name': val = arg[0].NAME; tmp.val(val); break;
@@ -170,10 +178,13 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
       }
 
     })
+
+    $('.select-dokumentenart').select2()
+    $('.select-kontakt').select2()
 });
 
 
-function createForm(p_obj, p_dokumentarten, p_kontakte_lieferanten, p_kontakte_kunden)
+function createForm(p_obj, p_dokumentarten, p_kontakte)
 {
     console.log('---CREATE FORM----');
 
@@ -235,8 +246,7 @@ function createForm(p_obj, p_dokumentarten, p_kontakte_lieferanten, p_kontakte_k
                     v_field = '<div class="form-group field">' +
                                 '<label for="'+i+'">'+v.label+'</label>' +
                                 '<select class="form-control select-kontakt" name="state">' +
-                                  p_kontakte_lieferanten + 
-                                  p_kontakte_kunden +
+                                  p_kontakte
                                 '</select>' +
                               '</div>'  
   
@@ -268,13 +278,11 @@ jQuery(document).ready(function($)
     var j = 0;
 
     /***** DOKUMENTARTEN SELECT **************/
-    var options_dokumentenart = ""
-    var options_kontakt_lieferanten = ""
-    var options_kontakt_kunden = ""
+    var options_dokumentenart = ""    
+    var options_kontakt = ""
 
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
-    var sql_query_kontakt_lieferanten = "SELECT * FROM v_sub_lieferanten";
-    var sql_query_kontakt_kunden = "SELECT * FROM v_sub_kunden";
+    var sql_query_kontakt = "SELECT * FROM v_kontakte";
 
     db.all(sql_query_dokumentenart, [], (err, rows) => 
     {            
@@ -289,43 +297,25 @@ jQuery(document).ready(function($)
            options_dokumentenart += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
         })
 
-        /***** KONTAKTE SELECT **************/
-        db.all(sql_query_kontakt_lieferanten, [], (err, rows) => 
+        db.all(sql_query_kontakt, [], (err, rows) => 
         {            
             if (err)
             {
-                console.log('error in sql_query_kontakt_lieferanten: ' + err.message);
+                console.log('error in sql_query_kontakt: ' + err.message);
                 resolve(-1);
             }
             
-            options_kontakt_lieferanten += '<optgroup label="Lieferanten">'
+            //options_kontakt_kunden += '<optgroup label="Kunden">'
             rows.forEach((row) => 
             {
-              options_kontakt_lieferanten += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
+              options_kontakt += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
             })
-            options_kontakt_lieferanten += '</optgroup>'
+            //options_kontakt_kunden += '</optgroup>'
 
-            db.all(sql_query_kontakt_kunden, [], (err, rows) => 
-            {            
-                if (err)
-                {
-                    console.log('error in sql_query_kontakt_kunden: ' + err.message);
-                    resolve(-1);
-                }
-                
-                options_kontakt_kunden += '<optgroup label="Kunden">'
-                rows.forEach((row) => 
-                {
-                  options_kontakt_kunden += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
-                })
-                options_kontakt_kunden += '</optgroup>'
+            // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+            createForm(o_dokument, options_dokumentenart, options_kontakt)
+        })
 
-                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
-                createForm(o_dokument, options_dokumentenart, options_kontakt_lieferanten, options_kontakt_kunden)
-            })
-        })       
-
-        
     })    
     
 
@@ -351,7 +341,6 @@ jQuery(document).ready(function($)
             if (i != 'uid')
             {            
                 var val = $('#edit_dokument #' + i).val();
-                console.log('value for '+ i +': ' + val);
 
                 switch(i)
                 {
@@ -360,8 +349,34 @@ jQuery(document).ready(function($)
                     case 'blob_type': form_data.push(filetype); break;
                     case 'blob_path': form_data.push(filepath); break;
                     case 'blob_size': form_data.push(filesize); break;
+
+                    case 'kz_video':
+                      if ($('#kz_video').prop('checked') == true)
+                      {
+                        val = 1
+                      }
+                      else
+                      {
+                        val = 0
+                      }
+                      form_data.push(val)
+                    break;
+
+                    case 'fk_dokumentenart_uid': 
+                      val = $('.select-dokumentenart').val()
+                      form_data.push(val)
+                      break;
+
+                    case 'fk_kontakt_uid': 
+                      val = $('.select-kontakt').val()
+                      form_data.push(val)
+                      break;                      
+
                     default: form_data.push(val); break;                    
                 }
+
+                console.log('value for '+ i +': ' + val);
+
 
                 // create insert string for statement
                 sql_insert_fields = sql_insert_fields + i;
@@ -407,29 +422,96 @@ jQuery(document).ready(function($)
 
     });
 
-    /*
-    $(document).on('click','#addFile', function (event)     
-    {  
+    $(document).on('click','#saveDokument', function (event)     
+    {    
+      let form_data = new Array();
 
-        dialog.showOpenDialog().then((data) => {
+      sql_update_fields = "";
+      sql_placeholder = "";
+      j = 0;
+      var uid = 0
 
-            console.log('THEN!!!!: ' + data.filePaths[0]);                    
-            path = data.filePaths[0];
-        
-            if (data === undefined || path == null)
+       $.each(o_dokument, function(i,v) {
+
+          console.log(i + ' ' + v.value + ' ' + v.type)
+
+          if (i != 'uid')
+          {            
+              var val = $('#edit_dokument #' + i).val();
+
+              switch(i)
+              {
+                  case 'blob_doc': form_data.push(bData); break;
+                  case 'blob_name': form_data.push(filename); break;
+                  case 'blob_type': form_data.push(filetype); break;
+                  case 'blob_path': form_data.push(filepath); break;
+                  case 'blob_size': form_data.push(filesize); break;
+
+                  case 'kz_video':
+                    if ($('#kz_video').prop('checked') == true)
+                    {
+                      val = 1
+                    }
+                    else
+                    {
+                      val = 0
+                    }
+                    form_data.push(val)
+                  break;
+
+                  case 'fk_dokumentenart_uid': 
+                    val = $('.select-dokumentenart').val()
+                    form_data.push(val)
+                    break;
+
+                  case 'fk_kontakt_uid': 
+                    val = $('.select-kontakt').val()
+                    form_data.push(val)
+                    break;                      
+
+                  default: form_data.push(val); break;                    
+              }
+
+              console.log('value for '+ i +': ' + val);
+
+              sql_update_fields = sql_update_fields + i + ' = ?, ';     
+              sql_placeholder = sql_placeholder + '?';
+
+          }   
+          else
+          {
+            console.log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!UIDvalue for uid ' + v.value);
+            uid = v.value
+            console.log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!UIDvalue for uid ' + uid);
+          }
+  
+          j=j+1;
+      })      
+
+      sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2);
+         
+      //console.log('form_data: ' + form_data);
+
+      sql_query = 'UPDATE dokument SET ' + sql_update_fields + ' WHERE uid = ' + uid;         
+      console.log('sql_query: ' + sql_query);
+
+      db.run(sql_query, form_data, function(err)
+      {
+          if (err)
+          {
+              console.log('error in updateDokument: ' + err.message);
               return;
+          }
 
-            $('#dok_pfad').val(path);
+          alert('DOKUMENT GESPEICHERT!');
+      });
 
-            filetype = path.substr(path.length - 3);                        
-            filepath = path;
-            bData = fs.readFileSync(path);        
+      event.stopPropagation();
+      event.preventDefault();             
 
-        });
-
-
-    });
-    */
+      console.log('--dokumentWindows ipcMain.send draw')
+      ipcRenderer.send('dokumentWindow-drawTable','');
+    })
 
 
 });

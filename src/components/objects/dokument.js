@@ -37,7 +37,7 @@ var Dokument = {
     "blob_size": { "value": "", "type": "text", "label": "Dateigröße"},  
     "fk_dokumentenart_uid": { "value": "-1", "type": "fk_dokumentenart", "label": "Dokumentenart"},  
     "fk_kontakt_uid": { "value": "-1", "type": "fk_kontakt", "label": "Kontakt"},  
-    "name": { "value": "", "type": "text", "label": "Name"},    
+    //"name": { "value": "", "type": "text", "label": "Name"},    
     "ort": { "value": "ort", "type": "text", "label": "Ort"},
     "anlass": { "value": "anlass", "type": "text", "label": "Anlass"},
     "anlass_detail": { "value": "anlass_detail", "type": "text", "label": "Details zum Anlass"},
@@ -50,7 +50,7 @@ var Dokument = {
     "iban": { "value": "", "type": "text", "label": "IBAN"},
     "kostenstelle": { "value": "", "type": "text", "label": "Kostenstelle"},    
     "sonstiges": { "value": "", "type": "text", "label": "Sonstiges"},
-    "art": { "value": "", "type": "text", "label": "Art"},
+    //"art": { "value": "", "type": "text", "label": "Art"},
     "rechnungsnummer": { "value": "", "type": "text", "label": "Rechnnungsnummer"}
 }
 

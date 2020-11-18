@@ -782,7 +782,8 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Dateiname" },            
             { "data" : "Dateigroesse" },
             { "data" : "Dokumentenart" },
-            { "data" : "Name" },
+            { "data" : "Kontakt" },
+            //{ "data" : "Name" },
             { "data" : "Ort" },
             { "data" : "Anlass" },
             { "data" : "AnlassDetail" },
@@ -795,7 +796,7 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "IBAN" },
             { "data" : "Kostenstelle" },
             { "data" : "Sonstiges" },
-            { "data" : "Art" },
+            //{ "data" : "Art" },
             { "data" : "Rechnungsnummer" },
             //{ "data" : "blob_doc" , "visible": false } ,                        
 
@@ -1318,6 +1319,7 @@ function getAllKontakte(db)
               mR.Art = row.ART;
               mR.Rechnungsnummer = row.RECHNUNGSNUMMER;
               mR.Dokumentenart = row.DOKUMENTEN_ART;
+              mR.Kontakt = row.KONTAKT_NAME;
 
               console.log(mR);
               data_mR.push(mR);
