@@ -111,9 +111,35 @@ body
     width: 100% !important;
 }
 
+.dokumentetableContainer .containerLeft
+{
+    float: left;    
+    max-width: 585px; 
+
+}
+
+.dokumentetableContainer .containerRight
+{
+    display: inline-block;
+    margin-top: 30px;
+    margin-left: 20px;
+
+}
+
 #dokumentTable  th 
 {
     color: black;
+}
+
+#positionTable  th 
+{
+    color: black;
+    font-size: 12px;
+}
+
+#positionTable  td
+{    
+    font-size: 10px;
 }
 
 #importSummary
@@ -290,6 +316,12 @@ label
     font-size:10px;
 }
 
+#a_action_icon_add_position
+{
+    float: left;
+    padding-right: 7px;
+}
+
 #a_action_icon_download
 {
     float: left;
@@ -410,4 +442,21 @@ label
 .select2-container
 {
     width: 100% !important;
+}
+
+.hover_document_row
+{
+    cursor: pointer;
+    background-color: lightblue !important;
+}
+
+.click_document_row
+{
+    background-color: lightyellow !important;
+}
+
+.header_positionen
+{
+    font-size:20px;
+    color: black;
 }

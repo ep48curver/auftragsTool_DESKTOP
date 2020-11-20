@@ -11,36 +11,56 @@
           
           <div class="dokumentetableContainer">
 
+            <div class="containerLeft">
+              <table id="dokumentTable" class="table table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th style='min-width: 110px'></th>
+                        <th>UID</th>
+                        <th>Dateipfad</th>
+                        <th>Dateityp</th>
+                        <th>Dateiname</th>                      
+                        <th>Dateigroesse (KB)</th>
+                        <th>Dokumentenart</th>
+                        <th>Kontakt</th>
+                        <!--<th>Name</th>-->
+                        <th>Ort</th>
+                        <th>Anlass</th>
+                        <th>Anlass Detail</th>
+                        <th>Fotograf</th>
+                        <th>Video vorhanden</th>
+                        <th>Rechnungsdatum</th>
+                        <th>Rechnungsbetrag</th>
+                        <th>Zahlungsdatum</th>
+                        <th>Belegkreis</th>           
+                        <th>IBAN</th>
+                        <th>Kostenstelle</th>
+                        <th>Sonstiges</th>
+                        <!--<th>Art</th>-->
+                        <th>Rechnungsnummer</th>      
+                    </tr>
+                </thead>            
+              </table>
+            </div>
 
-            <table id="dokumentTable" class="table table-responsive table-striped">
-              <thead>
-                  <tr>
-                      <th style='min-width: 110px'></th>
-                      <th>UID</th>
-                      <th>Dateipfad</th>
-                      <th>Dateityp</th>
-                      <th>Dateiname</th>                      
-                      <th>Dateigroesse (KB)</th>
-                      <th>Dokumentenart</th>
-                      <th>Kontakt</th>
-                      <!--<th>Name</th>-->
-                      <th>Ort</th>
-                      <th>Anlass</th>
-                      <th>Anlass Detail</th>
-                      <th>Fotograf</th>
-                      <th>Video vorhanden</th>
-                      <th>Rechnungsdatum</th>
-                      <th>Rechnungsbetrag</th>
-                      <th>Zahlungsdatum</th>
-                      <th>Belegkreis</th>           
-                      <th>IBAN</th>
-                      <th>Kostenstelle</th>
-                      <th>Sonstiges</th>
-                      <!--<th>Art</th>-->
-                      <th>Rechnungsnummer</th>      
-                  </tr>
-              </thead>            
-            </table>
+            <div class="containerRight">
+              <span class="header_positionen">Positionen zu dem Dokument:</span>
+              <table id="positionTable" class="table table-responsive table-striped">
+                <thead>
+                    <tr>
+                        <th style='min-width: 110px'></th>
+                        <th>UID</th>
+                        <th>Dokument</th>
+                        <th>Betrag</th>
+                        <th>Kostenstelle</th>   
+                        <th>Lebensdauer</th>                           
+                        <th>Material</th>                           
+                        <th>Material Menge</th>                           
+                    </tr>
+                </thead>                                   
+              </table>
+
+            </div>
 
           </div>
 

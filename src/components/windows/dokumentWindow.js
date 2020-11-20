@@ -92,7 +92,6 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
 
-
 }); // empty-input-fields
 
 ipcRenderer.on('fill-input-fields-dokument', (event, arg) => 

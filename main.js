@@ -16,6 +16,7 @@ let kundenWindow
 let documentWindow
 
 let attachmentWindow
+let document_addPosWindow
 
 function createWindow () 
 {
@@ -226,7 +227,41 @@ function createWindow ()
 
   /*Attachment Window *********************************************************************/
 
+  /*Dokument - Add Position Window *********************************************************************/
+ document_addPosWindow = new BrowserWindow({frame: false,
+  width: 1200,
+  height: 880,
+  //minWidth: 1800,
+  //minHeight: 900,
+  resizable: true,
+  frame: true,
+  backgroundColor: '#312450',
+  show: false,
+  //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+  parent: mainWindow,
+  webPreferences: {
+    plugins: true,
+    nodeIntegration: true
+  }
+})
 
+if (C_SHOW_DEV_TOOLS)  
+  document_addPosWindow.webContents.openDevTools();
+  
+document_addPosWindow.loadFile('./src/components/windows/dokument_addPosWindow.html');
+document_addPosWindow.removeMenu();
+
+// for closing with default Windows UI (when its shown)
+document_addPosWindow.on('close', function(e)
+{  
+  e.preventDefault();
+  document_addPosWindow.hide();  
+  
+  mainWindow.focusOnWebView();
+  mainWindow.webContents.focus();    
+});
+
+/*Dokument - Add Position Window *********************************************************************/
 
 
 
@@ -300,6 +335,12 @@ function createWindow ()
     attachmentWindow.show();    
   });  
 
+  ipcMain.on('open-document-position-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-document-position-window [arg]: ' + arg);
+    
+    document_addPosWindow.show();    
+  });    
 
   ipcMain.on('empty-fields-material-window', (event, arg) => 
   {    
@@ -324,6 +365,14 @@ function createWindow ()
     documentWindow.webContents.send('empty-input-fields-dokument', '');
     event.sender.send('empty-input-fields-dokument', '');    
   });  
+
+  ipcMain.on('empty-fields-document-position-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-document-position-window');
+    
+    document_addPosWindow.webContents.send('empty-input-fields-dokument-position', arg);
+    event.sender.send('empty-input-fields-dokument-position', arg);    
+  });    
 
 
 
