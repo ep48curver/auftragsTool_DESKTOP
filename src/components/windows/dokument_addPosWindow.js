@@ -22,6 +22,9 @@ var windowTitle = $('#edit_sidebar .inner h2');
 
 var o_dokument_position = initDokument_Position()
 
+var G_fk_dokument_uid
+var G_dokument_position_uid
+
 
 ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) => 
 {
@@ -47,6 +50,71 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
     $('.select-material').select2()
 })
 
+ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) => 
+{
+    // arg = row    
+    console.log('dokumentWindows.js ---- ipc.ON fill-input-fields-dokument-position');
+    console.log('arg[0]: ' + arg[0].UID);
+    o_dokument_position.uid = arg[0].UID
+    G_dokument_position_uid = arg[0].UID
+    //o_dokument_posiiton.fk_dokument_uid.value = arg[0].FK_DOKUMENT_UID
+
+    console.log('hide addbtn');
+    console.log('show savebtn');    
+    $('#addPosition').hide();
+    $('#savePosition').show();
+
+    windowTitle.html('Position: ' + arg[0].UID + ' bearbeiten');
+
+    var tmp
+    var val
+
+    $.each(o_dokument_position, function(i,v) {
+
+        console.log(i + ' ' + v.value + ' ' + v.type)
+  
+        tmp = ""
+        val = ""
+  
+        if (i != 'uid')
+        {
+          tmp = $('#'+i);
+  
+          switch (i)
+          {
+  
+            case 'fk_dokument_uid': 
+              val = arg[0].FK_DOKUMENT_UID
+              G_fk_dokument_uid = val
+              console.log('FK_DOKUMENT_UID: ' + arg[0].FK_DOKUMENT_UID);
+            break;
+  
+            case 'fk_material_uid':
+              val = arg[0].FK_MATERIAL_UID; 
+              console.log('FK_MATERIAL_UID: ' + arg[0].FK_MATERIAL_UID);
+              $('.select-material').val(val); 
+              $('.select-material').trigger('change')
+            break;
+  
+            case 'betrag': val = arg[0].BETRAG; tmp.val(val); break;
+            case 'kostenstelle': val = arg[0].KOSTENSTELLE; tmp.val(val); break;
+            case 'lebensdauer': val = arg[0].LEBENSDAUER; tmp.val(val); break;
+            case 'komission': val = arg[0].KOMISSION; tmp.val(val); break;
+            case 'sonstiges': val = arg[0].SONSTIGES; tmp.val(val); break;
+            case 'material_menge': val = arg[0].MATERIAL_MENGE; tmp.val(val); break;
+  
+            default:                 
+              break;
+  
+          }
+  
+        }
+  
+      })
+  
+      $('.select-material').select2()
+})
+
 
 function createForm(p_obj, p_materialen)
 {
@@ -59,6 +127,7 @@ function createForm(p_obj, p_materialen)
 
         console.log(i + ' ' + v.value + ' ' + v.type)
 
+        v_field = ""
         if (i != 'uid')
         {
             var str_input; 
@@ -93,18 +162,17 @@ function createForm(p_obj, p_materialen)
 
                   break;
 
-                // case "fk_kontakt":
+                case "fk_dokument":
+                  '<div class="form-group field">' +
+                    '<label for="'+i+'">'+v.label+'</label>' +
+                    '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" disabled/>' + 
+                  '</div>' 
+                  break;
 
-                //     v_field = '<div class="form-group field">' +
-                //                 '<label for="'+i+'">'+v.label+'</label>' +
-                //                 '<select class="form-control select-kontakt" name="state">' +
-                //                   p_kontakte
-                //                 '</select>' +
-                //               '</div>'  
-  
-                //   break;                  
+                case "fk_keyvalue":
+                  break;
 
-
+            
 
             }
             //console.log('F ' + v_field);
@@ -148,6 +216,8 @@ jQuery(document).ready(function($)
         sql_insert_fields = "";
         sql_placeholder = "";
         j = 0;
+        addField = false
+        p_uid = ""
 
          $.each(o_dokument_position, function(i,v) {
 
@@ -157,19 +227,12 @@ jQuery(document).ready(function($)
             {            
                 var val = $('#edit_position #' + i).val();
 
+                addField = true
                 switch(i)
                 {
-                    // case 'kz_video':
-                    //   if ($('#kz_video').prop('checked') == true)
-                    //   {
-                    //     val = 1
-                    //   }
-                    //   else
-                    //   {
-                    //     val = 0
-                    //   }
-                    //   form_data.push(val)
-                    // break;
+                    // just for the view
+                    case 'material_name': addField = false
+                      break;
 
                     case 'fk_dokument_uid':
                       val = o_dokument_position.uid
@@ -186,15 +249,17 @@ jQuery(document).ready(function($)
 
                 console.log('value for '+ i +': ' + val);
 
-
                 // create insert string for statement
-                sql_insert_fields = sql_insert_fields + i;
-                sql_placeholder = sql_placeholder + '?';
-
-                if (j>0)
+                if (addField)
                 {
-                    sql_insert_fields = sql_insert_fields + ', ';
-                    sql_placeholder = sql_placeholder + ', ';
+                  sql_insert_fields = sql_insert_fields + i;
+                  sql_placeholder = sql_placeholder + '?';
+
+                  if (j>0)
+                  {
+                      sql_insert_fields = sql_insert_fields + ', ';
+                      sql_placeholder = sql_placeholder + ', ';
+                  }
                 }
             }   
     
@@ -225,9 +290,85 @@ jQuery(document).ready(function($)
         event.stopPropagation();
         event.preventDefault();             
 
-        //console.log('--dokument_addPosWindows ipcMain.send draw')
-        //ipcRenderer.send('dokument_addPosWindow-drawTable','');
+        console.log('--dokument_addPosWindows ipcMain.send draw' + o_dokument_position.uid)        
+        ipcRenderer.send('dokument_addPosWindow-drawTable',o_dokument_position.uid);
 
     });    
+
+    $(document).on('click','#savePosition', function (event)     
+    {    
+      let form_data = new Array();
+
+      sql_update_fields = "";
+      sql_placeholder = "";
+      j = 0;
+      addField = false
+      p_uid = ""
+      p_dokument_uid = ""
+
+       $.each(o_dokument_position, function(i,v) {
+
+          console.log(i + ' ' + v.value + ' ' + v.type)
+
+          if (i != 'uid')
+          {            
+              var val = $('#edit_position #' + i).val();
+
+              addField = true
+              switch(i)
+              {
+                  case 'material_name': addField = false
+                    break;
+
+                  case 'fk_dokument_uid':                                                            
+                    addField = false
+                    break;
+
+                  case 'fk_material_uid': 
+                    val = $('.select-material').val()
+                    form_data.push(val)
+                    break;                  
+
+                  default: form_data.push(val); break;                    
+              }
+
+              
+              console.log('value for '+ i +': ' + val);
+
+              if (addField)
+              {
+                 sql_update_fields = sql_update_fields + i + ' = ?, ';     
+                 sql_placeholder = sql_placeholder + '?';
+              }
+
+          }   
+  
+          j=j+1;
+      })      
+
+      sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2);
+         
+      //console.log('form_data: ' + form_data);
+
+      sql_query = 'UPDATE dokument_position SET ' + sql_update_fields + ' WHERE uid = ' + G_dokument_position_uid         
+      console.log('sql_query: ' + sql_query);
+
+      db.run(sql_query, form_data, function(err)
+      {
+          if (err)
+          {
+              console.log('error in updatePosition: ' + err.message);
+              return;
+          }
+
+          alert('POSITION GESPEICHERT!');
+      });
+
+      event.stopPropagation();
+      event.preventDefault();             
+
+      console.log('--dokumentWindows ipcMain.send draw')
+      ipcRenderer.send('dokument_addPosWindow-drawTable',G_fk_dokument_uid)
+    })    
     
 })

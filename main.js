@@ -299,6 +299,15 @@ document_addPosWindow.on('close', function(e)
     //event.sender.send('draw-table', arg);       
   });  
   
+  ipcMain.on('dokument_addPosWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- dokument_addPosWindow-drawTable');
+    console.log('arg: ' + arg)
+
+    mainWindow.webContents.send('draw-table-dokument-positionen',arg);
+    //event.sender.send('draw-table', arg);       
+  });    
+  
 
   ipcMain.on('open-kunden-window', (event, arg) => 
   {
@@ -409,6 +418,15 @@ document_addPosWindow.on('close', function(e)
     
     attachmentWindow.webContents.send('open-blob-file', arg);
     event.sender.send('open-blob-file', arg);    
+  });      
+  
+  ipcMain.on('send-data-to-document-position-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-document-position-window');
+    console.log('arg: ' + arg);
+    
+    document_addPosWindow.webContents.send('fill-input-fields-dokument-posiiton', arg);
+    event.sender.send('fill-input-fields-dokument-posiiton', arg);    
   });        
 
   // for closing with user defined button

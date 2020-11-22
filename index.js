@@ -131,15 +131,22 @@ ipcRenderer.on('read-file', (event, arg) =>
 
 ipcRenderer.on('draw-table', (event, arg) => 
 {
-  console.log('DRAWING MATERIALTABLE!!!!!!!');
+  //console.log('DRAWING MATERIALTABLE!!!!!!!');
   drawDataTable();
 });
 
 ipcRenderer.on('draw-table-dokumente', (event, arg) => 
 {
-  console.log('DRAWING DOKUMENTETABLE!!!!!!!');
+  //console.log('DRAWING DOKUMENTETABLE!!!!!!!');
   refreshDataTableDoc('dokumentTable')
 });
+
+ipcRenderer.on('draw-table-dokument-positionen', (event, arg) => 
+{
+  console.log('DRAWING POSITIONTABBLE!!!!!!!: ' + arg);
+  refreshDataTableDocPosition('positionTable',arg)
+});
+
 
 
 
@@ -149,9 +156,8 @@ jQuery(document).ready(function($)
 
   /***************************** MENÜPUNKTE *************************************/
   $(".navEntry_dokumentenbibliothek").on('click',function(evt) 
-  {         
-    refreshDataTableDoc('dokumentTable')
-    //refreshDataTableDocPosition('positionTable',43)
+  {     
+    refreshDataTableDoc('dokumentTable')    
   });
 
   $(".navEntry_kundenliste").click(function(evt) 
@@ -233,7 +239,7 @@ jQuery(document).ready(function($)
 
     console.log(matUID);
     
-    r = confirm(matName + ' wirklich löschen?');
+    r = confirm(matName + ' wirklich löschen?1');
 
     if (r)
       deleteMaterial(matUID);                                                    
@@ -250,12 +256,18 @@ jQuery(document).ready(function($)
 
     console.log(dokUID);
     
-    r = confirm(dokName + ' wirklich löschen?');
+    r = confirm('Dokument: '+ dokUID +' wirklich löschen?');
 
-    //if (r)
-      //deleteMaterial(matUID);                                                    
+    e.stopPropagation()
+    e.preventDefault()
+
+
+    if (r)
+      deleteDokument(dokUID);         
+      
 
   });   
+  
 
   $(document).on( "click",'.toggle-vis-cb', function(e) 
   {
@@ -619,8 +631,13 @@ function refreshDataTable(p_datatable_id, p_obj)
 
 function refreshDataTableDoc(p_datatable_id)
 {
-  var t = $("#"+p_datatable_id).DataTable();
-  t.destroy();
+  var t = $("#"+p_datatable_id).DataTable()
+  t.destroy();  
+
+  var t2 = $("#positionTable").DataTable()
+  t2.destroy();  
+
+  $(".containerRight").css("display","none")
 
   getDBObject().then(function(db)
   {
@@ -641,7 +658,7 @@ function refreshDataTableDoc(p_datatable_id)
                 $(this).removeClass("hover_document_row")
               })
                             
-              
+              $('#dokumentTable').unbind('click')
               $('#dokumentTable').on('click', 'tbody tr', function() {
                 var table = $('#dokumentTable').DataTable();
                 console.log('API row values : ', table.row(this).data());
@@ -673,7 +690,9 @@ function refreshDataTableDoc(p_datatable_id)
 function refreshDataTableDocPosition(p_datatable_id, p_dokument_uid)
 {
   var t = $("#"+p_datatable_id).DataTable();
-  t.destroy();
+  t.destroy();    
+
+  $(".header_positionen").html('Positionen zum Dokument: ' + p_dokument_uid)
 
   getDBObject().then(function(db)
   {
@@ -683,12 +702,8 @@ function refreshDataTableDocPosition(p_datatable_id, p_dokument_uid)
       {                    
             fillDataTableDocPosition(p_datatable_id,json_data).then(function(rc_fillDataTable)
             {                                                                      
-              
-              // $('#dokumentTable').on('click', 'tbody tr', function() {
-              //   var table = $('#dokumentTable').DataTable();
-              //   console.log('API row values : ', table.row(this).data());                
-              // })    
-                                                         
+              $(".containerRight").css("display","inline-block")
+                                
 
             },
             function (err){
@@ -813,8 +828,126 @@ function deleteMaterial(matUID)
 
   })
 
-
 }
+
+function deleteDokument(dokUID)
+{
+  console.log('deleteDokument...');
+
+  getDBObject().then(function(rc)
+  {
+      console.log('getdbobject..' + rc);
+
+      var prom_delFromDB = new Promise(function(resolve, reject)
+      {
+        var v_db = rc;
+        //var v_db = connectToDB();
+  
+        let data_sql_pos = 'DELETE FROM DOKUMENT_POSITION WHERE FK_DOKUMENT_UID = ?'
+        let data_sql = 'DELETE FROM DOKUMENT WHERE UID = ?';
+  
+
+        v_db.run(data_sql_pos, dokUID, function(err) {
+
+          if (err)
+          {
+              console.log('Fehler beim Position Löschen: ' + err.message);
+              return;
+          }
+
+
+            v_db.run(data_sql, dokUID, function(err) {
+    
+              if (err)
+              {
+                  console.log('Fehler beim Dokument Löschen: ' + err.message);
+                  return;
+              }
+    
+              //alert('Material erfolgreich gelöscht!');
+              resolve(1);
+            });                 
+          })          
+
+
+        })
+
+
+
+      prom_delFromDB.then(function(rc) {
+
+        console.log('prom FINISHED')
+        refreshDataTableDoc('dokumentTable')
+      
+
+      })
+
+      rc.close();
+      console.log('----------------------------------- DB - DISCONNECTED')
+      
+      
+
+      
+  },
+  function (err) {
+
+  })
+
+
+} 
+
+function deletePosition(posUID, dokUID)
+{
+  console.log('deletePosition...');
+
+  getDBObject().then(function(rc)
+  {
+      console.log('getdbobject..' + rc);
+
+      var prom_delFromDB = new Promise(function(resolve, reject)
+      {
+        var v_db = rc;
+        //var v_db = connectToDB();
+  
+        let data_sql = 'DELETE FROM DOKUMENT_POSITION WHERE UID = ?'          
+
+
+          v_db.run(data_sql, posUID, function(err) {
+  
+            if (err)
+            {
+                console.log('Fehler beim Position Löschen: ' + err.message);
+                return;
+            }
+  
+            //alert('Material erfolgreich gelöscht!');
+            resolve(1);
+          });                 
+        })          
+
+
+      prom_delFromDB.then(function(rc) {
+
+        console.log('prom FINISHED')
+        refreshDataTableDocPosition('positionTable', dokUID)
+        refreshDataTableDoc('dokumentTable')
+      
+
+      })
+
+      rc.close();
+      console.log('----------------------------------- DB - DISCONNECTED')
+      
+      
+
+      
+  },
+  function (err) {
+
+  })
+
+
+} 
 
 function fillDataTableDoc(datatable_id, json_data)
 {  
@@ -855,12 +988,15 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Sonstiges","visible": false },
             //{ "data" : "Art" },
             { "data" : "Rechnungsnummer", "visible": false },
+            { "data" : "Anzahl_Positionen"},
             //{ "data" : "blob_doc" , "visible": false } ,                        
 
         ], 
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 4, "asc" ]],
+
+        "stripeClasses": []
 
       });
 
@@ -883,21 +1019,24 @@ function fillDataTableDocPosition(datatable_id, json_data)
 
           data: JSON.parse(json_data),
 
-
           "columns" : [
             { "data" : "_actions_" },
             { "data" : "UID" },
+            { "data" : "Komission",  "visible": false },
             { "data" : "FK_Dokument","visible": false },
             { "data" : "Betrag"},                   
             { "data" : "Kostenstelle"},                   
             { "data" : "Lebensdauer"},                
-            { "data" : "FK_Material","visible": false },               
-            { "data" : "Material_Menge"}
+            { "data" : "FK_Material","visible": false },     
+            { "data" : "Material_Name"},                  
+            { "data" : "Material_Menge"}           
 
           ], 
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 4, "asc" ]],
+
+        "stripeClasses": []
 
       });
 
@@ -938,7 +1077,7 @@ function fillDataTable(datatable_id, json_data)
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "asc" ]],
-
+        "stripeClasses": []
       });
 
       resolve(1);
@@ -980,6 +1119,7 @@ function fillMaterialTable(json_data)
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 4, "asc" ]],
 
+        "stripeClasses": []
       });
 
 
@@ -1315,7 +1455,6 @@ function getAllKontakte(db)
         var data_mR = [];
       
         let sql = 'SELECT * FROM v_dokumente';
-        let sql_pos = 'SELECT * FROM dokument_position WHERE FK_DOKUMENT_UID = ?'
                  
         db.all(sql, [], (err, rows) => {
       
@@ -1428,6 +1567,7 @@ function getAllKontakte(db)
               mR.Rechnungsnummer = row.RECHNUNGSNUMMER;
               mR.Dokumentenart = row.DOKUMENTEN_ART;
               mR.Kontakt = row.KONTAKT_NAME;
+              mR.Anzahl_Positionen = row.ANZAHL_POSITIONEN;
       
               // db.all(sql_pos, row.UID, (err, rows_pos) => {
       
@@ -1508,7 +1648,7 @@ function getAllKontakte(db)
             var data_o_pos = [];
             var data_mR = [];
           
-            let sql = 'SELECT * FROM dokument_position WHERE FK_DOKUMENT_UID = ?'
+            let sql = 'SELECT * FROM v_dokument_positionen WHERE FK_DOKUMENT_UID = ?'
                      
             db.all(sql, p_dokument_uid, (err, rows) => {
           
@@ -1519,7 +1659,7 @@ function getAllKontakte(db)
               rows.forEach((row) => 
               {
                                           
-                   var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_position_' + row.UID +'" id="open-documentwindow-button" href="#">' +
+                   var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_position_' + row.UID +'" id="open-document-add-pos-window-button" href="#">' +
                                   '<div class="action_icon_edit">' +
                                     '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                       '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
@@ -1528,7 +1668,7 @@ function getAllKontakte(db)
                                     '</div>' +
                                     '</a>' 
     
-                   var deleteSrc = '<a class="navEntry_delete_position_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.NAME +' id="delete-document-button" href="#">' +
+                   var deleteSrc = '<a class="navEntry_delete_position_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.NAME +' id="delete-position-button" href="#">' +
                                     '<div class="action_icon_delete">' +
                                     '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                         '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
@@ -1543,11 +1683,13 @@ function getAllKontakte(db)
     
                   mR.UID = row.UID;
                   mR.FK_Dokument = row.FK_DOKUMENT_UID;
+                  mR.Komission = row.KOMISSION;
                   mR.Betrag = row.BETRAG;
                   mR.Kostenstelle = row.KOSTENSTELLE;
                   mR.Lebensdauer = row.LEBENSDAUER;
                   mR.FK_Material = row.FK_MATERIAL_UID;
-                  mR.Material_Menge = row.MATERIAL_MENGE;
+                  mR.Material_Name = row.MATERIAL_NAME;
+                  mR.Material_Menge = row.MATERIAL_MENGE;                  
                       
                   console.log(mR);
                   data_mR.push(mR);
@@ -1555,13 +1697,23 @@ function getAllKontakte(db)
                   $(document).on( "click",'.navEntry_edit_position_' + row.UID, function() {
                       console.log( $( this ).text() );
                       ipcRenderer.send('open-document-position-window','');
-                      //ipcRenderer.send('send-data-to-document-position-window', [row]);
+                      ipcRenderer.send('send-data-to-document-position-window', [row]);
                   });
 
+                  $('.navEntry_delete_position_' + row.UID).unbind('click')
                   $(document).on( "click",'.navEntry_delete_position_' + row.UID, function() {
                     console.log( $( this ).text() );
-                    //ipcRenderer.send('open-document-position-window','');                   
-                });                  
+                    r = confirm('Position: ' + row.UID + ' wirklich löschen?');
+
+                    if (r)
+                    {
+                      deletePosition(row.UID, row.FK_DOKUMENT_UID)
+                      refreshDataTableDocPosition(row.FK_DOKUMENT_UID)
+                    }
+
+                    
+                    
+                  });                  
                          
                 
         

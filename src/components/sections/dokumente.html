@@ -12,7 +12,7 @@
           <div class="dokumentetableContainer">
 
             <div class="containerLeft">
-              <table id="dokumentTable" class="table table-responsive table-striped">
+              <table id="dokumentTable" data-stripe-classes="[]" class="table table-responsive table-striped">
                 <thead>
                     <tr>
                         <th style='min-width: 110px'></th>
@@ -38,6 +38,7 @@
                         <th>Sonstiges</th>
                         <!--<th>Art</th>-->
                         <th>Rechnungsnummer</th>      
+                        <th style='max-width: 80px'>Anzahl Positionen</th>
                     </tr>
                 </thead>            
               </table>
@@ -45,15 +46,19 @@
 
             <div class="containerRight">
               <span class="header_positionen">Positionen zu dem Dokument:</span>
-              <table id="positionTable" class="table table-responsive table-striped">
+              <br>
+              <br>
+              <table id="positionTable" class="table table-responsive table-striped" >
                 <thead>
                     <tr>
                         <th style='min-width: 110px'></th>
                         <th>UID</th>
-                        <th>Dokument</th>
+                        <th>Komission</th>
+                        <th>FK_Dokument_UID</th>
                         <th>Betrag</th>
                         <th>Kostenstelle</th>   
-                        <th>Lebensdauer</th>                           
+                        <th>Lebensdauer</th>       
+                        <th>FK_Material_UID</th>                    
                         <th>Material</th>                           
                         <th>Material Menge</th>                           
                     </tr>

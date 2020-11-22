@@ -111,18 +111,25 @@ body
     width: 100% !important;
 }
 
+#dokumentTable td
+{
+    font-size: 12px;
+    background-color: transparent;
+}
+
 .dokumentetableContainer .containerLeft
 {
     float: left;    
-    max-width: 585px; 
+    max-width: 660px; 
 
 }
 
 .dokumentetableContainer .containerRight
 {
-    display: inline-block;
-    margin-top: 30px;
-    margin-left: 20px;
+    /*display: inline-block;    */
+    position: absolute;
+    top: 50px;
+    margin-left: 50px;
 
 }
 
@@ -312,7 +319,6 @@ label
 
 .add_button
 {
-    float: right;
     font-size:10px;
 }
 
@@ -457,6 +463,7 @@ label
 
 .header_positionen
 {
-    font-size:20px;
+    font-size:14px;
+    font-weight:bold;
     color: black;
 }
