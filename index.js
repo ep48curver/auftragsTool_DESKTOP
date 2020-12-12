@@ -659,7 +659,14 @@ function refreshDataTableDoc(p_datatable_id)
               })
                             
               $('#dokumentTable').unbind('click')
-              $('#dokumentTable').on('click', 'tbody tr', function() {
+              $('#dokumentTable').on('click', 'tbody tr', function() 
+              {
+                // $('#dokumentTable').each('tbody tr', function() 
+                // {
+                //   $(this).removeClass("selected_document_row")
+                // })
+                //$(this).addClass("selected_document_row")
+                
                 var table = $('#dokumentTable').DataTable();
                 console.log('API row values : ', table.row(this).data());
                 refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
@@ -980,7 +987,11 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Fotograf","visible": false },
             { "data" : "KZ_Video","visible": false },
             { "data" : "Rechnungsdatum","visible": false },
-            { "data" : "Rechnungsbetrag","visible": false },
+            { 
+              "data" : "Rechnungsbetrag",
+              "visible": false,
+              "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) 
+            },
             { "data" : "Zahlungsdatum","visible": false },
             { "data" : "Belegkreis","visible": false },
             { "data" : "IBAN","visible": false },
@@ -1021,10 +1032,16 @@ function fillDataTableDocPosition(datatable_id, json_data)
 
           "columns" : [
             { "data" : "_actions_" },
-            { "data" : "UID" },
+            { "data" : "UID", "visible": false },
+            { "data" : "Fortl_Nummer" },
+            { "data" : "Bezeichnung" },
+            { "data" : "Standort", "visible": false },
             { "data" : "Komission",  "visible": false },
             { "data" : "FK_Dokument","visible": false },
-            { "data" : "Betrag"},                   
+            { 
+              "data" : "Betrag", 
+              "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )                        
+            },                   
             { "data" : "Kostenstelle"},                   
             { "data" : "Lebensdauer"},                
             { "data" : "FK_Material","visible": false },     
@@ -1110,10 +1127,10 @@ function fillMaterialTable(json_data)
             { "data" : "Einheit", "visible": false },
             { "data" : "NameEinheit"},            
             { "data" : "fortlNummer" },                                    
-            { "data" : "Verkaufspreis" },            
-            { "data" : "Freundschaftspreis" },
-            { "data" : "Einstandspreis" },
-            { "data" : "Einkaufspreis" },
+            { "data" : "Verkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },            
+            { "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )},
+            { "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },
+            { "data" : "Einkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )  },
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
@@ -1682,6 +1699,9 @@ function getAllKontakte(db)
                   mR._actions_ = editSrc + deleteSrc;
     
                   mR.UID = row.UID;
+                  mR.Fortl_Nummer = row.FORTL_NUMMER;
+                  mR.Bezeichnung = row.BEZEICHNUNG;
+                  mR.Standort = row.STANDORT;
                   mR.FK_Dokument = row.FK_DOKUMENT_UID;
                   mR.Komission = row.KOMISSION;
                   mR.Betrag = row.BETRAG;

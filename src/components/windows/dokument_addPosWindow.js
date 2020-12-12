@@ -25,11 +25,39 @@ var o_dokument_position = initDokument_Position()
 var G_fk_dokument_uid
 var G_dokument_position_uid
 
+function pad (str, max) {
+  str = str.toString();
+  return str.length < max ? pad("0" + str, max) : str;
+}
+
 
 ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) => 
 {
+    var last_uid
     var formDiv = $('#edit_position .inner');
     console.log('dokument_addPosWindow.js ---- ipc.ON empty-input-fields-dokument-position');
+
+    var sql = "select IFNULL(count(*),0) LAST_UID from v_dokument_positionen WHERE FK_DOKUMENT_UID = " + arg
+
+    console.log('sql: ' + sql)
+
+    db.all(sql, [], (err, rows) => 
+    {            
+        if (err)
+        {
+            console.log('error in sql_query_material: ' + err.message);
+            resolve(-1);
+        }
+
+        var fortlNummer = "";
+        var year = new Date().getFullYear().toString().substr(2,2)
+        last_uid = rows[0].LAST_UID + 1
+        fortlNummer = year + "_" + pad(last_uid,4)
+        console.log('fortlNummer: ' + fortlNummer)
+        $("#fortl_nummer").val(fortlNummer)
+    })
+
+
 
     console.log('SETTING POSITION DOKUMENT_UID: ' + arg)
     o_dokument_position.uid = arg;
@@ -43,7 +71,10 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
 
     $("#edit_position .inner .edit_position_field").each(function() {
 
-        $(this).val("");
+        if ($(this).attr('id') != "fortl_nummer")
+        {
+           $(this).val("");
+        }
 
     })
 
@@ -82,7 +113,10 @@ ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) =>
   
           switch (i)
           {
-  
+            case 'fortl_nummer': val = arg[0].FORTL_NUMMER; tmp.val(val); break;
+            case 'bezeichnung': val = arg[0].BEZEICHNUNG; tmp.val(val); break;
+            case 'standort': val = arg[0].STANDORT; tmp.val(val); break;
+
             case 'fk_dokument_uid': 
               val = arg[0].FK_DOKUMENT_UID
               G_fk_dokument_uid = val
@@ -122,7 +156,7 @@ function createForm(p_obj, p_materialen)
 
     var formDiv = $('#edit_position .inner');
     var v_field;
-
+    
     $.each(p_obj, function(i,v) {
 
         console.log(i + ' ' + v.value + ' ' + v.type)
@@ -132,7 +166,17 @@ function createForm(p_obj, p_materialen)
         {
             var str_input; 
 
-            str_input = '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />' 
+            switch (i)
+            {
+              case 'fortl_nummer': str_input = '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" disabled/>' 
+                break;
+
+              case 'betrag': str_input = '<input type="'+v.type+'" min="0" step="0.01" data-number-to-fixed="2" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />'
+                break;
+
+              default: str_input = '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />' 
+                break;
+            }
 
 
             switch(v.type)
@@ -149,8 +193,8 @@ function createForm(p_obj, p_materialen)
                   break;
 
                 case "date": 
-                  break;
-                
+                  break;                              
+
                 case "fk_material":
 
                   v_field = '<div class="form-group field">' +
@@ -172,9 +216,10 @@ function createForm(p_obj, p_materialen)
                 case "fk_keyvalue":
                   break;
 
-            
-
             }
+
+
+
             //console.log('F ' + v_field);
 
             formDiv.append(v_field);
@@ -182,6 +227,19 @@ function createForm(p_obj, p_materialen)
 
     })
 
+}
+
+function validateInput()
+{
+  var rc = true;
+
+  if ($('.select-material').val() == -1 && $('#bezeichnung').val() == '')
+  {
+    alert('Bitte zumindest ein Material auswählen oder eine Bezeichnung eingeben!')
+    rc = false
+  }
+
+  return rc
 }
 
 
@@ -211,6 +269,8 @@ jQuery(document).ready(function($)
 
     $(document).on('click','#addPosition', function (event)     
     {     
+        if (!validateInput()) return
+
         let form_data = new Array();
         
         sql_insert_fields = "";
@@ -297,6 +357,8 @@ jQuery(document).ready(function($)
 
     $(document).on('click','#savePosition', function (event)     
     {    
+      if (!validateInput()) return
+
       let form_data = new Array();
 
       sql_update_fields = "";

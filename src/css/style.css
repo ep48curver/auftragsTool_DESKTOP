@@ -456,9 +456,9 @@ label
     background-color: lightblue !important;
 }
 
-.click_document_row
+.selected_document_row
 {
-    background-color: lightyellow !important;
+    background-color: rgb(211, 154, 101) !important;
 }
 
 .header_positionen

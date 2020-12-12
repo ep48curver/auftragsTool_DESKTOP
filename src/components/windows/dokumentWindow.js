@@ -92,6 +92,25 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
 
+    var $kontaktSelect = $(".select-kontakt");
+    
+    $kontaktSelect.select2();
+    
+    // $kontaktSelect.on("select2:open", function (e) { console.log("select2:open", e); });
+    // $kontaktSelect.on("select2:close", function (e) { console.log("select2:close", e); });
+    // $kontaktSelect.on("select2:select", function (e) { console.log("select2:select", e); });
+    // $kontaktSelect.on("select2:unselect", function (e) { console.log("select2:unselect", e); });
+    
+    $kontaktSelect.on("change", function (e) 
+    { 
+      // Ort von Kontakt übernehmen
+
+      console.log("change")
+
+      $("#ort").val('Ort gesetzt!')
+
+    });
+
 }); // empty-input-fields
 
 ipcRenderer.on('fill-input-fields-dokument', (event, arg) => 
