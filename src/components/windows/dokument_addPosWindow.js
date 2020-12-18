@@ -37,7 +37,8 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
     var formDiv = $('#edit_position .inner');
     console.log('dokument_addPosWindow.js ---- ipc.ON empty-input-fields-dokument-position');
 
-    var sql = "select IFNULL(count(*),0) LAST_UID from v_dokument_positionen WHERE FK_DOKUMENT_UID = " + arg
+    // get last number cast to int
+    var sql = "select IFNULL(MAX(CAST(substr(FORTL_NUMMER,4,4) as INTEGER)),0) LAST_UID from v_dokument_positionen WHERE FK_DOKUMENT_UID = " + arg
 
     console.log('sql: ' + sql)
 
@@ -47,7 +48,7 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
         {
             console.log('error in sql_query_material: ' + err.message);
             resolve(-1);
-        }
+        }    
 
         var fortlNummer = "";
         var year = new Date().getFullYear().toString().substr(2,2)
@@ -79,6 +80,8 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
     })
 
     $('.select-material').select2()
+    $('.select-status').select2()
+    $('.select-kontakt-pruefer').select2()
 })
 
 ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) => 
@@ -117,6 +120,20 @@ ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) =>
             case 'bezeichnung': val = arg[0].BEZEICHNUNG; tmp.val(val); break;
             case 'standort': val = arg[0].STANDORT; tmp.val(val); break;
 
+            case 'fk_kontakt_pruefer_uid':
+              val = arg[0].FK_KONTAKT_PRUEFER_UID              
+              console.log('FK_KONTAKT_PRUEFER_UID: ' + arg[0].FK_KONTAKT_PRUEFER_UID);
+              $('.select-kontakt-pruefer').val(val); 
+              $('.select-kontakt-pruefer').trigger('change')  
+              break;
+
+            case 'fk_status_uid': 
+              val = arg[0].FK_STATUS_UID              
+              console.log('FK_STATUS_UID: ' + arg[0].FK_STATUS_UID);
+              $('.select-status').val(val); 
+              $('.select-status').trigger('change')              
+              break;
+
             case 'fk_dokument_uid': 
               val = arg[0].FK_DOKUMENT_UID
               G_fk_dokument_uid = val
@@ -147,10 +164,12 @@ ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) =>
       })
   
       $('.select-material').select2()
+      $('.select-status').select2()
+      $('.select-kontakt-pruefer').select2()
 })
 
 
-function createForm(p_obj, p_materialen)
+function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer)
 {
     console.log('---CREATE FORM----');
 
@@ -194,6 +213,28 @@ function createForm(p_obj, p_materialen)
 
                 case "date": 
                   break;                              
+
+                case "fk_kontakt_pruefer":
+
+                  v_field = '<div class="form-group field">' +
+                              '<label for="'+i+'">'+v.label+'</label>' +
+                              '<select class="form-control select-kontakt-pruefer" name="state">' +
+                                p_kontakt_pruefer
+                              '</select>' +
+                            '</div>'  
+
+                  break;
+
+                case "fk_status":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-status" name="state">' +
+                                 p_status + 
+                                '</select>' +
+                              '</div>'  
+  
+                    break;
 
                 case "fk_material":
 
@@ -247,7 +288,13 @@ function validateInput()
 jQuery(document).ready(function($)
 {
     var options_material = ""    
-    var sql_query_material = "select UID, ARTIKELNAME from material union select -1, 'Kein Material ausgewählt'";
+    var sql_query_material = "select UID, ARTIKELNAME from material union select -1, 'Kein Material ausgewählt'"
+
+    var options_status = ""
+    var sql_query_status = "select uid, bezeichnung from _stamm_dokumentenpositionstatus"
+
+    var options_kontakt_pruefer = ""
+    var sql_query_kontakt_pruefer = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
 
     db.all(sql_query_material, [], (err, rows) => 
     {            
@@ -262,7 +309,38 @@ jQuery(document).ready(function($)
             options_material += '<option value="'+row.UID+'">'+row.ARTIKELNAME+'</option>'                          
         })
 
-        createForm(o_dokument_position, options_material)
+        db.all(sql_query_status, [], (err, rows) =>
+        {
+            if (err)
+            {
+                console.log('error in sql_query_status: ' + err.message);
+                resolve(-1);
+            }
+
+            rows.forEach((row) => 
+            {
+                options_status += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+            })
+
+            db.all(sql_query_kontakt_pruefer, [], (err, rows) => 
+            {            
+                if (err)
+                {
+                    console.log('error in sql_query_kontakt_pruefer: ' + err.message);
+                    resolve(-1);
+                }
+                                
+                rows.forEach((row) => 
+                {
+                  options_kontakt_pruefer += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
+                })                
+    
+                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                createForm(o_dokument_position, options_material, options_status, options_kontakt_pruefer)
+            })
+            
+        })
+        
     })
 
 
@@ -291,7 +369,19 @@ jQuery(document).ready(function($)
                 switch(i)
                 {
                     // just for the view
+                    case 'status_name':
+                    case 'pruefer_name':
                     case 'material_name': addField = false
+                      break;
+                  
+                    case 'fk_kontakt_pruefer_uid': 
+                        val = $('.select-kontakt-pruefer').val()
+                        form_data.push(val)
+                      break;                           
+
+                    case 'fk_status_uid':
+                        val = $('.select-status').val()
+                        form_data.push(val)                      
                       break;
 
                     case 'fk_dokument_uid':
@@ -379,7 +469,23 @@ jQuery(document).ready(function($)
               addField = true
               switch(i)
               {
+                  case 'status_name':
+                  case 'pruefer_name':                
                   case 'material_name': addField = false
+                    break;
+
+                  case 'fk_kontakt_pruefer_uid': 
+                        val = $('.select-kontakt-pruefer').val()
+                        form_data.push(val)
+                    break;                        
+
+                  case 'pruefer_name':
+                    addField = false
+                    break;
+
+                  case 'fk_status_uid':
+                        val = $('.select-status').val()
+                        form_data.push(val)                      
                     break;
 
                   case 'fk_dokument_uid':                                                            

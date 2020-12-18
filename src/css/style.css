@@ -456,14 +456,15 @@ label
     background-color: lightblue !important;
 }
 
-.selected_document_row
-{
-    background-color: rgb(211, 154, 101) !important;
-}
 
 .header_positionen
 {
     font-size:14px;
     font-weight:bold;
     color: black;
+}
+
+#dokumentTable tr.selected_document_row td
+{
+    background-color: rgba(247, 210, 0, 0.527) !important;
 }

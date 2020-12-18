@@ -3,30 +3,6 @@
 
 var Dokument = {
 
-    /*
-    -Namen
-    -Ort
-    -Anlass  (Bsp. Pokerabend, Bau Stiegen, oder "nur so",...
-    -Anlass Detail (das lustigste Foto vom Anlass "Pokerabend" oder Gruppenfoto vom Anlass "Seerundfahrt,...)
-    -Fotograf (sofern bekannt)
-    -Video (Ja/Nein)    
-
-    -Datum d. Re. 
-    -Gesamtbetrag Rechnung
-    -Datum d. Zhlg (f. BH)
-    -Belegkreis (Kassa, Bank, Sonstiges wie gegen Verrechnung,...)
-    -KV Nr (wenn direkt dem Kunden zuordenbar
-    -Kontonr. (Vormontierung)
-    -Kostenstelle
-    -Re. Nr.
-    -sonstiges (wenn kein Beleg, sondern z.b. Polizze, Infos, Mahnung,...)
-    -Art (Schrauben, Diverses, Möbelstoff, Zement,...)
-    -Beziehung (wenn zu einem anderen Beleg gehört, wie Lfs, Mahnung,...)
-    -Fortl. Nummerierung
-    */
-    
-    // Mappings
-
     // Dokument kann direkt einem Kunden zugeordnet werden / oder Offert?
 
     "uid": { "value": 0, "type": "number", "label": "UID"},   // kann als fortlaufende Nummer verwendet werden     
@@ -42,7 +18,7 @@ var Dokument = {
     "anlass": { "value": "anlass", "type": "text", "label": "Anlass"},
     "anlass_detail": { "value": "anlass_detail", "type": "text", "label": "Details zum Anlass"},
     "fotograf": { "value": "fotograf", "type": "text", "label": "Fotograf"},
-    "kz_video": { "value": "", "type": "checkbox", "label": "Existiert ein Video"},
+    //"kz_video": { "value": "", "type": "checkbox", "label": "Existiert ein Video"},
     "rechnungsdatum": { "value": "", "type": "date", "label": "Rechnungsdatum"},
     "rechnungsbetrag": { "value": "", "type": "number", "label": "Rechnungsbetrag"},
     "zahlungsdatum": { "value": "", "type": "date", "label": "Zahlungsdatum"},

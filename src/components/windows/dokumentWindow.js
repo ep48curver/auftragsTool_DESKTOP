@@ -300,7 +300,7 @@ jQuery(document).ready(function($)
     var options_kontakt = ""
 
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
-    var sql_query_kontakt = "SELECT * FROM v_kontakte";
+    var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
 
     db.all(sql_query_dokumentenart, [], (err, rows) => 
     {            

@@ -28,7 +28,7 @@
                         <th>Anlass</th>
                         <th>Anlass Detail</th>
                         <th>Fotograf</th>
-                        <th>Video vorhanden</th>
+                        <!--<th>Video vorhanden</th>-->
                         <th>Rechnungsdatum</th>
                         <th>Rechnungsbetrag</th>
                         <th>Zahlungsdatum</th>
@@ -51,21 +51,50 @@
               <table id="positionTable" class="table table-responsive table-striped" >
                 <thead>
                     <tr>
-                        <th style='min-width: 70px'></th>
+                        <th style='min-width: 40px'></th>
                         <th>UID</th>
                         <th>fortl. Nummer</th>
+                        <th>FK_Status_UID</th>
+                        <th>Status</th>                                                
+                        <th>FK_Kontakt_Pruefer_UID</th>                        
+                        <th>Prüfer</th>    
+                        <th>Geprüft am</th>                                            
                         <th>Bezeichnung</th>
                         <th>Standort</th>
-                        <th>Komission</th>
                         <th>FK_Dokument_UID</th>
+                        <th>Komission</th>                                                   
                         <th>Betrag</th>
-                        <th>Kostenstelle</th>   
+                        <th>Kostenstelle</th>                           
                         <th>Lebensdauer</th>       
                         <th>FK_Material_UID</th>                    
                         <th>Material</th>                           
-                        <th>Material Menge</th>                           
+                        <th>Material Menge</th>  
+                        <th>Sonstiges</th>                                             
                     </tr>
-                </thead>                                   
+                </thead>     
+                <tfoot align="right">
+                  <tr>                    
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                    <th></th>                 
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                  </tr>
+                </tfoot>                              
               </table>
 
             </div>
