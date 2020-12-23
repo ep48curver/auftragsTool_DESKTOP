@@ -225,7 +225,7 @@ function createForm(p_obj, p_dokumentarten, p_kontakte)
 
             if (i.startsWith('blob_'))
             {
-              str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" disabled="disabled"/>'
+              str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" disabled="disabled" style="dislay:none"/>'
             }
             else
             {

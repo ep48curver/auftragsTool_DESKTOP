@@ -1,0 +1,234 @@
+body
+{
+    margin: 0;
+    background-color: #003c6c !important;
+    font-family: sans-serif !important; 
+    line-height: unset !important;
+
+    color: white !important;
+}
+
+.topbar 
+{
+    position: fixed;
+    height: 30px;
+    width: 100%;
+    background: #00182b;
+    z-index: 2;
+
+
+}
+
+.sidebar 
+{
+    position: fixed;
+    width: 160px;
+    height: 100%;
+    background: #004881;
+    top: 30px;
+}
+
+.navigation 
+{
+    height: 100%;
+    width: 100%;
+    position: relative;        
+    z-index: 1;
+}
+
+.navigation_entry
+{
+    padding: 10px;    
+    height: 80px;    
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    color: white;
+    font-size: 14px;    
+    font-weight: bold;     
+    border-left: 6px solid #004881;
+}
+
+.navigation_entry p
+{
+    padding-top: 3px;
+    color: white;
+}
+
+
+a 
+{
+    color: white !important;;
+    text-decoration: none !important;
+}
+
+a:link 
+{
+    color: white !important;;
+    text-decoration: none !important;
+}
+  
+a:visited 
+{
+    color: white !important;;
+    text-decoration: none !important;
+}
+
+a:hover 
+{
+    color: white !important;;
+    text-decoration: none !important;
+}
+
+a:active 
+{
+    color: white !important;;
+    text-decoration: none !important;
+}
+
+#wrapper
+{
+    position: fixed;
+    bottom: 0px;
+    left: 160px;
+    top: 30px;
+    padding-left: 35px;
+    padding-right: 35px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+    overflow: auto;
+    
+    
+}
+
+.table-striped>tbody>tr:nth-child(odd)>td, .table-striped>tbody>tr:nth-child(odd)>th
+{
+    background-color: #003c6c !important;
+}
+
+table.dataTable tbody tr
+{
+    background-color: #003c6c !important;
+}
+
+.table>tbody>tr>td
+{
+    border: 0 !important;
+    line-height: unset !important;
+}
+
+.dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_processing, .dataTables_wrapper .dataTables_paginate
+{
+    color: white !important;
+}
+
+.kundentableContainer .dataTables_wrapper .dataTables_paginate .paginate_button
+{
+    color: white !important;
+}
+
+.kundentableContainer .dataTables_wrapper .dataTables_paginate .paginate_button.disabled
+{
+    color: white !important;
+}
+
+table.dataTable thead .sorting
+{
+    background-image: unset !important;
+}
+
+table.dataTable thead .sorting_asc
+{
+    background-image: unset !important;
+}
+
+table.dataTable thead .sorting_desc
+{
+    background-image: unset !important;
+}
+
+table.dataTable.no-footer
+{
+    border: 0 !important;
+}
+
+.table thead tr th
+{
+    border: 0 !important;
+}
+
+.inner .header
+{
+    font-size: 20px;
+}
+
+.kundentableContainer #kontaktTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+}
+
+.kundentableContainer select
+{
+    color: black;
+    font-size: 17px;
+    background-color: #176db1 !important;
+    border: 0 !important;
+}
+
+.add_button
+{
+    font-size:11px !important;
+    float: right;
+    margin-bottom: 20px;
+}
+
+.minimizeMainWindow
+{
+    float: right;
+    padding: 5px;
+    cursor: pointer;    
+
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+}
+
+.closeMainWindow
+{
+    float: right;
+    padding: 5px;
+    cursor: pointer;    
+
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+}
+
+.standardControls
+{
+    float: right;
+
+}
+
+.sub_navigation
+{
+    float: left;
+}
+
+.topbar_title
+{
+    font-size: 18px;
+    line-height: 30px;
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    color: orange;
+
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+
+    position: absolute;
+    right: 70px;
+    cursor: move;
+}

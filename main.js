@@ -24,7 +24,7 @@ function createWindow ()
   mainWindow = new BrowserWindow({
     width: 2200,
     height: 900,
-    frame: true,
+    frame: false,
     resizable: true,
     webPreferences: {
       nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js

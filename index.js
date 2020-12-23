@@ -154,21 +154,121 @@ jQuery(document).ready(function($)
 {
   console.log('ready');
 
+  $(".navigation #welcome").css("border-left","6px solid orange")
+  $(".navigation #welcome").css("background-color","#003c6c")
+
+  
+  $("#minimize-app").on('click',function(e) 
+  { 
+     e.preventDefault()
+     e.stopPropagation()  
+     console.log('minimize')
+ 
+     var window = app.getCurrentWindow();
+     window.minimize(); 
+  });  
+  
+ $("#close-app").on('click',function(e) 
+ { 
+    e.preventDefault()
+    e.stopPropagation()  
+    console.log('close')
+
+    var window = app.getCurrentWindow();
+    window.close();
+ });
+
   /***************************** MENÜPUNKTE *************************************/
+  $(".navEntry_dashboard").on('click',function(evt) 
+  { 
+    $("#wrapper #material").hide()    
+    $("#wrapper #kunden").hide()
+    $("#wrapper #dokumente").hide()
+    $("#wrapper #dashboard").show()    
+
+    $(".navigation #welcome").css("border-left","6px solid orange")
+    $(".navigation #welcome").css("background-color","#003c6c")
+
+    $(".navigation #kontakte").css("border-left","6px solid #004881")
+    $(".navigation #kontakte").css("background-color","#004881")
+
+    $(".navigation #materialliste").css("border-left","6px solid #004881")
+    $(".navigation #materialliste").css("background-color","#004881")
+
+    $(".navigation #dokumente").css("border-left","6px solid #004881")
+    $(".navigation #dokumente").css("background-color","#004881")
+
+    $(".topbar_title").html('Dashboard')
+  });
+
   $(".navEntry_dokumentenbibliothek").on('click',function(evt) 
   {     
+    $("#wrapper #material").hide()    
+    $("#wrapper #kunden").hide()    
+    $("#wrapper #dashboard").hide()
+    $("#wrapper #dokumente").show()
+
+    $(".navigation #welcome").css("border-left","6px solid #004881")
+    $(".navigation #welcome").css("background-color","#004881")
+
+    $(".navigation #kontakte").css("border-left","6px solid #004881")
+    $(".navigation #kontakte").css("background-color","#004881")
+
+    $(".navigation #materialliste").css("border-left","6px solid #004881")
+    $(".navigation #materialliste").css("background-color","#004881")
+
+    $(".navigation #dokumente").css("border-left","6px solid orange")    
+    $(".navigation #dokumente").css("background-color","#003c6c")
     refreshDataTableDoc('dokumentTable')    
+
+    $(".topbar_title").html('Dokumente')
   });
 
   $(".navEntry_kundenliste").click(function(evt) 
   {     
+    $("#wrapper #material").hide()    
+    $("#wrapper #kunden").show()    
+    $("#wrapper #dashboard").hide()
+    $("#wrapper #dokumente").hide()    
+
+    $(".navigation #welcome").css("border-left","6px solid #004881")
+    $(".navigation #welcome").css("background-color","#004881")
+
+    $(".navigation #kontakte").css("border-left","6px solid orange") 
+    $(".navigation #kontakte").css("background-color","#003c6c")
+
+    $(".navigation #materialliste").css("border-left","6px solid #004881")
+    $(".navigation #materialliste").css("background-color","#004881")
+
+    $(".navigation #dokumente").css("border-left","6px solid #004881")   
+    $(".navigation #dokumente").css("background-color","#004881")
     refreshDataTable('kontaktTable',initKunde())
+
+    $(".topbar_title").html('Kontakte')
   });
 
   
   $(".navEntry_materialliste").click(function(evt) 
   { 
+    $("#wrapper #material").show()    
+    $("#wrapper #kunden").hide()    
+    $("#wrapper #dashboard").hide()
+    $("#wrapper #dokumente").hide()      
+
+    $(".navigation #welcome").css("border-left","6px solid #004881")
+    $(".navigation #welcome").css("background-color","#004881")
+
+    $(".navigation #kontakte").css("border-left","6px solid #004881") 
+    $(".navigation #kontakte").css("background-color","#004881") 
+
+    $(".navigation #materialliste").css("border-left","6px solid orange") 
+    $(".navigation #materialliste").css("background-color","#003c6c")
+
+    $(".navigation #dokumente").css("border-left","6px solid #004881")   
+    $(".navigation #dokumente").css("background-color","#004881")    
     drawDataTable();    
+
+    $(".topbar_title").html('Materialliste')
   });
   
 
@@ -300,17 +400,17 @@ jQuery(document).ready(function($)
 
 
 
-  $(window).focus(function() 
-  {
-    console.log('Focus');
+  // $(window).focus(function(evt) 
+  // {
+  //   console.log('Focus');
   
-    //drawDataTable();
-  });
+  //   //drawDataTable();
+  // });
   
-  $(window).blur(function() 
-  {
-    console.log('Blur');
-  });
+  // $(window).blur(function() 
+  // {
+  //   console.log('Blur');
+  // });
 
 
 });
@@ -1100,11 +1200,6 @@ function fillDataTableDocPosition(datatable_id, json_data)
             $( api.column( 0 ).footer() ).html('Summe');
             $( api.column( 12 ).footer() ).html((Math.round(sumTotal * 100) / 100).toFixed(2) + ' €');
       },
-
-
-
-
-
 
 
 

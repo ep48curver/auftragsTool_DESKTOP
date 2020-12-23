@@ -8,55 +8,110 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Auftragstool V0.1</title>
 
-    <!--<link rel="stylesheet" href="./src/css/main.css" />-->
-    <link rel="stylesheet" href="./src/css/main_umini.css" />
-		<link rel="stylesheet" href="./src/css/eta-app.css" />
-
+    <link rel="stylesheet" href="./src/css/styleNEW.css" />
     <link rel="stylesheet" href="./src/css/style.css" />
+
     <link rel="stylesheet" href="./src/css/jquery.dataTables.min.css" />
     <link rel="stylesheet" href="./src/css/bootstrap.min.css" />
     <link rel="stylesheet" href="./src/css/dataTables.bootstrap4.min.css" />
     <link rel="stylesheet" href="./src/css/bootstrap-toggle.min.css" />
     <link rel="stylesheet" href="./src/css/date-time-picker.min.css" />
-    <link rel="stylesheet" href="./src/css/select2.min.css" />
+    <link rel="stylesheet" href="./src/css/select2.min.css" />    
 
     <link rel="import" href="./src/components/sections/startseite.html">
     <link rel="import" href="./src/components/sections/material.html">
     <link rel="import" href="./src/components/sections/kontakt.html">
     <link rel="import" href="./src/components/sections/dokumente.html">
-  
+
   </head>
   <body>
-
+        
     
+    <div class="topbar">
 
-		<!-- Sidebar -->
-			<section id="sidebar">
-				<div class="inner">
-					<nav>
-						<ul>
-							<li><a id="welcome-menu" data-section="welcome" href="#">Übersicht</a></li>
-							<li><a class="navEntry_kundenliste" id="kunden-menu" data-section="kunden" href="#">Kontakte</a></li>
-							<!--<li><a class="navEntry_kontaktliste" id="kontakt-menu" data-section="kontakt" href="#">Kontakte</a></li>-->
-              <!--<li><a id="getintouch-menu" data-section="getintouch" href="#">Materialliste</a></li>-->
-              <li><a class="navEntry_materialliste" id="material-menu" data-section="material" href="#">Materialliste</a></li>
-              <li><a class="navEntry_dokumentenbibliothek" id="dokumente-menu" data-section="dokumente" href="#">Dokumentenbibliothek</a></li>-->
-						</ul>
-					</nav>
-				</div>
-			</section>
+        <div class="topbar_title">
+            Dashboard
 
-      <!-- Wrapper -->
-			<div id="wrapper">        
 
-      </div>
+        </div>
+
+        <div class="standardControls">
+
+            <div class="closeMainWindow">
+                <a class="topBar_close" id="close-app" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-square" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M14 1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                    <path fill-rule="evenodd" d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                </svg>
+                </a>
+            </div>     
+
+            <div class="minimizeMainWindow">
+                <a class="topBar_minimize" id="minimize-app" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-dash-square" viewBox="0 0 16 16">
+                        <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                        <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z"/>
+                      </svg>
+                </a>
+            </div>  
+
+   
+
+
+
+        </div>
+
+
+
 
     </div>
+    
+
+    <div class="sidebar">
+        <div class="navigation">
+            <div class="navigation_entry" id="welcome">
+                <a class="navEntry_dashboard" id="dashboard-menu" data-section="dashboard" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-textarea-resize" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M0 3.5A2.5 2.5 0 0 1 2.5 1h11A2.5 2.5 0 0 1 16 3.5v8.854a2.5 2.5 0 0 1-2.5 2.5h-11a2.5 2.5 0 0 1-2.5-2.5V3.5zM2.5 2A1.5 1.5 0 0 0 1 3.5v8.854a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V3.5A1.5 1.5 0 0 0 13.5 2h-11zm10.854 6.5a.5.5 0 0 1 0 .707l-3 3a.5.5 0 1 1-.708-.707l3-3a.5.5 0 0 1 .708 0zm0 2.5a.5.5 0 0 1 0 .707l-.5.5a.5.5 0 0 1-.708-.707l.5-.5a.5.5 0 0 1 .708 0z"/>
+                    </svg>                  
+                    <p>Dashboard</p>
+                </a>
+            </div>
+
+            <div class="navigation_entry" id="kontakte">
+                <a class="navEntry_kundenliste" id="kunden-menu" data-section="kunden" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    </svg>             
+                    <p>Kontakte</p>
+                 </a>
+            </div>            
+
+            <div class="navigation_entry" id="materialliste">
+                <a class="navEntry_materialliste" id="material-menu" data-section="material" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v13h-1V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51L2 2.118V15H1V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27zM0 15.5a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 0 1H.5a.5.5 0 0 1-.5-.5z"/>
+                        <path fill-rule="evenodd" d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm8-8a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z"/>
+                    </svg>               
+                    <p>Materialliste</p>
+                </a>
+            </div>     
+
+            <div class="navigation_entry" id="dokumente">
+                <a class="navEntry_dokumentenbibliothek" id="dokumente-menu" data-section="dokumente" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-inboxes-fill" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M4.98 1a.5.5 0 0 0-.39.188L1.54 5H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0A.5.5 0 0 1 10 5h4.46l-3.05-3.812A.5.5 0 0 0 11.02 1H4.98zM3.81.563A1.5 1.5 0 0 1 4.98 0h6.04a1.5 1.5 0 0 1 1.17.563l3.7 4.625a.5.5 0 0 1 .106.374l-.39 3.124A1.5 1.5 0 0 1 14.117 10H1.883A1.5 1.5 0 0 1 .394 8.686l-.39-3.124a.5.5 0 0 1 .106-.374L3.81.563zM.125 11.17A.5.5 0 0 1 .5 11H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0 .5.5 0 0 1 .5-.5h5.5a.5.5 0 0 1 .496.562l-.39 3.124A1.5 1.5 0 0 1 14.117 16H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .121-.393z"/>
+                    </svg>            
+                    <p>Dokumente</p>
+                </a>
+            </div>   
+        </div>
+    </div>
+
+
+    <div id="wrapper">
         
-
-
-        
-
+    </div>
       
     
     
@@ -66,20 +121,11 @@
 
     <!-- You can also require other files to run in this process -->
     <script src="./index.js"></script>
+        
     <script src="./src/js/dataTables.bootstrap4.min.js"></script>
     <script src="./src/js/bootstrap-toggle.min.js"></script>
     <script src="./src/js/date-time-picker.min.js"></script>
     <script src="./src/js/jquery.dataTables.min.js"></script>
     <script src="./src/js/select2.min.js"></script>
-
-		<!-- Scripts -->
-    <script src="./src/js/jquery.scrollex.min.js"></script>
-    <script src="./src/js/jquery.scrolly.min.js"></script>
-    <script src="./src/js/skel.min.js"></script>
-    <script src="./src/js/util.js"></script>
-    <script src="./src/js/main.js"></script>
-    <script src="./src/components/objects/kunde.js"></script>
-        
-
   </body>
 </html>

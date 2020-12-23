@@ -93,7 +93,7 @@ body
 
 #materialTable th 
 {
-    color: black;
+    color: white;
 }
 
 #kontaktTable 
@@ -103,7 +103,9 @@ body
 
 #kontaktTable  th 
 {
-    color: black;
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
 }
 
 #dokumentTable 
@@ -135,12 +137,12 @@ body
 
 #dokumentTable  th 
 {
-    color: black;
+    color: white;
 }
 
 #positionTable  th 
 {
-    color: black;
+    color: white;
     font-size: 12px;
 }
 
