@@ -92,10 +92,13 @@ a:active
     bottom: 0px;
     left: 160px;
     top: 30px;
+    right: 0px;
+    /*
     padding-left: 35px;
     padding-right: 35px;
     padding-top: 25px;
     padding-bottom: 25px;
+    */
     overflow: auto;
     
     
@@ -103,18 +106,20 @@ a:active
 
 .table-striped>tbody>tr:nth-child(odd)>td, .table-striped>tbody>tr:nth-child(odd)>th
 {
-    background-color: #003c6c !important;
+    background-color: #002f54  !important;
+    
 }
 
 table.dataTable tbody tr
 {
-    background-color: #003c6c !important;
+    background-color: #002f54  !important;
 }
 
 .table>tbody>tr>td
 {
     border: 0 !important;
     line-height: unset !important;
+    padding: 5px 5px 5px 5px !important;
 }
 
 .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_processing, .dataTables_wrapper .dataTables_paginate
@@ -162,6 +167,52 @@ table.dataTable.no-footer
     font-size: 20px;
 }
 
+.positionTable
+{
+    margin: 20px;
+}
+
+.dokumentetableContainer #positionTable_filter
+{
+    float:right;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.dokumentetableContainer #positionTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 300px;
+}
+
+.dokumentetableContainer #dokumentTable_filter
+{
+    margin-top: 10px;
+
+}
+
+.dokumentetableContainer #dokumentTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 300px;
+}
+
+.dokumentetableContainer select
+{
+    color: black;
+    font-size: 17px;
+    background-color: #176db1 !important;
+    border: 0 !important;
+}
+
 .kundentableContainer #kontaktTable_filter input
 {
     background-color: #176db1 !important;
@@ -181,8 +232,6 @@ table.dataTable.no-footer
 .add_button
 {
     font-size:11px !important;
-    float: right;
-    margin-bottom: 20px;
 }
 
 .minimizeMainWindow
@@ -199,6 +248,7 @@ table.dataTable.no-footer
 {
     float: right;
     padding: 5px;
+    padding-right: 10px;
     cursor: pointer;    
 
     -webkit-user-select: unset;
@@ -218,17 +268,361 @@ table.dataTable.no-footer
 
 .topbar_title
 {
+    /* padding-left: 105px; */
     font-size: 18px;
     line-height: 30px;
     display: inline-block;
-    width: 100%;
-    text-align: center;
+    width: 160px;
+    text-align: left;
     color: orange;
-
     -webkit-user-select: none;
     -webkit-app-region: drag;
-
-    position: absolute;
-    right: 70px;
+    /* position: absolute; */
+    /* right: 70px; */
     cursor: move;
+    /* margin-left: 20px; */
+    text-align: center;
+}
+
+.dokListContainer
+{
+    position: absolute;
+    top: 30px;
+    left: 160px;
+    bottom: 30px;
+}
+
+.dokumentetableContainer
+{
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    bottom: 0px;
+    right: 0px;
+
+
+}
+
+table.dataTable
+{
+    border-spacing: 8px !important;
+}
+
+#wrapperMenu
+{
+    position: fixed;
+    top: 30px;
+    left: 160px;
+    right: 0px;
+    height: 30px;
+    background-color: #00182b;
+    z-index: 10;
+}
+
+.wrapperMenu_entry
+{
+    display: inline-block;
+    width: 150px;
+    height: 30px;
+    line-height: 30px;    
+    text-align: center;
+    background-color: #00182b;
+    color: white;
+    cursor: pointer;
+}
+
+
+.wrapperMenu_entry_selected
+{
+    background-color: #003c6c !important;
+    color: orange !important;
+    font-weight: bold;
+
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+}
+
+.dokEntry
+{
+    /* border: 1px solid #003c6c; */
+    border-radius: 3px;
+    height: 185px;
+}
+
+.dokEntry_Row
+{
+    display: inline-block;
+    vertical-align: top;
+    padding-left: 2px;
+    width: 285px;  
+}
+
+.dokEntry_Row_titel
+{
+    display: inline-block;
+    vertical-align: top;
+    /* margin-left: 32px; */
+    margin-top: 3px;
+    margin-bottom: 3px;
+    width: 285px;
+    border-bottom: 1px solid #0b4b80;
+}
+
+.dokEntry_Row_rechnungsbetrag
+{
+    display: inline-block;
+    vertical-align: top;
+    /* margin-left: 32px; */
+    /* margin-top: 3px; */
+    width: 285px; 
+}
+
+.dokEntry_Row_Label
+{
+    display: inline-block;
+    text-align: left;
+    width: 125px;
+    height: 25px;
+    line-height: 25px;
+    padding-left: 12px;
+    font-size: 11px;
+}
+
+.dokEntry_Row_Value
+{
+    display: inline-block;
+    width: 125px;
+    /* text-align: right; */
+    /* height: 40px; */
+    line-height: 25px;
+    vertical-align: top;
+    /* margin-top: 5px; */
+    font-size: 12px;
+}
+
+.dokEntry_Row_Label_titel
+{
+    font-size: 15px !important;
+    display: inline-block;
+    text-align: left;
+    width: 240px;
+    height: 30px;
+    line-height: 35px;
+    padding-left: 10px;
+    font-weight: bold;
+    /* padding-right: 15px; */
+    /* word-spacing: 2px; */
+    overflow: hidden;
+    /* vertical-align: bottom; */
+    /* color: orange; */
+}
+
+
+.dokEntry_Row_Value_titel
+{
+    /* font-size: 18px !important; */
+    display: inline-block;
+    width: 35px;
+    text-align: right;
+    margin-bottom: 5px;
+}
+
+.dokEntry_Row_Label_rechnungsbetrag
+{
+    font-size: 16px !important;
+    display: inline-block;
+    text-align: left;
+    width: 153px;
+    /* padding-left: 10px; */
+    position: relative;
+    top: 7px;
+    left: 16px;
+}
+
+
+.dokEntry_Row_Value_rechnungsbetrag
+{
+    font-size: 18px !important;
+    display: inline-block;
+    width: 120px;
+    text-align: right;
+    position: relative;
+    top: 7px;
+}
+
+.dokEntry_typecolumn
+{
+    position: absolute;
+    background-color: #001f38;
+    border-right: 1px solid #0b4b80;
+    /* top: 0; */
+    /* left: 200px; */
+    width: 32px;
+    /* bottom: 0px; */
+    height: 180px;
+    display: inline-block;
+    border-radius: 3px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    display: none;
+}
+
+.inline_value
+{
+    display: inline-block;
+    line-height: 27px;
+    margin-right: 8px;
+    margin-left: 8px;
+    vertical-align: text-bottom;
+    /* text-align: right; */
+    /* width: 80px; */
+}
+
+.inline_icon
+{
+    display: inline-block;
+}
+
+.actionTable
+{
+    margin-bottom: 10px;
+}
+
+.edit_button
+{
+    float: left;
+    margin-left: 15px;
+}
+
+.delete_button
+{
+    float: right;
+    margin-right: 15px;
+}
+
+.fileTable
+{
+    position: absolute;
+    top: 65px;
+    right: 20px;
+    background-color: #001f38;
+    width: 450px;
+    height: 250px;
+    border-radius: 3px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.dataRow_file
+{
+    margin: 5px;
+}
+
+.label_file
+{
+    width: 70px;
+    height: 30px;
+    line-height: 30px; 
+    display: inline-block;
+    text-align: left;
+    font-size: 13px;
+    border-right: 2px dotted #005ea9;
+    border-radius: 0;
+    margin-left: 15px;
+}
+
+.value_file
+{
+    display: inline-block;
+    /* height: 30px; */
+    text-align: left;
+    width: 325px;
+    margin-left: 20px;
+    overflow-wrap: break-word;
+}
+
+.label_file_pfad
+{
+    position: absolute;
+    height: 30px;
+    line-height: 30px;
+    width: 70px;
+    text-align: left;
+    font-size: 13px;
+    border-right: 2px dotted #005ea9;
+    border-radius: 0;
+    margin-left: 15px;    
+}
+
+.value_file_pfad
+{
+    text-align: left;
+    width: 325px;
+    margin-left: 20px;
+    overflow-wrap: break-word;
+    line-height: 18px;
+    position: absolute;
+    left: 90px;
+}
+
+.button_label
+{
+    position: relative;
+    left: 2px;
+    top: -4px;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px black;
+}
+
+.detailsTable .btn
+{
+    display: inline-block;
+    /* padding: 3px 9px; */
+    padding-left: 7px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 12px;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+
+.download_button
+{
+    float: left;
+    margin-left: 10px;
+    z-index: 10;
+}
+
+#edit_document
+{
+    background-color: #1c7d53;
+}
+
+#download_document
+{
+    background-color: #1c7d53;
+}
+
+#delete_document
+{
+    background-color: #9a2a27;
+}
+
+#add_position
+{
+    background-color: #d69827;
+    position: absolute;
+    z-index: 5;
 }

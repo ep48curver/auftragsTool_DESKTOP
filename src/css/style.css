@@ -113,25 +113,133 @@ body
     width: 100% !important;
 }
 
+#dokumentTable thead
+{
+    display: none;
+}
+
 #dokumentTable td
 {
     font-size: 12px;
-    background-color: transparent;
+   /* background-color: transparent;*/
+
+   -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+   -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+   box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    height: 60px;
+    vertical-align: middle;
+    padding: 0px !important;
+}
+
+.dokumentetableContainer .containerLeft header
+{
+    font-size: 18px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #00213c;
 }
 
 .dokumentetableContainer .containerLeft
 {
-    float: left;    
-    max-width: 660px; 
+
+    position: absolute;
+    bottom: 0px;
+    top: 40px;
+    left: 20px;
+    max-width: 300px;
 
 }
 
+.dokumentetableContainer .containerRight header
+{
+    font-size: 18px;
+    margin-bottom: 10px;
+    /* border-bottom: 1px solid #00213c; */
+}
+
+.dokumentetableContainer .containerRight .detailsTable
+{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    
+    background-color: #00182b;
+    margin-bottom: 20px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    border-radius: 5px;
+    padding-top: 15px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow
+{
+    width: 100%;
+    height: 30px;
+    /* line-height: 35px; */
+    margin-bottom: 5px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .columnLeft
+{
+    float: left;
+    height: 30px;
+}
+
+.row
+{
+    margin: 0 !important;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .columnLeft .row
+{
+    height: 30px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .columnRight
+{
+    /* float: right; 
+    width: 50%; */
+    height: 30px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .columnRight .row
+{
+    width: 100%;
+    height: 30px;
+    line-height: 30px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .label
+{ 
+    width: 200px;
+    height: 30px;    
+    line-height: 30px;
+    display: inline-block;
+    text-align: left;
+    font-size: 13px;
+        border-right: 2px dotted #005ea9;
+    border-radius: 0;
+    margin-left: 15px;
+}
+
+.dokumentetableContainer .containerRight .detailsTable .dataRow .value
+{
+    display: inline;
+    height: 30px;
+    text-align: left;
+    width: 200px;
+    margin-left: 20px;
+    
+}
+
+
 .dokumentetableContainer .containerRight
 {
-    /*display: inline-block;    */
     position: absolute;
     top: 50px;
-    margin-left: 50px;
+    left: 340px;
+    bottom: 0px;
+    right: 20px;
 
 }
 
@@ -140,15 +248,82 @@ body
     color: white;
 }
 
+#positionTable  
+{
+    width: 100% !important;
+    border-spacing: 0px !important;
+    background-color: #002f54;
+    border-radius: 3px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+
+}
+
+
+#positionTable thead .sorting:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#positionTable thead .sorting_asc:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#positionTable thead .sorting_desc:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#positionTable thead .sorting:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
+#positionTable thead .sorting_asc:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
+#positionTable thead .sorting_desc:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
 #positionTable  th 
 {
     color: white;
-    font-size: 12px;
+    font-size: 13px;
+    border-top: 0;
+    text-transform: uppercase;
+    padding: 15px;
 }
+
+#positionTable th.dt-right
+{
+    padding-right: 50px !important;
+
+}
+
+#positionTable td.dt-right 
+{
+    padding-right: 50px !important;
+}
+
 
 #positionTable  td
 {    
-    font-size: 10px;
+    font-size: 12px;
+    background-color: #003c6c !important;
+    vertical-align: middle;
+    padding-left: 15px !important;
 }
 
 #importSummary
@@ -301,22 +476,119 @@ label
 
 .action_icon_show
 {
-    font-size:24px;
+    border: 1px solid orange;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orange;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
 }
 
 .action_icon_download
 {
-    font-size:24px;
+    border: 1px solid orange;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orange;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
 }
 
 .action_icon_edit
 {
-    font-size:24px;
+    border: 1px solid orange;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orange;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
 }
 
 .action_icon_delete
 {
-    font-size:24px;
+    border: 1px solid orangered;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orangered;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    display: inline-block;
+}
+
+.action_icon_show_dok
+{
+    /* border: 1px solid orange; */
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    /* background-color: orange; */
+    color: white;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+.action_icon_edit_dok
+{
+    /* border: 1px solid orange; */
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    /* background-color: orange; */
+    color: white;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-bottom: 7px;
+}
+
+.action_icon_delete_dok
+{
+    /* border: 1px solid orangered; */
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    /* background-color: orangered; */
+    color: white;
+    border-radius: 3px;
+    font-size: 28px;
+    display: inline-block;
+}
+
+.action_icon_edit_pos
+{
+    border: 1px solid orange;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orange;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
+}
+
+.action_icon_delete_pos
+{
+    border: 1px solid orangered;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: orangered;
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    display: inline-block;
 }
 
 .add_button
@@ -345,12 +617,12 @@ label
 #a_action_icon_edit
 {
     float: left;
-    padding-right: 7px;
+    /*padding-right: 7px;*/
 }
 
 .dt_icon
 {
-    width: 30px;
+    width: 25px;
 }
 
 .toggle_buttons
@@ -394,7 +666,44 @@ label
 #add_document
 {
     font-size: 16px;
-    margin-bottom: 30px;
+    margin-top: 10px;
+    width: 100%;
+    background-color: #d69827;
+    color: #ffffff;
+}
+
+.add_button .btn
+{
+    display: inline-block;
+    /* padding: 6px 12px; */
+    padding-bottom: 0px;
+    padding-top: 6px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 25px;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    
+}
+
+.add_button .button_label
+{
+    position: relative;
+    left: 2px;
+    top: -6px;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px black;
 }
 
 .drop_document
@@ -455,7 +764,7 @@ label
 .hover_document_row
 {
     cursor: pointer;
-    background-color: lightblue !important;
+    background-color: #002849 !important;
 }
 
 
@@ -468,5 +777,35 @@ label
 
 #dokumentTable tr.selected_document_row td
 {
-    background-color: rgba(247, 210, 0, 0.527) !important;
+    background-color: #00182b !important;
 }
+
+.gradient-box {
+    display: flex;
+    align-items: center;
+    width: 90%;
+    /*margin: auto;*/
+    margin: 20px;
+    max-width: 22em;
+    position: relative;
+    padding: 10% 2em;
+    box-sizing: border-box;
+    color: #FFF;
+    background: #003c6c;
+    background-clip: padding-box;
+    border: solid 5px transparent;
+    border-radius: 1em;
+  }
+  .gradient-box:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    margin: -5px;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, #001627 , #003c6c );
+  }
+  

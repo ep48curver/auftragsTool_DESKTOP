@@ -138,7 +138,7 @@ ipcRenderer.on('draw-table', (event, arg) =>
 ipcRenderer.on('draw-table-dokumente', (event, arg) => 
 {
   //console.log('DRAWING DOKUMENTETABLE!!!!!!!');
-  refreshDataTableDoc('dokumentTable')
+  refreshDataTableDoc('dokumentTable',0)
 });
 
 ipcRenderer.on('draw-table-dokument-positionen', (event, arg) => 
@@ -156,7 +156,7 @@ jQuery(document).ready(function($)
 
   $(".navigation #welcome").css("border-left","6px solid orange")
   $(".navigation #welcome").css("background-color","#003c6c")
-
+  $("#wrapperMenu").hide();
   
   $("#minimize-app").on('click',function(e) 
   { 
@@ -199,6 +199,7 @@ jQuery(document).ready(function($)
     $(".navigation #dokumente").css("background-color","#004881")
 
     $(".topbar_title").html('Dashboard')
+    $("#wrapperMenu").hide();
   });
 
   $(".navEntry_dokumentenbibliothek").on('click',function(evt) 
@@ -219,9 +220,11 @@ jQuery(document).ready(function($)
 
     $(".navigation #dokumente").css("border-left","6px solid orange")    
     $(".navigation #dokumente").css("background-color","#003c6c")
-    refreshDataTableDoc('dokumentTable')    
+    refreshDataTableDoc('dokumentTable',0)    
 
     $(".topbar_title").html('Dokumente')
+    $("#wrapperMenu").show();
+
   });
 
   $(".navEntry_kundenliste").click(function(evt) 
@@ -245,6 +248,7 @@ jQuery(document).ready(function($)
     refreshDataTable('kontaktTable',initKunde())
 
     $(".topbar_title").html('Kontakte')
+    $("#wrapperMenu").hide()
   });
 
   
@@ -269,6 +273,7 @@ jQuery(document).ready(function($)
     drawDataTable();    
 
     $(".topbar_title").html('Materialliste')
+    $("#wrapperMenu").hide()
   });
   
 
@@ -316,12 +321,102 @@ jQuery(document).ready(function($)
 
   /**************************** CONTENTPAGE DOKBIBLIOTHEK ******************************/
 
+  $(document).on("click",'.wrapperMenu_entry', function(e)   
+  {
+    e.stopPropagation();
+    e.preventDefault();
+
+    console.log('click id: ' + $(this).attr('id'));
+
+    $(".wrapperMenu_entry").each(function() 
+    { 
+      $(this).removeClass('wrapperMenu_entry_selected') 
+    })
+    $(this).addClass('wrapperMenu_entry_selected')
+
+    dok_art = 0;
+
+    switch($(this).attr('id'))
+    {
+      case "alle": dok_art = 0;
+        break;
+      case "foto_video": dok_art = 1;
+        break;
+      case "rechnung": dok_art = 2;
+        break;
+      case "privat": dok_art = 3;
+        break;
+      case "versicherung": dok_art = 4;
+        break;
+    }
+
+    refreshDataTableDoc('dokumentTable',dok_art)
+  });  
+
   $(document).on("click",'#add_document', function(e)   
   {     
+    console.log('addDocument')
     ipcRenderer.send('open-document-window','');
     ipcRenderer.send('empty-fields-document-window','');      
   });  
 
+  $(document).on("click",'#edit_document', function(e)   
+  {     
+    console.log('edit_document')
+
+    id = $(this).parent().attr('id')
+    console.log('id: ' + id)
+
+    var p_db = connectToDB();
+    getDokument(p_db,id).then(function(row)
+    {
+      ipcRenderer.send('open-document-window','');
+      ipcRenderer.send('send-data-to-document-window', [row]);  
+    })
+
+  });  
+
+  $(document).on("click",'#download_document', function(e)   
+  {     
+    console.log('download_document')
+
+    id = $(this).parent().attr('id')
+    console.log('id: ' + id)
+    
+    var p_db = connectToDB();
+
+    getDokument(p_db,id).then(function(row)
+    {
+      ipcRenderer.send('open-attachment-window',[id]);
+      ipcRenderer.send('send-data-to-attachment-window',[row])
+    })    
+    
+    
+  });  
+
+  
+
+  // $(document).on("click",'#delete_document', function(e)   
+  // {     
+  //   console.log('delete_document')
+
+  //   id = $(this).parent().attr('id')
+  //   console.log('id: ' + id)
+  //   // ipcRenderer.send('open-document-window','');
+  //   // ipcRenderer.send('empty-fields-document-window','');      
+  // });  
+  
+
+  $(document).on("click",'#add_position', function(e)   
+  {     
+    console.log('add_position')
+
+    id = $(this).parent().attr('id')
+    console.log('id: ' + id)
+    ipcRenderer.send('open-document-position-window','');
+    ipcRenderer.send('empty-fields-document-position-window',id);  
+  });  
+  
 
   /**************************** CONTENTPAGE DOKBIBLIOTHEK ******************************/
 
@@ -346,17 +441,16 @@ jQuery(document).ready(function($)
 
   });   
 
-  $(document).on( "click",'#delete-document-button', function(e) 
+  $(document).on( "click",'#delete_document', function(e) 
   {
     e.preventDefault();
     e.stopPropagation();  
   
-    var dokUID = $(this).attr('data-uid');
-    var dokName = $(this).attr('data-name');
+    var dokUID = $(this).parent().attr('id')
 
     console.log(dokUID);
     
-    r = confirm('Dokument: '+ dokUID +' wirklich löschen?');
+    r = confirm('Dokument: '+ dokUID +' inklusive aller Positionen wirklich löschen?');
 
     e.stopPropagation()
     e.preventDefault()
@@ -745,19 +839,22 @@ function refreshDataTable(p_datatable_id, p_obj)
 
 }
 
-function refreshDataTableDoc(p_datatable_id)
+function refreshDataTableDoc(p_datatable_id, p_dokument_art)
 {
+  // $(".dokumentetableContainer").hide()
+
   var t = $("#"+p_datatable_id).DataTable()
   t.destroy();  
 
   var t2 = $("#positionTable").DataTable()
-  t2.destroy();  
+  t2.destroy();   
 
+  
   $(".containerRight").css("display","none")
 
   getDBObject().then(function(db)
-  {
-    getAllDokumente(db).then(function(obj_data)
+  {    
+    getAllDokumente(db,p_dokument_art).then(function(obj_data)
     {
       getJSONFromObject(obj_data).then(function(json_data)
       {                    
@@ -782,7 +879,15 @@ function refreshDataTableDoc(p_datatable_id)
                 
                 var table = $('#dokumentTable').DataTable();
                 console.log('API row values : ', table.row(this).data());
+
+                var detailsTable = $(".dokumentetableContainer .containerRight .detailsTable div.dataTable")
+                detailsTable.empty()
+
+                refreshDetailTableDoc('detailsTable', table.row(this).data())
                 refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
+                // $(".dokumentetableContainer").show()
+            
+
               })    
                                                          
 
@@ -797,13 +902,15 @@ function refreshDataTableDoc(p_datatable_id)
     },
     function(err)  
     {
-      console.err('refreshDataTable - getAllDokumente: ' + err);
+      console.log('refreshDataTable - getAllDokumente: ' + err);
     })    
   },
   function(err)  
   {
     console.err('refreshDataTable - getDBObject: ' + err);
   })
+
+
 
 }
 
@@ -846,8 +953,100 @@ function refreshDataTableDocPosition(p_datatable_id, p_dokument_uid)
 
 }
 
+function refreshDetailTableDoc(selector, data)
+{
+  console.log('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!refreshDetailTableDoc')
+  console.log('selector: ' + selector)
+  console.log('data: ' + data)
+
+  var headerTable = $(".dokumentetableContainer .containerRight #headerDetails")
+  var headerPositionen = $("header#headerPositionen")
 
 
+  headerPositionen.html(data.Anzahl_Positionen+ ' Positionen')
+
+  var detailsTable = $(".dokumentetableContainer .containerRight .detailsTable div.dataTable")
+  var fileTable = $(".dokumentetableContainer .containerRight .detailsTable .fileTable")
+
+  var editButton = $(".dokumentetableContainer .containerRight .detailsTable .edit_button")
+  var downloadButton = $(".dokumentetableContainer .containerRight .detailsTable .download_button")
+  var deleteButton = $(".dokumentetableContainer .containerRight .detailsTable .delete_button")
+  var addPosButton = $(".dokumentetableContainer .containerRight .detailsTable .addPos_button")
+
+  fileTable.empty()
+  detailsTable.empty()
+
+  fileTable.append(getDatarowFileHTML('Name',data.Dateiname2))
+  fileTable.append(getDatarowFileHTML('Typ',data.Dateityp))
+  fileTable.append(getDatarowFileHTML('Größe',data.Dateigroesse))
+  fileTable.append(getDatarowFileHTML('Pfad',data.Dateipfad, 'pfad'))                
+  headerTable.html('Details ' + data.UID)
+  
+  detailsTable.append(getDatarowHTML('Art',data.Dokumentenart))
+  detailsTable.append(getDatarowHTML('Positionen',data.Anzahl_Positionen))
+  detailsTable.append(getDatarowHTML('Belegkreis',data.Belegkreis))
+  detailsTable.append(getDatarowHTML('Name',data.Name))
+  detailsTable.append(getDatarowHTML('Ort',data.Ort))
+  detailsTable.append(getDatarowHTML('Kontakt',data.Kontakt))
+  detailsTable.append(getDatarowHTML('Rechnungsbetrag',data.Rechnungsbetrag))
+  detailsTable.append(getDatarowHTML('Rechnungsdatum',data.Rechnungsdatum))
+  detailsTable.append(getDatarowHTML('Rechnungsnummer',data.Rechnungsnummer))
+  detailsTable.append(getDatarowHTML('Zahlungsdatum',data.Zahlungsdatum))  
+
+  editButton.attr('id',data.UID)
+  downloadButton.attr('id',data.UID)
+  downloadButton.attr('data-row',data)
+  deleteButton.attr('id',data.UID)
+  addPosButton.attr('id',data.UID)
+
+
+}
+
+function getDatarowHTML(p_label, p_value)
+{
+  return '<div class="dataRow">' +
+            '<div class="label">' +
+              p_label +
+            '</div>' +
+            '<div class="value">' +
+              p_value +
+            '</div>' +       
+          '</div>' 
+}
+
+function getDatarowFileHTML(p_label, p_value, p_class_suffix='')
+{
+  if (p_class_suffix != '')
+  {
+    p_class_suffix = '_' + p_class_suffix 
+  }
+
+  return '<div class="dataRow_file">' +
+            '<div class="label_file'+p_class_suffix+'">' +
+              p_label +
+            '</div>' +
+            '<div class="value_file'+p_class_suffix+'">' +
+              p_value +
+            '</div>' +       
+          '</div>' 
+}
+
+function getDatarowDocHTML(p_label, p_value, p_specialClass='')
+{
+  if (p_specialClass != '')
+  {
+    p_specialClass = '_' + p_specialClass 
+  }
+
+  return  '<div class="dokEntry_Row'+p_specialClass+'">' +                                
+            '<div class="dokEntry_Row_Label'+p_specialClass+'">' +
+                p_label + 
+            '</div>' +     
+            '<div class="dokEntry_Row_Value'+p_specialClass+'">' +
+                p_value + 
+            '</div>' +  
+          '</div>' 
+}
 
 
 
@@ -995,7 +1194,7 @@ function deleteDokument(dokUID)
       prom_delFromDB.then(function(rc) {
 
         console.log('prom FINISHED')
-        refreshDataTableDoc('dokumentTable')
+        refreshDataTableDoc('dokumentTable',0)
       
 
       })
@@ -1083,13 +1282,13 @@ function fillDataTableDoc(datatable_id, json_data)
           data: JSON.parse(json_data),
 
           "columns" : [
-            { "data" : "_actions_" },
-            { "data" : "UID" },
+            { "data" : "_actions_","visible": false },
+            { "data" : "UID","visible": false },
             { "data" : "Dateipfad","visible": false },
             { "data" : "Dateityp","visible": false },
             { "data" : "Dateiname" },            
             { "data" : "Dateigroesse","visible": false },
-            { "data" : "Dokumentenart" },
+            { "data" : "Dokumentenart", "visible": false },
             { "data" : "Kontakt","visible": false },
             //{ "data" : "Name" },
             { "data" : "Ort","visible": false },
@@ -1110,14 +1309,17 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Sonstiges","visible": false },
             //{ "data" : "Art" },
             { "data" : "Rechnungsnummer", "visible": false },
-            { "data" : "Anzahl_Positionen"},
+            { "data" : "Anzahl_Positionen", "visible": false},
             //{ "data" : "blob_doc" , "visible": false } ,                        
 
         ], 
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 4, "asc" ]],
-
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
         "stripeClasses": []
 
       });
@@ -1150,9 +1352,9 @@ function fillDataTableDocPosition(datatable_id, json_data)
             { "data" : "FK_Status", "visible": false },
             { "data" : "Status" },            
             { "data" : "FK_Kontakt_Pruefer", "visible": false },            
-            { "data" : "Pruefer_Name" },
-            { "data" : "Geprueft_Datum" },      
-            { "data" : "Bezeichnung" },
+            { "data" : "Pruefer_Name", "visible": false  },
+            { "data" : "Geprueft_Datum", "visible": false  },      
+            { "data" : "Bezeichnung", "visible": false  },
             { "data" : "Standort", "visible": false },
             { "data" : "FK_Dokument","visible": false },
             { "data" : "Komission",  "visible": false },                       
@@ -1160,9 +1362,9 @@ function fillDataTableDocPosition(datatable_id, json_data)
               "data" : "Betrag", 
               "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )                        
             },                   
-            { "data" : "Kostenstelle"},     
+            { "data" : "Kostenstelle", "visible": false },     
                     
-            { "data" : "Lebensdauer"},                
+            { "data" : "Lebensdauer", "visible": false },                
             { "data" : "FK_Material","visible": false },     
             { "data" : "Material_Name"},                  
             { "data" : "Material_Menge"},           
@@ -1171,7 +1373,22 @@ function fillDataTableDocPosition(datatable_id, json_data)
           ], 
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "order": [[ 4, "asc" ]],
+        "order": [[ 1, "asc" ]],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
+
+        "columnDefs": [ 
+          // {
+          // "targets": 0,
+          // "orderable": false
+          // } 
+          { "className": "dt-right", "targets": [2, 12, 17] },
+          { "orderable": false, "targets": [0] }
+        ],
+          
+          
 
         "footerCallback": function ( row, data, start, end, display ) 
         {
@@ -1197,7 +1414,7 @@ function fillDataTableDocPosition(datatable_id, json_data)
                 
         
             // Update footer by showing the total with the reference of the column index 
-            $( api.column( 0 ).footer() ).html('Summe');
+            // $( api.column( 0 ).footer() ).html('Summe');
             $( api.column( 12 ).footer() ).html((Math.round(sumTotal * 100) / 100).toFixed(2) + ' €');
       },
 
@@ -1524,9 +1741,73 @@ function getAllKontakte(db)
 };
 
 
+function getDokument(db, p_dok_uid)
+{
+  console.log('Inside getDokument');
+
+  return new Promise(function(resolve, reject)
+  {            
+    var mR = {};
+    var o_pos = {};
+
+    var data_o_pos = [];
+    var data_mR = [];
+  
+    let sql = 'SELECT * FROM v_dokumente WHERE UID = ?'
+
+    db.all(sql, [p_dok_uid], (err, rows) => {
+      
+      if (err) {
+        console.log('db error: ' + err)
+        resolve(-1);  
+      }
+
+      rows.forEach((row) => 
+      {
+        console.log('rows for each')
+
+        mR = {};
+                         
+        mR.UID = row.UID;
+        mR.BLOB_DOC = row.BLOB_DOC;
+        mR.BLOB_NAME = row.BLOB_NAME;
+        mR.BLOB_PATH = row.BLOB_PATH;
+        mR.BLOB_TYPE = row.BLOB_TYPE;
+        mR.BLOB_SIZE = Math.ceil(row.BLOB_SIZE/1024);                                  
+        mR.NAME = row.NAME;
+        mR.ORT = row.ORT;
+        mR.ANLASS = row.ANLASS;
+        mR.ANLASS_DETAIL = row.ANLASS_DETAIL;
+        mR.FOTOGRAF = row.FOTOGRAF;
+        //mR.KZ_Video = row.KZ_VIDEO;
+        mR.RECHNUNGSDATUM = row.RECHNUNGSDATUM;
+        mR.RECHNUNGSBETRAG = row.RECHNUNGSBETRAG;
+        mR.ZAHLUNGSDATUM = row.ZAHLUNGSDATUM;
+        mR.BELEGKREIS = row.BELEGKREIS;
+        mR.IBAN = row.IBAN;
+        mR.KOSTENSTELLE = row.KOSTENSTELLE;
+        mR.SONSTIGES = row.SONSTIGES;
+        mR.ART = row.ART;
+        mR.RECHNUNGSNUMMER = row.RECHNUNGSNUMMER;
+        mR.DOKUMENTEN_ART = row.DOKUMENTEN_ART;
+        mR.KONTAKT_NAME = row.KONTAKT_NAME;
+        mR.ANZAHL_POSITIONEN = row.ANZAHL_POSITIONEN;
+        mR.FK_KONTAKT_UID = row.FK_KONTAKT_UID;
+        mR.FK_DOKUMENTENART_UID = row.FK_DOKUMENTENART_UID;
 
 
-    function getAllDokumente(db)
+      })
+
+      resolve(mR)
+    })
+
+  });  
+}
+
+
+
+
+    function getAllDokumente(db, p_dokument_art)
     {
       console.log('Inside getAllDokumente');
     
@@ -1538,7 +1819,16 @@ function getAllKontakte(db)
         var data_o_pos = [];
         var data_mR = [];
       
-        let sql = 'SELECT * FROM v_dokumente';
+        let sql = 'SELECT * FROM v_dokumente'
+
+        if (p_dokument_art == 0)
+        {
+          sql = 'SELECT * FROM v_dokumente';
+        }
+        else
+        {
+          sql = 'SELECT * FROM v_dokumente WHERE FK_DOKUMENTENART_UID = ' + p_dokument_art;
+        }      
                  
         db.all(sql, [], (err, rows) => {
       
@@ -1550,7 +1840,7 @@ function getAllKontakte(db)
           {
 
               var addSrc =  '<a id="a_action_icon_add_position" class="navEntry_addpos_document_' + row.UID +'" id="add-posiiton-button" href="#">' +
-                              '<div class="action_icon_show">' +                          
+                              '<div class="action_icon_show_dok">' +                          
                                 '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-clipboard-plus" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                   '<path fill-rule="evenodd" d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>' +
                                   '<path fill-rule="evenodd" d="M9.5 1h-3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3zM8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7z"/>' +
@@ -1559,7 +1849,7 @@ function getAllKontakte(db)
                               '</a>'
 
               var downloadSrc = '<a id="a_action_icon_download" class="navEntry_download_document_' + row.UID +'" id="download-attachment-button" href="#">' +
-                                  '<div class="action_icon_show">' +                          
+                                  '<div class="action_icon_show_dok">' +                          
                                     '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-download" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                         '<path fill-rule="evenodd" d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>' +
                                         '<path fill-rule="evenodd" d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>' +
@@ -1568,7 +1858,7 @@ function getAllKontakte(db)
                                   '</a>'
                                   
                var showSrc = '<a id="a_action_icon_show" class="navEntry_show_document_' + row.UID +'" id="show-attachment-button" href="#">' +
-                              '<div class="action_icon_show">' +
+                              '<div class="action_icon_show_dok">' +
                                 '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                     '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
                                     '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
@@ -1577,7 +1867,7 @@ function getAllKontakte(db)
                               '</a>' 
 
                var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_document_' + row.UID +'" id="open-documentwindow-button" href="#">' +
-                              '<div class="action_icon_edit">' +
+                              '<div class="action_icon_edit_dok">' +
                                 '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                   '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
                                   '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
@@ -1586,7 +1876,7 @@ function getAllKontakte(db)
                                 '</a>' 
 
                var deleteSrc = '<a class="navEntry_delete_document_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.NAME +' id="delete-document-button" href="#">' +
-                                '<div class="action_icon_delete">' +
+                                '<div class="action_icon_delete_dok">' +
                                 '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                     '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
                                     '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
@@ -1610,10 +1900,79 @@ function getAllKontakte(db)
                   break;
               }              
               
+              icon_dokart = ''
+              switch(row.FK_DOKUMENTENART_UID)
+              {
+                case 1:
+                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-images" viewBox="0 0 16 16">' +
+                                '<path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' +
+                                '<path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2zM14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1zM2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1h-10z"/>' +
+                              '</svg>'
+                              break
+
+                case 2:     
+                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">' +
+                                '<path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zM11.5 4a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1z"/>' +
+                                '<path d="M2.354.646a.5.5 0 0 0-.801.13l-.5 1A.5.5 0 0 0 1 2v13H.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1H15V2a.5.5 0 0 0-.053-.224l-.5-1a.5.5 0 0 0-.8-.13L13 1.293l-.646-.647a.5.5 0 0 0-.708 0L11 1.293l-.646-.647a.5.5 0 0 0-.708 0L9 1.293 8.354.646a.5.5 0 0 0-.708 0L7 1.293 6.354.646a.5.5 0 0 0-.708 0L5 1.293 4.354.646a.5.5 0 0 0-.708 0L3 1.293 2.354.646zm-.217 1.198l.51.51a.5.5 0 0 0 .707 0L4 1.707l.646.647a.5.5 0 0 0 .708 0L6 1.707l.646.647a.5.5 0 0 0 .708 0L8 1.707l.646.647a.5.5 0 0 0 .708 0L10 1.707l.646.647a.5.5 0 0 0 .708 0L12 1.707l.646.647a.5.5 0 0 0 .708 0l.509-.51.137.274V15H2V2.118l.137-.274z"/>' +
+                              '</svg>'
+                              break         
+                              
+                case 3:     
+                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-house" viewBox="0 0 16 16">' +
+                                '<path fill-rule="evenodd" d="M2 13.5V7h1v6.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7h1v6.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5zm11-11V6l-2-2V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5z"/>' +
+                                '<path fill-rule="evenodd" d="M7.293 1.5a1 1 0 0 1 1.414 0l6.647 6.646a.5.5 0 0 1-.708.708L8 2.207 1.354 8.854a.5.5 0 1 1-.708-.708L7.293 1.5z"/>' +
+                              '</svg>'
+                              break        
+                              
+                case 4:     
+                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-building" viewBox="0 0 16 16">' +
+                                '<path fill-rule="evenodd" d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022zM6 8.694L1 10.36V15h5V8.694zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15z"/>' +
+                                '<path d="M2 11h1v1H2v-1zm2 0h1v1H4v-1zm-2 2h1v1H2v-1zm2 0h1v1H4v-1zm4-4h1v1H8V9zm2 0h1v1h-1V9zm-2 2h1v1H8v-1zm2 0h1v1h-1v-1zm2-2h1v1h-1V9zm0 2h1v1h-1v-1zM8 7h1v1H8V7zm2 0h1v1h-1V7zm2 0h1v1h-1V7zM8 5h1v1H8V5zm2 0h1v1h-1V5zm2 0h1v1h-1V5zm0-2h1v1h-1V3z"/>' +
+                              '</svg>'
+                              break                                
+              }
+
+              icon_rechnungsbetrag =  '<span class="inline_value">€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2) + '</span>' +
+                                      '<div class="inline_icon">' +
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
+                                          '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
+                                          '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
+                                        '</svg>' +
+                                      '</div>' 
+                                      
+                                     
+              
+              icon_summePos =   '<span class="inline_value">€ ' + (Math.round(row.SUMME_POSITIONEN * 100) / 100).toFixed(2) + '</span>' +
+                                '<div class="inline_icon">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
+                                    '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
+                                    '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
+                                  '</svg>' +
+                                '</div>' 
+
+              icon_anzahlPos = '<div class="inline_icon">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-diagram-3-fill" viewBox="0 0 16 16">' +
+                                  '<path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5v-1zm-6 8A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5v-1zm6 0A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5v-1zm6 0a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1z"/>' +
+                                  '</svg>' +
+                                '</div>' +
+                                '<span class="inline_value">' + row.ANZAHL_POSITIONEN + '</span>' 
+
+                               
     
               mR.UID = row.UID;
               mR.Dateipfad = row.BLOB_PATH;
-              mR.Dateiname = row.BLOB_NAME;
+              mR.Dateiname2 = row.BLOB_NAME;
+              mR.Dateiname = '<div class="dokEntry">' +
+                                '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
+                                getDatarowDocHTML(row.BLOB_NAME,icon_dokart,'titel') +              
+                                getDatarowDocHTML('Belegkreis',row.BELEGKREIS) +
+                                getDatarowDocHTML('Rechnungsdatum',row.RECHNUNGSDATUM) +
+                                getDatarowDocHTML('Kontakt',row.KONTAKT_NAME) +
+                                getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
+                                getDatarowDocHTML('',icon_rechnungsbetrag,'rechnungsbetrag') +
+                                // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
+                                // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
+                              '</div>';
               mR.Dateigroesse = Math.ceil(row.BLOB_SIZE/1024);                          
               mR.Dateityp = row.BLOB_TYPE;
 
@@ -1657,28 +2016,28 @@ function getAllKontakte(db)
               data_mR.push(mR);
 
 
-              $(document).on( "click",'.navEntry_addpos_document_' + row.UID, function() {
-                console.log( $( this ).text() );
-                ipcRenderer.send('open-document-position-window','');
-                ipcRenderer.send('empty-fields-document-position-window',row.UID);
-              });
+            //   $(document).on( "click",'.navEntry_addpos_document_' + row.UID, function() {
+            //     console.log( $( this ).text() );
+            //     ipcRenderer.send('open-document-position-window','');
+            //     ipcRenderer.send('empty-fields-document-position-window',row.UID);
+            //   });
     
-              $(document).on( "click",'.navEntry_edit_document_' + row.UID, function() {
-                  console.log( $( this ).text() );
-                  ipcRenderer.send('open-document-window','');
-                  ipcRenderer.send('send-data-to-document-window', [row]);
-              });
+            //   $(document).on( "click",'.navEntry_edit_document_' + row.UID, function() {
+            //       console.log( $( this ).text() );
+            //       ipcRenderer.send('open-document-window','');
+            //       ipcRenderer.send('send-data-to-document-window', [row]);
+            //   });
     
-              $(document).on( "click",'.navEntry_show_document_' + row.UID, function() {
-                console.log('show doc....');              
-                ipcRenderer.send('open-attachment-window',[row.UID]);
-                ipcRenderer.send('send-data-to-attachment-window',[row]);
-             });           
+            //   $(document).on( "click",'.navEntry_show_document_' + row.UID, function() {
+            //     console.log('show doc....');              
+            //     ipcRenderer.send('open-attachment-window',[row.UID]);
+            //     ipcRenderer.send('send-data-to-attachment-window',[row]);
+            //  });           
              
-              $(document).on( "click",'.navEntry_download_document_' + row.UID, function() {
-                console.log('download doc....');              
-                //ipcRenderer.send('download-attachment',[row]);
-             });         
+            //   $(document).on( "click",'.navEntry_download_document_' + row.UID, function() {
+            //     console.log('download doc....');              
+            //     //ipcRenderer.send('download-attachment',[row]);
+            //  });         
              
              
             
@@ -1716,7 +2075,7 @@ function getAllKontakte(db)
               {
                                           
                    var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_position_' + row.UID +'" id="open-document-add-pos-window-button" href="#">' +
-                                  '<div class="action_icon_edit">' +
+                                  '<div class="action_icon_edit_pos">' +
                                     '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                       '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
                                       '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
@@ -1725,7 +2084,7 @@ function getAllKontakte(db)
                                     '</a>' 
     
                    var deleteSrc = '<a class="navEntry_delete_position_' + row.UID +'" data-uid='+ row.UID +'  data-dok-uid='+ row.FK_DOKUMENT_UID +' id="delete-position-button" href="#">' +
-                                    '<div class="action_icon_delete">' +
+                                    '<div class="action_icon_delete_pos">' +
                                     '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                         '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
                                         '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
