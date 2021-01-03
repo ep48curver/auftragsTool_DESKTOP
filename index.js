@@ -181,22 +181,13 @@ jQuery(document).ready(function($)
   /***************************** MENÜPUNKTE *************************************/
   $(".navEntry_dashboard").on('click',function(evt) 
   { 
-    $("#wrapper #material").hide()    
-    $("#wrapper #kunden").hide()
-    $("#wrapper #dokumente").hide()
+    hideAllSections()
     $("#wrapper #dashboard").show()    
+
+    displayActiveMenuEntry()
 
     $(".navigation #welcome").css("border-left","6px solid orange")
     $(".navigation #welcome").css("background-color","#003c6c")
-
-    $(".navigation #kontakte").css("border-left","6px solid #004881")
-    $(".navigation #kontakte").css("background-color","#004881")
-
-    $(".navigation #materialliste").css("border-left","6px solid #004881")
-    $(".navigation #materialliste").css("background-color","#004881")
-
-    $(".navigation #dokumente").css("border-left","6px solid #004881")
-    $(".navigation #dokumente").css("background-color","#004881")
 
     $(".topbar_title").html('Dashboard')
     $("#wrapperMenu").hide();
@@ -204,22 +195,13 @@ jQuery(document).ready(function($)
 
   $(".navEntry_dokumentenbibliothek").on('click',function(evt) 
   {     
-    $("#wrapper #material").hide()    
-    $("#wrapper #kunden").hide()    
-    $("#wrapper #dashboard").hide()
+    hideAllSections()
     $("#wrapper #dokumente").show()
 
-    $(".navigation #welcome").css("border-left","6px solid #004881")
-    $(".navigation #welcome").css("background-color","#004881")
-
-    $(".navigation #kontakte").css("border-left","6px solid #004881")
-    $(".navigation #kontakte").css("background-color","#004881")
-
-    $(".navigation #materialliste").css("border-left","6px solid #004881")
-    $(".navigation #materialliste").css("background-color","#004881")
-
+    displayActiveMenuEntry()
     $(".navigation #dokumente").css("border-left","6px solid orange")    
     $(".navigation #dokumente").css("background-color","#003c6c")
+
     refreshDataTableDoc('dokumentTable',0)    
 
     $(".topbar_title").html('Dokumente')
@@ -229,22 +211,13 @@ jQuery(document).ready(function($)
 
   $(".navEntry_kundenliste").click(function(evt) 
   {     
-    $("#wrapper #material").hide()    
-    $("#wrapper #kunden").show()    
-    $("#wrapper #dashboard").hide()
-    $("#wrapper #dokumente").hide()    
+    hideAllSections()   
+    $("#wrapper #kunden").show()       
 
-    $(".navigation #welcome").css("border-left","6px solid #004881")
-    $(".navigation #welcome").css("background-color","#004881")
+    displayActiveMenuEntry()
 
-    $(".navigation #kontakte").css("border-left","6px solid orange") 
+    $(".navigation #kontakte").css("border-left","6px solid orange")   
     $(".navigation #kontakte").css("background-color","#003c6c")
-
-    $(".navigation #materialliste").css("border-left","6px solid #004881")
-    $(".navigation #materialliste").css("background-color","#004881")
-
-    $(".navigation #dokumente").css("border-left","6px solid #004881")   
-    $(".navigation #dokumente").css("background-color","#004881")
     refreshDataTable('kontaktTable',initKunde())
 
     $(".topbar_title").html('Kontakte')
@@ -254,28 +227,39 @@ jQuery(document).ready(function($)
   
   $(".navEntry_materialliste").click(function(evt) 
   { 
-    $("#wrapper #material").show()    
-    $("#wrapper #kunden").hide()    
-    $("#wrapper #dashboard").hide()
-    $("#wrapper #dokumente").hide()      
+    hideAllSections()    
+    $("#wrapper #material").show()       
 
-    $(".navigation #welcome").css("border-left","6px solid #004881")
-    $(".navigation #welcome").css("background-color","#004881")
-
-    $(".navigation #kontakte").css("border-left","6px solid #004881") 
-    $(".navigation #kontakte").css("background-color","#004881") 
-
+    displayActiveMenuEntry()
     $(".navigation #materialliste").css("border-left","6px solid orange") 
     $(".navigation #materialliste").css("background-color","#003c6c")
 
-    $(".navigation #dokumente").css("border-left","6px solid #004881")   
-    $(".navigation #dokumente").css("background-color","#004881")    
     drawDataTable();    
 
     $(".topbar_title").html('Materialliste')
     $("#wrapperMenu").hide()
   });
   
+  $(".navEntry_buchhaltung").on('click',function(evt) 
+  {     
+    hideAllSections()
+    $("#wrapper #buchhaltung").show()
+
+    displayActiveMenuEntry()
+
+    $(".navigation #buchhaltung").css("border-left","6px solid orange")    
+    $(".navigation #buchhaltung").css("background-color","#003c6c")
+    refreshDataTableBelegkreise('belegkreisTable')
+
+    $(".topbar_title").html('Buchhaltung')
+    $("#wrapperMenu").show();
+
+  });
+
+
+
+
+
 
   $(".navEntry_kontaktliste").click(function(evt) 
   { 
@@ -509,7 +493,34 @@ jQuery(document).ready(function($)
 
 });
 
-var createdContacts = 0, updatedContacts = 0;
+function hideAllSections()
+{
+    $("#wrapper #material").hide()    
+    $("#wrapper #kunden").hide()
+    $("#wrapper #dokumente").hide()
+    $("#wrapper #dashboard").hide()
+    $("#wrapper #buchhaltung").hide()
+}
+
+function displayActiveMenuEntry()
+{
+
+  $(".navigation #welcome").css("border-left","6px solid #004881")
+  $(".navigation #welcome").css("background-color","#004881")
+
+  $(".navigation #kontakte").css("border-left","6px solid #004881")
+  $(".navigation #kontakte").css("background-color","#004881")
+
+  $(".navigation #materialliste").css("border-left","6px solid #004881")
+  $(".navigation #materialliste").css("background-color","#004881")
+
+  $(".navigation #dokumente").css("border-left","6px solid #004881")
+  $(".navigation #dokumente").css("background-color","#004881")
+
+  $(".navigation #buchhaltung").css("border-left","6px solid #004881")
+  $(".navigation #buchhaltung").css("background-color","#004881")
+
+}
 
 function readKundenCSV()
 {
@@ -873,10 +884,10 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
                             
               $('#dokumentTable').unbind('click')
               $('#dokumentTable').on('click', 'tbody tr', function() 
-              {
+              {                
                 $("#dokumentTable tbody tr").removeClass('selected_document_row');  
                 $(this).addClass("selected_document_row")                
-                
+                          
                 var table = $('#dokumentTable').DataTable();
                 console.log('API row values : ', table.row(this).data());
 
@@ -887,6 +898,14 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
                 refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
                 // $(".dokumentetableContainer").show()
             
+                // var p = $(this).position()
+                // var top = p.top+92
+                // $(".dokumentetableContainer .containerRight").css("top",top)
+
+                // var el = document.getElementsByClassName('selected_document_row')                
+                // // $(this).offset.top += 350
+                // el[0].scrollIntoView(true)                
+                
 
               })    
                                                          
@@ -1046,6 +1065,55 @@ function getDatarowDocHTML(p_label, p_value, p_specialClass='')
                 p_value + 
             '</div>' +  
           '</div>' 
+}
+
+function refreshDataTableBelegkreise(p_datatable_id)
+{
+  var t = $("#"+p_datatable_id).DataTable();
+  t.destroy();    
+
+  // $(".header_positionen").html('Positionen zum Dokument: ' + p_dokument_uid)
+
+  getDBObject().then(function(db)
+  {
+    getAllBelegkreise(db).then(function(obj_data)
+    {
+      getJSONFromObject(obj_data).then(function(json_data)
+      {                    
+            fillDataTableBelegkreis(p_datatable_id,json_data).then(function(rc_fillDataTable)
+            {                                                                      
+              $(".containerRight").css("display","inline-block")
+
+              $('#belegkreisTable').unbind('click')
+              $('#belegkreisTable').on('click', 'tbody tr', function() 
+              {
+                $("#belegkreisTable tbody tr").removeClass('selected_belegkreis_row');  
+                $(this).addClass("selected_belegkreis_row")                
+                
+                var table = $('#belegkreisTable').DataTable();
+                console.log('API row values : ', table.row(this).data());
+
+              })  
+
+            },
+            function (err){
+      
+            });                
+      },
+      function (err){
+
+      });
+    },
+    function(err)  
+    {
+      console.err('refreshDataTableBelegkreise - getAllBelegkreise: ' + err);
+    })    
+  },
+  function(err)  
+  {
+    console.err('refreshDataTableBelegkreise - getDBObject: ' + err);
+  })
+
 }
 
 
@@ -1426,6 +1494,43 @@ function fillDataTableDocPosition(datatable_id, json_data)
     })
 }
 
+function fillDataTableBelegkreis(datatable_id, json_data)
+{  
+    console.log('fillDataTableBelegkreis: ' + datatable_id);
+    //console.log('json_data: ' + json_data);
+
+    return new Promise(function (resolve, reject)
+    {
+        var t = $('#'+datatable_id).DataTable({});    
+        console.log('T: ' + t);
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+
+          "columns" : [
+            { "data" : "_dynamicContent_","visible": true },
+            { "data" : "UID","visible": false },
+            { "data" : "Name","visible": false },
+            { "data" : "Beschreibung","visible": false },                     
+
+        ], 
+
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "order": [[ 2, "asc" ]],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
+        "stripeClasses": []
+
+      });
+
+      resolve(1);
+    })
+};
+
 function fillDataTable(datatable_id, json_data)
 {  
     console.log('fillDataTable');
@@ -1458,7 +1563,7 @@ function fillDataTable(datatable_id, json_data)
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "order": [[ 2, "asc" ]],
+        "order": [[ 2, "asc" ]],        
         "stripeClasses": []
       });
 
@@ -1499,9 +1604,19 @@ function fillMaterialTable(json_data)
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "iDisplayLength": "-1",
         "order": [[ 4, "asc" ]],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
+        "stripeClasses": [],
 
-        "stripeClasses": []
+        "columnDefs": [ 
+
+          { "className": "dt-right", "targets": [8, 9, 10, 11, 12] },
+          { "orderable": false, "targets": [0] }
+        ]
       });
 
 
@@ -1783,7 +1898,7 @@ function getDokument(db, p_dok_uid)
         mR.RECHNUNGSDATUM = row.RECHNUNGSDATUM;
         mR.RECHNUNGSBETRAG = row.RECHNUNGSBETRAG;
         mR.ZAHLUNGSDATUM = row.ZAHLUNGSDATUM;
-        mR.BELEGKREIS = row.BELEGKREIS;
+        // mR.BELEGKREIS = row.BELEGKREIS;
         mR.IBAN = row.IBAN;
         mR.KOSTENSTELLE = row.KOSTENSTELLE;
         mR.SONSTIGES = row.SONSTIGES;
@@ -1794,6 +1909,7 @@ function getDokument(db, p_dok_uid)
         mR.ANZAHL_POSITIONEN = row.ANZAHL_POSITIONEN;
         mR.FK_KONTAKT_UID = row.FK_KONTAKT_UID;
         mR.FK_DOKUMENTENART_UID = row.FK_DOKUMENTENART_UID;
+        mR.FK_BELEGKREIS_UID = row.FK_BELEGKREIS_UID;
 
 
       })
@@ -1807,335 +1923,358 @@ function getDokument(db, p_dok_uid)
 
 
 
-    function getAllDokumente(db, p_dokument_art)
+function getAllDokumente(db, p_dokument_art)
+{
+  console.log('Inside getAllDokumente');
+
+  return new Promise(function(resolve, reject)
+  {            
+    var mR = {};
+    var o_pos = {};
+
+    var data_o_pos = [];
+    var data_mR = [];
+  
+    let sql = 'SELECT * FROM v_dokumente'
+
+    if (p_dokument_art == 0)
     {
-      console.log('Inside getAllDokumente');
-    
-      return new Promise(function(resolve, reject)
-      {            
-        var mR = {};
-        var o_pos = {};
+      sql = 'SELECT * FROM v_dokumente';
+    }
+    else
+    {
+      sql = 'SELECT * FROM v_dokumente WHERE FK_DOKUMENTENART_UID = ' + p_dokument_art;
+    }      
+              
+    db.all(sql, [], (err, rows) => {
+  
+      if (err) {
+        console.log('db error: ' + err)
+      }
+  
+      rows.forEach((row) => 
+      {
 
-        var data_o_pos = [];
-        var data_mR = [];
-      
-        let sql = 'SELECT * FROM v_dokumente'
+          var addSrc =  '<a id="a_action_icon_add_position" class="navEntry_addpos_document_' + row.UID +'" id="add-posiiton-button" href="#">' +
+                          '<div class="action_icon_show_dok">' +                          
+                            '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-clipboard-plus" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                              '<path fill-rule="evenodd" d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>' +
+                              '<path fill-rule="evenodd" d="M9.5 1h-3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3zM8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7z"/>' +
+                            '</svg>' +
+                          '</div>' +
+                          '</a>'
 
-        if (p_dokument_art == 0)
-        {
-          sql = 'SELECT * FROM v_dokumente';
-        }
-        else
-        {
-          sql = 'SELECT * FROM v_dokumente WHERE FK_DOKUMENTENART_UID = ' + p_dokument_art;
-        }      
-                 
-        db.all(sql, [], (err, rows) => {
-      
-          if (err) {
-            console.log('db error: ' + err)
-          }
-      
-          rows.forEach((row) => 
-          {
-
-              var addSrc =  '<a id="a_action_icon_add_position" class="navEntry_addpos_document_' + row.UID +'" id="add-posiiton-button" href="#">' +
+          var downloadSrc = '<a id="a_action_icon_download" class="navEntry_download_document_' + row.UID +'" id="download-attachment-button" href="#">' +
                               '<div class="action_icon_show_dok">' +                          
-                                '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-clipboard-plus" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                  '<path fill-rule="evenodd" d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>' +
-                                  '<path fill-rule="evenodd" d="M9.5 1h-3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3zM8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7z"/>' +
+                                '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-download" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                    '<path fill-rule="evenodd" d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>' +
+                                    '<path fill-rule="evenodd" d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>' +
                                 '</svg>' +
                               '</div>' +
                               '</a>'
+                              
+            var showSrc = '<a id="a_action_icon_show" class="navEntry_show_document_' + row.UID +'" id="show-attachment-button" href="#">' +
+                          '<div class="action_icon_show_dok">' +
+                            '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                            '</svg>' +
+                          '</div>' +
+                          '</a>' 
 
-              var downloadSrc = '<a id="a_action_icon_download" class="navEntry_download_document_' + row.UID +'" id="download-attachment-button" href="#">' +
-                                  '<div class="action_icon_show_dok">' +                          
-                                    '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-download" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                        '<path fill-rule="evenodd" d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>' +
-                                        '<path fill-rule="evenodd" d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>' +
+            var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_document_' + row.UID +'" id="open-documentwindow-button" href="#">' +
+                          '<div class="action_icon_edit_dok">' +
+                            '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                              '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                              '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                            '</svg>' +
+                            '</div>' +
+                            '</a>' 
+
+            var deleteSrc = '<a class="navEntry_delete_document_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.NAME +' id="delete-document-button" href="#">' +
+                            '<div class="action_icon_delete_dok">' +
+                            '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                                '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+                            '</svg>' +                       
+                            '</div>' +
+                            '</a>'
+
+          mR = {};
+
+          switch (row.BLOB_TYPE)
+          {
+            case "application/pdf":
+            case "image/jpeg":
+            case "image/png":
+            case "image/gif":                 
+              mR._actions_ = addSrc + showSrc + editSrc + deleteSrc;
+              break;
+
+            default:                   
+              mR._actions_ = addSrc + downloadSrc + editSrc + deleteSrc;
+              break;
+          }              
+          
+          icon_dokart = ''
+          switch(row.FK_DOKUMENTENART_UID)
+          {
+            case 1:
+            icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-images" viewBox="0 0 16 16">' +
+                            '<path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' +
+                            '<path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2zM14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1zM2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1h-10z"/>' +
+                          '</svg>'
+                          break
+
+            case 2:     
+            icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">' +
+                            '<path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zM11.5 4a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1z"/>' +
+                            '<path d="M2.354.646a.5.5 0 0 0-.801.13l-.5 1A.5.5 0 0 0 1 2v13H.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1H15V2a.5.5 0 0 0-.053-.224l-.5-1a.5.5 0 0 0-.8-.13L13 1.293l-.646-.647a.5.5 0 0 0-.708 0L11 1.293l-.646-.647a.5.5 0 0 0-.708 0L9 1.293 8.354.646a.5.5 0 0 0-.708 0L7 1.293 6.354.646a.5.5 0 0 0-.708 0L5 1.293 4.354.646a.5.5 0 0 0-.708 0L3 1.293 2.354.646zm-.217 1.198l.51.51a.5.5 0 0 0 .707 0L4 1.707l.646.647a.5.5 0 0 0 .708 0L6 1.707l.646.647a.5.5 0 0 0 .708 0L8 1.707l.646.647a.5.5 0 0 0 .708 0L10 1.707l.646.647a.5.5 0 0 0 .708 0L12 1.707l.646.647a.5.5 0 0 0 .708 0l.509-.51.137.274V15H2V2.118l.137-.274z"/>' +
+                          '</svg>'
+                          break         
+                          
+            case 3:     
+            icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-house" viewBox="0 0 16 16">' +
+                            '<path fill-rule="evenodd" d="M2 13.5V7h1v6.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7h1v6.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5zm11-11V6l-2-2V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5z"/>' +
+                            '<path fill-rule="evenodd" d="M7.293 1.5a1 1 0 0 1 1.414 0l6.647 6.646a.5.5 0 0 1-.708.708L8 2.207 1.354 8.854a.5.5 0 1 1-.708-.708L7.293 1.5z"/>' +
+                          '</svg>'
+                          break        
+                          
+            case 4:     
+            icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-building" viewBox="0 0 16 16">' +
+                            '<path fill-rule="evenodd" d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022zM6 8.694L1 10.36V15h5V8.694zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15z"/>' +
+                            '<path d="M2 11h1v1H2v-1zm2 0h1v1H4v-1zm-2 2h1v1H2v-1zm2 0h1v1H4v-1zm4-4h1v1H8V9zm2 0h1v1h-1V9zm-2 2h1v1H8v-1zm2 0h1v1h-1v-1zm2-2h1v1h-1V9zm0 2h1v1h-1v-1zM8 7h1v1H8V7zm2 0h1v1h-1V7zm2 0h1v1h-1V7zM8 5h1v1H8V5zm2 0h1v1h-1V5zm2 0h1v1h-1V5zm0-2h1v1h-1V3z"/>' +
+                          '</svg>'
+                          break                                
+          }
+
+          icon_rechnungsbetrag =  '<span class="inline_value">€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2) + '</span>' +
+                                  '<div class="inline_icon">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
+                                      '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
+                                      '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
                                     '</svg>' +
-                                  '</div>' +
-                                  '</a>'
+                                  '</div>' 
                                   
-               var showSrc = '<a id="a_action_icon_show" class="navEntry_show_document_' + row.UID +'" id="show-attachment-button" href="#">' +
-                              '<div class="action_icon_show_dok">' +
-                                '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                    '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
-                                    '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
-                                '</svg>' +
-                              '</div>' +
-                              '</a>' 
+                                  
+          
+          icon_summePos =   '<span class="inline_value">€ ' + (Math.round(row.SUMME_POSITIONEN * 100) / 100).toFixed(2) + '</span>' +
+                            '<div class="inline_icon">' +
+                              '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
+                                '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
+                                '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
+                              '</svg>' +
+                            '</div>' 
 
-               var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_document_' + row.UID +'" id="open-documentwindow-button" href="#">' +
-                              '<div class="action_icon_edit_dok">' +
-                                '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                  '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
-                                  '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
-                                '</svg>' +
-                                '</div>' +
-                                '</a>' 
+          icon_anzahlPos = '<div class="inline_icon">' +
+                              '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-diagram-3-fill" viewBox="0 0 16 16">' +
+                              '<path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5v-1zm-6 8A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5v-1zm6 0A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5v-1zm6 0a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1z"/>' +
+                              '</svg>' +
+                            '</div>' +
+                            '<span class="inline_value">' + row.ANZAHL_POSITIONEN + '</span>' 
 
-               var deleteSrc = '<a class="navEntry_delete_document_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.NAME +' id="delete-document-button" href="#">' +
-                                '<div class="action_icon_delete_dok">' +
-                                '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                    '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
-                                    '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
-                                '</svg>' +                       
-                                '</div>' +
-                                '</a>'
+                            
 
-              mR = {};
+          mR.UID = row.UID;
+          mR.Dateipfad = row.BLOB_PATH;
+          mR.Dateiname2 = row.BLOB_NAME;
+          mR.Dateiname = '<div class="dokEntry">' +
+                            '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
+                            getDatarowDocHTML(row.BLOB_NAME,icon_dokart,'titel') +              
+                            getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
+                            getDatarowDocHTML('Rechnungsdatum',row.RECHNUNGSDATUM) +
+                            getDatarowDocHTML('Kontakt',row.KONTAKT_NAME) +
+                            getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
+                            getDatarowDocHTML('',icon_rechnungsbetrag,'rechnungsbetrag') +
+                            // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
+                            // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
+                          '</div>';
+          mR.Dateigroesse = Math.ceil(row.BLOB_SIZE/1024);                          
+          mR.Dateityp = row.BLOB_TYPE;
 
-              switch (row.BLOB_TYPE)
-              {
-                case "application/pdf":
-                case "image/jpeg":
-                case "image/png":
-                case "image/gif":                 
-                  mR._actions_ = addSrc + showSrc + editSrc + deleteSrc;
-                  break;
+          switch (row.BLOB_TYPE)
+          {
+            case "application/vnd.ms-excel":
+            case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+              mR.Dateityp = '<img src="./src/images/excel.png" class="dt_icon">';
+              break;
 
-                default:                   
-                  mR._actions_ = addSrc + downloadSrc + editSrc + deleteSrc;
-                  break;
-              }              
-              
-              icon_dokart = ''
-              switch(row.FK_DOKUMENTENART_UID)
-              {
-                case 1:
-                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-images" viewBox="0 0 16 16">' +
-                                '<path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' +
-                                '<path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2zM14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1zM2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1h-10z"/>' +
-                              '</svg>'
-                              break
+            case "application/pdf":
+              mR.Dateityp = '<img src="./src/images/pdf2.png" class="dt_icon">';
+              break;
 
-                case 2:     
-                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">' +
-                                '<path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zM11.5 4a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1z"/>' +
-                                '<path d="M2.354.646a.5.5 0 0 0-.801.13l-.5 1A.5.5 0 0 0 1 2v13H.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1H15V2a.5.5 0 0 0-.053-.224l-.5-1a.5.5 0 0 0-.8-.13L13 1.293l-.646-.647a.5.5 0 0 0-.708 0L11 1.293l-.646-.647a.5.5 0 0 0-.708 0L9 1.293 8.354.646a.5.5 0 0 0-.708 0L7 1.293 6.354.646a.5.5 0 0 0-.708 0L5 1.293 4.354.646a.5.5 0 0 0-.708 0L3 1.293 2.354.646zm-.217 1.198l.51.51a.5.5 0 0 0 .707 0L4 1.707l.646.647a.5.5 0 0 0 .708 0L6 1.707l.646.647a.5.5 0 0 0 .708 0L8 1.707l.646.647a.5.5 0 0 0 .708 0L10 1.707l.646.647a.5.5 0 0 0 .708 0L12 1.707l.646.647a.5.5 0 0 0 .708 0l.509-.51.137.274V15H2V2.118l.137-.274z"/>' +
-                              '</svg>'
-                              break         
-                              
-                case 3:     
-                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-house" viewBox="0 0 16 16">' +
-                                '<path fill-rule="evenodd" d="M2 13.5V7h1v6.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7h1v6.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5zm11-11V6l-2-2V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5z"/>' +
-                                '<path fill-rule="evenodd" d="M7.293 1.5a1 1 0 0 1 1.414 0l6.647 6.646a.5.5 0 0 1-.708.708L8 2.207 1.354 8.854a.5.5 0 1 1-.708-.708L7.293 1.5z"/>' +
-                              '</svg>'
-                              break        
-                              
-                case 4:     
-                icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-building" viewBox="0 0 16 16">' +
-                                '<path fill-rule="evenodd" d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022zM6 8.694L1 10.36V15h5V8.694zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15z"/>' +
-                                '<path d="M2 11h1v1H2v-1zm2 0h1v1H4v-1zm-2 2h1v1H2v-1zm2 0h1v1H4v-1zm4-4h1v1H8V9zm2 0h1v1h-1V9zm-2 2h1v1H8v-1zm2 0h1v1h-1v-1zm2-2h1v1h-1V9zm0 2h1v1h-1v-1zM8 7h1v1H8V7zm2 0h1v1h-1V7zm2 0h1v1h-1V7zM8 5h1v1H8V5zm2 0h1v1h-1V5zm2 0h1v1h-1V5zm0-2h1v1h-1V3z"/>' +
-                              '</svg>'
-                              break                                
-              }
-
-              icon_rechnungsbetrag =  '<span class="inline_value">€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2) + '</span>' +
-                                      '<div class="inline_icon">' +
-                                        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
-                                          '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
-                                          '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
-                                        '</svg>' +
-                                      '</div>' 
-                                      
-                                     
-              
-              icon_summePos =   '<span class="inline_value">€ ' + (Math.round(row.SUMME_POSITIONEN * 100) / 100).toFixed(2) + '</span>' +
-                                '<div class="inline_icon">' +
-                                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-cash" viewBox="0 0 16 16">' +
-                                    '<path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>' +
-                                    '<path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z"/>' +
-                                  '</svg>' +
-                                '</div>' 
-
-              icon_anzahlPos = '<div class="inline_icon">' +
-                                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-diagram-3-fill" viewBox="0 0 16 16">' +
-                                  '<path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5v-1zm-6 8A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5v-1zm6 0A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5v-1zm6 0a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-1z"/>' +
-                                  '</svg>' +
-                                '</div>' +
-                                '<span class="inline_value">' + row.ANZAHL_POSITIONEN + '</span>' 
-
-                               
-    
-              mR.UID = row.UID;
-              mR.Dateipfad = row.BLOB_PATH;
-              mR.Dateiname2 = row.BLOB_NAME;
-              mR.Dateiname = '<div class="dokEntry">' +
-                                '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
-                                getDatarowDocHTML(row.BLOB_NAME,icon_dokart,'titel') +              
-                                getDatarowDocHTML('Belegkreis',row.BELEGKREIS) +
-                                getDatarowDocHTML('Rechnungsdatum',row.RECHNUNGSDATUM) +
-                                getDatarowDocHTML('Kontakt',row.KONTAKT_NAME) +
-                                getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
-                                getDatarowDocHTML('',icon_rechnungsbetrag,'rechnungsbetrag') +
-                                // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
-                                // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
-                              '</div>';
-              mR.Dateigroesse = Math.ceil(row.BLOB_SIZE/1024);                          
+            case "default":
               mR.Dateityp = row.BLOB_TYPE;
 
-              switch (row.BLOB_TYPE)
-              {
-                case "application/vnd.ms-excel":
-                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                  mR.Dateityp = '<img src="./src/images/excel.png" class="dt_icon">';
-                  break;
-
-                case "application/pdf":
-                  mR.Dateityp = '<img src="./src/images/pdf2.png" class="dt_icon">';
-                  break;
-
-                case "default":
-                  mR.Dateityp = row.BLOB_TYPE;
-
-              }
-              
-
-              mR.Name = row.NAME;
-              mR.Ort = row.ORT;
-              mR.Anlass = row.ANLASS;
-              mR.AnlassDetail = row.ANLASS_DETAIL;
-              mR.Fotograf = row.FOTOGRAF;
-              //mR.KZ_Video = row.KZ_VIDEO;
-              mR.Rechnungsdatum = row.RECHNUNGSDATUM;
-              mR.Rechnungsbetrag = row.RECHNUNGSBETRAG;
-              mR.Zahlungsdatum = row.ZAHLUNGSDATUM;
-              mR.Belegkreis = row.BELEGKREIS;
-              mR.IBAN = row.IBAN;
-              mR.Kostenstelle = row.KOSTENSTELLE;
-              mR.Sonstiges = row.SONSTIGES;
-              mR.Art = row.ART;
-              mR.Rechnungsnummer = row.RECHNUNGSNUMMER;
-              mR.Dokumentenart = row.DOKUMENTEN_ART;
-              mR.Kontakt = row.KONTAKT_NAME;
-              mR.Anzahl_Positionen = row.ANZAHL_POSITIONEN;
-   
-              console.log(mR);
-              data_mR.push(mR);
-
-
-            //   $(document).on( "click",'.navEntry_addpos_document_' + row.UID, function() {
-            //     console.log( $( this ).text() );
-            //     ipcRenderer.send('open-document-position-window','');
-            //     ipcRenderer.send('empty-fields-document-position-window',row.UID);
-            //   });
-    
-            //   $(document).on( "click",'.navEntry_edit_document_' + row.UID, function() {
-            //       console.log( $( this ).text() );
-            //       ipcRenderer.send('open-document-window','');
-            //       ipcRenderer.send('send-data-to-document-window', [row]);
-            //   });
-    
-            //   $(document).on( "click",'.navEntry_show_document_' + row.UID, function() {
-            //     console.log('show doc....');              
-            //     ipcRenderer.send('open-attachment-window',[row.UID]);
-            //     ipcRenderer.send('send-data-to-attachment-window',[row]);
-            //  });           
-             
-            //   $(document).on( "click",'.navEntry_download_document_' + row.UID, function() {
-            //     console.log('download doc....');              
-            //     //ipcRenderer.send('download-attachment',[row]);
-            //  });         
-             
-             
-            
-    
-            });
-          
-            console.log('anzahl: ' + data_mR.length);
-          
-            resolve(data_mR);  
-          });  
-        })
-      }
-
-        function getAllDokumentePositionen(db, p_dokument_uid)
-        {
-          console.log('Inside getAllDokumentePositionen');
-        
-          return new Promise(function(resolve, reject)
-          {            
-            var mR = {};
-            var o_pos = {};
-    
-            var data_o_pos = [];
-            var data_mR = [];
-          
-            let sql = 'SELECT * FROM v_dokument_positionen WHERE FK_DOKUMENT_UID = ?'
-                     
-            db.all(sql, p_dokument_uid, (err, rows) => {
-          
-              if (err) {
-                console.log('db error: ' + err)
-              }
-          
-              rows.forEach((row) => 
-              {
-                                          
-                   var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_position_' + row.UID +'" id="open-document-add-pos-window-button" href="#">' +
-                                  '<div class="action_icon_edit_pos">' +
-                                    '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                      '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
-                                      '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
-                                    '</svg>' +
-                                    '</div>' +
-                                    '</a>' 
-    
-                   var deleteSrc = '<a class="navEntry_delete_position_' + row.UID +'" data-uid='+ row.UID +'  data-dok-uid='+ row.FK_DOKUMENT_UID +' id="delete-position-button" href="#">' +
-                                    '<div class="action_icon_delete_pos">' +
-                                    '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                        '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
-                                        '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
-                                    '</svg>' +                       
-                                    '</div>' +
-                                    '</a>'
-    
-                  mR = {};
-
-                  mR._actions_ = editSrc + deleteSrc;
-                  mR.UID = row.UID;
-                  mR.Fortl_Nummer = row.FORTL_NUMMER;
-                  mR.FK_Status = row.FK_STATUS_UID;
-                  mR.Status = row.STATUS;
-                  mR.FK_Kontakt_Pruefer = row.FK_KONTAKT_PRUEFER_UID;                  
-                  mR.Pruefer_Name = row.PRUEFER_NAME;
-                  mR.Geprueft_Datum = row.GEPRUEFT_DATUM;                                    
-                  mR.Bezeichnung = row.BEZEICHNUNG;
-                  mR.Standort = row.STANDORT;
-                  mR.FK_Dokument = row.FK_DOKUMENT_UID;
-                  mR.Komission = row.KOMISSION;
-                  mR.Betrag = row.BETRAG;
-                  mR.Kostenstelle = row.KOSTENSTELLE;
-                  mR.Lebensdauer = row.LEBENSDAUER;
-                  mR.FK_Material = row.FK_MATERIAL_UID;
-                  mR.Material_Name = row.MATERIAL_NAME;
-                  mR.Material_Menge = row.MATERIAL_MENGE;     
-                  mR.Sonstiges = row.SONSTIGES;             
-                      
-                  console.log(mR);
-                  data_mR.push(mR);
-    
-                  $(document).on( "click",'.navEntry_edit_position_' + row.UID, function() {
-                      console.log( $( this ).text() );
-                      ipcRenderer.send('open-document-position-window','');
-                      ipcRenderer.send('send-data-to-document-position-window', [row]);
-                  });
-
-                 
-                         
-                
-        
-                });
-              
-                console.log('anzahl: ' + data_mR.length);
-              
-                resolve(data_mR);  
-              });  
-            })        
-      
           }
+          
+
+          mR.Name = row.NAME;
+          mR.Ort = row.ORT;
+          mR.Anlass = row.ANLASS;
+          mR.AnlassDetail = row.ANLASS_DETAIL;
+          mR.Fotograf = row.FOTOGRAF;
+          //mR.KZ_Video = row.KZ_VIDEO;
+          mR.Rechnungsdatum = row.RECHNUNGSDATUM;
+          mR.Rechnungsbetrag = row.RECHNUNGSBETRAG;
+          mR.Zahlungsdatum = row.ZAHLUNGSDATUM;
+          mR.Belegkreis = row.BELEGKREIS_NAME;
+          mR.IBAN = row.IBAN;
+          mR.Kostenstelle = row.KOSTENSTELLE;
+          mR.Sonstiges = row.SONSTIGES;
+          mR.Art = row.ART;
+          mR.Rechnungsnummer = row.RECHNUNGSNUMMER;
+          mR.Dokumentenart = row.DOKUMENTEN_ART;
+          mR.Kontakt = row.KONTAKT_NAME;
+          mR.Anzahl_Positionen = row.ANZAHL_POSITIONEN;
+
+          console.log(mR);
+          data_mR.push(mR);
+        
+
+        });
+      
+        console.log('anzahl: ' + data_mR.length);
+      
+        resolve(data_mR);  
+      });  
+    })
+  }
+
+function getAllDokumentePositionen(db, p_dokument_uid)
+{
+  console.log('Inside getAllDokumentePositionen');
+
+  return new Promise(function(resolve, reject)
+  {            
+    var mR = {};
+    var o_pos = {};
+
+    var data_o_pos = [];
+    var data_mR = [];
+  
+    let sql = 'SELECT * FROM v_dokument_positionen WHERE FK_DOKUMENT_UID = ?'
+              
+    db.all(sql, p_dokument_uid, (err, rows) => {
+  
+      if (err) {
+        console.log('db error: ' + err)
+      }
+  
+      rows.forEach((row) => 
+      {
+                                  
+            var editSrc = '<a id="a_action_icon_edit" class="navEntry_edit_position_' + row.UID +'" id="open-document-add-pos-window-button" href="#">' +
+                          '<div class="action_icon_edit_pos">' +
+                            '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                              '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                              '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                            '</svg>' +
+                            '</div>' +
+                            '</a>' 
+
+            var deleteSrc = '<a class="navEntry_delete_position_' + row.UID +'" data-uid='+ row.UID +'  data-dok-uid='+ row.FK_DOKUMENT_UID +' id="delete-position-button" href="#">' +
+                            '<div class="action_icon_delete_pos">' +
+                            '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                                '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+                            '</svg>' +                       
+                            '</div>' +
+                            '</a>'
+
+          mR = {};
+
+          mR._actions_ = editSrc + deleteSrc;
+          mR.UID = row.UID;
+          mR.Fortl_Nummer = row.FORTL_NUMMER;
+          mR.FK_Status = row.FK_STATUS_UID;
+          mR.Status = row.STATUS;
+          mR.FK_Kontakt_Pruefer = row.FK_KONTAKT_PRUEFER_UID;                  
+          mR.Pruefer_Name = row.PRUEFER_NAME;
+          mR.Geprueft_Datum = row.GEPRUEFT_DATUM;                                    
+          mR.Bezeichnung = row.BEZEICHNUNG;
+          mR.Standort = row.STANDORT;
+          mR.FK_Dokument = row.FK_DOKUMENT_UID;
+          mR.Komission = row.KOMISSION;
+          mR.Betrag = row.BETRAG;
+          mR.Kostenstelle = row.KOSTENSTELLE;
+          mR.Lebensdauer = row.LEBENSDAUER;
+          mR.FK_Material = row.FK_MATERIAL_UID;
+          mR.Material_Name = row.MATERIAL_NAME;
+          mR.Material_Menge = row.MATERIAL_MENGE;     
+          mR.Sonstiges = row.SONSTIGES;             
+              
+          console.log(mR);
+          data_mR.push(mR);
+
+          $(document).on( "click",'.navEntry_edit_position_' + row.UID, function() {
+              console.log( $( this ).text() );
+              ipcRenderer.send('open-document-position-window','');
+              ipcRenderer.send('send-data-to-document-position-window', [row]);
+          });
+
+          
+                  
+        
+
+        });
+      
+        console.log('anzahl: ' + data_mR.length);
+      
+        resolve(data_mR);  
+      });  
+    })        
+
+  }
+
+
+  function getAllBelegkreise(db)
+  {
+    console.log('Inside getAllBelegkreise');
+  
+    return new Promise(function(resolve, reject)
+    {            
+      var mR = {};      
+      var data_mR = [];
+    
+      let sql = 'SELECT * FROM belegkreis'
+                
+      db.all(sql, [], (err, rows) => {
+    
+        if (err) {
+          console.log('db error: ' + err)
+        }
+    
+        rows.forEach((row) => 
+        {                                    
+            mR = {};
+  
+            mR._dynamicContent_ = '<div class="belegkreisEntry">' +                                  
+                                      getDatarowDocHTML(row.NAME+' - '+row.BESCHREIBUNG,'','titel') +              
+                                      getDatarowDocHTML('Saldo','€ 99.90','rechnungsbetrag') +
+                                      // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
+                                      // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
+                                '</div>'
+            mR.UID = row.UID;
+            mR.Name = row.NAME;
+            mR.Beschreibung = row.BESCHREIBUNG;       
+                
+            console.log(mR);
+            data_mR.push(mR);
+  
+            
+                    
+          
+  
+          });
+        
+          console.log('anzahl: ' + data_mR.length);
+        
+          resolve(data_mR);  
+        });  
+      })        
+  
+    }  
         
 
 

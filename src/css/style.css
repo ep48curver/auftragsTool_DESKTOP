@@ -1,7 +1,7 @@
 html 
 {
     height: 100%;
-    /*overflow: hidden;*/
+    scroll-behavior: smooth;
 }
 
 body 
@@ -113,12 +113,36 @@ body
     width: 100% !important;
 }
 
+#belegkreisTable 
+{
+    width: 100% !important;
+}
+
 #dokumentTable thead
 {
     display: none;
 }
 
+
+#belegkreisTable thead
+{
+    display: none;
+}
+
 #dokumentTable td
+{
+    font-size: 12px;
+   /* background-color: transparent;*/
+
+   -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+   -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+   box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    height: 60px;
+    vertical-align: middle;
+    padding: 0px !important;
+}
+
+#belegkreisTable td
 {
     font-size: 12px;
    /* background-color: transparent;*/
@@ -216,7 +240,7 @@ body
     line-height: 30px;
     display: inline-block;
     text-align: left;
-    font-size: 13px;
+    font-size: 15px;
         border-right: 2px dotted #005ea9;
     border-radius: 0;
     margin-left: 15px;
@@ -229,6 +253,7 @@ body
     text-align: left;
     width: 200px;
     margin-left: 20px;
+    font-size: 17px;
     
 }
 
@@ -640,6 +665,10 @@ label
     padding-bottom: 10px;
 }
 
+.tableContainer
+{
+    margin: 20px;
+}
 
 .tableContainer label
 {
@@ -660,7 +689,11 @@ label
 #add_material
 {
     font-size: 16px;
-    margin-bottom: 30px;
+    margin-top: 10px;
+    margin-left: 10px;
+    width: 300px;
+    background-color: #d69827;
+    color: #ffffff;
 }
 
 #add_document
@@ -671,6 +704,16 @@ label
     background-color: #d69827;
     color: #ffffff;
 }
+
+#add_belegkreis
+{
+    font-size: 16px;
+    margin-top: 10px;
+    width: 100%;
+    background-color: #d69827;
+    color: #ffffff;
+}
+
 
 .add_button .btn
 {
@@ -764,7 +807,7 @@ label
 .hover_document_row
 {
     cursor: pointer;
-    background-color: #002849 !important;
+    background-color: #367cb6 !important;
 }
 
 
@@ -779,6 +822,12 @@ label
 {
     background-color: #00182b !important;
 }
+
+#belegkreisTable tr.selected_belegkreis_row td
+{
+    background-color: #00182b !important;
+}
+
 
 .gradient-box {
     display: flex;
@@ -809,3 +858,203 @@ label
     background: linear-gradient(to bottom, #001627 , #003c6c );
   }
   
+
+
+
+
+
+
+
+
+
+
+
+
+  
+.buchhaltungtableContainer .containerLeft header
+{
+    font-size: 18px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #00213c;
+}
+
+.buchhaltungtableContainer .containerLeft
+{
+
+    position: absolute;
+    bottom: 0px;
+    top: 40px;
+    left: 20px;
+    max-width: 300px;
+
+}
+
+.buchhaltungtableContainer .containerRight header
+{
+    font-size: 18px;
+    margin-bottom: 10px;
+    /* border-bottom: 1px solid #00213c; */
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable
+{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    
+    background-color: #00182b;
+    margin-bottom: 20px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    border-radius: 5px;
+    padding-top: 15px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow
+{
+    width: 100%;
+    height: 30px;
+    /* line-height: 35px; */
+    margin-bottom: 5px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .columnLeft
+{
+    float: left;
+    height: 30px;
+}
+
+
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .columnLeft .row
+{
+    height: 30px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .columnRight
+{
+    /* float: right; 
+    width: 50%; */
+    height: 30px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .columnRight .row
+{
+    width: 100%;
+    height: 30px;
+    line-height: 30px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .label
+{ 
+    width: 200px;
+    height: 30px;    
+    line-height: 30px;
+    display: inline-block;
+    text-align: left;
+    font-size: 15px;
+        border-right: 2px dotted #005ea9;
+    border-radius: 0;
+    margin-left: 15px;
+}
+
+.buchhaltungtableContainer .containerRight .detailsTable .dataRow .value
+{
+    display: inline;
+    height: 30px;
+    text-align: left;
+    width: 200px;
+    margin-left: 20px;
+    font-size: 17px;
+    
+}
+
+
+.buchhaltungtableContainer .containerRight
+{
+    position: absolute;
+    top: 50px;
+    left: 340px;
+    bottom: 0px;
+    right: 20px;
+
+}
+
+#materialTable  
+{
+    width: 100% !important;
+    border-spacing: 0px !important;
+    background-color: #002f54;
+    border-radius: 3px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+
+}
+
+
+#materialTable thead .sorting:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#materialTable thead .sorting_asc:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#materialTable thead .sorting_desc:before
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+} 
+
+#materialTable thead .sorting:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
+#materialTable thead .sorting_asc:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
+#materialTable thead .sorting_desc:after
+{
+    font-size: 20px;
+    bottom: 0.7em !important;
+}
+
+#materialTable th 
+{
+    color: white;
+    font-size: 13px;
+    border-top: 0;
+    text-transform: uppercase;
+    padding: 15px;
+}
+
+#materialTable th.dt-right
+{
+    padding-right: 50px !important;
+
+}
+
+#materialTable td.dt-right 
+{
+    padding-right: 50px !important;
+}
+
+
+#materialTable td
+{    
+    font-size: 12px;
+    background-color: #003c6c !important;
+    vertical-align: middle;
+    padding-left: 15px !important;
+}

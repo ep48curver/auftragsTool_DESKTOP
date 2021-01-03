@@ -91,6 +91,7 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
 
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
+    $('.select-belegkreis').select2()
 
     var $kontaktSelect = $(".select-kontakt");
     
@@ -164,6 +165,13 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
             $('.select-kontakt').trigger('change')
           break;
 
+          case 'fk_belegkreis_uid':
+            val = arg[0].FK_BELEGKREIS_UID; 
+            console.log('FK_BELEGKREIS_UID: ' + arg[0].FK_BELEGKREIS_UID);
+            $('.select-belegkreis').val(val); 
+            $('.select-belegkreis').trigger('change')
+          break;          
+
           case 'name': val = arg[0].NAME; tmp.val(val); break;
           case 'ort': val = arg[0].ORT; tmp.val(val); break;
           case 'anlass': val = arg[0].ANLASS; tmp.val(val); break;
@@ -182,7 +190,7 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
           case 'rechnungsdatum': val = arg[0].RECHNUNGSDATUM; tmp.val(val); break;
           case 'rechnungsbetrag': val = arg[0].RECHNUNGSBETRAG; tmp.val(val); break;
           case 'zahlungsdatum': val = arg[0].ZAHLUNGSDATUM; tmp.val(val); break;
-          case 'belegkreis': val = arg[0].BELEGKREIS; tmp.val(val); break;
+          // case 'belegkreis': val = arg[0].BELEGKREIS; tmp.val(val); break;
           case 'iban': val = arg[0].IBAN; tmp.val(val); break;
           case 'kostenstelle': val = arg[0].KOSTENSTELLE; tmp.val(val); break;
           case 'sonstiges': val = arg[0].SONSTIGES; tmp.val(val); break;
@@ -199,10 +207,11 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
 
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
+    $('.select-belegkreis').select2()
 });
 
 
-function createForm(p_obj, p_dokumentarten, p_kontakte)
+function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
 {
     console.log('---CREATE FORM----');
 
@@ -264,11 +273,22 @@ function createForm(p_obj, p_dokumentarten, p_kontakte)
                     v_field = '<div class="form-group field">' +
                                 '<label for="'+i+'">'+v.label+'</label>' +
                                 '<select class="form-control select-kontakt" name="state">' +
-                                  p_kontakte
+                                  p_kontakte +
                                 '</select>' +
                               '</div>'  
   
                   break;                  
+
+                  case "fk_belegkreis":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-belegkreis" name="state">' +
+                                   p_belegkreise +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;     
 
 
 
@@ -298,7 +318,9 @@ jQuery(document).ready(function($)
     /***** DOKUMENTARTEN SELECT **************/
     var options_dokumentenart = ""    
     var options_kontakt = ""
+    var options_belegkreis = ""
 
+    var sql_query_belegkreis = "SELECT * FROM belegkreis";
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
     var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
 
@@ -330,8 +352,23 @@ jQuery(document).ready(function($)
             })
             //options_kontakt_kunden += '</optgroup>'
 
-            // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
-            createForm(o_dokument, options_dokumentenart, options_kontakt)
+            db.all(sql_query_belegkreis, [], (err, rows) => 
+            { 
+              if (err)
+              {
+                  console.log('error in sql_query_belegkreis: ' + err.message);
+                  resolve(-1);
+              }              
+              
+              rows.forEach((row) => 
+              {
+                 options_belegkreis += '<option value="'+row.UID+'">'+row.NAME+'</option>'                          
+              })
+                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                createForm(o_dokument, options_dokumentenart, options_kontakt, options_belegkreis)
+            })
+
+            
         })
 
     })    
@@ -388,7 +425,12 @@ jQuery(document).ready(function($)
                     case 'fk_kontakt_uid': 
                       val = $('.select-kontakt').val()
                       form_data.push(val)
-                      break;                      
+                      break;      
+                      
+                      case 'fk_belegkreis_uid': 
+                      val = $('.select-belegkreis').val()
+                      form_data.push(val)
+                      break;                         
 
                     default: form_data.push(val); break;                    
                 }
@@ -485,7 +527,12 @@ jQuery(document).ready(function($)
                   case 'fk_kontakt_uid': 
                     val = $('.select-kontakt').val()
                     form_data.push(val)
-                    break;                      
+                    break;          
+                    
+                    case 'fk_belegkreis_uid': 
+                    val = $('.select-belegkreis').val()
+                    form_data.push(val)
+                    break;                        
 
                   default: form_data.push(val); break;                    
               }

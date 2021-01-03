@@ -100,7 +100,7 @@ a:active
     padding-bottom: 25px;
     */
     overflow: auto;
-    
+    scroll-behavior: smooth;
     
 }
 
@@ -172,6 +172,7 @@ table.dataTable.no-footer
     margin: 20px;
 }
 
+
 .dokumentetableContainer #positionTable_filter
 {
     float:right;
@@ -196,6 +197,38 @@ table.dataTable.no-footer
 }
 
 .dokumentetableContainer #dokumentTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 300px;
+}
+
+.tableContainer #materialTable_filter
+{
+    margin-top: 10px;
+}
+
+.tableContainer #materialTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 500px;
+    margin: 10px;
+}
+
+.buchhaltungtableContainer #belegkreisTable_filter
+{
+    margin-top: 10px;
+
+}
+
+.buchhaltungtableContainer #belegkreisTable_filter input
 {
     background-color: #176db1 !important;
     border: 0 !important;
@@ -350,6 +383,13 @@ table.dataTable
     height: 185px;
 }
 
+.belegkreisEntry
+{
+    /* border: 1px solid #003c6c; */
+    border-radius: 3px;
+    height: 110px;
+}
+
 .dokEntry_Row
 {
     display: inline-block;
@@ -386,19 +426,20 @@ table.dataTable
     height: 25px;
     line-height: 25px;
     padding-left: 12px;
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 .dokEntry_Row_Value
 {
     display: inline-block;
-    width: 125px;
+    width: 150px;
     /* text-align: right; */
     /* height: 40px; */
     line-height: 25px;
     vertical-align: top;
     /* margin-top: 5px; */
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .dokEntry_Row_Label_titel
@@ -626,3 +667,29 @@ table.dataTable
     position: absolute;
     z-index: 5;
 }
+
+.submenu
+{
+    display: none;
+    width: 155px;
+    height: 35px;
+    background-color: #003c6c;
+    top: 0px;
+    left: -10px;
+    position: relative;
+}
+
+.submenu_entry
+{
+    padding-top: 10px;
+    font-weight: normal;
+    background-color: orannge !important;
+}
+
+/* .selected_document_row::after
+{
+    content: "&raquo;";
+    margin-right: 6px;
+} */
+
+/*#428bca*/
