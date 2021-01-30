@@ -22,8 +22,8 @@ function createWindow ()
 {
   // Create the browser window.
   mainWindow = new BrowserWindow({
-    width: 2200,
-    height: 900,
+    width: 2560,
+    height: 1080,
     frame: false,
     resizable: true,
     webPreferences: {
@@ -123,7 +123,7 @@ function createWindow ()
 
   /*BearbeiteDokument Window *********************************************************************/
   documentWindow = new BrowserWindow({frame: false,
-    width: 1250,
+    width: 1600,
     height: 950,
     //minWidth: 1800,
     //minHeight: 900,
@@ -295,8 +295,9 @@ document_addPosWindow.on('close', function(e)
   {
     console.log('main-js -- ipcMain.on -- draw-table Dokumente');
 
+    documentWindow.hide()
     mainWindow.webContents.send('draw-table-dokumente',arg);
-    //event.sender.send('draw-table', arg);       
+    event.sender.send('draw-table-dokumente', arg);       
   });  
   
   ipcMain.on('dokument_addPosWindow-drawTable',  (event, arg) => 

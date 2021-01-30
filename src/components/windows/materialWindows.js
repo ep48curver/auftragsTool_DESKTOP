@@ -261,10 +261,11 @@ jQuery(document).ready(function($)
     $(document).on('click','#letzterEinkauf', function (event)     
     {     
         datePicker.show();
-        datePicker.on('selected', function (formatDate, now) {
+        datePicker.on('selected', function (formatDate, now) 
+        {
             // formatData = 2016-10-19
             // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
-
+            dateFormat: 'dd:mm:yyyy',
             console.log('Datum: ' + formatDate);
             iF_letzter_einkauf.val(formatDate)
 

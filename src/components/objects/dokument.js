@@ -14,18 +14,18 @@ var Dokument = {
     "fk_dokumentenart_uid": { "value": "-1", "type": "fk_dokumentenart", "label": "Dokumentenart"},  
     "fk_kontakt_uid": { "value": "-1", "type": "fk_kontakt", "label": "Kontakt"},  
     "fk_belegkreis_uid": { "value": "-1", "type": "fk_belegkreis", "label": "Belegkreis"},  
+    "iban": { "value": "", "type": "text", "label": "Konto"},
+    "kostenstelle": { "value": "", "type": "text", "label": "Kostenstelle"},        
     //"name": { "value": "", "type": "text", "label": "Name"},    
     "ort": { "value": "ort", "type": "text", "label": "Ort"},
     "anlass": { "value": "anlass", "type": "text", "label": "Anlass"},
     "anlass_detail": { "value": "anlass_detail", "type": "text", "label": "Details zum Anlass"},
-    "fotograf": { "value": "fotograf", "type": "text", "label": "Fotograf"},
+    //"fotograf": { "value": "fotograf", "type": "text", "label": "Fotograf"},
     //"kz_video": { "value": "", "type": "checkbox", "label": "Existiert ein Video"},
     "rechnungsdatum": { "value": "", "type": "date", "label": "Rechnungsdatum"},
     "rechnungsbetrag": { "value": "", "type": "number", "label": "Rechnungsbetrag"},
     "zahlungsdatum": { "value": "", "type": "date", "label": "Zahlungsdatum"},
     // "belegkreis": { "value": "", "type": "text", "label": "Belegkreis"},
-    "iban": { "value": "", "type": "text", "label": "IBAN"},
-    "kostenstelle": { "value": "", "type": "text", "label": "Kostenstelle"},    
     "sonstiges": { "value": "", "type": "text", "label": "Sonstiges"},
     //"art": { "value": "", "type": "text", "label": "Art"},
     "rechnungsnummer": { "value": "", "type": "text", "label": "Rechnnungsnummer"}
@@ -40,3 +40,4 @@ initDokument = function ()
     return v_obj;
 };
 module.exports  = initDokument;
+

@@ -73,7 +73,7 @@ $(document).on("dragover", ".drop_document", function(event) {
 
 ipcRenderer.on('empty-input-fields-dokument', (event, arg) => 
 {
-    var formDiv = $('#edit_dokument .inner');
+    var formDiv = $('#edit_dokument .edit_form');
     console.log('dokumentWindows.js ---- ipc.ON empty-input-fields-dokument');
 
     console.log('show addbtn');
@@ -83,7 +83,7 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
         
     windowTitle.html('Dokument hinzufügen');
 
-    $("#edit_dokument .inner .edit_dokument_field").each(function() {
+    $("#edit_dokument .edit_form .edit_dokument_field").each(function() {
 
         $(this).val("");
 
@@ -93,23 +93,60 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('.select-kontakt').select2()
     $('.select-belegkreis').select2()
 
+    var $dokartSelect = $(".select-dokumentenart");
     var $kontaktSelect = $(".select-kontakt");
+    var $belegkreisSelect = $(".select-belegkreis");
     
+    $belegkreisSelect.select2();
+    $dokartSelect.select2();
     $kontaktSelect.select2();
+
+    $belegkreisSelect.val(-1).trigger('change')
+    $("#belegkreis_jahr").val('')
+    $("#belegkreis_nummer").val('')
+
+    $kontaktSelect.val(-1).trigger('change')
     
     // $kontaktSelect.on("select2:open", function (e) { console.log("select2:open", e); });
     // $kontaktSelect.on("select2:close", function (e) { console.log("select2:close", e); });
     // $kontaktSelect.on("select2:select", function (e) { console.log("select2:select", e); });
     // $kontaktSelect.on("select2:unselect", function (e) { console.log("select2:unselect", e); });
     
+    $belegkreisSelect.on("change", function (e) 
+    { 
+      console.log("Belegkreis changed: " + $belegkreisSelect.val())
+
+      $("#belegkreis_jahr").val('2020')
+
+      var sql_query_nummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(FORTLAUFENDE_NUMMER),0)+1 as text), -4, 4) next_number FROM belegkreis_position where fk_belegkreis_uid = " +  $belegkreisSelect.val()
+
+      db.all(sql_query_nummer, [], (err, rows) => 
+      {            
+          if (err)
+          {
+              console.log('error in sql_query_dokumentenart: ' + err.message);
+              resolve(-1);
+          }
+          rows.forEach((row) => 
+          {
+              if ($belegkreisSelect.val() != -1)
+                $("#belegkreis_nummer").val(row.next_number)
+          })
+        
+      })
+      
+    });
+
     $kontaktSelect.on("change", function (e) 
     { 
-      // Ort von Kontakt übernehmen
+      console.log("Contact changed...")
+      // $("#ort").val('Ort gesetzt!')
+    });
 
-      console.log("change")
-
-      $("#ort").val('Ort gesetzt!')
-
+    $dokartSelect.on("change", function (e) 
+    { 
+      console.log("Dokumentart changed: " + $(this).val())
+      
     });
 
 }); // empty-input-fields
@@ -130,7 +167,15 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
 
     var tmp
     var val
-    
+
+    console.log('SET NUMMER.....' + arg[0].BELEGKREISNUMMER)
+
+    var bel_jahr = arg[0].BELEGKREISNUMMER.substring(0,2)
+    var bel_nummer = arg[0].BELEGKREISNUMMER.substring(3,7)    
+
+    $("#belegkreis_jahr").val('20' + bel_jahr)
+    $("#belegkreis_nummer").val(bel_nummer)
+
     $.each(o_dokument, function(i,v) {
 
       console.log(i + ' ' + v.value + ' ' + v.type)
@@ -208,21 +253,173 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
     $('.select-belegkreis').select2()
+
+
+    // $("#belegkreis_jahr").attr('disabled','disabled')
+    // $("#belegkreis_nummer").attr('disabled','disabled')
 });
 
+
+function addDoumentDB(sql_insert_fields, sql_placeholder, form_data)
+{
+    console.log('addDocumentDB...');
+    
+    return new Promise(function (resolve, reject)
+    {
+              
+      console.log('sqlINSERT: ' + sql_insert_fields);
+      console.log('form_data: ' + form_data);
+      
+      sql_query = 'INSERT INTO dokument (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')';
+
+      console.log('SQL_QUERY: ' + sql_query)
+
+      db.run(sql_query, form_data, function(err)
+      {
+          if (err)
+          {
+              console.log('error in createDokument: ' + err.message);
+              return;
+          }
+
+          console.log('DOKUMENT ERSTELLT!');
+
+      });
+
+      resolve(1)
+    })
+
+}
+
+function addBelegkreisPositionDB()
+{
+    console.log('addBelegkreisDB...');
+    
+    let form_data_bk = new Array()
+
+    return new Promise(function (resolve, reject)
+    {
+      sql_query_bk = 'INSERT INTO belegkreis_position (FK_BELEGKREIS_UID, JAHR, FORTLAUFENDE_NUMMER, BETRAG) VALUES (?,?,?,?)'
+      form_data_bk.push($(".select-belegkreis").val())
+      form_data_bk.push($("#belegkreis_jahr").val())
+      form_data_bk.push($("#belegkreis_nummer").val())
+      form_data_bk.push($('#edit_dokument #rechnungsbetrag').val())
+
+      db.run(sql_query_bk, form_data_bk, function(err)
+      {
+          if (err)
+          {
+              console.log('error in sql_query_bk: ' + err.message);
+              resolve(-1)
+          }
+
+          console.log('Belegkreis Position ERSTELLT!');
+      });
+
+      resolve(1)
+    })
+
+}
+
+function addDocumentPositionDB(dokUID)
+{
+    console.log('addDocumentPositionDB...');
+    
+    return new Promise(function (resolve, reject)
+    {
+          /* POSITION AUTOMATISCH ERSTELLEN ***/
+
+          form_data_pos = new Array()                    
+
+          form_data_pos.push('21_0001')
+          form_data_pos.push('(autom. erstellt)')
+          form_data_pos.push(dokUID)
+          form_data_pos.push($('#rechnungsbetrag').val())
+          form_data_pos.push(3) // Status OK bei autom. Erstellung
+
+          sql_insert_fields_pos = 'FORTL_NUMMER, BEZEICHNUNG, FK_DOKUMENT_UID, BETRAG, FK_STATUS_UID'
+          sql_placeholder_pos = '?,?,?,?,?'  // 5
+
+          sql_query_pos = 'INSERT INTO dokument_position (' + sql_insert_fields_pos + ') VALUES (' + sql_placeholder_pos +')';
+
+          db.run(sql_query_pos, form_data_pos, function(err)
+          {
+              if (err)
+              {
+                  alert('Fehler: ' + err.message)
+                  console.log('error in createAutoPosiiton: ' + err.message);
+                  return;
+              }
+
+              //alert('AUTOPOSITION ERSTELLT!')
+              console.log('AUTOPOSITION ERSTELLT!')
+
+
+
+          });
+
+
+      resolve(1)
+    })
+
+}
+
+function getLastInsertedUID()
+{
+    console.log('getLastInsertedUID...');
+    
+    return new Promise(function (resolve, reject)
+    {
+      sql_last_inserted_uid = "SELECT last_insert_rowid() last_inserted_uid"
+      val_last_inserted_uid = -1
+
+      db.all(sql_last_inserted_uid, [], (err, rows) => 
+      {            
+          if (err)
+          {
+              console.log('error in sql_last_inserted_uid: ' + err.message);
+              resolve(-1);
+          }
+          rows.forEach((row) => 
+          {
+            val_last_inserted_uid = row.last_inserted_uid
+            console.log('LAST INSERTED UID: ' + val_last_inserted_uid)
+          })
+
+          resolve(val_last_inserted_uid)
+
+      })
+
+    })
+
+}
 
 function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
 {
     console.log('---CREATE FORM----');
 
-    var formDiv = $('#edit_dokument .inner');
+    var formDiv = $('#edit_dokument .edit_form')
+    var formDiv_collabsible_content_datei = formDiv.find(".wrap-collabsible.datei .collapsible-content .content-inner")
+
+    var formDiv_left = $('#edit_dokument .edit_form .edit_form_left');
+    var formDiv_collabsible_content_info = $('#edit_dokument .edit_form').find(".wrap-collabsible.info .collapsible-content .content-inner")
+
+    var formDiv_right = $('#edit_dokument .edit_form .edit_form_right');
+    var formDiv_collabsible_content_buchhaltung = $('#edit_dokument .edit_form').find(".wrap-collabsible.buchhaltung .collapsible-content .content-inner")
+
     var v_field;
 
     v_filedrop = '<div class="drop_document">' +
-                            'Dokument hier reinziehen' +       
+                          '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" fill="currentColor" class="bi bi-file-earmark-plus" viewBox="0 0 16 16">' +
+                            '<path d="M8 6.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V9.5H6a.5.5 0 0 1 0-1h1.5V7a.5.5 0 0 1 .5-.5z"/>' +
+                            '<path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>' +
+                        '</svg>' +
                             '<input type="file" style="display:none" />' +          
-                            '</div>'
-    formDiv.append(v_filedrop);     
+                  '</div>'
+    formDiv_collabsible_content_datei.append(v_filedrop);     
+
+    v_filelables = '<div class="doc_labels"></div>'
+    formDiv_collabsible_content_datei.append(v_filelables);
 
     $.each(p_obj, function(i,v) {
 
@@ -234,7 +431,7 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
 
             if (i.startsWith('blob_'))
             {
-              str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" disabled="disabled" style="dislay:none"/>'
+              str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field_disabled" id="'+i+'" name="'+i+'" disabled="disabled"/>'
             }
             else
             {
@@ -254,8 +451,6 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
                                '</div>'              
                   break;
 
-                case "date": 
-                  break;
 
                 case "fk_dokumentenart":
 
@@ -281,12 +476,21 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
 
                   case "fk_belegkreis":
 
-                    v_field = '<div class="form-group field">' +
+                    v_field = '<div class="form-group field style_dd_belegkreis">' +
                                 '<label for="'+i+'">'+v.label+'</label>' +
                                 '<select class="form-control select-belegkreis" name="state">' +
                                    p_belegkreise +
                                 '</select>' +
-                              '</div>'  
+                              '</div>' +
+                              '<div class="form-group field style_dd_belegkreis_jahr">' +
+                                 '<label for="belegkreis_jahr">Jahr</label>' +
+                                 '<input type="text" class="form-control edit_dokument_field" id="belegkreis_jahr" name="belegkreis_jahr"/>' +
+                              '</div>'  +
+                              '<div class="form-group field style_dd_belegkreis_nummer">' +
+                                 '<label for="belegkreis_nummer">Nummer</label>' +
+                                 '<input type="text" class="form-control edit_dokument_field" id="belegkreis_nummer" name="belegkreis_nummer"/>' +
+                              '</div>' +
+                              '<div class="break"></div>'
   
                   break;     
 
@@ -294,13 +498,79 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
 
             }
 
-            //console.log('F ' + v_field);
 
-            formDiv.append(v_field);
+            // Container befüllen
+
+            switch (i)
+            {
+              case "blob_name":
+              case "blob_size":
+              case "blob_path":
+              case "blob_type": 
+                formDiv_collabsible_content_datei.find('.doc_labels').append(v_field)
+                break;
+
+              
+              case "fk_dokumentenart_uid":
+              case "fk_kontakt_uid":
+              case "fk_belegkreis_uid":
+              case "kostenstelle":
+              case "iban":
+              case "rechnungsbetrag":
+              case "rechnungsnummer":
+              case "rechnungsdatum": 
+              case "zahlungsdatum":
+                formDiv_collabsible_content_buchhaltung.append(v_field)
+                break;
+
+              default: formDiv_collabsible_content_info.append(v_field)
+                break;
+            }
+
+            // if (i.startsWith('blob_'))
+            // {
+            //   formDiv_collabsible_content_datei.find('.doc_labels').append(v_field);
+            // }
+            // else
+            // {
+            //   switch(i)
+            //   {
+            //     case "fk_belegkreis_uid":
+            //     case "rechnungsbetrag":
+            //     case "rechnungsnummer":
+            //     case "rechnungsdatum": 
+            //     case "zahlungsdatum":
+            //         formDiv_collabsible_content_buchhaltung.append(v_field)
+            //       break;
+
+            //     default: formDiv_collabsible_content_info.append(v_field)
+            //       break;
+            //   }              
+            // }
+
+
         }
 
     })
 
+}
+
+function validateInput()
+{
+  var rc = true
+
+  var dokArt = $(".select-dokumentenart")
+
+
+
+
+  if ($('.select-belegkreis').val() == -1)
+  {
+    rc = false
+    alert('Bitte belegkalsödf')
+  }
+
+  return rc
 }
 
 var bData; // blob data for sql insert
@@ -320,7 +590,7 @@ jQuery(document).ready(function($)
     var options_kontakt = ""
     var options_belegkreis = ""
 
-    var sql_query_belegkreis = "SELECT * FROM belegkreis";
+    var sql_query_belegkreis = "SELECT * FROM belegkreis union select -1 UID, '' NAME, '--- Kein Belegkreis ---' BESCHREIBUNG";
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
     var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
 
@@ -373,114 +643,169 @@ jQuery(document).ready(function($)
 
     })    
     
+    $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
+    { 
+       var el = $(this).parent().find(".collapsible-content")
+       var max_height = el.css("max-height")
 
-    
+       e.preventDefault()
+       e.stopPropagation()  
+       console.log('wrap-collabsible')       
+
+       console.log('max_height: ' + max_height)
+
+       if (max_height != "0px")
+       {
+          el.css("max-height","0px")
+       }
+       else
+       {
+          el.css("max-height","unset")
+       }
+       
+
+    });  
 
     $(document).on('click','#addDokument', function (event)     
     {     
-        let form_data = new Array();
+        let form_data_bk = new Array()
+        let form_data = new Array()
+
+        if (!validateInput())
+          return
+
+          addBelegkreisPositionDB().then(function(rc_addBelegkreisPosiitonDB)
+          {                        
+              getLastInsertedUID().then(function(rc_lastUID)
+              {                              
+                sql_insert_fields = "";
+                sql_placeholder = "";
+                j = 0;
         
-        /*      
-        if (!validateInputArtikel())
-          return;        
-          */
+                 $.each(o_dokument, function(i,v) {
+        
+                    console.log(i + ' ' + v.value + ' ' + v.type)
+        
+                    if (i != 'uid')
+                    {            
+                        var val = $('#edit_dokument #' + i).val();
+        
+                        switch(i)
+                        {
+                            case 'blob_doc': form_data.push(bData); break;
+                            case 'blob_name': form_data.push(filename); break;
+                            case 'blob_type': form_data.push(filetype); break;
+                            case 'blob_path': form_data.push(filepath); break;
+                            case 'blob_size': form_data.push(filesize); break;
+        
+                            case 'kz_video':
+                              if ($('#kz_video').prop('checked') == true)
+                              {
+                                val = 1
+                              }
+                              else
+                              {
+                                val = 0
+                              }
+                              form_data.push(val)
+                            break;
+        
+                            case 'fk_dokumentenart_uid': 
+                              val = $('.select-dokumentenart').val()
+                              form_data.push(val)
+                              break;
+        
+                            case 'fk_kontakt_uid': 
+                              val = $('.select-kontakt').val()
+                              form_data.push(val)
+                              break;      
+                              
+                            case 'fk_belegkreis_uid': 
+                              val = $('.select-belegkreis').val()
+                              form_data.push(val)
+                              break;                         
+        
+                            default: form_data.push(val); break;                    
+                        }
+        
+                        console.log('value for '+ i +': ' + val);
+        
+        
+                        // create insert string for statement
+                        sql_insert_fields = sql_insert_fields + i;
+                        sql_placeholder = sql_placeholder + '?';
+        
+                        if (j>0)
+                        {
+                            sql_insert_fields = sql_insert_fields + ', ';
+                            sql_placeholder = sql_placeholder + ', ';
+                        }
+                    }   
+            
+                    j=j+1;
+                })      
 
-        sql_insert_fields = "";
-        sql_placeholder = "";
-        j = 0;
+                form_data.push(rc_lastUID)
 
-         $.each(o_dokument, function(i,v) {
+                // sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
+                // sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)     
 
-            console.log(i + ' ' + v.value + ' ' + v.type)
+                sql_insert_fields = sql_insert_fields + 'fk_belegkreis_position_uid';
+                sql_placeholder = sql_placeholder + '?';                
 
-            if (i != 'uid')
-            {            
-                var val = $('#edit_dokument #' + i).val();
+                var v_konto = form_data[8]
+                var v_kostenstelle = form_data[9]
 
-                switch(i)
-                {
-                    case 'blob_doc': form_data.push(bData); break;
-                    case 'blob_name': form_data.push(filename); break;
-                    case 'blob_type': form_data.push(filetype); break;
-                    case 'blob_path': form_data.push(filepath); break;
-                    case 'blob_size': form_data.push(filesize); break;
-
-                    case 'kz_video':
-                      if ($('#kz_video').prop('checked') == true)
-                      {
-                        val = 1
-                      }
-                      else
-                      {
-                        val = 0
-                      }
-                      form_data.push(val)
-                    break;
-
-                    case 'fk_dokumentenart_uid': 
-                      val = $('.select-dokumentenart').val()
-                      form_data.push(val)
-                      break;
-
-                    case 'fk_kontakt_uid': 
-                      val = $('.select-kontakt').val()
-                      form_data.push(val)
-                      break;      
-                      
-                      case 'fk_belegkreis_uid': 
-                      val = $('.select-belegkreis').val()
-                      form_data.push(val)
-                      break;                         
-
-                    default: form_data.push(val); break;                    
-                }
-
-                console.log('value for '+ i +': ' + val);
-
-
-                // create insert string for statement
-                sql_insert_fields = sql_insert_fields + i;
-                sql_placeholder = sql_placeholder + '?';
-
-                if (j>0)
-                {
-                    sql_insert_fields = sql_insert_fields + ', ';
-                    sql_placeholder = sql_placeholder + ', ';
-                }
-            }   
+                addDoumentDB(sql_insert_fields, sql_placeholder, form_data).then(function(rc_addDocumentDB)
+                {                  
+                  // wenn beide befüllt soll eine automatische Position erstellt werden
+                  if (v_konto != '' && v_kostenstelle != '')
+                  {
+                    console.log('Automatische Position wird erstellt...')
+                    getLastInsertedUID().then(function(rc_lastDokUID)
+                    {                 
+                      addDocumentPositionDB(rc_lastDokUID).then(function(rc_addDocumentPositionDB)
+                      {                     
+                        
     
-            j=j+1;
-        })      
+                      })
+  
+                    })
 
-        sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
-        sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)  
+                  }
+                  else
+                  {
+                    console.log('Keine Automatische Position')
+                    
+                  }
 
-        console.log('sqlINSERT: ' + sql_insert_fields);
-        console.log('form_data: ' + form_data);
+
+                
+                })
+
+                
+              })
+
+              console.log('Position added (promise)')                                           
+          },
+          function (err){
+            alert(0)                                
+            console.log('error in addDocumentPositionDB')                                           
+          });    
         
-        sql_query = 'INSERT INTO dokument (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')';
 
-        //sql_data = getValueObject(form_data);    
-
-        db.run(sql_query, form_data, function(err)
-        {
-            if (err)
-            {
-                console.log('error in createDokument: ' + err.message);
-                return;
-            }
-
-            alert('DOKUMENT ERSTELLT!');
-        });
+        /*************************************************************************************************/
 
         event.stopPropagation();
         event.preventDefault();             
 
         console.log('--dokumentWindows ipcMain.send draw')
         ipcRenderer.send('dokumentWindow-drawTable','');
-
-
     });
+
+
+
+
 
     $(document).on('click','#saveDokument', function (event)     
     {    
@@ -568,7 +893,7 @@ jQuery(document).ready(function($)
               return;
           }
 
-          alert('DOKUMENT GESPEICHERT!');
+          console.log('DOKUMENT GESPEICHERT!')
       });
 
       event.stopPropagation();

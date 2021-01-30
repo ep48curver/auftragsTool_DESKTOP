@@ -137,8 +137,11 @@ ipcRenderer.on('draw-table', (event, arg) =>
 
 ipcRenderer.on('draw-table-dokumente', (event, arg) => 
 {
-  //console.log('DRAWING DOKUMENTETABLE!!!!!!!');
   refreshDataTableDoc('dokumentTable',0)
+  // $("#dokumentTable tr:nth-child(2)").trigger('click')
+
+  $(".notificationbar").show()
+  $(".notificationbar").fadeOut(6000)
 });
 
 ipcRenderer.on('draw-table-dokument-positionen', (event, arg) => 
@@ -157,6 +160,28 @@ jQuery(document).ready(function($)
   $(".navigation #welcome").css("border-left","6px solid orange")
   $(".navigation #welcome").css("background-color","#003c6c")
   $("#wrapperMenu").hide();
+
+
+
+  $("#minimize-dok").on('click',function(e) 
+  { 
+     e.preventDefault()
+     e.stopPropagation()  
+     console.log('minimize')
+ 
+     var window = app.getCurrentWindow();
+     window.minimize(); 
+  });  
+
+  $("#close-dok").on('click',function(e) 
+  { 
+     e.preventDefault()
+     e.stopPropagation()  
+     console.log('close')
+ 
+     var window = app.getCurrentWindow();
+     window.close();
+  });  
   
   $("#minimize-app").on('click',function(e) 
   { 
@@ -177,6 +202,8 @@ jQuery(document).ready(function($)
     var window = app.getCurrentWindow();
     window.close();
  });
+
+
 
   /***************************** MENÜPUNKTE *************************************/
   $(".navEntry_dashboard").on('click',function(evt) 
@@ -203,6 +230,7 @@ jQuery(document).ready(function($)
     $(".navigation #dokumente").css("background-color","#003c6c")
 
     refreshDataTableDoc('dokumentTable',0)    
+    // $("#dokumentTable tr:nth-child(2)").trigger('click')
 
     $(".topbar_title").html('Dokumente')
     $("#wrapperMenu").show();
@@ -324,9 +352,9 @@ jQuery(document).ready(function($)
     {
       case "alle": dok_art = 0;
         break;
-      case "foto_video": dok_art = 1;
+      case "foto_video": dok_art = 2;
         break;
-      case "rechnung": dok_art = 2;
+      case "rechnung": dok_art = 1;
         break;
       case "privat": dok_art = 3;
         break;
@@ -480,9 +508,7 @@ jQuery(document).ready(function($)
 
   // $(window).focus(function(evt) 
   // {
-  //   console.log('Focus');
-  
-  //   //drawDataTable();
+  //   console.log('Focus');    
   // });
   
   // $(window).blur(function() 
@@ -909,7 +935,7 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
 
               })    
                                                          
-
+              $("#dokumentTable tr:nth-child(1)").trigger('click')
             },
             function (err){
       
@@ -928,7 +954,6 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
   {
     console.err('refreshDataTable - getDBObject: ' + err);
   })
-
 
 
 }
@@ -981,7 +1006,6 @@ function refreshDetailTableDoc(selector, data)
   var headerTable = $(".dokumentetableContainer .containerRight #headerDetails")
   var headerPositionen = $("header#headerPositionen")
 
-
   headerPositionen.html(data.Anzahl_Positionen+ ' Positionen')
 
   var detailsTable = $(".dokumentetableContainer .containerRight .detailsTable div.dataTable")
@@ -1002,12 +1026,14 @@ function refreshDetailTableDoc(selector, data)
   headerTable.html('Details ' + data.UID)
   
   detailsTable.append(getDatarowHTML('Art',data.Dokumentenart))
-  detailsTable.append(getDatarowHTML('Positionen',data.Anzahl_Positionen))
+  //detailsTable.append(getDatarowHTML('Positionen',data.Anzahl_Positionen))
   detailsTable.append(getDatarowHTML('Belegkreis',data.Belegkreis))
-  detailsTable.append(getDatarowHTML('Name',data.Name))
+  detailsTable.append(getDatarowHTML('Konto',data.IBAN))
+  detailsTable.append(getDatarowHTML('Kostenstelle',data.Kostenstelle))
+  //detailsTable.append(getDatarowHTML('Name',data.Name))
   detailsTable.append(getDatarowHTML('Ort',data.Ort))
   detailsTable.append(getDatarowHTML('Kontakt',data.Kontakt))
-  detailsTable.append(getDatarowHTML('Rechnungsbetrag',data.Rechnungsbetrag))
+  detailsTable.append(getDatarowHTML('Rechnungsbetrag','€ ' + (Math.round(data.Rechnungsbetrag * 100) / 100).toFixed(2)))
   detailsTable.append(getDatarowHTML('Rechnungsdatum',data.Rechnungsdatum))
   detailsTable.append(getDatarowHTML('Rechnungsnummer',data.Rechnungsnummer))
   detailsTable.append(getDatarowHTML('Zahlungsdatum',data.Zahlungsdatum))  
@@ -1383,7 +1409,7 @@ function fillDataTableDoc(datatable_id, json_data)
         ], 
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "order": [[ 4, "asc" ]],
+        // "order": [[ 4, "asc" ]],
         "bPaginate": false,
         "info": false,
         "searching": true,
@@ -1910,6 +1936,7 @@ function getDokument(db, p_dok_uid)
         mR.FK_KONTAKT_UID = row.FK_KONTAKT_UID;
         mR.FK_DOKUMENTENART_UID = row.FK_DOKUMENTENART_UID;
         mR.FK_BELEGKREIS_UID = row.FK_BELEGKREIS_UID;
+        mR.BELEGKREISNUMMER = row.BELEGKREISNUMMER;
 
 
       })
@@ -2080,7 +2107,7 @@ function getAllDokumente(db, p_dokument_art)
           mR.Dateiname2 = row.BLOB_NAME;
           mR.Dateiname = '<div class="dokEntry">' +
                             '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
-                            getDatarowDocHTML(row.BLOB_NAME,icon_dokart,'titel') +              
+                            getDatarowDocHTML(row.BELEGKREISNUMMER,icon_dokart,'titel') +              
                             getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
                             getDatarowDocHTML('Rechnungsdatum',row.RECHNUNGSDATUM) +
                             getDatarowDocHTML('Kontakt',row.KONTAKT_NAME) +
@@ -2237,7 +2264,7 @@ function getAllDokumentePositionen(db, p_dokument_uid)
       var mR = {};      
       var data_mR = [];
     
-      let sql = 'SELECT * FROM belegkreis'
+      let sql = 'SELECT * FROM v_belegkreise'
                 
       db.all(sql, [], (err, rows) => {
     
@@ -2251,8 +2278,8 @@ function getAllDokumentePositionen(db, p_dokument_uid)
   
             mR._dynamicContent_ = '<div class="belegkreisEntry">' +                                  
                                       getDatarowDocHTML(row.NAME+' - '+row.BESCHREIBUNG,'','titel') +              
-                                      getDatarowDocHTML('Saldo','€ 99.90','rechnungsbetrag') +
-                                      // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
+                                      getDatarowDocHTML('Saldo','€ '+ (Math.round(row.SUMME_POSITIONEN * 100) / 100).toFixed(2),'rechnungsbetrag') +
+                                      getDatarowDocHTML('Positionen',row.ANZAHL_POSITIONEN) +
                                       // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
                                 '</div>'
             mR.UID = row.UID;

@@ -12,11 +12,25 @@ body
 {
     position: fixed;
     height: 30px;
-    width: 100%;
+    /* width: 100%; */
     background: #00182b;
     z-index: 2;
+    right: 65px;
+    left: 0px;
+    -webkit-app-region: drag;
+}
 
 
+.topbar_form 
+{
+    position: fixed;
+    height: 30px;
+    /* width: 100%; */
+    background: #00182b;
+    /* z-index: 2; */
+    right: 65px;
+    left: 0px;
+    -webkit-app-region: drag;
 }
 
 .sidebar 
@@ -290,7 +304,19 @@ table.dataTable.no-footer
 
 .standardControls
 {
-    float: right;
+    /* float: right; */
+    background-color: #00182b;
+    height: 30px;
+
+}
+
+.standardControls_form
+{
+    /* float: right; */
+    background-color: #00182b;
+    height: 30px;
+    position: fixed;
+    right: 0;
 
 }
 
@@ -315,6 +341,45 @@ table.dataTable.no-footer
     cursor: move;
     /* margin-left: 20px; */
     text-align: center;
+}
+
+
+.topbar_title_form
+{
+    /* padding-left: 105px; */
+    width: 100% !important;
+    font-size: 18px;
+    line-height: 30px;
+    display: inline-block;
+    width: 160px;
+    text-align: left;
+    color: orange;
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+    /* position: absolute; */
+    /* right: 70px; */
+    cursor: move;
+    /* margin-left: 20px; */
+    text-align: center;
+}
+
+.topbar_drag
+{
+    /* padding-left: 105px; */
+    font-size: 18px;
+    line-height: 30px;
+    display: inline-block;
+    width: 160px;
+    text-align: left;
+    color: orange;
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+    /* position: absolute; */
+    /* right: 70px; */
+    cursor: move;
+    /* margin-left: 20px; */
+    text-align: center;
+    z-index: 15;
 }
 
 .dokListContainer
@@ -686,6 +751,39 @@ table.dataTable
     background-color: orannge !important;
 }
 
+.editForm_Container
+{
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 75px;
+    overflow-y: auto;
+}
+
+.edit_form
+{
+    padding: 10px 40px;
+    position: absolute;
+    /* top: 30px; */
+    left: 0px;
+    right: 0px;
+    /* bottom: 1px; */
+    /* overflow-y: scroll; */
+    display: flex;
+    flex-wrap: wrap;    
+}
+
+#wrapper_form
+{
+    position: fixed;
+    bottom: 0px;
+    left: 0px;
+    top: 0px;
+    right: 0px;
+    scroll-behavior: smooth;
+}
+
 /* .selected_document_row::after
 {
     content: "&raquo;";
@@ -693,3 +791,236 @@ table.dataTable
 } */
 
 /*#428bca*/
+
+
+
+.edit_form .wrap-collabsible {
+    margin: 1.2rem 0;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
+    border-radius: 3px;
+}
+
+.edit_form .wrap-collabsible.datei 
+{
+    margin: 1.2rem 0;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
+    border-radius: 3px;
+    width: 100%;
+}
+
+.edit_form .lbl-toggle {
+    display: block;
+    font-weight: bold;
+    font-size: 15px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 1rem;
+    color: #DDD;
+    background: #02233e;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.25s ease-out;
+    width: 100%;
+    color: orange;
+}
+
+/* .edit_form .lbl-toggle:hover {
+	color: #FFF;
+}
+
+.edit_form .lbl-toggle::before {
+	content: ' ';
+	display: inline-block;
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+	border-left: 5px solid currentColor;
+	vertical-align: middle;
+	margin-right: .7rem;
+	transform: translateY(-2px);
+	transition: transform .2s ease-out;
+} */
+
+
+.edit_form .collapsible-content {
+    /* max-height: 0px; */
+    max-height: auto;
+	overflow: hidden;
+	transition: max-height .75s ease-in-out;
+}
+
+/* .edit_form .toggle:checked+.lbl-toggle {
+	border-bottom-right-radius: 0;
+	border-bottom-left-radius: 0;
+} */
+
+.edit_form .collapsible-content .content-inner {
+    background: #07355a;
+    border-bottom: 1px solid rgba(0, 105, 255, .45);
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    padding: 20px 25px;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.edit_form .collapsible-content p {
+	margin-bottom: 0;
+}
+
+.edit_form_left
+{
+    flex-grow: 1;
+    width: 50%;
+    padding-right: 5px;
+}
+
+.edit_form_right
+{
+    flex-grow: 2;
+    width: 50%;
+    padding-left: 5px;
+}
+
+.edit_dokument_field
+{
+    background-color: rgb(0, 72, 129) !important;
+    border: 0 !important;
+    color: white !important;
+    line-height: 18px !important;
+    height: 30px !important;
+    font-size: 18px !important;
+}
+
+.edit_dokument_field_disabled
+{
+    background-color: rgb(0, 72, 129) !important;
+    border: 0 !important;
+    color: lightgray !important;
+    line-height: 15px !important;
+    height: 30px !important;
+    font-size: 16px !important;
+}
+
+.doc_labels label
+{
+    position: relative;
+    top: -5px;
+    left: -5px;
+    color: rgba(255,255,255,0.6);
+}
+
+.form-group
+{
+    margin-bottom: 25px !important;
+    flex-grow: 1 !important;
+    width: 100% !important;
+}
+
+.form-group input[type='date']
+{
+    width: 180px !important;
+}
+
+.edit_form_left .form-group label
+{
+    position: relative;
+    top: -5px;
+    left: -5px;
+    color: rgba(255,255,255,0.6);
+}
+
+.edit_form_right .form-group label
+{
+    position: relative;
+    top: -5px;
+    left: -5px;
+    color: rgba(255,255,255,0.6);
+}
+
+.style_dd_belegkreis
+{
+    max-width: 200px !important;
+}
+
+.style_dd_belegkreis_jahr
+{
+    max-width: 75px;
+    margin-left: 20px;
+}
+
+.style_dd_belegkreis_jahr input
+{
+    font-size: 22px !important;
+    text-align: center;
+
+}
+
+.style_dd_belegkreis_nummer
+{
+    max-width: 75px;
+    margin-left: 20px;
+}
+
+.style_dd_belegkreis_nummer input
+{
+    font-size: 22px !important;
+    text-align: center;
+
+}
+
+.style_rechnungsdatum
+{
+    max-width: 180px;
+    margin-left: 20px;
+}
+
+.break 
+{
+    flex-basis: 100%;
+    height: 0;
+}
+
+#addDokument
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#saveDokument
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+
+#close-me-button-dokument
+{
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
+.notificationbar
+{
+    position: absolute;
+    right: 0;
+    height: 40px;
+    top: 100px;
+    z-index: 5;
+    width: 500px;
+    background-color: #186d18;
+    display: none;
+}
+
+.notificationtext
+{
+    margin: 15px;
+    font-size: 20px;
+    line-height: 40px;
+}

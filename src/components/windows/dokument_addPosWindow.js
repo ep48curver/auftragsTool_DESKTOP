@@ -434,7 +434,7 @@ jQuery(document).ready(function($)
                 return;
             }
 
-            alert('DOKUMENT_POSITION ERSTELLT!');
+            //alert('DOKUMENT_POSITION ERSTELLT!');
         });
 
         event.stopPropagation();
