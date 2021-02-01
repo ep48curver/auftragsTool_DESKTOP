@@ -920,6 +920,8 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
                 var detailsTable = $(".dokumentetableContainer .containerRight .detailsTable div.dataTable")
                 detailsTable.empty()
 
+                console.log('TABLE DATA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')            
+
                 refreshDetailTableDoc('detailsTable', table.row(this).data())
                 refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
                 // $(".dokumentetableContainer").show()
@@ -1028,8 +1030,9 @@ function refreshDetailTableDoc(selector, data)
   detailsTable.append(getDatarowHTML('Art',data.Dokumentenart))
   //detailsTable.append(getDatarowHTML('Positionen',data.Anzahl_Positionen))
   detailsTable.append(getDatarowHTML('Belegkreis',data.Belegkreis))
-  detailsTable.append(getDatarowHTML('Konto',data.IBAN))
-  detailsTable.append(getDatarowHTML('Kostenstelle',data.Kostenstelle))
+  //detailsTable.append(getDatarowHTML('Konto',data.IBAN))  
+  detailsTable.append(getDatarowHTML('Kostenstelle',data.Kostenstelle_Name))
+  detailsTable.append(getDatarowHTML('Konto',data.Konto_Name))
   //detailsTable.append(getDatarowHTML('Name',data.Name))
   detailsTable.append(getDatarowHTML('Ort',data.Ort))
   detailsTable.append(getDatarowHTML('Kontakt',data.Kontakt))
@@ -1400,6 +1403,8 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Belegkreis","visible": false },
             { "data" : "IBAN","visible": false },
             { "data" : "Kostenstelle","visible": false },
+            { "data" : "Kostenstelle_Name","visible": false},
+            { "data" : "Konto_Name","visible": false},
             { "data" : "Sonstiges","visible": false },
             //{ "data" : "Art" },
             { "data" : "Rechnungsnummer", "visible": false },
@@ -1927,6 +1932,10 @@ function getDokument(db, p_dok_uid)
         // mR.BELEGKREIS = row.BELEGKREIS;
         mR.IBAN = row.IBAN;
         mR.KOSTENSTELLE = row.KOSTENSTELLE;
+        mR.KOSTSENSTELLEN_NAME = row.KOSTENSTELLEN_NAME;
+        mR.FK_KOSTENSTELLE_UID = row.FK_KOSTENSTELLE_UID;
+        mR.KONTO_NAME = row.KONTO_NAME;
+        mR.FK_KONTO_UID = row.FK_KONTO_UID;
         mR.SONSTIGES = row.SONSTIGES;
         mR.ART = row.ART;
         mR.RECHNUNGSNUMMER = row.RECHNUNGSNUMMER;
@@ -2109,8 +2118,8 @@ function getAllDokumente(db, p_dokument_art)
                             '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
                             getDatarowDocHTML(row.BELEGKREISNUMMER,icon_dokart,'titel') +              
                             getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
-                            getDatarowDocHTML('Rechnungsdatum',row.RECHNUNGSDATUM) +
-                            getDatarowDocHTML('Kontakt',row.KONTAKT_NAME) +
+                            getDatarowDocHTML('Kostenstelle',row.KOSTENSTELLE_NAME) +
+                            getDatarowDocHTML('Konto',row.KONTO_NAME) +
                             getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
                             getDatarowDocHTML('',icon_rechnungsbetrag,'rechnungsbetrag') +
                             // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
@@ -2148,6 +2157,8 @@ function getAllDokumente(db, p_dokument_art)
           mR.Belegkreis = row.BELEGKREIS_NAME;
           mR.IBAN = row.IBAN;
           mR.Kostenstelle = row.KOSTENSTELLE;
+          mR.Kostenstelle_Name = row.KOSTENSTELLE_NAME;
+          mR.Konto_Name = row.KONTO_NAME;
           mR.Sonstiges = row.SONSTIGES;
           mR.Art = row.ART;
           mR.Rechnungsnummer = row.RECHNUNGSNUMMER;

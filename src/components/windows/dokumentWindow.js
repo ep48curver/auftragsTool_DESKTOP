@@ -92,14 +92,26 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
     $('.select-belegkreis').select2()
+    $('.select-kostenstelle').select2()
+    $('.select-konto').select2()
+
 
     var $dokartSelect = $(".select-dokumentenart");
     var $kontaktSelect = $(".select-kontakt");
     var $belegkreisSelect = $(".select-belegkreis");
+    var $kostenstelleSelect = $(".select-kostenstellen")
+    var $kontoSelect = $(".select-konto")
     
+    $("#blob_path").val('')
+    $("#blob_name").val('')
+    $("#blob_type").val('')
+    $("#blob_size").val('')
+
     $belegkreisSelect.select2();
     $dokartSelect.select2();
     $kontaktSelect.select2();
+    $kostenstelleSelect.select2();
+    $kontoSelect.select2();
 
     $belegkreisSelect.val(-1).trigger('change')
     $("#belegkreis_jahr").val('')
@@ -203,6 +215,20 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
             $('.select-dokumentenart').trigger('change')
           break;
 
+          case 'fk_kostenstelle_uid': 
+            val = arg[0].FK_KOSTENSTELLE_UID; 
+            console.log('FK_KOSTENSTELLE_UID: ' + arg[0].FK_KOSTENSTELLE_UID);
+            $('.select-kostenstellen').val(val); 
+            $('.select-kostenstellen').trigger('change')
+          break;
+
+          case 'fk_konto_uid': 
+            val = arg[0].FK_KONTO_UID; 
+            console.log('FK_KONTO_UID: ' + arg[0].FK_KONTO_UID);
+            $('.select-konto').val(val); 
+            $('.select-konto').trigger('change')
+          break;          
+
           case 'fk_kontakt_uid':
             val = arg[0].FK_KONTAKT_UID; 
             console.log('FK_KONTAKT_UID: ' + arg[0].FK_KONTAKT_UID);
@@ -253,6 +279,8 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
     $('.select-belegkreis').select2()
+    $('.select-kostenstellen').select2()
+    $('.select-konto').select2()
 
 
     // $("#belegkreis_jahr").attr('disabled','disabled')
@@ -291,6 +319,31 @@ function addDoumentDB(sql_insert_fields, sql_placeholder, form_data)
 
 }
 
+function saveDoumentDB(uid, sql_update_fields, form_data)
+{
+    console.log('saveDocumentDB...');
+    
+    return new Promise(function (resolve, reject)
+    {                    
+      sql_query = 'UPDATE dokument SET ' + sql_update_fields + ' WHERE uid = ' + uid;         
+      console.log('sql_query: ' + sql_query);
+
+      db.run(sql_query, form_data, function(err)
+      {
+          if (err)
+          {
+              console.log('error in updateDokument: ' + err.message);
+              return;
+          }
+
+          console.log('DOKUMENT GESPEICHERT!')
+      });
+
+      resolve(1)
+    })
+
+}
+
 function addBelegkreisPositionDB()
 {
     console.log('addBelegkreisDB...');
@@ -299,6 +352,8 @@ function addBelegkreisPositionDB()
 
     return new Promise(function (resolve, reject)
     {
+      //db = connectToDB()
+
       sql_query_bk = 'INSERT INTO belegkreis_position (FK_BELEGKREIS_UID, JAHR, FORTLAUFENDE_NUMMER, BETRAG) VALUES (?,?,?,?)'
       form_data_bk.push($(".select-belegkreis").val())
       form_data_bk.push($("#belegkreis_jahr").val())
@@ -394,7 +449,7 @@ function getLastInsertedUID()
 
 }
 
-function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
+function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostenstellen, p_konten)
 {
     console.log('---CREATE FORM----');
 
@@ -472,9 +527,31 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
                                 '</select>' +
                               '</div>'  
   
-                  break;                  
+                  break;             
+                  
+                case "fk_kostenstelle":
 
-                  case "fk_belegkreis":
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-kostenstellen" name="state">' +
+                                  p_kostenstellen +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;  
+
+                  case "fk_konto":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-konto" name="state">' +
+                                  p_konten +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;                    
+
+               case "fk_belegkreis":
 
                     v_field = '<div class="form-group field style_dd_belegkreis">' +
                                 '<label for="'+i+'">'+v.label+'</label>' +
@@ -514,8 +591,10 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
               case "fk_dokumentenart_uid":
               case "fk_kontakt_uid":
               case "fk_belegkreis_uid":
-              case "kostenstelle":
-              case "iban":
+              case "fk_konto_uid":
+              case "fk_kostenstelle_uid":                
+              //case "kostenstelle":
+              //case "iban":
               case "rechnungsbetrag":
               case "rechnungsnummer":
               case "rechnungsdatum": 
@@ -526,29 +605,6 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise)
               default: formDiv_collabsible_content_info.append(v_field)
                 break;
             }
-
-            // if (i.startsWith('blob_'))
-            // {
-            //   formDiv_collabsible_content_datei.find('.doc_labels').append(v_field);
-            // }
-            // else
-            // {
-            //   switch(i)
-            //   {
-            //     case "fk_belegkreis_uid":
-            //     case "rechnungsbetrag":
-            //     case "rechnungsnummer":
-            //     case "rechnungsdatum": 
-            //     case "zahlungsdatum":
-            //         formDiv_collabsible_content_buchhaltung.append(v_field)
-            //       break;
-
-            //     default: formDiv_collabsible_content_info.append(v_field)
-            //       break;
-            //   }              
-            // }
-
-
         }
 
     })
@@ -589,10 +645,14 @@ jQuery(document).ready(function($)
     var options_dokumentenart = ""    
     var options_kontakt = ""
     var options_belegkreis = ""
+    var options_kostenstellen = ""
+    var options_konto = ""
 
     var sql_query_belegkreis = "SELECT * FROM belegkreis union select -1 UID, '' NAME, '--- Kein Belegkreis ---' BESCHREIBUNG";
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
     var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
+    var sql_query_kostenstellen = "SELECT * FROM _stamm_kostenstelle union select -1 uid, '--- Keine Kostenstelle ---' bezeichnung"
+    var sql_query_konto = "SELECT * FROM _stamm_konto union select -1 uid, '--- Kein Konto ---' bezeichnung"
 
     db.all(sql_query_dokumentenart, [], (err, rows) => 
     {            
@@ -634,8 +694,42 @@ jQuery(document).ready(function($)
               {
                  options_belegkreis += '<option value="'+row.UID+'">'+row.NAME+'</option>'                          
               })
-                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
-                createForm(o_dokument, options_dokumentenart, options_kontakt, options_belegkreis)
+
+
+              db.all(sql_query_kostenstellen, [], (err, rows) => 
+              {            
+                  if (err)
+                  {
+                      console.log('error in sql_query_dokumentenart: ' + err.message);
+                      resolve(-1);
+                  }
+
+                  rows.forEach((row) => 
+                  {
+                     options_kostenstellen += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                  })           
+                  
+                  db.all(sql_query_konto, [], (err, rows) => 
+                  {            
+                      if (err)
+                      {
+                          console.log('error in sql_query_dokumentenart: ' + err.message);
+                          resolve(-1);
+                      }
+                  
+                      rows.forEach((row) => 
+                      {
+                         options_konto += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                      })        
+
+                      // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                      createForm(o_dokument, options_dokumentenart, options_kontakt, options_belegkreis, options_kostenstellen, options_konto)    
+
+                  })
+
+
+              })
+
             })
 
             
@@ -724,6 +818,17 @@ jQuery(document).ready(function($)
                               val = $('.select-belegkreis').val()
                               form_data.push(val)
                               break;                         
+
+                            case 'fk_kostenstelle_uid': 
+                              val = $('.select-kostenstellen').val()
+                              form_data.push(val)
+                              break;
+
+                            case 'fk_konto_uid': 
+                              val = $('.select-konto').val()
+                              form_data.push(val)
+                              break;                              
+                            
         
                             default: form_data.push(val); break;                    
                         }
@@ -753,13 +858,13 @@ jQuery(document).ready(function($)
                 sql_insert_fields = sql_insert_fields + 'fk_belegkreis_position_uid';
                 sql_placeholder = sql_placeholder + '?';                
 
-                var v_konto = form_data[8]
-                var v_kostenstelle = form_data[9]
+                var v_konto = form_data[10]
+                var v_kostenstelle = form_data[11]
 
                 addDoumentDB(sql_insert_fields, sql_placeholder, form_data).then(function(rc_addDocumentDB)
                 {                  
                   // wenn beide befüllt soll eine automatische Position erstellt werden
-                  if (v_konto != '' && v_kostenstelle != '')
+                  if (v_konto != -1 && v_kostenstelle != -1)
                   {
                     console.log('Automatische Position wird erstellt...')
                     getLastInsertedUID().then(function(rc_lastDokUID)
@@ -789,7 +894,7 @@ jQuery(document).ready(function($)
               console.log('Position added (promise)')                                           
           },
           function (err){
-            alert(0)                                
+            //alert(0)                                
             console.log('error in addDocumentPositionDB')                                           
           });    
         
@@ -849,6 +954,18 @@ jQuery(document).ready(function($)
                     form_data.push(val)
                     break;
 
+                  case 'fk_kostenstelle_uid': 
+                    val = $('.select-kostenstellen').val()
+                    //alert(val)
+                    form_data.push(val)
+                    break;    
+                    
+                  case 'fk_konto_uid': 
+                    val = $('.select-konto').val()
+                    //alert(val)
+                    form_data.push(val)
+                    break;                     
+
                   case 'fk_kontakt_uid': 
                     val = $('.select-kontakt').val()
                     form_data.push(val)
@@ -882,19 +999,25 @@ jQuery(document).ready(function($)
          
       //console.log('form_data: ' + form_data);
 
-      sql_query = 'UPDATE dokument SET ' + sql_update_fields + ' WHERE uid = ' + uid;         
-      console.log('sql_query: ' + sql_query);
+      saveDoumentDB(uid, sql_update_fields, form_data).then(function(rc_saveDokumentDB)
+      {  
+        console.log('Document saved...')
 
-      db.run(sql_query, form_data, function(err)
-      {
-          if (err)
-          {
-              console.log('error in updateDokument: ' + err.message);
-              return;
-          }
+      })
 
-          console.log('DOKUMENT GESPEICHERT!')
-      });
+      // sql_query = 'UPDATE dokument SET ' + sql_update_fields + ' WHERE uid = ' + uid;         
+      // console.log('sql_query: ' + sql_query);
+
+      // db.run(sql_query, form_data, function(err)
+      // {
+      //     if (err)
+      //     {
+      //         console.log('error in updateDokument: ' + err.message);
+      //         return;
+      //     }
+
+      //     console.log('DOKUMENT GESPEICHERT!')
+      // });
 
       event.stopPropagation();
       event.preventDefault();             
