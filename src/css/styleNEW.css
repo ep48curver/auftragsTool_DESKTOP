@@ -871,6 +871,13 @@ table.dataTable
 	margin-bottom: 0;
 }
 
+.edit_form_main
+{
+    flex-grow: 1;
+    width: 90%;
+    padding: 5px;
+}
+
 .edit_form_left
 {
     flex-grow: 1;

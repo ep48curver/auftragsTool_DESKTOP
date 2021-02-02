@@ -305,8 +305,10 @@ document_addPosWindow.on('close', function(e)
     console.log('main-js -- ipcMain.on -- dokument_addPosWindow-drawTable');
     console.log('arg: ' + arg)
 
-    mainWindow.webContents.send('draw-table-dokument-positionen',arg);
-    //event.sender.send('draw-table', arg);       
+    mainWindow.webContents.send('draw-table-dokumente',arg);
+    event.sender.send('draw-table-dokumente', arg);  
+    // mainWindow.webContents.send('draw-table-dokument-positionen',arg);
+    // event.sender.send('draw-table', arg);       
   });    
   
 
