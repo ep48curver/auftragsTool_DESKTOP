@@ -788,7 +788,7 @@ function readKundenCSV()
             {
               //importSummaryContent.append('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
               //console.log('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)              
-              updatedContacts++;
+              //updatedContacts++;
               //console.log('updatedContacts: ' + updatedContacts)
             });     
                      
@@ -802,7 +802,7 @@ function readKundenCSV()
             {
               //importSummaryContent.append('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
               //console.log('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-              createdContacts++;     
+              //createdContacts++;     
               //console.log('createdContacts: ' + createdContacts)         
             });     
 
@@ -911,16 +911,24 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
               $('#dokumentTable').unbind('click')
               $('#dokumentTable').on('click', 'tbody tr', function() 
               {                
+
                 $("#dokumentTable tbody tr").removeClass('selected_document_row');  
                 $(this).addClass("selected_document_row")                
                           
                 var table = $('#dokumentTable').DataTable();
+
                 console.log('API row values : ', table.row(this).data());
 
                 var detailsTable = $(".dokumentetableContainer .containerRight .detailsTable div.dataTable")
                 detailsTable.empty()
 
-                console.log('TABLE DATA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')            
+                console.log('TABLE DATA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')      
+                
+                // for the "no entries found" row
+                if (table.row(this).data() == undefined)
+                {                  
+                  return
+                }                
 
                 refreshDetailTableDoc('detailsTable', table.row(this).data())
                 refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
@@ -1259,8 +1267,10 @@ function deleteDokument(dokUID)
         var v_db = rc;
         //var v_db = connectToDB();
   
+
         let data_sql_pos = 'DELETE FROM DOKUMENT_POSITION WHERE FK_DOKUMENT_UID = ?'
         let data_sql = 'DELETE FROM DOKUMENT WHERE UID = ?';
+        let data_sql_belegkreis_pos = 'SELECT * FROM BELEGKREIS_POSITION WHERE UID = (SELECT FK_BELEGKREIS_POSITION_UID FROM dokument d WHERE d.uid = ?)';
   
 
         v_db.run(data_sql_pos, dokUID, function(err) {
@@ -1280,8 +1290,20 @@ function deleteDokument(dokUID)
                   return;
               }
     
-              //alert('Material erfolgreich gelöscht!');
-              resolve(1);
+              alert('belegkreisposition löschen')
+              v_db.run(data_sql_belegkreis_pos, dokUID, function(err) {
+    
+                if (err)
+                {
+                    console.log('Fehler beim Belegkreis Position Löschen: ' + err.message);
+                    return;
+                }
+
+
+                resolve(1);
+              })
+
+              
             });                 
           })          
 
@@ -2055,14 +2077,14 @@ function getAllDokumente(db, p_dokument_art)
           icon_dokart = ''
           switch(row.FK_DOKUMENTENART_UID)
           {
-            case 1:
+            case 2:
             icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-images" viewBox="0 0 16 16">' +
                             '<path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' +
                             '<path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2zM14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1zM2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1h-10z"/>' +
                           '</svg>'
                           break
 
-            case 2:     
+            case 1:     
             icon_dokart = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">' +
                             '<path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zM11.5 4a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1h-1z"/>' +
                             '<path d="M2.354.646a.5.5 0 0 0-.801.13l-.5 1A.5.5 0 0 0 1 2v13H.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1H15V2a.5.5 0 0 0-.053-.224l-.5-1a.5.5 0 0 0-.8-.13L13 1.293l-.646-.647a.5.5 0 0 0-.708 0L11 1.293l-.646-.647a.5.5 0 0 0-.708 0L9 1.293 8.354.646a.5.5 0 0 0-.708 0L7 1.293 6.354.646a.5.5 0 0 0-.708 0L5 1.293 4.354.646a.5.5 0 0 0-.708 0L3 1.293 2.354.646zm-.217 1.198l.51.51a.5.5 0 0 0 .707 0L4 1.707l.646.647a.5.5 0 0 0 .708 0L6 1.707l.646.647a.5.5 0 0 0 .708 0L8 1.707l.646.647a.5.5 0 0 0 .708 0L10 1.707l.646.647a.5.5 0 0 0 .708 0L12 1.707l.646.647a.5.5 0 0 0 .708 0l.509-.51.137.274V15H2V2.118l.137-.274z"/>' +

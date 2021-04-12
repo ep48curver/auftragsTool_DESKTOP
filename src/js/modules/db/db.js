@@ -41,6 +41,3 @@ module.exports  = connectToDB;
 
 
 
-
-
-

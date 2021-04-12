@@ -22,6 +22,9 @@ var windowTitle = $('#edit_sidebar .inner h2');
 
 var o_dokument = initDokument()
 
+console.log('refresh Selects....')
+//refreshSelects()
+
 $(document).on("dragover", ".drop_document", function(event) {
     event.preventDefault();  
     event.stopPropagation();
@@ -50,6 +53,21 @@ $(document).on("dragover", ".drop_document", function(event) {
   
       var file = event.originalEvent.dataTransfer.files[0];
       setFileMetadata(file);
+
+      // open attachment window if possible
+      if (filetype == 'image/jpeg'|| filetype == 'image/gif' || filetype == 'image/png' || filetype == 'application/pdf')
+      {
+        ipcRenderer.send('open-attachment-window',[0]);
+
+        p_row = new Array()
+
+        p_row.UID = 0 
+        p_row.BLOB_DOC = fs.readFileSync(file.path)
+        p_row.BLOB_TYPE = file.type
+        p_row.BLOB_NAME = file.name
+
+        ipcRenderer.send('send-data-to-attachment-window',[p_row])
+      }           
   }
 
     function setFileMetadata(file) 
@@ -66,6 +84,7 @@ $(document).on("dragover", ".drop_document", function(event) {
       $('#blob_name').val(filename);
 
       console.log('FileMetadata SET!!')
+
     }    
   });  
 
@@ -89,6 +108,8 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
 
     })
 
+    //refreshSelects()
+
     $('.select-dokumentenart').select2()
     $('.select-kontakt').select2()
     $('.select-belegkreis').select2()
@@ -107,12 +128,14 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $("#blob_type").val('')
     $("#blob_size").val('')
 
+
+
     $belegkreisSelect.select2();
     $dokartSelect.select2();
     $kontaktSelect.select2();
     $kostenstelleSelect.select2();
     $kontoSelect.select2();
-
+    
     $belegkreisSelect.val(-1).trigger('change')
     $("#belegkreis_jahr").val('')
     $("#belegkreis_nummer").val('')
@@ -182,8 +205,16 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
 
     console.log('SET NUMMER.....' + arg[0].BELEGKREISNUMMER)
 
-    var bel_jahr = arg[0].BELEGKREISNUMMER.substring(0,2)
-    var bel_nummer = arg[0].BELEGKREISNUMMER.substring(3,7)    
+    var bel_jahr //= arg[0].BELEGKREISNUMMER.substring(0,2)
+    var bel_nummer //= arg[0].BELEGKREISNUMMER.substring(3,7)   
+
+    try
+    {
+      bel_jahr = arg[0].BELEGKREISNUMMER.substring(0,2)
+      bel_nummer = arg[0].BELEGKREISNUMMER.substring(3,7)    
+    }
+    catch {}
+    
 
     $("#belegkreis_jahr").val('20' + bel_jahr)
     $("#belegkreis_nummer").val(bel_nummer)
@@ -629,17 +660,13 @@ function validateInput()
   return rc
 }
 
-var bData; // blob data for sql insert
-var filetype; // file type for sql insert
-var filepath; // file path for sql insert
-var filesize; // file size for sql insert
-var filename; // file size for sql insert
 
-jQuery(document).ready(function($)
+function refreshSelects()
 {
-    var sql_insert_fields = "";
-    var sql_placeholder = "";
-    var j = 0;
+    //alert('refreshSelects')
+
+    db.close()
+    db = connectToDB()
 
     /***** DOKUMENTARTEN SELECT **************/
     var options_dokumentenart = ""    
@@ -651,7 +678,7 @@ jQuery(document).ready(function($)
     var sql_query_belegkreis = "SELECT * FROM belegkreis union select -1 UID, '' NAME, '--- Kein Belegkreis ---' BESCHREIBUNG";
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
     var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
-    var sql_query_kostenstellen = "SELECT * FROM _stamm_kostenstelle union select -1 uid, '--- Keine Kostenstelle ---' bezeichnung"
+    var sql_query_kostenstellen = "SELECT uid, bezeichnung FROM _stamm_kostenstelle union select -1 uid, '--- Keine Kostenstelle ---' bezeichnung"
     var sql_query_konto = "SELECT * FROM _stamm_konto union select -1 uid, '--- Kein Konto ---' bezeichnung"
 
     db.all(sql_query_dokumentenart, [], (err, rows) => 
@@ -676,8 +703,10 @@ jQuery(document).ready(function($)
             }
             
             //options_kontakt_kunden += '<optgroup label="Kunden">'
+            console.log('forEach Kontakte ------------------------------------------------------')
             rows.forEach((row) => 
             {
+              console.log('forEach Kontakte value: '+ row.NAME +' ------------------------------------------------------')
               options_kontakt += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
             })
             //options_kontakt_kunden += '</optgroup>'
@@ -736,6 +765,30 @@ jQuery(document).ready(function($)
         })
 
     })    
+
+}
+
+
+
+
+
+
+var bData; // blob data for sql insert
+var filetype; // file type for sql insert
+var filepath; // file path for sql insert
+var filesize; // file size for sql insert
+var filename; // file size for sql insert
+
+jQuery(document).ready(function($)
+{
+  // wird beim Start vom Program ausgeführt -->  Sollte alle 30Sek refreshen
+  
+
+    var sql_insert_fields = "";
+    var sql_placeholder = "";
+    var j = 0;
+
+    refreshSelects()  
     
     $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
     { 
