@@ -115,6 +115,7 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     $('.select-belegkreis').select2()
     $('.select-kostenstelle').select2()
     $('.select-konto').select2()
+    $('.select-konto2').select2()
 
 
     var $dokartSelect = $(".select-dokumentenart");
@@ -122,21 +123,24 @@ ipcRenderer.on('empty-input-fields-dokument', (event, arg) =>
     var $belegkreisSelect = $(".select-belegkreis");
     var $kostenstelleSelect = $(".select-kostenstellen")
     var $kontoSelect = $(".select-konto")
+    var $kontoSelect2 = $(".select-konto2")
     
     $("#blob_path").val('')
     $("#blob_name").val('')
     $("#blob_type").val('')
     $("#blob_size").val('')
 
-
-
     $belegkreisSelect.select2();
     $dokartSelect.select2();
     $kontaktSelect.select2();
     $kostenstelleSelect.select2();
     $kontoSelect.select2();
+    $kontoSelect2.select2();
     
     $belegkreisSelect.val(-1).trigger('change')
+    $kostenstelleSelect.val(-1).trigger('change')
+    $kontoSelect.val(-1).trigger('change')
+    $kontoSelect2.val(-1).trigger('change')
     $("#belegkreis_jahr").val('')
     $("#belegkreis_nummer").val('')
 
@@ -258,7 +262,26 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
             console.log('FK_KONTO_UID: ' + arg[0].FK_KONTO_UID);
             $('.select-konto').val(val); 
             $('.select-konto').trigger('change')
-          break;          
+          break;     
+          
+          case 'fk_konto2_uid': 
+            val = arg[0].FK_KONTO2_UID; 
+            console.log('FK_KONTO2_UID: ' + arg[0].FK_KONTO2_UID);
+            $('.select-konto2').val(val); 
+            $('.select-konto2').trigger('change')
+          break;             
+
+          case 'offertnummer': 
+            val = arg[0].OFFERTNUMMER; 
+            console.log('OFFERTNUMMER: ' + arg[0].OFFERTNUMMER);
+            tmp.val(val)
+          break;        
+          
+          case 'offertnummer2': 
+            val = arg[0].OFFERTNUMMER2; 
+            console.log('OFFERTNUMMER2: ' + arg[0].OFFERTNUMMER2);
+            tmp.val(val)
+          break;            
 
           case 'fk_kontakt_uid':
             val = arg[0].FK_KONTAKT_UID; 
@@ -312,6 +335,7 @@ ipcRenderer.on('fill-input-fields-dokument', (event, arg) =>
     $('.select-belegkreis').select2()
     $('.select-kostenstellen').select2()
     $('.select-konto').select2()
+    $('.select-konto2').select2()
 
 
     // $("#belegkreis_jahr").attr('disabled','disabled')
@@ -480,7 +504,7 @@ function getLastInsertedUID()
 
 }
 
-function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostenstellen, p_konten)
+function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostenstellen, p_konten, p_konten2)
 {
     console.log('---CREATE FORM----');
 
@@ -521,7 +545,14 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
             }
             else
             {
-              str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" />' 
+              if (v.type == "number")
+              {
+                str_input = '<input type="'+v.type+'" step=".01" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" />' 
+              }
+              else
+              {
+                str_input = '<input type="'+v.type+'" class="form-control edit_dokument_field" id="'+i+'" name="'+i+'" />' 
+              }
             }
 
             switch(v.type)
@@ -582,6 +613,18 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
   
                   break;                    
 
+
+                  case "fk_konto2":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-konto2" name="state">' +
+                                  p_konten2 +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;                     
+
                case "fk_belegkreis":
 
                     v_field = '<div class="form-group field style_dd_belegkreis">' +
@@ -623,6 +666,9 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
               case "fk_kontakt_uid":
               case "fk_belegkreis_uid":
               case "fk_konto_uid":
+              case "fk_konto2_uid":
+              // case "offertnummer":
+              // case "offertnummer2":                
               case "fk_kostenstelle_uid":                
               //case "kostenstelle":
               //case "iban":
@@ -633,6 +679,12 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
                 formDiv_collabsible_content_buchhaltung.append(v_field)
                 break;
 
+              case "iban":
+              case "kostenstelle":
+                break;
+
+              case "offertnummer":
+              case "offertnummer2":                  
               default: formDiv_collabsible_content_info.append(v_field)
                 break;
             }
@@ -649,12 +701,10 @@ function validateInput()
   var dokArt = $(".select-dokumentenart")
 
 
-
-
   if ($('.select-belegkreis').val() == -1)
   {
     rc = false
-    alert('Bitte belegkalsödf')
+    alert('Bitte wählen Sie einen Belegkreis aus.')
   }
 
   return rc
@@ -674,12 +724,14 @@ function refreshSelects()
     var options_belegkreis = ""
     var options_kostenstellen = ""
     var options_konto = ""
+    var options_konto2 = ""
 
     var sql_query_belegkreis = "SELECT * FROM belegkreis union select -1 UID, '' NAME, '--- Kein Belegkreis ---' BESCHREIBUNG";
     var sql_query_dokumentenart = "SELECT * FROM _stamm_dokumentenart";
     var sql_query_kontakt = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
     var sql_query_kostenstellen = "SELECT uid, bezeichnung FROM _stamm_kostenstelle union select -1 uid, '--- Keine Kostenstelle ---' bezeichnung"
     var sql_query_konto = "SELECT * FROM _stamm_konto union select -1 uid, '--- Kein Konto ---' bezeichnung"
+    var sql_query_konto2 = "SELECT * FROM _stamm_konto2 union select -1 uid, '--- Kein Konto ---' bezeichnung"
 
     db.all(sql_query_dokumentenart, [], (err, rows) => 
     {            
@@ -729,7 +781,7 @@ function refreshSelects()
               {            
                   if (err)
                   {
-                      console.log('error in sql_query_dokumentenart: ' + err.message);
+                      console.log('error in sql_query_kostenstellen: ' + err.message);
                       resolve(-1);
                   }
 
@@ -742,7 +794,7 @@ function refreshSelects()
                   {            
                       if (err)
                       {
-                          console.log('error in sql_query_dokumentenart: ' + err.message);
+                          console.log('error in sql_query_konto: ' + err.message);
                           resolve(-1);
                       }
                   
@@ -751,8 +803,24 @@ function refreshSelects()
                          options_konto += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
                       })        
 
-                      // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
-                      createForm(o_dokument, options_dokumentenart, options_kontakt, options_belegkreis, options_kostenstellen, options_konto)    
+                  
+                      db.all(sql_query_konto2, [], (err, rows) => 
+                      {  
+                        if (err)
+                        {
+                            console.log('error in sql_query_konto2: ' + err.message);
+                            resolve(-1);
+                        }
+
+                        rows.forEach((row) => 
+                        {
+                           options_konto2 += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                        })  
+
+                        // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                        createForm(o_dokument, options_dokumentenart, options_kontakt, options_belegkreis, options_kostenstellen, options_konto, options_konto2)    
+                      })
+
 
                   })
 
@@ -880,7 +948,12 @@ jQuery(document).ready(function($)
                             case 'fk_konto_uid': 
                               val = $('.select-konto').val()
                               form_data.push(val)
-                              break;                              
+                              break;          
+                              
+                            case 'fk_konto2_uid': 
+                              val = $('.select-konto2').val()
+                              form_data.push(val)
+                              break;                                  
                             
         
                             default: form_data.push(val); break;                    
@@ -1017,7 +1090,13 @@ jQuery(document).ready(function($)
                     val = $('.select-konto').val()
                     //alert(val)
                     form_data.push(val)
-                    break;                     
+                    break;              
+                    
+                  case 'fk_konto2_uid': 
+                    val = $('.select-konto2').val()
+                    //alert(val)
+                    form_data.push(val)
+                    break;                      
 
                   case 'fk_kontakt_uid': 
                     val = $('.select-kontakt').val()

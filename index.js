@@ -1041,8 +1041,11 @@ function refreshDetailTableDoc(selector, data)
   //detailsTable.append(getDatarowHTML('Konto',data.IBAN))  
   detailsTable.append(getDatarowHTML('Kostenstelle',data.Kostenstelle_Name))
   detailsTable.append(getDatarowHTML('Konto',data.Konto_Name))
+  detailsTable.append(getDatarowHTML('Konto Zusatz',data.Konto_Name2))
+  detailsTable.append(getDatarowHTML('Offertnummer',data.Offertnummer))
+  //detailsTable.append(getDatarowHTML('Offertnummer 2',data.Offertnummer2))
   //detailsTable.append(getDatarowHTML('Name',data.Name))
-  detailsTable.append(getDatarowHTML('Ort',data.Ort))
+  //detailsTable.append(getDatarowHTML('Ort',data.Ort))
   detailsTable.append(getDatarowHTML('Kontakt',data.Kontakt))
   detailsTable.append(getDatarowHTML('Rechnungsbetrag','€ ' + (Math.round(data.Rechnungsbetrag * 100) / 100).toFixed(2)))
   detailsTable.append(getDatarowHTML('Rechnungsdatum',data.Rechnungsdatum))
@@ -1060,6 +1063,11 @@ function refreshDetailTableDoc(selector, data)
 
 function getDatarowHTML(p_label, p_value)
 {
+  if (p_value == null)
+  {
+    p_value = ""
+  }
+
   return '<div class="dataRow">' +
             '<div class="label">' +
               p_label +
@@ -1068,6 +1076,8 @@ function getDatarowHTML(p_label, p_value)
               p_value +
             '</div>' +       
           '</div>' 
+
+
 }
 
 function getDatarowFileHTML(p_label, p_value, p_class_suffix='')
@@ -1290,7 +1300,7 @@ function deleteDokument(dokUID)
                   return;
               }
     
-              alert('belegkreisposition löschen')
+              //alert('belegkreisposition löschen')
               v_db.run(data_sql_belegkreis_pos, dokUID, function(err) {
     
                 if (err)
@@ -1427,6 +1437,9 @@ function fillDataTableDoc(datatable_id, json_data)
             { "data" : "Kostenstelle","visible": false },
             { "data" : "Kostenstelle_Name","visible": false},
             { "data" : "Konto_Name","visible": false},
+            { "data" : "Konto_Name2","visible": false},
+            { "data" : "Offertnummer","visible": false},
+            { "data" : "Offertnummer2","visible": false},            
             { "data" : "Sonstiges","visible": false },
             //{ "data" : "Art" },
             { "data" : "Rechnungsnummer", "visible": false },
@@ -1958,6 +1971,10 @@ function getDokument(db, p_dok_uid)
         mR.FK_KOSTENSTELLE_UID = row.FK_KOSTENSTELLE_UID;
         mR.KONTO_NAME = row.KONTO_NAME;
         mR.FK_KONTO_UID = row.FK_KONTO_UID;
+        mR.KONTO_NAME2 = row.KONTO_NAME2;
+        mR.FK_KONTO2_UID = row.FK_KONTO2_UID;
+        mR.OFFERTNUMMER = row.OFFERTNUMMER;
+        mR.OFFERTNUMMER2 = row.OFFERTNUMMER2;
         mR.SONSTIGES = row.SONSTIGES;
         mR.ART = row.ART;
         mR.RECHNUNGSNUMMER = row.RECHNUNGSNUMMER;
@@ -2138,7 +2155,7 @@ function getAllDokumente(db, p_dokument_art)
           mR.Dateiname2 = row.BLOB_NAME;
           mR.Dateiname = '<div class="dokEntry">' +
                             '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
-                            getDatarowDocHTML(row.BELEGKREISNUMMER,icon_dokart,'titel') +              
+                            getDatarowDocHTML(row.BELEGKREIS_NAME + ' ' + row.BELEGKREISNUMMER,icon_dokart,'titel') +              
                             getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
                             getDatarowDocHTML('Kostenstelle',row.KOSTENSTELLE_NAME) +
                             getDatarowDocHTML('Konto',row.KONTO_NAME) +
@@ -2181,6 +2198,9 @@ function getAllDokumente(db, p_dokument_art)
           mR.Kostenstelle = row.KOSTENSTELLE;
           mR.Kostenstelle_Name = row.KOSTENSTELLE_NAME;
           mR.Konto_Name = row.KONTO_NAME;
+          mR.Konto_Name2 = row.KONTO_NAME2;
+          mR.Offertnummer = row.OFFERTNUMMER;
+          mR.Offertnummer2 = row.OFFERTNUMMER2;
           mR.Sonstiges = row.SONSTIGES;
           mR.Art = row.ART;
           mR.Rechnungsnummer = row.RECHNUNGSNUMMER;

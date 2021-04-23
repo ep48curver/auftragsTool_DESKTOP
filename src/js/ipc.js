@@ -31,6 +31,10 @@ function(n) {
         ipcRenderer.send('close-dokument-window', '')
       },      
 
+      sendClosePositionWindowEvent: function() {
+        console.log('ipc send close-position-window');
+        ipcRenderer.send('close-position-window', '')
+      },          
 
       /*
       sendOpenSecondWindowEvent: function() {
@@ -64,6 +68,11 @@ function(n) {
 
         $('#close-me-button-dokument').click( function () {
           console.log('close dokumentWindow...');
+          ipc.messaging.sendCloseDokumentWindowEvent();
+        })              
+
+        $('#close-me-button-position').click( function () {
+          console.log('close positionWindow...');
           ipc.messaging.sendCloseDokumentWindowEvent();
         })              
 

@@ -761,6 +761,17 @@ table.dataTable
     overflow-y: auto;
 }
 
+.editForm_Container_Pos
+{
+    background-color: #07355a !important;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 75px;
+    overflow-y: auto;
+}
+
 .edit_form
 {
     padding: 10px 40px;
@@ -912,6 +923,16 @@ table.dataTable
     font-size: 16px !important;
 }
 
+.edit_position_field
+{
+    background-color: rgb(0, 72, 129) !important;
+    border: 0 !important;
+    color: white !important;
+    line-height: 18px !important;
+    height: 30px !important;
+    font-size: 18px !important;
+}
+
 .doc_labels label
 {
     position: relative;
@@ -1007,6 +1028,28 @@ table.dataTable
 
 
 #close-me-button-dokument
+{
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
+#addPosition
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#savePosition
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+
+#close-me-button-position
 {
     float: left;
     font-size: 20px;

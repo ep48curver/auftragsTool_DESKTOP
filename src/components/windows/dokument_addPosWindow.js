@@ -82,6 +82,18 @@ ipcRenderer.on('empty-input-fields-dokument-position', (event, arg) =>
     $('.select-material').select2()
     $('.select-status').select2()
     $('.select-kontakt-pruefer').select2()
+    $('.select-konto').select2()
+    $('.select-konto2').select2()
+    $('.select-kostenstellen').select2()
+
+    var $kostenstelleSelect = $(".select-kostenstellen")
+    var $kontoSelect = $(".select-konto")
+    var $kontoSelect2 = $(".select-konto2")
+
+    $kostenstelleSelect.val(-1).trigger('change')
+    $kontoSelect.val(-1).trigger('change')
+    $kontoSelect2.val(-1).trigger('change')    
+
 })
 
 ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) => 
@@ -146,7 +158,29 @@ ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) =>
               $('.select-material').val(val); 
               $('.select-material').trigger('change')
             break;
-  
+
+            case 'fk_kostenstelle_uid':
+              val = arg[0].FK_KOSTENSTELLE_UID; 
+              console.log('FK_KOSTENSTELLE_UID: ' + arg[0].FK_KOSTENSTELLE_UID);
+              $('.select-kostenstellen').val(val); 
+              $('.select-kostenstellen').trigger('change')
+            break;            
+
+            case 'fk_konto_uid':
+              val = arg[0].FK_KONTO_UID; 
+              console.log('FK_KONTO_UID: ' + arg[0].FK_KONTO_UID);
+              $('.select-konto').val(val); 
+              $('.select-konto').trigger('change')
+            break;       
+
+            case 'fk_konto2_uid':
+              val = arg[0].FK_KONTO2_UID; 
+              console.log('FK_KONTO2_UID: ' + arg[0].FK_KONTO2_UID);
+              $('.select-konto2').val(val); 
+              $('.select-konto2').trigger('change')
+            break;                 
+
+
             case 'betrag': val = arg[0].BETRAG; tmp.val(val); break;
             case 'kostenstelle': val = arg[0].KOSTENSTELLE; tmp.val(val); break;
             case 'lebensdauer': val = arg[0].LEBENSDAUER; tmp.val(val); break;
@@ -166,10 +200,13 @@ ipcRenderer.on('fill-input-fields-dokument-posiiton', (event, arg) =>
       $('.select-material').select2()
       $('.select-status').select2()
       $('.select-kontakt-pruefer').select2()
+      $('.select-konto').select2()
+      $('.select-konto2').select2()
+      $('.select-kostenstellen').select2()      
 })
 
 
-function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer)
+function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer, p_kostenstellen, p_konto, p_konto2)
 {
     console.log('---CREATE FORM----');
 
@@ -202,7 +239,7 @@ function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer)
             {
                 case "date": 
                 case "text":
-                case "number": 
+                //case "number": 
                 case "checkbox":
                         
                     v_field = '<div class="form-group field">' +
@@ -246,6 +283,40 @@ function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer)
                             '</div>'  
 
                   break;
+
+                  case "fk_kostenstelle":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-kostenstellen" name="state">' +
+                                  p_kostenstellen +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;  
+
+                  case "fk_konto":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-konto" name="state">' +
+                                  p_konto +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;                    
+
+
+                  case "fk_konto2":
+
+                    v_field = '<div class="form-group field">' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
+                                '<select class="form-control select-konto2" name="state">' +
+                                  p_konto2 +
+                                '</select>' +
+                              '</div>'  
+  
+                  break;          
 
                 case "fk_dokument":
                   '<div class="form-group field">' +
@@ -296,6 +367,14 @@ jQuery(document).ready(function($)
     var options_kontakt_pruefer = ""
     var sql_query_kontakt_pruefer = "select UID, GOOGLE_GUID, KUNDENNUMMER, ORGANISATION, NAME from v_kontakte union select -1 UID, '' GOOGLE_GUID, '' KUNDENNUMMER, '' ORGANISATION, '--- Kein Kontakt ---'"
 
+    var options_kostenstellen = ""
+    var options_konto = ""
+    var options_konto2 = ""
+
+    var sql_query_kostenstellen = "SELECT uid, bezeichnung FROM _stamm_kostenstelle union select -1 uid, '--- Keine Kostenstelle ---' bezeichnung"
+    var sql_query_konto = "SELECT * FROM _stamm_konto union select -1 uid, '--- Kein Konto ---' bezeichnung"
+    var sql_query_konto2 = "SELECT * FROM _stamm_konto2 union select -1 uid, '--- Kein Konto ---' bezeichnung"    
+
     db.all(sql_query_material, [], (err, rows) => 
     {            
         if (err)
@@ -333,10 +412,56 @@ jQuery(document).ready(function($)
                 rows.forEach((row) => 
                 {
                   options_kontakt_pruefer += '<option value="'+row.UID+'">'+row.NAME+' (GUID: '+ row.GOOGLE_GUID + ' KN: '+ row.KUNDENNUMMER + ' ORG: '+ row.ORGANISATION +') </option>' 
-                })                
+                })              
+                
+                db.all(sql_query_kostenstellen, [], (err, rows) => 
+                {            
+                    if (err)
+                    {
+                        console.log('error in sql_query_kostenstellen: ' + err.message);
+                        resolve(-1);
+                    }
+                                    
+                    rows.forEach((row) => 
+                    {
+                      options_kostenstellen += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                    })  
+
+                    db.all(sql_query_konto, [], (err, rows) => 
+                    {            
+                        if (err)
+                        {
+                            console.log('error in sql_query_konto: ' + err.message);
+                            resolve(-1);
+                        }
+                                        
+                        rows.forEach((row) => 
+                        {
+                          options_konto += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                        })  
+
+                        db.all(sql_query_konto2, [], (err, rows) => 
+                        {            
+                            if (err)
+                            {
+                                console.log('error in sql_query_konto2: ' + err.message);
+                                resolve(-1);
+                            }
+                                            
+                            rows.forEach((row) => 
+                            {
+                              options_konto2 += '<option value="'+row.uid+'">'+row.bezeichnung+'</option>'                          
+                            })  
+                            
+                            // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
+                            createForm(o_dokument_position, options_material, options_status, options_kontakt_pruefer, options_kostenstellen, options_konto, options_konto2)                            
+                        })
+                        
+                    })
+                    
+                })
     
-                // muss im letzten db.all sein falls mehrere nötig sind.. options_* nicht mehr verfügbar (undefined)
-                createForm(o_dokument_position, options_material, options_status, options_kontakt_pruefer)
+                
             })
             
         })
@@ -392,7 +517,22 @@ jQuery(document).ready(function($)
                     case 'fk_material_uid': 
                       val = $('.select-material').val()
                       form_data.push(val)
-                      break;                     
+                      break;             
+                      
+                    case 'fk_kostenstelle_uid': 
+                      val = $('.select-kostenstellen').val()
+                      form_data.push(val)
+                      break;      
+
+                    case 'fk_konto_uid': 
+                      val = $('.select-konto').val()
+                      form_data.push(val)
+                      break;                                                                 
+
+                    case 'fk_konto2_uid': 
+                      val = $('.select-konto2').val()
+                      form_data.push(val)
+                      break;   
 
                     default: form_data.push(val); break;                    
                 }
@@ -495,7 +635,22 @@ jQuery(document).ready(function($)
                   case 'fk_material_uid': 
                     val = $('.select-material').val()
                     form_data.push(val)
-                    break;                  
+                    break;          
+                    
+                  case 'fk_kostenstelle_uid': 
+                    val = $('.select-kostenstellen').val()
+                    form_data.push(val)
+                    break;   
+                    
+                  case 'fk_konto_uid': 
+                    val = $('.select-konto').val()
+                    form_data.push(val)
+                    break;      
+                    
+                  case 'fk_konto2_uid': 
+                    val = $('.select-konto2').val()
+                    form_data.push(val)
+                    break;                      
 
                   default: form_data.push(val); break;                    
               }
@@ -529,7 +684,7 @@ jQuery(document).ready(function($)
               return;
           }
 
-          alert('POSITION GESPEICHERT!');
+          //alert('POSITION GESPEICHERT!');
       });
 
       event.stopPropagation();
