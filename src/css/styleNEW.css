@@ -222,18 +222,20 @@ table.dataTable.no-footer
 
 .tableContainer #materialTable_filter
 {
-    margin-top: 10px;
+    float: left;    
+    width: 100%;
+    text-align: left;
 }
 
 .tableContainer #materialTable_filter input
 {
     background-color: #176db1 !important;
     border: 0 !important;
-    font-size: 17px;
+    font-size: 25px;
     border: 1px solid black !important;
     margin: 0;
-    width: 500px;
-    margin: 10px;
+    width: 100%;
+    margin-bottom: 10px;
 }
 
 .buchhaltungtableContainer #belegkreisTable_filter
@@ -1048,6 +1050,26 @@ table.dataTable
     margin: 15px 30px;
 }
 
+#close-me-button-material
+{
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
+#addMaterial
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#saveMaterial
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
 
 #close-me-button-position
 {

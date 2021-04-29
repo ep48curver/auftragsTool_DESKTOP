@@ -24,6 +24,22 @@ require('./src/components/objects/lieferant');
 require('./src/components/objects/dokument');
 
 
+var material_csv_fields = {
+
+  "KZ_AKTUELL": "Aktuell",
+  "LetzerEinkauf": "letzter Einkauf",
+  "Artikelname": "Artikelname lt. Rechnung und BH",
+  "Lieferant_UID": "Lieferant",
+  "Artikelnummer": "Art.Nr",
+  "Einheit_UID": "Einheit ",
+  "Verkaufspreis": "Verkaufspreis",
+  "fortlNummer": "Nr. Fortl.",
+  "Freundschaftspreis": "Freundschaftspreis",
+  "Einstandspreis": "Einstandspreis",
+  "Einkaufspreis": "Einkaufspreis"
+
+}
+
 var google_contact_csv_fields = {
 
   // CustomFields for GUID, Kundennummer 
@@ -107,12 +123,12 @@ var data_kundenCSV;
 //              ///
 //      _DEV_     ///
 //              ///
-const dbPath = path.resolve(__dirname, './test1.db');
+//const dbPath = path.resolve(__dirname, './test1.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../test1.db');
+const dbPath = path.resolve(__dirname, '../test1.db');
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 
@@ -548,6 +564,219 @@ function displayActiveMenuEntry()
 
 }
 
+function readMaterialCSV()
+{
+  var mat_path;
+  var results = [];
+  var i
+
+  var mat_path = 'C:\\_privat\\Privat\\Teuschl\\Datenimporte\\Material_edited_decimalPoint2.csv'
+
+  var db = connectToDB();
+
+  fs.createReadStream(mat_path)
+  .pipe(csv())
+  .on('data', function (data) 
+  {
+
+    console.log('-----------------------------------------------------------------')
+    console.log('data[0] Aktuell: ' + data[0])
+    console.log('data[1] Letzter Einkauf: ' + data[1])
+    console.log('data[2] Artikelname lt. Rechnung: ' + data[2])
+    console.log('data[3] Lieferant: ' + data[3])
+    console.log('data[4] Artikelnummer: ' + data[4])
+    console.log('data[5] Einheit: ' + data[5])
+    console.log('data[6] Verkaufspreis: ' + data[6])
+    console.log('data[7] fortl. Nummer: ' + data[7])
+    console.log('data[8] Freundschaftspreis: ' + data[8])
+    console.log('data[9] Einstandspreis: ' + data[9])
+    console.log('data[10] Einkaufspreis: ' + data[10])
+    console.log('data[11] Einheit UID: ' + data[11])
+    console.log('data[12]: ' + data[12])
+    console.log('data[13]: ' + data[13])
+    console.log('data[14]: ' + data[14])
+
+     
+  
+
+    if (typeof data[0] === "undefined") 
+    {
+      console.log('BREAK!!')
+      return
+    }
+
+    var temp_einheit = data[11]
+    var fk_einheit_uid
+    var i = temp_einheit.indexOf('/')
+    //console.log('i: ' + i)
+    var sub = temp_einheit.substring(i+2,temp_einheit.length)
+    //console.log('sub: ' + sub)
+
+    switch (sub)
+    {
+      case 'L.':
+        fk_einheit_uid = 1
+        break;
+
+      case 'Kg':
+        fk_einheit_uid = 2
+        break;
+
+      case 'cm': 
+        fk_einheit_uid = 3
+        break;
+
+      case '10kg Säcke': 
+        fk_einheit_uid = 4
+        break;
+
+      case 'm³': 
+        fk_einheit_uid = 5
+        break;
+
+      case 'm³/cm Höhe': 
+        fk_einheit_uid = 6
+        break;
+
+      case 'Stk': 
+        fk_einheit_uid = 7
+        break;    
+        
+      case 'lfm': 
+        fk_einheit_uid = 8
+        break; 
+        
+      case 'Dose':
+        fk_einheit_uid = 9
+        break;
+
+      case 'm²':
+        fk_einheit_uid = 10
+        break;
+
+      case 'm²/cm Höhe':
+        fk_einheit_uid = 11
+        break;
+
+      case '10000 Stk':
+        fk_einheit_uid = 12
+        break;
+
+
+    }
+
+    console.log('EINHEIT_UID: ' + fk_einheit_uid)
+
+    // console.log('data[0] Aktuell: ' + data[0])
+    // console.log('data[1] Letzter Einkauf: ' + data[1])
+    // console.log('data[2] Artikelname lt. Rechnung: ' + data[2])
+    // console.log('data[3] Lieferant: ' + data[3])
+    // console.log('data[4] Artikelnummer: ' + data[4])
+    // console.log('data[5] Einheit: ' + data[5])
+    // console.log('data[6] Verkaufspreis: ' + data[6])
+    // console.log('data[7] fortl. Nummer: ' + data[7])
+    // console.log('data[8] Freundschaftspreis: ' + data[8])
+    // console.log('data[9] Einstandspreis: ' + data[9])
+    // console.log('data[10] Einkaufspreis: ' + data[10])
+    // console.log('data[11] Einheit UID: ' + data[11])
+
+    let data_mat = [ 
+      data[0],
+      data[1],
+      data[4],
+      data[2],
+      data[7],
+      fk_einheit_uid,
+      -1, // Lieferant
+      data[5],
+      data[6],
+      data[8],
+      data[9],
+      data[10]
+    ];   
+
+  let data_mat_sql = 'INSERT INTO MATERIAL (KZ_AKTUELL, '+
+                                       'LETZTER_EINKAUF, '+ 
+                                       'ARTIKELNUMMER, '+ 
+                                       'ARTIKELNAME, '+ 
+                                       'FORTLAUFENDE_NUMMER, '+
+                                       'FK_EINHEIT_UID, '+ 
+                                       'FK_KONTAKT_UID, ' +                                       
+                                       'MATERIAL_EINHEIT, ' +
+                                       'VERKAUFSPREIS_OFFIZIEL, '+ 
+                                       'VERKAUFSPREIS_FREUND, '+ 
+                                       'EINSTANDSPREIS, '+ 
+                                       'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
+
+  db.run(data_mat_sql, data_mat, function(err) {
+
+      if (err)
+      {
+          console.log('Fehler beim Hinzufügen: ' + err.message);
+          return;
+      }
+
+      //console.log('--materiajwindows INSERT ipcMain.send draw')
+      //ipcRenderer.send('materielWindow-drawTable','');
+      console.log('Material erfolgreich hinzugefügt!');
+
+  });
+
+    // Einheitenmapping
+    
+    // 2  -- Kg
+    // 3 -- cm
+    // 4 -- 10kg Säcke
+    // 5 --  m³
+    // 6 -- m³/cm Höhe
+    // 7 -- Stk
+    // 8 -- lfm
+    // 9 -- Dose
+    // 10 -- m²
+    // 11 -- m²/cm Höhe
+    // 12 -- 10000 Stk
+
+
+
+
+
+    
+    // console.log('Aktuell: ' + data[material_csv_fields.KZ_AKTUELL])
+    // console.log('Letzer Einkauf: ' + data[material_csv_fields.LetzerEinkauf])
+    // console.log('Artikelnummer: ' + data[material_csv_fields.Artikelnummer])
+    // console.log('Lieferant: ' + data[material_csv_fields.Lieferant_UID])
+    // console.log('fortl. Nummer: ' + data[material_csv_fields.fortlNummer])
+    // console.log('Artikelname: ' + data[material_csv_fields.Artikelname])
+    // console.log('Einheit: ' + data[material_csv_fields.Einheit_UID])
+    // console.log('Verkaufspreis: ' + data[material_csv_fields.Verkaufspreis])
+    // console.log('Einkaufspreis: ' + data[material_csv_fields.Einkaufspreis])
+    // console.log('Freundschaftspreis: ' + data[material_csv_fields.Freundschaftspreis])
+    // console.log('Einstandspreis: ' + data[material_csv_fields.Einstandspreis])
+   
+    // "KZ_AKTUELL": "Aktuell",
+    // "LetzerEinkauf": "letzter Einkauf",
+    // "Artikelname": "Artikelname lt. Rechnung und BH",
+    // "Lieferant_UID": "Lieferant",
+    // "Artikelnummer": "Art.Nr",
+    // "Einheit_UID": "Einheit ",
+    // "Verkaufspreis": "Verkaufspreis",
+    // "fortlNummer": "Nr. Fortl.",
+    // "Freundschaftspreis": "Freundschaftspreis",
+    // "Einstandspreis": "Einstandspreis",
+    // "Einkaufspreis": "Einkaufspreis"
+
+
+  })
+  .on('end', () => 
+  {
+      
+    
+
+
+  });  
+
+}
+
 function readKundenCSV()
 {
   var importSummary = $('#importSummary');
@@ -797,7 +1026,7 @@ function readKundenCSV()
           else
           {
             
-            importSummaryContent.append('<br>KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+            //importSummaryContent.append('<br>KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
             createKunde(db, g_kunde, g_emails, listKontaktarten, false).then(function(rc)
             {
               //importSummaryContent.append('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
@@ -818,9 +1047,11 @@ function readKundenCSV()
       //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
       //return results;
 
+      importSummary.hide();
+
     });
 
-
+    //importSummary.hide()
   });
   
 }
@@ -1643,6 +1874,22 @@ function fillMaterialTable(json_data)
   
     console.log('fill');
 
+    // mR.Aktuell = row.KZ_AKTUELL;
+    // mR.letzterEinkauf = row.LETZTER_EINKAUF;
+    // mR.Artikelname = row.ARTIKELNAME;
+    // mR.Artikelnummer = row.ARTIKELNUMMER;
+    // mR.fk_kontakt_uid = row.FK_KONTAKT_UID;
+    // mR.Lieferant = row.NAME_KONTAKT;
+    // mR.fk_einheit_uid = row.FK_EINHEIT_UID;
+    // mR.NameEinheit = row.NAME_EINHEIT;
+
+    // mR.MaterialEinheit = row.MATERIAL_EINHEIT;                            
+    // mR.Verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;
+    // mR.fortlNummer = row.FORTLAUFENDE_NUMMER;          
+    // mR.Freundschaftspreis = row.VERKAUFSPREIS_FREUND;
+    // mR.Einstandspreis = row.EINSTANDSPREIS;
+    // mR.Einkaufspreis = row.EINKAUFSPREIS;
+
     return new Promise(function (resolve, reject)
     {
 
@@ -1654,23 +1901,24 @@ function fillMaterialTable(json_data)
           data: JSON.parse(json_data),
         
           "columns" : [
-            { "data" : "_actions_" },
+            { "data" : "_actions_", "width": "50px" },
             { "data" : "Aktuell", "visible": true },
             { "data" : "letzterEinkauf" },
-            { "data" : "Artikelnummer" },
             { "data" : "Artikelname" },
-            { "data" : "Lieferant" },            
-            { "data" : "Einheit", "visible": false },
+            { "data" : "Artikelnummer" },            
+            { "data" : "fk_kontakt_uid", "visible": false },
+            { "data" : "Lieferant", "visible": false },            
+            { "data" : "MaterialEinheit", "visible": true },
             { "data" : "NameEinheit"},            
-            { "data" : "fortlNummer" },                                    
+            { "data" : "fortlNummer", "visible": false },
             { "data" : "Verkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },            
-            { "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )},
-            { "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },
+            { "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
+            { "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
             { "data" : "Einkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )  },
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "iDisplayLength": "-1",
+        "iDisplayLength": "1",
         "order": [[ 4, "asc" ]],
         "bPaginate": false,
         "info": false,
@@ -1680,7 +1928,8 @@ function fillMaterialTable(json_data)
 
         "columnDefs": [ 
 
-          { "className": "dt-right", "targets": [8, 9, 10, 11, 12] },
+          { "className": "dt-action-column", "targets": [0] },
+          { "className": "dt-right", "targets": [10, 11, 12, 13] },
           { "orderable": false, "targets": [0] }
         ]
       });
@@ -1774,22 +2023,29 @@ function getAllMaterials(db)
 
 
 
-          mR.Aktuell = row.KZ_AKTUELL;
+          if (row.KZ_AKTUELL == 1)
+          {
+            mR.Aktuell = 'ja'
+          }
+          else
+          {
+            mR.Aktuell = 'nein'
+          }
+
+          //mR.Aktuell = row.KZ_AKTUELL;
           mR.letzterEinkauf = row.LETZTER_EINKAUF;
           mR.Artikelname = row.ARTIKELNAME;
           mR.Artikelnummer = row.ARTIKELNUMMER;
-          mR.Lieferant = row.LIEFERANT;
-          mR.Einheit = row.EINHEIT;
-          console.log('Einheit: ' + mR.Einheit);
+          mR.fk_kontakt_uid = row.FK_KONTAKT_UID;
+          mR.Lieferant = row.NAME_KONTAKT;
+          mR.fk_einheit_uid = row.FK_EINHEIT_UID;
           mR.NameEinheit = row.NAME_EINHEIT;
-          console.log('Name: ' + mR.NameEinheit);
-          mR.Verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;
-          mR.fortlNummer = row.FORTLAUFENDE_NUMMER;          
+          mR.MaterialEinheit = row.MATERIAL_EINHEIT;                            
+          mR.fortlNummer = row.FORTLAUFENDE_NUMMER;      
+          mR.Verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;              
           mR.Freundschaftspreis = row.VERKAUFSPREIS_FREUND;
           mR.Einstandspreis = row.EINSTANDSPREIS;
           mR.Einkaufspreis = row.EINKAUFSPREIS;
-
-          
           
           
           console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');

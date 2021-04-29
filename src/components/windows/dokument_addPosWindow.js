@@ -227,7 +227,7 @@ function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer, p_kostenst
               case 'fortl_nummer': str_input = '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" disabled/>' 
                 break;
 
-              case 'betrag': str_input = '<input type="'+v.type+'" min="0" step="0.01" data-number-to-fixed="2" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />'
+              case 'betrag': str_input = '<input type="number" min="0" step="0.01" data-number-to-fixed="2" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />'
                 break;
 
               default: str_input = '<input type="'+v.type+'" class="form-control edit_position_field" id="'+i+'" name="'+i+'" />' 
@@ -239,7 +239,7 @@ function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer, p_kostenst
             {
                 case "date": 
                 case "text":
-                //case "number": 
+                case "currency": 
                 case "checkbox":
                         
                     v_field = '<div class="form-group field">' +

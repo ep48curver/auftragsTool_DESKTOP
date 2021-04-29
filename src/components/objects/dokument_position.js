@@ -16,7 +16,7 @@ var Dokument_Position= {
     "bezeichnung": { "value": "", "type": "text", "label": "Bezeichnung"},    
     "standort": { "value": "", "type": "text", "label": "Standort"},    
     "fk_material_uid": { "value": "-1", "type": "fk_material", "label": "Material"},  
-    "betrag": { "value": "", "type": "number", "label": "Betrag"},
+    "betrag": { "value": "", "type": "currency", "label": "Betrag"},
     "kostenstelle": { "value": "", "type": "text", "label": "Kostenstelle"},   
     "lebensdauer": { "value": "", "type": "number", "label": "Lebensdauer"},       
     "material_name": { "value": "", "type": "fk_keyvalue", "label": "Material Name"},     

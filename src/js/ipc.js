@@ -61,7 +61,7 @@ function(n) {
           ipc.messaging.sendOpenContactWindowEvent();
         })                
 
-        $('#close-me-button').click( function () {
+        $('#close-me-button-material').click( function () {
           console.log('close materialWindow...');
           ipc.messaging.sendCloseMaterialWindowEvent();
         })                

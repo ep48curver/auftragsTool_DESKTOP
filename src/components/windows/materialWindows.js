@@ -17,8 +17,9 @@ var v_kz_aktuell;
 var v_letzter_einkauf;
 var v_artikelnummer;
 var v_artikelname;
-var v_lieferant;
-var v_einheit;
+var v_fk_einheit_uid;
+var v_fk_kontakt_uid;
+var v_material_einheit;
 var v_verkaufspreis;
 var v_freundschaftspreis;
 var v_einstandspreis;
@@ -33,7 +34,8 @@ var iF_artikelnummer = $('#edit_material #artikelnummer');
 var iF_artikelname = $('#edit_material #artikelname');
 //var iF_einheit = $('#edit_material #einheit');
 var sel_einheit = $('#edit_material #einheit');
-var iF_lieferant = $('#edit_material #lieferant');
+var iF_material_einheit = $('#edit_material #material_einheit');
+var sel_lieferant = $('#edit_material #lieferant');
 var iF_verkaufspreis = $('#edit_material #verkaufspreis');
 var iF_verkaufspreis_freund = $('#edit_material #verkaufspreis_freund');
 var iF_einstandspreis = $('#edit_material #einstandspreis');
@@ -50,7 +52,8 @@ ipcRenderer.on('empty-input-fields', (event, arg) =>
     iF_artikelnummer.val("");            
     iF_artikelname.val("");          
     sel_einheit.val("");
-    iF_lieferant.val("");          
+    iF_material_einheit.val("");
+    sel_lieferant.val("");          
     iF_verkaufspreis.val("");                        
     iF_verkaufspreis_freund.val("");                        
     iF_einstandspreis.val("");                           
@@ -79,8 +82,9 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
                         'FORTLAUFENDE_NUMMER,'+
                         'ARTIKELNUMMER,'+
                         'ARTIKELNAME,'+
-                        'EINHEIT,'+
-                        'LIEFERANT,'+
+                        'FK_EINHEIT_UID,'+
+                        'FK_KONTAKT_UID,'+
+                        'MATERIAL_EINHEIT,'+
                         'VERKAUFSPREIS_OFFIZIEL,'+
                         'VERKAUFSPREIS_FREUND,'+
                         'EINSTANDSPREIS,'+
@@ -105,6 +109,7 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             v_fortlnummer = row.FORTLAUFENDE_NUMMER;
             v_lieferant = row.LIEFERANT;
             v_einheit = row.EINHEIT;
+            v_material_einheit = row.MATERIAL_EINHEIT;
             v_verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;
             v_freundschaftspreis = row.VERKAUFSPREIS_FREUND
             v_einstandspreis = row.EINSTANDSPREIS;
@@ -117,6 +122,17 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
                     
 
             // fill input fields with data
+
+            if (row.KZ_AKTUELL == 1)
+            {
+                iF_kz_aktuell.prop('checked',true)
+            }
+            else
+            {
+                iF_kz_aktuell.prop('checked',false)
+            }
+
+
             iF_kz_aktuell.val(row.KZ_AKTUELL);
             iF_letzter_einkauf.val(row.LETZTER_EINKAUF);
             iF_artikelnummer.val(row.ARTIKELNUMMER);            
@@ -124,8 +140,9 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             iF_artikelname.val(row.ARTIKELNAME);                    
             iF_fortl_nummer.val(row.FORTLAUFENDE_NUMMER);
 
-            sel_einheit.val(row.EINHEIT);
-            iF_lieferant.val(row.LIEFERANT);            
+            sel_einheit.val(row.FK_EINHEIT_UID);
+            iF_material_einheit.val(row.MATERIAL_EINHEIT);
+            sel_lieferant.val(row.FK_KONTAKT_UID);            
             iF_verkaufspreis.val(row.VERKAUFSPREIS_OFFIZIEL);                        
             iF_verkaufspreis_freund.val(row.VERKAUFSPREIS_FREUND);                        
             iF_einstandspreis.val(row.EINSTANDSPREIS);                            
@@ -282,14 +299,26 @@ jQuery(document).ready(function($)
         if (!validateInputArtikel())
           return;        
         
+        var val_kz_aktuell
+
+        if (iF_kz_aktuell.prop('checked') == true)
+        {
+            val_kz_aktuell = 1
+        }
+        else
+        {
+            val_kz_aktuell = 0
+        }
+
         let data = [ 
-            iF_kz_aktuell.val(),
+            val_kz_aktuell,
             iF_letzter_einkauf.val(),
             iF_artikelnummer.val(),
             iF_artikelname.val(),
             iF_fortl_nummer.val(),
             sel_einheit.val(),
-            iF_lieferant.val(),
+            iF_material_einheit.val(),
+            sel_lieferant.val(),
             iF_verkaufspreis.val(),
             iF_verkaufspreis_freund.val(),                        
             iF_einstandspreis.val(),
@@ -301,12 +330,13 @@ jQuery(document).ready(function($)
                                              'ARTIKELNUMMER, '+ 
                                              'ARTIKELNAME, '+ 
                                              'FORTLAUFENDE_NUMMER, '+
-                                             'EINHEIT, '+ 
-                                             'LIEFERANT, '+ 
+                                             'FK_EINHEIT_UID, '+ 
+                                             'MATERIAL_EINHEIT, '+ 
+                                             'FK_KONTAKT_UID, '+ 
                                              'VERKAUFSPREIS_OFFIZIEL, '+ 
                                              'VERKAUFSPREIS_FREUND, '+ 
                                              'EINSTANDSPREIS, '+ 
-                                             'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?)';
+                                             'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
 
         db.run(data_sql, data, function(err) {
 
@@ -332,14 +362,26 @@ jQuery(document).ready(function($)
         if (!validateInputArtikel())
           return;        
 
+          var val_kz_aktuell
+
+          if (iF_kz_aktuell.prop('checked') == true)
+          {
+              val_kz_aktuell = 1
+          }
+          else
+          {
+              val_kz_aktuell = 0
+          }
+
         let data = [ 
-                     iF_kz_aktuell.val(),
+                     val_kz_aktuell,
                      iF_letzter_einkauf.val(),
                      iF_artikelnummer.val(),
                      iF_artikelname.val(),
                      iF_fortl_nummer.val(),
                      sel_einheit.val(),
-                     iF_lieferant.val(),
+                     iF_material_einheit.val(),
+                     sel_lieferant.val(),
                      iF_verkaufspreis.val(),
                      iF_verkaufspreis_freund.val(),                        
                      iF_einstandspreis.val(),
@@ -351,8 +393,9 @@ jQuery(document).ready(function($)
                                            'ARTIKELNUMMER = ?, '+ 
                                            'ARTIKELNAME = ?, '+ 
                                            'FORTLAUFENDE_NUMMER = ?, '+ 
-                                           'EINHEIT = ?, '+ 
-                                           'LIEFERANT = ?, '+ 
+                                           'FK_EINHEIT_UID = ?, '+ 
+                                           'MATERIAL_EINHEIT = ?, '+ 
+                                           'FK_KONTAKT_UID = ?, '+ 
                                            'VERKAUFSPREIS_OFFIZIEL = ?, '+ 
                                            'VERKAUFSPREIS_FREUND = ?, '+ 
                                            'EINSTANDSPREIS = ?, '+

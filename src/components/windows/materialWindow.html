@@ -10,10 +10,13 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />        
 		<!--<link rel="stylesheet" href="../../css/main.css" />-->
-		<link rel="stylesheet" href="../../css/main_umini.css" />
+		<!-- <link rel="stylesheet" href="../../css/main_umini.css" /> -->
 		<link rel="stylesheet" href="../../css/style.css" />
+		<link rel="stylesheet" href="../../css/styleNEW.css" />
+		<link rel="stylesheet" href="../../css/style_forms.css" />			
 		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
 		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
+		<link rel="stylesheet" href="../../css/select2.min.css" />
 	</head>
 	<body>
 
@@ -34,7 +37,7 @@
 							  
 							<div class="form-group field">
 								<label for="aktuell">Aktuell</label>
-								<input type="text" class="form-control edit_material_field" id="aktuell" name="aktuell" />
+								<input type="checkbox" class="form-control edit_material_field" id="aktuell" name="aktuell" />
 							</div>
 
 							<div class="form-group field">
@@ -62,11 +65,18 @@
 								<!--<input type="text" class="form-control edit_material_field" id="einheit" name="einheit" />-->
 								<select class="form-control edit_material_select" id="einheit" name="einheit">
 								  </select>
+							</div>			
+							
+							<div class="form-group field">
+								<label for="material_einheit">Material Einheit</label>
+								<input type="text" class="form-control edit_material_field" id="material_einheit" name="material_einheit" />
 							</div>								
 
 							<div class="form-group field">
 								<label for="lieferant">Lieferant</label>
-								<input type="text" class="form-control edit_material_field" id="lieferant" name="lieferant" />
+								<!-- <input type="text" class="form-control edit_material_field" id="lieferant" name="lieferant" /> -->
+								<select class="form-control edit_lieferant_select" id="lieferant" name="lieferant">
+								</select>
 							</div>								
 
 							<div class="form-group field">
@@ -105,7 +115,7 @@
 					<div class="editMaterial_ButtonContainer">
 						<button id="saveMaterial" type="button" class="btn btn-primary">Speichern</button>
 						<button id="addMaterial" type="button" class="btn btn-primary">Hinzufügen</button>
-						<button id="close-me-button" type="button" class="btn btn-warning">Abbrechen</button>
+						<button id="close-me-button-material" type="button" class="btn btn-warning">Abbrechen</button>						
 					</div>
 		</section>
 
@@ -120,6 +130,7 @@
         <script src="../../js//util.js"></script>
 		<script src="../../js//main.js"></script>
 		<script src="../../components/objects/kunde.js"></script>
+		<script src="../../js/select2.min.js"></script>
             
             		     
 	</body>

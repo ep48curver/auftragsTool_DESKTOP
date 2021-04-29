@@ -7,7 +7,7 @@ var fs = require('fs');
 
 const window = require('electron').BrowserWindow;
 
-const C_SHOW_DEV_TOOLS = true;
+const C_SHOW_DEV_TOOLS = false;
 
 let mainWindow
 let materialWindow
@@ -287,8 +287,9 @@ document_addPosWindow.on('close', function(e)
   {
     console.log('main-js -- ipcMain.on -- draw-table Material');
 
+    materialWindow.hide();
     mainWindow.webContents.send('draw-table',arg);
-    //event.sender.send('draw-table', arg);       
+    event.sender.send('draw-table', arg);       
   });
   
   ipcMain.on('dokumentWindow-drawTable',  (event, arg) => 
