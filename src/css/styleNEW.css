@@ -945,7 +945,7 @@ table.dataTable
 
 .form-group
 {
-    margin-bottom: 25px !important;
+    margin: 17px !important;
     flex-grow: 1 !important;
     width: 100% !important;
 }

@@ -5,11 +5,11 @@ const sqlite = require('sqlite3').verbose();
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../../../../test1.db');
+const dbPath = path.resolve(__dirname, '../../../../test1.db');
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../../../../../test1.db');
+//const dbPath = path.resolve(__dirname, '../../../../../test1.db');
 
 console.log('dbPath: ' + dbPath);
 

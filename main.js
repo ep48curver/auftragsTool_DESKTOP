@@ -7,7 +7,7 @@ var fs = require('fs');
 
 const window = require('electron').BrowserWindow;
 
-const C_SHOW_DEV_TOOLS = false;
+const C_SHOW_DEV_TOOLS = true;
 
 let mainWindow
 let materialWindow
@@ -88,7 +88,7 @@ function createWindow ()
 
   /*BearbeiteMaterial Window *********************************************************************/
   materialWindow = new BrowserWindow({frame: false,
-    width: 650,
+    width: 800,
     height: 950,
     //minWidth: 1800,
     //minHeight: 900,

@@ -123,12 +123,12 @@ var data_kundenCSV;
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, './test1.db');
+const dbPath = path.resolve(__dirname, './test1.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../test1.db');
+//const dbPath = path.resolve(__dirname, '../test1.db');
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 
@@ -318,7 +318,7 @@ jQuery(document).ready(function($)
   $('#close_import_summary').on('click', function(e)
   {
 
-    $('#importSummary').hide();
+    $('#loaderAnimation').hide();
     refreshDataTable('kontaktTable',initKunde());
 
   })
@@ -779,9 +779,9 @@ function readMaterialCSV()
 
 function readKundenCSV()
 {
-  var importSummary = $('#importSummary');
-  var importSummaryContent = $('#importSummaryContent');
-  importSummaryContent.empty();
+  var loaderAnimation = $('#loaderAnimation');
+  //var importSummaryContent = $('#importSummaryContent');
+  //importSummaryContent.empty();
   var path;
   var results = [];
 
@@ -800,7 +800,7 @@ function readKundenCSV()
     var googleGuid; 
     var db = connectToDB();
     
-    importSummary.show();
+    loaderAnimation.show();
 
     fs.createReadStream(path)
     .pipe(csv())
@@ -1012,7 +1012,7 @@ function readKundenCSV()
             // uid setzen für das update
             g_kunde.uid.value = p_uid;
               
-            importSummaryContent.append('<br>KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+            //importSummaryContent.append('<br>KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
             createKunde(db, g_kunde, g_emails, listKontaktarten, true).then(function(rc)
             {
               //importSummaryContent.append('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
@@ -1047,7 +1047,7 @@ function readKundenCSV()
       //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
       //return results;
 
-      importSummary.hide();
+      loaderAnimation.hide();
 
     });
 
@@ -1117,7 +1117,8 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
   var t2 = $("#positionTable").DataTable()
   t2.destroy();   
 
-  
+  $('.dokumentetableContainer').hide()
+  $('#loaderAnimation').show()
   $(".containerRight").css("display","none")
 
   getDBObject().then(function(db)
@@ -1172,6 +1173,9 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
                 // var el = document.getElementsByClassName('selected_document_row')                
                 // // $(this).offset.top += 350
                 // el[0].scrollIntoView(true)                
+                
+                $('.dokumentetableContainer').show()
+                $('#loaderAnimation').hide()
                 
 
               })    
@@ -1400,9 +1404,14 @@ function refreshDataTableBelegkreise(p_datatable_id)
 function drawDataTable()
 {
   console.log('!!!!!!________ DRAW');
+  $('#materialTable').hide();
+
 
   var t = $("#materialTable").DataTable();
   t.destroy();
+
+  
+  $('#loaderAnimation').show()
 
   getDBObject().then(function(db)
   {
@@ -1421,7 +1430,10 @@ function drawDataTable()
 
                         $(this).prop('checked', true).change();
 
-                      })                                            
+                      })                      
+                      
+                      $('#loaderAnimation').hide()
+                      $('#materialTable').show();
                     },
                     function (err){
               
@@ -1435,6 +1447,7 @@ function drawDataTable()
 
         });
 
+        
         //db.close();
         //console.log('----------------------------------- DB - DISCONNECTED')
   },

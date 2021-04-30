@@ -353,7 +353,7 @@ body
     padding-left: 15px !important;
 }
 
-#importSummary
+#loaderAnimation
 {
     position:absolute;
     top:50%;
@@ -363,10 +363,8 @@ body
     margin-left:-100px;   /* negative half of width above */
     margin-top:-100px;   /* negative half of height above */
     
-
     padding:5px;
-    display:none;
-    overflow-y:scroll;
+    display:none;  
 }
 
 .import-loader {
@@ -523,8 +521,9 @@ label
 {
     margin-top: 7.0em;
     margin-bottom: 7.0em;
-    margin-left: 2.0em;
-    margin-right: 2.0em;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 650px;
 }
 
 #edit_kunde
@@ -570,6 +569,7 @@ label
     border-radius: 3px;
     font-size: 28px;
     margin-right: 10px;
+    float: left;
 }
 
 .action_icon_delete
@@ -713,12 +713,12 @@ label
 
 .editMaterial_ButtonContainer
 {
-    margin-top: 10px;
+    /* margin-top: 10px; */
 }
 
 #delete-material-button
 {
-    float: right;
+    float: left;
 }
 
 #add_material

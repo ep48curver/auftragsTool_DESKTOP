@@ -7,7 +7,7 @@ const {ipcRenderer, ipcMain} = require('electron')
 require('../../js/menu')
 require('../../js/ipc')
 
-var DateTimePicker = require('../../js/date-time-picker.min.js')
+//var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
@@ -59,6 +59,12 @@ ipcRenderer.on('empty-input-fields', (event, arg) =>
     iF_einstandspreis.val("");                           
     iF_einkaufspreis.val("");   
     
+    $(".edit_material_select").select2()
+    $(".edit_lieferant_select").select2()
+
+    $(".edit_material_select").val(-1).trigger('change')
+    $(".edit_lieferant_select").val(-1).trigger('change')
+
     $('#addMaterial').show();
     $('#saveMaterial').hide();
 
@@ -147,6 +153,9 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             iF_verkaufspreis_freund.val(row.VERKAUFSPREIS_FREUND);                        
             iF_einstandspreis.val(row.EINSTANDSPREIS);                            
             iF_einkaufspreis.val(row.EINKAUFSPREIS);               
+
+            $(".edit_material_select").select2()
+            $(".edit_lieferant_select").select2()
 
         });
 
@@ -255,44 +264,44 @@ jQuery(document).ready(function($)
 {
     $("#fehler_ArtikelName").css("display","none");
 
-    var options = {
-        lang: 'DE', // default 'EN'. One of 'EN', 'zh-CN'
-        format: 'dd.MM.yyyy', // default 'yyyy-MM-dd'
-        default: new Date(), // default `new Date()`. If `default` type is string, then it will be parsed to `Date` instance by `format` . Or it can be a `Date` instance
-        min: '01.01.1980', // min date value, `{String | Date}`, default `new Date(1900, 0, 1, 0, 0, 0, 0)`
-        max: '31.12.2080' // max date value, `{String | Date}`, default `new Date(2100, 11, 31, 23, 59, 59, 999)`
-      }
+    // var options = {
+    //     lang: 'DE', // default 'EN'. One of 'EN', 'zh-CN'
+    //     format: 'dd.MM.yyyy', // default 'yyyy-MM-dd'
+    //     default: new Date(), // default `new Date()`. If `default` type is string, then it will be parsed to `Date` instance by `format` . Or it can be a `Date` instance
+    //     min: '01.01.1980', // min date value, `{String | Date}`, default `new Date(1900, 0, 1, 0, 0, 0, 0)`
+    //     max: '31.12.2080' // max date value, `{String | Date}`, default `new Date(2100, 11, 31, 23, 59, 59, 999)`
+    //   }
 
-    var config = {        
-            day: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-            shortDay: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
-            MDW: 'D, dd.MM',
-            YM: 'yyyy.MM',
-            OK: 'OK',
-            CANCEL: 'Abbrechen',
-            CLEAR: 'Leeren'          
-    }
-    var datePicker = new DateTimePicker.Date(options,config)
-    datePicker.hide();
+    // var config = {        
+    //         day: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    //         shortDay: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    //         MDW: 'D, dd.MM',
+    //         YM: 'yyyy.MM',
+    //         OK: 'OK',
+    //         CANCEL: 'Abbrechen',
+    //         CLEAR: 'Leeren'          
+    // }
+    // // var datePicker = new DateTimePicker.Date(options,config)
+    // // datePicker.hide();
 
-    $(document).on('click','#letzterEinkauf', function (event)     
-    {     
-        datePicker.show();
-        datePicker.on('selected', function (formatDate, now) 
-        {
-            // formatData = 2016-10-19
-            // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
-            dateFormat: 'dd:mm:yyyy',
-            console.log('Datum: ' + formatDate);
-            iF_letzter_einkauf.val(formatDate)
+    // $(document).on('click','#letzterEinkauf', function (event)     
+    // {     
+    //     datePicker.show();
+    //     datePicker.on('selected', function (formatDate, now) 
+    //     {
+    //         // formatData = 2016-10-19
+    //         // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
+    //         dateFormat: 'dd:mm:yyyy',
+    //         console.log('Datum: ' + formatDate);
+    //         iF_letzter_einkauf.val(formatDate)
 
 
-            datePicker.hide();
-          })
-          datePicker.on('cleared', function () {
-            // clicked clear btn
-          })        
-    });
+    //         datePicker.hide();
+    //       })
+    //       datePicker.on('cleared', function () {
+    //         // clicked clear btn
+    //       })        
+    // });
 
     $(document).on('click','#addMaterial', function (event)     
     {                     
@@ -407,6 +416,7 @@ jQuery(document).ready(function($)
 
             if (err)
             {
+                alert('Fehler beim Update: ' + err.Message)
                 console.log('Fehler beim Update: ' + err.message);
                 return;
             }
