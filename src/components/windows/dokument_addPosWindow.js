@@ -241,6 +241,7 @@ function createForm(p_obj, p_materialen, p_status, p_kontakt_pruefer, p_kostenst
                 case "text":
                 case "currency": 
                 case "checkbox":
+                case "number":
                         
                     v_field = '<div class="form-group field">' +
                                  '<label for="'+i+'">'+v.label+'</label>' +
