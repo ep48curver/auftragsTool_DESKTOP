@@ -63,6 +63,19 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
     $(".p_email4_art").empty()
     $(".p_email4_email").empty()    
 
+    $(".telefon_row1").css("display","none")
+    $(".p_telefon1_art").empty()
+    $(".p_telefon1_nummer").empty()
+    $(".telefon_row2").css("display","none")
+    $(".p_telefon2_art").empty()
+    $(".p_telefon2_nummer").empty()    
+    $(".telefon_row3").css("display","none")
+    $(".p_telefon3_art").empty()
+    $(".p_telefon3_nummer").empty()    
+    $(".telefon_row4").css("display","none")
+    $(".p_telefon4_art").empty()
+    $(".p_telefon4_nummer").empty()       
+
     var arr_arten
     var arr_emails
 
@@ -90,6 +103,34 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
         }
 
     }
+
+    var arr_tel_arten
+    var arr_tel_nummern
+
+    x = 0
+
+    if (arg[0].TELEFONNUMMERN != null)
+    {           
+        arr_tel_arten  = arg[0].TELEFON_ARTEN.split(",") 
+        arr_tel_nummern = arg[0].TELEFONNUMMERN.split(",")
+
+        console.log('arten Length: ' + arr_tel_arten.length)
+        console.log('Length: ' + arr_tel_nummern.length)
+
+        x=1
+        for (let e of arr_tel_nummern)
+        {
+//            $(".p_email"+x+"_art").empty()
+//            $(".p_email"+x+"_email").empty()
+            $(".telefon_row"+x).css("display","block")
+
+            $(".p_telefon"+x+"_art").append(arr_tel_arten[x-1])
+            $(".p_telefon"+x+"_nummer").append(arr_tel_nummern[x-1])            
+
+            x=x+1
+        }
+
+    }    
     
 
     
@@ -146,7 +187,7 @@ function createForm(p_obj)
     console.log('---CREATE FORM----');
     console.log(p_obj);
 
-    var formDiv = $('#edit_kunde .inner');
+    var formDiv = $('#edit_kunde .inner_formDiv');
     formDiv.empty();
     var v_field;      
 

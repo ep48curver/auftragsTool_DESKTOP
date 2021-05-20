@@ -2,6 +2,17 @@ const { exists } = require("fs");
 const { resolve } = require("path");
 
 
+var KundeTelefon = {
+
+    "uid": { "value": -1, "type": "number", "label": "UID"},
+
+    "fk_kontakt_uid":  { "value": -1, "type": "number", "label": "Kontakt UID"},
+    "telefon_art": { "value": "", "type": "text", "label": "Art"},
+    "telefon": { "value": "", "type": "text", "label": "Telefon"},
+
+
+}
+
 var KundeEmail = {
 
      "uid": { "value": -1, "type": "number", "label": "UID"},
@@ -58,3 +69,11 @@ initKundeEmail = function ()
     return v_obj;
 };
 module.exports  = initKundeEmail;
+
+initKundeTelefon = function () 
+{
+    var v_obj = Object.create(KundeTelefon);
+
+    return v_obj;
+};
+module.exports  = initKundeTelefon;

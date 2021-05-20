@@ -134,6 +134,7 @@ table.dataTable tbody tr
     border: 0 !important;
     line-height: unset !important;
     padding: 5px 5px 5px 5px !important;
+    background-color: #003c6c;
 }
 
 .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_processing, .dataTables_wrapper .dataTables_paginate
@@ -181,6 +182,35 @@ table.dataTable.no-footer
     font-size: 20px;
 }
 
+.inner_kontakt_email
+{
+    
+    float: left;
+    text-align: left;
+    width: 350px;
+    margin: 20px;
+    margin-top: 20px;
+    font-size: 13px;
+    margin-bottom: 20px;    
+}
+
+.inner_formDiv
+{
+    display: inline-block;
+    margin-left: 60px;
+    width: 650px;
+}
+
+.inner_kontakt_telefon
+{
+width: 350px;
+margin: 20px;
+margin-top: 20px;
+font-size: 13px;
+margin-bottom: 20px;
+}
+
+
 .positionTable
 {
     margin: 20px;
@@ -218,6 +248,24 @@ table.dataTable.no-footer
     border: 1px solid black !important;
     margin: 0;
     width: 300px;
+}
+
+.kundentableContainer #kontaktTable_filter
+{
+    float: left;    
+    width: 100%;
+    text-align: left;
+}
+
+.kundentableContainer #kontaktTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 25px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 100%;
+    margin-bottom: 10px;
 }
 
 .tableContainer #materialTable_filter
@@ -1047,6 +1095,13 @@ table.dataTable
 {
     float: right;
     font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#close-me-button-kunde
+{
+    float: left;
+    font-size: 20px;
     margin: 15px 30px;
 }
 

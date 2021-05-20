@@ -39,7 +39,29 @@ var Kunde = {
            "email": { "value": "", "type": "text", "label": ""},
        }
 
-     ]
+     ],
+
+
+     "telefon": [
+
+        { 
+            "telefon_art": { "value": "", "type": "text", "label": ""},
+            "telefon": { "value": "", "type": "text", "label": ""},
+        },
+        { 
+             "telefon_art": { "value": "", "type": "text", "label": ""},
+             "telefon": { "value": "", "type": "text", "label": ""},
+        },
+        { 
+            "telefon_art": { "value": "", "type": "text", "label": ""},
+            "telefon": { "value": "", "type": "text", "label": ""},
+        },
+        { 
+            "telefon_art": { "value": "", "type": "text", "label": ""},
+            "telefon": { "value": "", "type": "text", "label": ""},
+        }
+ 
+      ]     
 
      // Emailadressen []
      // Telefonnummern []
@@ -65,7 +87,7 @@ getValueObject = function (o_kunde)
 
     $.each(o_kunde, function(i,v) {
 
-        if (i != 'uid' && i != 'emails')
+        if (i != 'uid' && i != 'emails' && i != 'telefon')
         {
             //console.log('i: ' + i);
             //console.log('v: ' + v.value);
@@ -167,7 +189,7 @@ kundeExists = function(p_db, kunde_googleGuid)
 };
 module.exports = kundeExists;
 
-createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
+createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsAlready)
 {    
 
     return new Promise(function(resolve, reject) 
@@ -198,7 +220,7 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
                 // KUNDE
                 $.each(o_kunde, function(i,v) 
                 {                    
-                    if (i != 'uid' && i != 'emails')
+                    if (i != 'uid' && i != 'emails' && i != 'telefon')
                     {                   
                         sql_update_fields = sql_update_fields + i + ' = ?, ';                  
 
@@ -220,7 +242,7 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
                 //console.log('------------------------------- INSERT ---------------------------')
                 $.each(o_kunde, function(i,v) {
                     
-                    if (i != 'uid' && i != 'emails')
+                    if (i != 'uid' && i != 'emails' && i != 'telefon')
                     {   
                         // create insert string for statement
                         sql_insert_fields = sql_insert_fields + i;
@@ -246,6 +268,7 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
 
             var kunde_uid 
             var sql_query_email = []
+            var sql_query_telefon = []
 
             // Nacher ist o_kunde.emails nicht mehr richtig befüllt deswegen Schreiben der INSERT Queries vorher
             // 2x importieren
@@ -259,7 +282,20 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
                     {    
                         sql_query_email.push('INSERT INTO kontakt_email (fk_kontakt_uid, email_art, email) VALUES ('+kunde_uid+',"'+t3_email.art.value+'","'+t3_email.email.value+'")');
                     }
-                }                
+                }        
+                
+                for (let t3_telefon of o_kunde.telefon)
+                {                                                
+
+                    console.log('kunde_uid ' + kunde_uid )
+                    console.log('t3_telefon.art.value ' + t3_telefon.telefon_art.value )
+                    console.log('t3_telefon.telefon.value ' + t3_telefon.telefon.value)
+
+                    if (t3_telefon.telefon_art.value != "" && t3_telefon.telefon.value != "")
+                    {                            
+                        sql_query_telefon.push('INSERT INTO kontakt_telefon (fk_kontakt_uid, telefon_art, telefon) VALUES ('+kunde_uid+',"'+t3_telefon.telefon_art.value+'","'+t3_telefon.telefon.value+'")');
+                    }
+                }                     
             }            
 
             
@@ -332,14 +368,13 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
                 var del_query = "DELETE FROM kontakt_email WHERE fk_kontakt_uid = ?";
                 console.log(del_query + ' UID: ' + last_uid)
 
-
                 p_db.run(del_query, last_uid, function(err) 
                 {            
                     if (err!=null)
                     {
                         console.log('Fehler beim Löschen der Kontakt Emails: ' + err);
-                    }
-              
+                    }                            
+
                     sql_query_email.forEach(function(item, index) 
                     {                        
                         console.log(item, index);
@@ -348,7 +383,30 @@ createKunde = function(p_db, o_kunde, o_emails, p_kontaktart, existsAlready)
                             console.log('Email in DB eingetragen')
                         })
                     });
-                })                
+                })             
+                
+            
+                var del_query_tel = "DELETE FROM kontakt_telefon WHERE fk_kontakt_uid = ?";
+                console.log(del_query_tel + ' UID: ' + last_uid)
+
+                p_db.run(del_query_tel, last_uid, function(err) 
+                {            
+                    if (err!=null)
+                    {
+                        console.log('Fehler beim Löschen der Kontakt Telefon: ' + err);
+                    }
+              
+                    console.log('Telefonnummern wurden gelöscht: ' + last_uid)
+
+                    sql_query_telefon.forEach(function(item, index) 
+                    {                        
+                        console.log(item, index);
+                        p_db.run(item, [], function(err) 
+                        {                            
+                            console.log('Telefon in DB eingetragen')
+                        })
+                    });
+                })                     
 
             })
 

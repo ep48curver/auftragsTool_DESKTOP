@@ -445,6 +445,7 @@ body
     margin-bottom: 15px;
     color: black;
     background-color: #66afe91f !important; 
+    color: white !important;
 }
 
 .inner_kontakt
@@ -454,6 +455,109 @@ body
     font-size: 13px;
     margin-bottom: 20px;
 }
+
+.telefon_row1
+{
+    display:none;
+}
+
+.telefon_row2
+{
+    display:none;
+}
+
+.telefon_row3
+{
+    display:none;
+}
+
+.telefon_row4
+{
+    display:none;
+}
+.p_telefon1_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_telefon1_nummer
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+.p_telefon2_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_telefon2_nummer
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+
+.p_telefon3_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_telefon3_nummer
+{
+    margin-top: 15px;
+    font-size: 14px; 
+    margin-right: 10px;
+    text-align: right;       
+}
+
+
+.p_telefon4_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_telefon4_nummer
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+
+
+.p_telefon_header
+{
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 30px;
+    background-color: #033c73;
+    padding: 10px;    
+}
+
+
+
+
+
+
+
 
 .email_row1
 {
@@ -476,29 +580,68 @@ body
 }
 .p_email1_art
 {
+    margin-top: 15px;
+    font-size: 14px;
     font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_email1_email
+{
+    margin-top: 15px;
+    font-size: 14px;
+    text-align: right;
+    margin-right: 10px;    
 }
 
 .p_email2_art
 {
     font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_email2_email
+{
+    margin-top: 15px;
+    font-size: 14px;
+    text-align: right;
+    margin-right: 10px;   
 }
 
 .p_email3_art
 {
     font-weight: bold;
+    margin-left: 10px;    
+}
+
+.p_email3_email
+{
+    margin-top: 15px;
+    font-size: 14px;
+    text-align: right;
+    margin-right: 10px;       
 }
 
 .p_email4_art
 {
     font-weight: bold;
+    margin-left: 10px;
 }
 
+.p_email4_email
+{
+    margin-top: 15px;
+    font-size: 14px;
+    text-align: right;
+    margin-right: 10px;       
+}
 
 .p_emails_header
 {
     font-size: 16px;
     font-weight: bold;
+    background-color: #033c73;
+    padding: 10px;    
 }
 
 .edit_material_select
@@ -528,8 +671,11 @@ label
 
 #edit_kunde
 {
-    margin-top: 3.0em;
-    margin-bottom: 1.5em;
+    margin-top: 7.0em;
+    margin-bottom: 7.0em;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 1250px;
 }
 
 .action_icon_show
@@ -697,6 +843,18 @@ label
     float: left;
     padding-right: 10px;
     padding-bottom: 10px;
+}
+
+.kundentableContainer
+{
+    margin: 20px;
+}
+
+.kundentableContainer label
+{
+    margin: 20px 0px 0px 0px !important;
+    font-size: 18px;
+    width: 100%;    
 }
 
 .tableContainer

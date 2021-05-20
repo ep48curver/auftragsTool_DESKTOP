@@ -107,13 +107,12 @@ var google_contact_csv_fields = {
 
   "Phone1Type": "Phone 1 - Type",
   "Phone1Value": "Phone 1 - Value",
-
   "Phone2Type": "Phone 2 - Type",
-  "Phone2Value": "Phone 2 - Value",
-  
+  "Phone2Value": "Phone 2 - Value",  
   "Phone3Type": "Phone 3 - Type",
-  "Phone3Value": "Phone 3 - Value"
-  
+  "Phone3Value": "Phone 3 - Value",
+  "Phone4Type": "Phone 3 - Type",
+  "Phone4Value": "Phone 3 - Value"
   
 
 }
@@ -123,12 +122,12 @@ var data_kundenCSV;
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, './test1.db');
+const dbPath = path.resolve(__dirname, './test1.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../test1.db');
+//const dbPath = path.resolve(__dirname, '../test1.db');
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 
@@ -141,8 +140,12 @@ var connectToDB = require('./src/js/modules/db/db.js');
 ipcRenderer.on('read-file', (event, arg) => 
 {
   console.log('ipcRenderer.on -- read-file');
-  readKundenCSV();
-
+  //readKundenCSV();
+  readKundenCSV().then(function(rc_fillDataTable)
+  {
+    console.log('finished')
+    //alert('finished')
+  })
 });
 
 ipcRenderer.on('draw-table', (event, arg) => 
@@ -283,6 +286,36 @@ jQuery(document).ready(function($)
     $(".topbar_title").html('Materialliste')
     $("#wrapperMenu").hide()
   });
+
+  $(".navEntry_offerte").click(function(evt) 
+  { 
+    hideAllSections()    
+    $("#wrapper #offerte").show()       
+
+    displayActiveMenuEntry()
+    $(".navigation #offerte").css("border-left","6px solid orange") 
+    $(".navigation #offerte").css("background-color","#003c6c")
+
+    drawDataTable();    
+
+    $(".topbar_title").html('Offerte')
+    $("#wrapperMenu").hide()
+  });  
+
+  $(".navEntry_termine").click(function(evt) 
+  { 
+    hideAllSections()    
+    $("#wrapper #termine").show()       
+
+    displayActiveMenuEntry()
+    $(".navigation #termine").css("border-left","6px solid orange") 
+    $(".navigation #termine").css("background-color","#003c6c")
+
+    drawDataTable();    
+
+    $(".topbar_title").html('Termine')
+    $("#wrapperMenu").hide()
+  });  
   
   $(".navEntry_buchhaltung").on('click',function(evt) 
   {     
@@ -553,6 +586,12 @@ function displayActiveMenuEntry()
   $(".navigation #kontakte").css("border-left","6px solid #004881")
   $(".navigation #kontakte").css("background-color","#004881")
 
+  $(".navigation #termine").css("border-left","6px solid #004881")
+  $(".navigation #termine").css("background-color","#004881")  
+
+  $(".navigation #offerte").css("border-left","6px solid #004881")
+  $(".navigation #offerte").css("background-color","#004881")  
+
   $(".navigation #materialliste").css("border-left","6px solid #004881")
   $(".navigation #materialliste").css("background-color","#004881")
 
@@ -779,281 +818,360 @@ function readMaterialCSV()
 
 function readKundenCSV()
 {
-  var loaderAnimation = $('#loaderAnimation');
-  //var importSummaryContent = $('#importSummaryContent');
-  //importSummaryContent.empty();
-  var path;
-  var results = [];
+  return new Promise(function (resolve, reject)
+  {
 
-  var group;
-   
 
-   dialog.showOpenDialog().then((data) => {
+    var loaderAnimation = $('#loaderAnimation');
+    //var importSummaryContent = $('#importSummaryContent');
+    //importSummaryContent.empty();
+    var path;
+    var results = [];
 
-    //console.log('THEN!!!!: ' + data.filePaths[0]);
-
-    path = data.filePaths[0];
-
-    if (data === undefined || path == null)
-      return;
-
-    var googleGuid; 
-    var db = connectToDB();
+    var group;
     
-    loaderAnimation.show();
 
-    fs.createReadStream(path)
-    .pipe(csv())
-    .on('data', function(data)
-    {      
-      //console.log('pushing GUID: ' + data[google_contact_csv_fields.GUID]);
+    dialog.showOpenDialog().then((data) => {
 
-      var listKontaktarten = []
-      var g_kunde = initKunde();
-      var g_emails = []
-      var p_email = initKundeEmail();
-      var p_uid;
+      //console.log('THEN!!!!: ' + data.filePaths[0]);
 
-      googleGuid = ""
-      if (data[google_contact_csv_fields.CF1_T] == 'GUID' && data[google_contact_csv_fields.CF1_T] != '')
-      {
-        googleGuid = data[google_contact_csv_fields.CF1_V];
-      }
+      path = data.filePaths[0];
 
-      if (data[google_contact_csv_fields.CF2_T] == 'GUID' && data[google_contact_csv_fields.CF2_T] != '')
-      {
-        googleGuid = data[google_contact_csv_fields.CF2_V];  
-      } 
+      if (data === undefined || path == null)
+        return;
 
-      console.log('GOOGLE GUID: ' + googleGuid)
-      if (googleGuid == '' || googleGuid === undefined)
-      {
-        return
-      }
-
-      results.push(data);
-
+      var googleGuid; 
+      var db = connectToDB();
       
-      // falls der Kunde existiert wird UID zurückgeliefert anosnsten -1 
-      kundeExists(db, googleGuid)
-        .then(function (new_contact) 
+      // loaderAnimation.show();
+      // alert('show');
+
+      fs.createReadStream(path)
+      .pipe(csv())
+      .on('data', function(data)
+      {      
+        //console.log('pushing GUID: ' + data[google_contact_csv_fields.GUID]);
+
+        var listKontaktarten = []
+        var g_kunde = initKunde();
+        var g_emails = []
+        var g_telefon = []
+        var p_email = initKundeEmail();
+        var p_uid;
+
+        googleGuid = ""
+        if (data[google_contact_csv_fields.CF1_T] == 'GUID' && data[google_contact_csv_fields.CF1_T] != '')
         {
+          googleGuid = data[google_contact_csv_fields.CF1_V];
+        }
 
-           if (new_contact != -1)
-           {
-              p_uid = new_contact;
-              console.log('Kunde wird AKTUALISIERT mit UID: ' + new_contact)
-           }
-           else
-           {
-              p_uid = -1;
-              console.log('Kunde wird ERSTELLT: ' + new_contact)
-           }
+        if (data[google_contact_csv_fields.CF2_T] == 'GUID' && data[google_contact_csv_fields.CF2_T] != '')
+        {
+          googleGuid = data[google_contact_csv_fields.CF2_V];  
+        } 
 
-           var s_group
-           group = data[google_contact_csv_fields.GroupMembership];
-           
-           s_group = group.split(":::");
-           $.each(s_group, function(idx, val) 
-           {                            
-             s_group[idx] = val.trim();    
-           })           
+        console.log('GOOGLE GUID: ' + googleGuid)
+        if (googleGuid == '' || googleGuid === undefined)
+        {
+          return
+        }
+
+        results.push(data);
+
+        
+        // falls der Kunde existiert wird UID zurückgeliefert anosnsten -1 
+        kundeExists(db, googleGuid)
+          .then(function (new_contact) 
+          {
+
+            if (new_contact != -1)
+            {
+                p_uid = new_contact;
+                console.log('Kunde wird AKTUALISIERT mit UID: ' + new_contact)
+            }
+            else
+            {
+                p_uid = -1;
+                console.log('Kunde wird ERSTELLT: ' + new_contact)
+            }
+
+            var s_group
+            group = data[google_contact_csv_fields.GroupMembership];
             
-           g_kunde = null
-           g_kunde = initKunde();            
-           g_kunde.uid.value = p_uid;
-           g_kunde.group_membership.value = data[google_contact_csv_fields.GroupMembership];
-
-           // Abfrage da die Reihenfolge von Custom Fields unterschiedlich ist
-           // Derzeit GUID, Kundennummer
-
-           if (data[google_contact_csv_fields.CF1_T] == 'GUID' && data[google_contact_csv_fields.CF1_T] != '')
-           {
-              g_kunde.google_guid.value = data[google_contact_csv_fields.CF1_V];  
-           }
-           else
-           {
-              if (data[google_contact_csv_fields.CF1_T] == 'Kundennummer' && data[google_contact_csv_fields.CF1_T] != '')
-              {
-                g_kunde.kundennummer.value = data[google_contact_csv_fields.CF1_V];  
-              }
-           }
-
-           if (data[google_contact_csv_fields.CF2_T] == 'GUID' && data[google_contact_csv_fields.CF2_T] != '')
-           {
-              g_kunde.google_guid.value = data[google_contact_csv_fields.CF2_V];  
-           }
-           else
-           {
-              if (data[google_contact_csv_fields.CF2_T] == 'Kundennummer' && data[google_contact_csv_fields.CF2_T] != '')
-              {
-                g_kunde.kundennummer.value = data[google_contact_csv_fields.CF2_V];  
-              }
-           }           
-
-           g_kunde.organisation.value = data[google_contact_csv_fields.Organization];
-           g_kunde.name.value = data[google_contact_csv_fields.Name];
-           g_kunde.name_prefix.value = data[google_contact_csv_fields.NamePrefix];
-           g_kunde.vorname.value = data[google_contact_csv_fields.GivenName];
-           g_kunde.nachname.value = data[google_contact_csv_fields.FamilyName];
-           g_kunde.name_suffix.value = data[google_contact_csv_fields.NameSuffix];                            
-           g_kunde.notizen.value = data[google_contact_csv_fields.Notes];                 
-
-
-           g_kunde.emails[0].art.value = "";
-           g_kunde.emails[0].email.value = "";
-           g_kunde.emails[1].art.value = "";
-           g_kunde.emails[1].email.value = "";
-           g_kunde.emails[2].art.value = "";
-           g_kunde.emails[2].email.value = "";
-           g_kunde.emails[3].art.value = "";
-           g_kunde.emails[3].email.value = "";
-
-
-           if (data[google_contact_csv_fields.Email1Value] != "")                 
-           {
-             p_email = initKundeEmail()
-             p_email.fk_kontakt_uid.value = p_uid
-             p_email.email_art.value = data[google_contact_csv_fields.Email1Type];                 
-             p_email.email.value = data[google_contact_csv_fields.Email1Value];
-             console.log('Art: ' + p_email.email_art.value)
-             console.log('Email: ' + p_email.email.value)
-
-             //g_kunde.emails.push(p_email)
-             g_kunde.emails[0].art.value = data[google_contact_csv_fields.Email1Type]; 
-             g_kunde.emails[0].email.value = data[google_contact_csv_fields.Email1Value]; 
-             g_emails.push(p_email)
-           }
-           if (data[google_contact_csv_fields.Email2Value] != "")                 
-           {
-             p_email2 = initKundeEmail()
-             p_email2.fk_kontakt_uid.value = p_uid
-             p_email2.email_art.value = data[google_contact_csv_fields.Email2Type];                 
-             p_email2.email.value = data[google_contact_csv_fields.Email2Value];
-             console.log('Art2: ' + p_email2.email_art.value)
-             console.log('Email2: ' + p_email2.email.value)
-
-             g_kunde.emails[1].art.value = data[google_contact_csv_fields.Email2Type]; 
-             g_kunde.emails[1].email.value = data[google_contact_csv_fields.Email2Value]; 
-             g_emails.push(p_email2)
-           }    
-           if (data[google_contact_csv_fields.Email3Value] != "")                 
-           {
-             p_email3 = initKundeEmail()
-             p_email3.fk_kontakt_uid.value = p_uid
-             p_email3.email_art.value = data[google_contact_csv_fields.Email3Type];                 
-             p_email3.email.value = data[google_contact_csv_fields.Email3Value];
-             console.log('Art3: ' + p_email3.email_art.value)
-             console.log('Email3: ' + p_email3.email.value)
-
-             g_kunde.emails[2].art.value = data[google_contact_csv_fields.Email3Type]; 
-             g_kunde.emails[2].email.value = data[google_contact_csv_fields.Email3Value];              
-             g_emails.push(p_email3)
-           }      
-           if (data[google_contact_csv_fields.Email4Value] != "")                 
-           {
-             p_email4 = initKundeEmail()
-             p_email4.fk_kontakt_uid.value = p_uid
-             p_email4.email_art.value = data[google_contact_csv_fields.Email4Type];                 
-             p_email4.email.value = data[google_contact_csv_fields.Email4Value];
-             console.log('Art4: ' + p_email4.email_art.value)
-             console.log('Email4: ' + p_email4.email.value)
-
-             g_kunde.emails[3].art.value = data[google_contact_csv_fields.Email4Type]; 
-             g_kunde.emails[3].email.value = data[google_contact_csv_fields.Email4Value];              
-             g_emails.push(p_email4)
-           }                              
-
-
-          //console.log('THEN FILLKUNDE: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-          //console.log('FilledKunde: ' + filled_kunde)
-          //console.log('new_contact: ' + new_contact)
-
-          // Kontaktzuordnungen ermitteln
-          if ($.inArray("Lieferanten", s_group) != -1)
-          {
-            listKontaktarten.push(6);
-          }   
-
-          if ($.inArray("Kunden", s_group) != -1)
-          {
-            listKontaktarten.push(7);
-          }
-
-          if ($.inArray("Sonstiges", s_group) != -1)
-          {
-            listKontaktarten.push(8);
-          }          
-
-          if ($.inArray("Privat", s_group) != -1)
-          {
-            listKontaktarten.push(9);
-          }                    
-
-          if ($.inArray("Kollegen", s_group) != -1)
-          {
-            listKontaktarten.push(10);
-          }           
-          
-          if ($.inArray("Shows4Kids", s_group) != -1)
-          {
-            listKontaktarten.push(11);
-          }             
-
-          if ($.inArray("Familie", s_group) != -1)
-          {
-            listKontaktarten.push(12);
-          }                  
-
-
-          // Kontaktzuordnungen löschen
-          if (new_contact != -1)
-          {            
-            // uid setzen für das update
-            g_kunde.uid.value = p_uid;
+            s_group = group.split(":::");
+            $.each(s_group, function(idx, val) 
+            {                            
+              s_group[idx] = val.trim();    
+            })           
               
-            //importSummaryContent.append('<br>KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-            createKunde(db, g_kunde, g_emails, listKontaktarten, true).then(function(rc)
-            {
-              //importSummaryContent.append('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
-              //console.log('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)              
-              //updatedContacts++;
-              //console.log('updatedContacts: ' + updatedContacts)
-            });     
-                     
+            g_kunde = null
+            g_kunde = initKunde();            
+            g_kunde.uid.value = p_uid;
+            g_kunde.group_membership.value = data[google_contact_csv_fields.GroupMembership];
 
-          }
-          else
-          {
-            
-            //importSummaryContent.append('<br>KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-            createKunde(db, g_kunde, g_emails, listKontaktarten, false).then(function(rc)
-            {
-              //importSummaryContent.append('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
-              //console.log('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-              //createdContacts++;     
-              //console.log('createdContacts: ' + createdContacts)         
-            });     
+            // Abfrage da die Reihenfolge von Custom Fields unterschiedlich ist
+            // Derzeit GUID, Kundennummer
 
-          }
+            if (data[google_contact_csv_fields.CF1_T] == 'GUID' && data[google_contact_csv_fields.CF1_T] != '')
+            {
+                g_kunde.google_guid.value = data[google_contact_csv_fields.CF1_V];  
+            }
+            else
+            {
+                if (data[google_contact_csv_fields.CF1_T] == 'Kundennummer' && data[google_contact_csv_fields.CF1_T] != '')
+                {
+                  g_kunde.kundennummer.value = data[google_contact_csv_fields.CF1_V];  
+                }
+            }
+
+            if (data[google_contact_csv_fields.CF2_T] == 'GUID' && data[google_contact_csv_fields.CF2_T] != '')
+            {
+                g_kunde.google_guid.value = data[google_contact_csv_fields.CF2_V];  
+            }
+            else
+            {
+                if (data[google_contact_csv_fields.CF2_T] == 'Kundennummer' && data[google_contact_csv_fields.CF2_T] != '')
+                {
+                  g_kunde.kundennummer.value = data[google_contact_csv_fields.CF2_V];  
+                }
+            }           
+
+            g_kunde.organisation.value = data[google_contact_csv_fields.Organization];
+            g_kunde.name.value = data[google_contact_csv_fields.Name];
+            g_kunde.name_prefix.value = data[google_contact_csv_fields.NamePrefix];
+            g_kunde.vorname.value = data[google_contact_csv_fields.GivenName];
+            g_kunde.nachname.value = data[google_contact_csv_fields.FamilyName];
+            g_kunde.name_suffix.value = data[google_contact_csv_fields.NameSuffix];                            
+            g_kunde.notizen.value = data[google_contact_csv_fields.Notes];                 
+
+            g_kunde.telefon[0].telefon_art.value = "";
+            g_kunde.telefon[0].telefon.value = "";
+            g_kunde.telefon[1].telefon_art.value = "";
+            g_kunde.telefon[1].telefon.value = "";
+            g_kunde.telefon[2].telefon_art.value = "";
+            g_kunde.telefon[2].telefon.value = "";
+            g_kunde.telefon[3].telefon_art.value = "";
+            g_kunde.telefon[3].telefon.value = "";
+
+            g_kunde.emails[0].art.value = "";
+            g_kunde.emails[0].email.value = "";
+            g_kunde.emails[1].art.value = "";
+            g_kunde.emails[1].email.value = "";
+            g_kunde.emails[2].art.value = "";
+            g_kunde.emails[2].email.value = "";
+            g_kunde.emails[3].art.value = "";
+            g_kunde.emails[3].email.value = "";
+
+
+            if (data[google_contact_csv_fields.Phone1Value] != "")                 
+            {
+              p_telefon = initKundeTelefon()
+              p_telefon.fk_kontakt_uid.value = p_uid
+              p_telefon.telefon_art.value = data[google_contact_csv_fields.Phone1Type];                 
+              p_telefon.telefon.value = data[google_contact_csv_fields.Phone1Value];
+              console.log('Telefon Art: ' + p_telefon.telefon_art.value)
+              console.log('telefon: ' + p_telefon.telefon.value)
+
+              g_kunde.telefon.push(p_telefon)
+              g_kunde.telefon[0].telefon_art.value = data[google_contact_csv_fields.Phone1Type]; 
+              g_kunde.telefon[0].telefon.value = data[google_contact_csv_fields.Phone1Value]; 
+              g_telefon.push(p_telefon)
+            }
+
+            if (data[google_contact_csv_fields.Phone2Value] != "")                 
+            {
+              p_telefon2 = initKundeTelefon()
+              p_telefon2.fk_kontakt_uid.value = p_uid
+              p_telefon2.telefon_art.value = data[google_contact_csv_fields.Phone2Type];                 
+              p_telefon2.telefon.value = data[google_contact_csv_fields.Phone2Value];
+              console.log('Telefon Art: ' + p_telefon2.telefon_art.value)
+              console.log('telefon: ' + p_telefon2.telefon.value)
+
+              g_kunde.telefon.push(p_telefon2)
+              g_kunde.telefon[1].telefon_art.value = data[google_contact_csv_fields.Phone2Type]; 
+              g_kunde.telefon[1].telefon.value = data[google_contact_csv_fields.Phone2Value]; 
+              g_telefon.push(p_telefon2)
+            }            
+
+            if (data[google_contact_csv_fields.Phone3Value] != "")                 
+            {
+              p_telefon3 = initKundeTelefon()
+              p_telefon3.fk_kontakt_uid.value = p_uid
+              p_telefon3.telefon_art.value = data[google_contact_csv_fields.Phone3Type];                 
+              p_telefon3.telefon.value = data[google_contact_csv_fields.Phone3Value];
+              console.log('Telefon Art: ' + p_telefon3.telefon_art.value)
+              console.log('telefon: ' + p_telefon3.telefon.value)
+
+              g_kunde.telefon.push(p_telefon3)
+              g_kunde.telefon[2].telefon_art.value = data[google_contact_csv_fields.Phone3Type]; 
+              g_kunde.telefon[2].telefon.value = data[google_contact_csv_fields.Phone3Value]; 
+              g_telefon.push(p_telefon3)
+            }           
             
-        })
+            if (data[google_contact_csv_fields.Phone4Value] != "")                 
+            {
+              p_telefon4 = initKundeTelefon()
+              p_telefon4.fk_kontakt_uid.value = p_uid
+              p_telefon4.telefon_art.value = data[google_contact_csv_fields.Phone4Type];                 
+              p_telefon2.telefon.value = data[google_contact_csv_fields.Phone4Value];
+              console.log('Telefon Art: ' + p_telefon4.telefon_art.value)
+              console.log('telefon: ' + p_telefon4.telefon.value)
+
+              g_kunde.telefon.push(p_telefon4)
+              g_kunde.telefon[3].telefon_art.value = data[google_contact_csv_fields.Phone4Type]; 
+              g_kunde.telefon[3].telefon.value = data[google_contact_csv_fields.Phone4Value]; 
+              g_telefon.push(p_telefon4)
+            }                   
+
+            if (data[google_contact_csv_fields.Email1Value] != "")                 
+            {
+              p_email = initKundeEmail()
+              p_email.fk_kontakt_uid.value = p_uid
+              p_email.email_art.value = data[google_contact_csv_fields.Email1Type];                 
+              p_email.email.value = data[google_contact_csv_fields.Email1Value];
+              console.log('Art: ' + p_email.email_art.value)
+              console.log('Email: ' + p_email.email.value)
+
+              //g_kunde.emails.push(p_email)
+              g_kunde.emails[0].art.value = data[google_contact_csv_fields.Email1Type]; 
+              g_kunde.emails[0].email.value = data[google_contact_csv_fields.Email1Value]; 
+              g_emails.push(p_email)
+            }
+            if (data[google_contact_csv_fields.Email2Value] != "")                 
+            {
+              p_email2 = initKundeEmail()
+              p_email2.fk_kontakt_uid.value = p_uid
+              p_email2.email_art.value = data[google_contact_csv_fields.Email2Type];                 
+              p_email2.email.value = data[google_contact_csv_fields.Email2Value];
+              console.log('Art2: ' + p_email2.email_art.value)
+              console.log('Email2: ' + p_email2.email.value)
+
+              g_kunde.emails[1].art.value = data[google_contact_csv_fields.Email2Type]; 
+              g_kunde.emails[1].email.value = data[google_contact_csv_fields.Email2Value]; 
+              g_emails.push(p_email2)
+            }    
+            if (data[google_contact_csv_fields.Email3Value] != "")                 
+            {
+              p_email3 = initKundeEmail()
+              p_email3.fk_kontakt_uid.value = p_uid
+              p_email3.email_art.value = data[google_contact_csv_fields.Email3Type];                 
+              p_email3.email.value = data[google_contact_csv_fields.Email3Value];
+              console.log('Art3: ' + p_email3.email_art.value)
+              console.log('Email3: ' + p_email3.email.value)
+
+              g_kunde.emails[2].art.value = data[google_contact_csv_fields.Email3Type]; 
+              g_kunde.emails[2].email.value = data[google_contact_csv_fields.Email3Value];              
+              g_emails.push(p_email3)
+            }      
+            if (data[google_contact_csv_fields.Email4Value] != "")                 
+            {
+              p_email4 = initKundeEmail()
+              p_email4.fk_kontakt_uid.value = p_uid
+              p_email4.email_art.value = data[google_contact_csv_fields.Email4Type];                 
+              p_email4.email.value = data[google_contact_csv_fields.Email4Value];
+              console.log('Art4: ' + p_email4.email_art.value)
+              console.log('Email4: ' + p_email4.email.value)
+
+              g_kunde.emails[3].art.value = data[google_contact_csv_fields.Email4Type]; 
+              g_kunde.emails[3].email.value = data[google_contact_csv_fields.Email4Value];              
+              g_emails.push(p_email4)
+            }                              
+
+
+            //console.log('THEN FILLKUNDE: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+            //console.log('FilledKunde: ' + filled_kunde)
+            //console.log('new_contact: ' + new_contact)
+
+            // Kontaktzuordnungen ermitteln
+            if ($.inArray("Lieferanten", s_group) != -1)
+            {
+              listKontaktarten.push(6);
+            }   
+
+            if ($.inArray("Kunden", s_group) != -1)
+            {
+              listKontaktarten.push(7);
+            }
+
+            if ($.inArray("Sonstiges", s_group) != -1)
+            {
+              listKontaktarten.push(8);
+            }          
+
+            if ($.inArray("Privat", s_group) != -1)
+            {
+              listKontaktarten.push(9);
+            }                    
+
+            if ($.inArray("Kollegen", s_group) != -1)
+            {
+              listKontaktarten.push(10);
+            }           
+            
+            if ($.inArray("Shows4Kids", s_group) != -1)
+            {
+              listKontaktarten.push(11);
+            }             
+
+            if ($.inArray("Familie", s_group) != -1)
+            {
+              listKontaktarten.push(12);
+            }                  
+
+
+            // Kontaktzuordnungen löschen
+            if (new_contact != -1)
+            {            
+              // uid setzen für das update
+              g_kunde.uid.value = p_uid;
+                
+              //importSummaryContent.append('<br>KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+              createKunde(db, g_kunde, g_emails, g_telefon, listKontaktarten, true).then(function(rc)
+              {
+                //importSummaryContent.append('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
+                //console.log('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)              
+                //updatedContacts++;
+                //console.log('updatedContacts: ' + updatedContacts)
+              });     
+                      
+
+            }
+            else
+            {
+              
+              //importSummaryContent.append('<br>KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+              createKunde(db, g_kunde, g_emails, g_telefon, listKontaktarten, false).then(function(rc)
+              {
+                //importSummaryContent.append('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
+                //console.log('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
+                //createdContacts++;     
+                //console.log('createdContacts: ' + createdContacts)         
+              });     
+
+            }
+              
+          })
+        
+      })
+      .on('end', () => 
+      {
       
-    })
-    .on('end', () => 
-    {
-    
-      //importSummaryContent.append('<br>Erstellte Kunden: ' + createdContacts);
-      //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
-      //return results;
+        //importSummaryContent.append('<br>Erstellte Kunden: ' + createdContacts);
+        //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
+        //return results;
 
-      loaderAnimation.hide();
+        //loaderAnimation.hide();
+        resolve(1);
+      });
+
+      // loaderAnimation.hide()
+      // alert('hide');
 
     });
-
-    //importSummary.hide()
-  });
   
+    //resolve(1);
+
+  }) // promise
 }
 
 function showContacts()
@@ -1066,8 +1184,12 @@ function showContacts()
 
 function refreshDataTable(p_datatable_id, p_obj)
 {
+  $("#"+p_datatable_id).hide();
+
   var t = $("#"+p_datatable_id).DataTable();
   t.destroy();
+
+  $('#loaderAnimation').show()
 
   getDBObject().then(function(db)
   {
@@ -1078,6 +1200,8 @@ function refreshDataTable(p_datatable_id, p_obj)
             fillDataTable(p_datatable_id,json_kontakte).then(function(rc_fillDataTable)
             {                                          
 
+              $('#loaderAnimation').hide()
+              $("#"+p_datatable_id).show();
               /*
               $(".toggleButton [type='checkbox']").each(function() {
 
@@ -1867,14 +1991,18 @@ function fillDataTable(datatable_id, json_data)
             { "data" : "vorname" },
             { "data" : "nachname" },
             { "data" : "nameSuffix", "visible":  false },
-            { "data" : "notizen" },
+            { "data" : "notizen", "visible":  false },
             { "data" : "groupMembership" }
 
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "asc" ]],        
-        "stripeClasses": []
+        "stripeClasses": [],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
       });
 
       resolve(1);
