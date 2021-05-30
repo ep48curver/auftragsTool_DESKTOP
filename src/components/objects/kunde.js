@@ -61,7 +61,53 @@ var Kunde = {
             "telefon": { "value": "", "type": "text", "label": ""},
         }
  
-      ]     
+      ],
+      
+      "adressen": [
+
+        { 
+            "art": { "value": "", "type": "text", "label": ""},
+            "adresse_formatiert": { "value": "", "type": "text", "label": ""},
+            "strasse": { "value": "", "type": "text", "label": ""},
+            "ort": { "value": "", "type": "text", "label": ""},
+            "stadt": { "value": "", "type": "text", "label": ""},
+            "plz": { "value": "", "type": "text", "label": ""},
+            "land": { "value": "", "type": "text", "label": ""},
+            "adresse_erweitert": { "value": "", "type": "text", "label": ""}
+        },
+        { 
+            "art": { "value": "", "type": "text", "label": ""},
+            "adresse_formatiert": { "value": "", "type": "text", "label": ""},
+            "strasse": { "value": "", "type": "text", "label": ""},
+            "ort": { "value": "", "type": "text", "label": ""},
+            "stadt": { "value": "", "type": "text", "label": ""},
+            "plz": { "value": "", "type": "text", "label": ""},
+            "land": { "value": "", "type": "text", "label": ""},
+            "adresse_erweitert": { "value": "", "type": "text", "label": ""}
+        },
+        { 
+            "art": { "value": "", "type": "text", "label": ""},
+            "adresse_formatiert": { "value": "", "type": "text", "label": ""},
+            "strasse": { "value": "", "type": "text", "label": ""},
+            "ort": { "value": "", "type": "text", "label": ""},
+            "stadt": { "value": "", "type": "text", "label": ""},
+            "plz": { "value": "", "type": "text", "label": ""},
+            "land": { "value": "", "type": "text", "label": ""},
+            "adresse_erweitert": { "value": "", "type": "text", "label": ""}
+        },    
+        { 
+            "art": { "value": "", "type": "text", "label": ""},
+            "adresse_formatiert": { "value": "", "type": "text", "label": ""},
+            "strasse": { "value": "", "type": "text", "label": ""},
+            "ort": { "value": "", "type": "text", "label": ""},
+            "stadt": { "value": "", "type": "text", "label": ""},
+            "plz": { "value": "", "type": "text", "label": ""},
+            "land": { "value": "", "type": "text", "label": ""},
+            "adresse_erweitert": { "value": "", "type": "text", "label": ""}
+        }            
+
+
+      ]
 
      // Emailadressen []
      // Telefonnummern []
@@ -87,7 +133,7 @@ getValueObject = function (o_kunde)
 
     $.each(o_kunde, function(i,v) {
 
-        if (i != 'uid' && i != 'emails' && i != 'telefon')
+        if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
         {
             //console.log('i: ' + i);
             //console.log('v: ' + v.value);
@@ -189,7 +235,7 @@ kundeExists = function(p_db, kunde_googleGuid)
 };
 module.exports = kundeExists;
 
-createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsAlready)
+createKunde = function(p_db, o_kunde, o_emails, o_telefon, o_adressen, p_kontaktart, existsAlready)
 {    
 
     return new Promise(function(resolve, reject) 
@@ -220,7 +266,7 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
                 // KUNDE
                 $.each(o_kunde, function(i,v) 
                 {                    
-                    if (i != 'uid' && i != 'emails' && i != 'telefon')
+                    if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
                     {                   
                         sql_update_fields = sql_update_fields + i + ' = ?, ';                  
 
@@ -242,7 +288,7 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
                 //console.log('------------------------------- INSERT ---------------------------')
                 $.each(o_kunde, function(i,v) {
                     
-                    if (i != 'uid' && i != 'emails' && i != 'telefon')
+                    if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
                     {   
                         // create insert string for statement
                         sql_insert_fields = sql_insert_fields + i;
@@ -269,6 +315,7 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
             var kunde_uid 
             var sql_query_email = []
             var sql_query_telefon = []
+            var sql_query_adressen = []
 
             // Nacher ist o_kunde.emails nicht mehr richtig befüllt deswegen Schreiben der INSERT Queries vorher
             // 2x importieren
@@ -278,15 +325,14 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
 
                 for (let t3_email of o_kunde.emails)
                 {                                                
-                    if (t3_email.art.value != "" && t3_email.email.value != "")
+                    if (t3_email.art.value != "" && t3_email.art.value !== undefined && t3_email.email.value != "" && t3_email.email.value !== undefined)
                     {    
                         sql_query_email.push('INSERT INTO kontakt_email (fk_kontakt_uid, email_art, email) VALUES ('+kunde_uid+',"'+t3_email.art.value+'","'+t3_email.email.value+'")');
                     }
                 }        
-                
+            
                 for (let t3_telefon of o_kunde.telefon)
                 {                                                
-
                     console.log('kunde_uid ' + kunde_uid )
                     console.log('t3_telefon.art.value ' + t3_telefon.telefon_art.value )
                     console.log('t3_telefon.telefon.value ' + t3_telefon.telefon.value)
@@ -295,7 +341,19 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
                     {                            
                         sql_query_telefon.push('INSERT INTO kontakt_telefon (fk_kontakt_uid, telefon_art, telefon) VALUES ('+kunde_uid+',"'+t3_telefon.telefon_art.value+'","'+t3_telefon.telefon.value+'")');
                     }
-                }                     
+                }   
+                
+                for (let t3_adresse of o_kunde.adressen)
+                {    
+
+
+                    if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && t3_adresse.art.value != "" && t3_adresse.art.value !== undefined)
+                    {
+                        sql_query_adressen.push('INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")');
+                    }
+
+                }
+                
             }            
 
             
@@ -407,6 +465,28 @@ createKunde = function(p_db, o_kunde, o_emails, o_telefon, p_kontaktart, existsA
                         })
                     });
                 })                     
+
+                var del_query_adr = "DELETE FROM kontakt_adresse WHERE fk_kontakt_uid = ?";
+                console.log(del_query_adr + ' UID: ' + last_uid)
+
+                p_db.run(del_query_adr, last_uid, function(err) 
+                {            
+                    if (err!=null)
+                    {
+                        console.log('Fehler beim Löschen der Kontakt Adressen: ' + err);
+                    }
+              
+                    console.log('Adressen wurden gelöscht: ' + last_uid)
+
+                    sql_query_adressen.forEach(function(item, index) 
+                    {                        
+                        console.log(item, index);
+                        p_db.run(item, [], function(err) 
+                        {                            
+                            console.log('Adresse in DB eingetragen')
+                        })
+                    });
+                })    
 
             })
 

@@ -94,6 +94,15 @@ var google_contact_csv_fields = {
   "RegionA3": "Address 3 - Region",
   "StreetA3": "Address 3 - Street",  
 
+  "AddressTypeA4": "Address 4 - Type",
+  "AddressA4": "Address 4 - Formatted",
+  "CityA4": "Address 4 - City",
+  "CountryA4": "Address 4 - Country",
+  "ExtendedAddressA4": "Address 4 - Extended Address",
+  "PostalCodeA4": "Address 4 - Postal Code",
+  "RegionA4": "Address 4 - Region",
+  "StreetA4": "Address 4 - Street",    
+
 
 
   "Email1Type": "E-mail 1 - Type",
@@ -143,7 +152,7 @@ ipcRenderer.on('read-file', (event, arg) =>
   //readKundenCSV();
   readKundenCSV().then(function(rc_fillDataTable)
   {
-    console.log('finished')
+    console.log('readKundenCSV finished')
     //alert('finished')
   })
 });
@@ -364,8 +373,12 @@ jQuery(document).ready(function($)
 
   $(document).on('click','#import_kunde', function (event)     
   { 
-    ipcRenderer.send('get-file-from-filedialog','');
+    //ipcRenderer.send('get-file-from-filedialog','');
 
+    readKundenCSV().then(function(rc_fillDataTable)
+    {
+      console.log('readKundenCSV finished')      
+    })    
     //data_kundenCSV = readKundenCSV();
     //console.log('DATA_KUNDENCSV: ' + data_kundenCSV);
   });      
@@ -818,8 +831,10 @@ function readMaterialCSV()
 
 function readKundenCSV()
 {
-  return new Promise(function (resolve, reject)
-  {
+  //var deferred = $.Deferred()
+
+   return new Promise(function (resolve, reject)
+   {
 
 
     var loaderAnimation = $('#loaderAnimation');
@@ -830,7 +845,6 @@ function readKundenCSV()
 
     var group;
     
-
     dialog.showOpenDialog().then((data) => {
 
       //console.log('THEN!!!!: ' + data.filePaths[0]);
@@ -856,6 +870,7 @@ function readKundenCSV()
         var g_kunde = initKunde();
         var g_emails = []
         var g_telefon = []
+        var g_adressen = []
         var p_email = initKundeEmail();
         var p_uid;
 
@@ -962,6 +977,41 @@ function readKundenCSV()
             g_kunde.emails[3].art.value = "";
             g_kunde.emails[3].email.value = "";
 
+            g_kunde.adressen[0].art.value = "";
+            g_kunde.adressen[0].adresse_formatiert.value = "";
+            g_kunde.adressen[0].strasse.value = ""
+            g_kunde.adressen[0].ort.value = ""
+            g_kunde.adressen[0].stadt.value = ""
+            g_kunde.adressen[0].plz.value = ""
+            g_kunde.adressen[0].land.value = ""
+            g_kunde.adressen[0].adresse_erweitert.value = ""
+
+            g_kunde.adressen[1].art.value = "";
+            g_kunde.adressen[1].adresse_formatiert.value = "";
+            g_kunde.adressen[1].strasse.value = ""
+            g_kunde.adressen[1].ort.value = ""
+            g_kunde.adressen[1].stadt.value = ""
+            g_kunde.adressen[1].plz.value = ""
+            g_kunde.adressen[1].land.value = ""
+            g_kunde.adressen[1].adresse_erweitert.value = ""
+
+            g_kunde.adressen[2].art.value = "";
+            g_kunde.adressen[2].adresse_formatiert.value = "";
+            g_kunde.adressen[2].strasse.value = ""
+            g_kunde.adressen[2].ort.value = ""
+            g_kunde.adressen[2].stadt.value = ""
+            g_kunde.adressen[2].plz.value = ""
+            g_kunde.adressen[2].land.value = ""
+            g_kunde.adressen[2].adresse_erweitert.value = ""
+            
+            g_kunde.adressen[3].art.value = "";
+            g_kunde.adressen[3].adresse_formatiert.value = "";
+            g_kunde.adressen[3].strasse.value = ""
+            g_kunde.adressen[3].ort.value = ""
+            g_kunde.adressen[3].stadt.value = ""
+            g_kunde.adressen[3].plz.value = ""
+            g_kunde.adressen[3].land.value = ""
+            g_kunde.adressen[3].adresse_erweitert.value = ""            
 
             if (data[google_contact_csv_fields.Phone1Value] != "")                 
             {
@@ -972,7 +1022,6 @@ function readKundenCSV()
               console.log('Telefon Art: ' + p_telefon.telefon_art.value)
               console.log('telefon: ' + p_telefon.telefon.value)
 
-              g_kunde.telefon.push(p_telefon)
               g_kunde.telefon[0].telefon_art.value = data[google_contact_csv_fields.Phone1Type]; 
               g_kunde.telefon[0].telefon.value = data[google_contact_csv_fields.Phone1Value]; 
               g_telefon.push(p_telefon)
@@ -987,7 +1036,6 @@ function readKundenCSV()
               console.log('Telefon Art: ' + p_telefon2.telefon_art.value)
               console.log('telefon: ' + p_telefon2.telefon.value)
 
-              g_kunde.telefon.push(p_telefon2)
               g_kunde.telefon[1].telefon_art.value = data[google_contact_csv_fields.Phone2Type]; 
               g_kunde.telefon[1].telefon.value = data[google_contact_csv_fields.Phone2Value]; 
               g_telefon.push(p_telefon2)
@@ -1002,7 +1050,6 @@ function readKundenCSV()
               console.log('Telefon Art: ' + p_telefon3.telefon_art.value)
               console.log('telefon: ' + p_telefon3.telefon.value)
 
-              g_kunde.telefon.push(p_telefon3)
               g_kunde.telefon[2].telefon_art.value = data[google_contact_csv_fields.Phone3Type]; 
               g_kunde.telefon[2].telefon.value = data[google_contact_csv_fields.Phone3Value]; 
               g_telefon.push(p_telefon3)
@@ -1016,8 +1063,7 @@ function readKundenCSV()
               p_telefon2.telefon.value = data[google_contact_csv_fields.Phone4Value];
               console.log('Telefon Art: ' + p_telefon4.telefon_art.value)
               console.log('telefon: ' + p_telefon4.telefon.value)
-
-              g_kunde.telefon.push(p_telefon4)
+    
               g_kunde.telefon[3].telefon_art.value = data[google_contact_csv_fields.Phone4Type]; 
               g_kunde.telefon[3].telefon.value = data[google_contact_csv_fields.Phone4Value]; 
               g_telefon.push(p_telefon4)
@@ -1075,12 +1121,113 @@ function readKundenCSV()
               g_kunde.emails[3].art.value = data[google_contact_csv_fields.Email4Type]; 
               g_kunde.emails[3].email.value = data[google_contact_csv_fields.Email4Value];              
               g_emails.push(p_email4)
-            }                              
+            }      
+            
+
+            
+            
+
+            if (data[google_contact_csv_fields.StreetA1] != "")                 
+            {
+              p_adresse1 = initKundeAdresse()
+              p_adresse1.fk_kontakt_uid.value = p_uid
+              p_adresse1.adress_art.value = data[google_contact_csv_fields.AddressTypeA1];                 
+              p_adresse1.adresse_formatiert.value = data[google_contact_csv_fields.AddressA1];
+              p_adresse1.strasse.value = data[google_contact_csv_fields.StreetA1];
+              p_adresse1.ort.value = data[google_contact_csv_fields.RegionA1];
+              p_adresse1.stadt.value = data[google_contact_csv_fields.CityA1];
+              p_adresse1.plz.value = data[google_contact_csv_fields.PostalCodeA1];
+              p_adresse1.land.value = data[google_contact_csv_fields.CountryA1];
+
+              console.log('Strasse1: ' + p_adresse1.strasse.value)
+              
+              g_kunde.adressen[0].art.value = data[google_contact_csv_fields.AddressTypeA1];
+              g_kunde.adressen[0].adresse_formatiert.value = data[google_contact_csv_fields.AddressA1];
+              g_kunde.adressen[0].strasse.value = data[google_contact_csv_fields.StreetA1];
+              g_kunde.adressen[0].ort.value = data[google_contact_csv_fields.RegionA1];
+              g_kunde.adressen[0].stadt.value = data[google_contact_csv_fields.CityA1];
+              g_kunde.adressen[0].plz.value = data[google_contact_csv_fields.PostalCodeA1];
+              g_kunde.adressen[0].land.value = data[google_contact_csv_fields.CountryA1];
+
+              g_adressen.push(p_adresse1)
+            }                 
+
+            if (data[google_contact_csv_fields.StreetA2] != "")                 
+            {
+              p_adresse2 = initKundeAdresse()
+              p_adresse2.fk_kontakt_uid.value = p_uid
+              p_adresse2.adress_art.value = data[google_contact_csv_fields.AddressTypeA2];                 
+              p_adresse2.adresse_formatiert.value = data[google_contact_csv_fields.AddressA2];
+              p_adresse2.strasse.value = data[google_contact_csv_fields.StreetA2];
+              p_adresse2.ort.value = data[google_contact_csv_fields.RegionA2];
+              p_adresse2.stadt.value = data[google_contact_csv_fields.CityA2];
+              p_adresse2.plz.value = data[google_contact_csv_fields.PostalCodeA2];
+              p_adresse2.land.value = data[google_contact_csv_fields.CountryA2];
+
+              console.log('Strasse2: ' + p_adresse2.strasse.value)
+              
+              g_kunde.adressen[1].art.value = data[google_contact_csv_fields.AddressTypeA2];
+              g_kunde.adressen[1].adresse_formatiert.value = data[google_contact_csv_fields.AddressA2];
+              g_kunde.adressen[1].strasse.value = data[google_contact_csv_fields.StreetA2];
+              g_kunde.adressen[1].ort.value = data[google_contact_csv_fields.RegionA2];
+              g_kunde.adressen[1].stadt.value = data[google_contact_csv_fields.CityA2];
+              g_kunde.adressen[1].plz.value = data[google_contact_csv_fields.PostalCodeA2];
+              g_kunde.adressen[1].land.value = data[google_contact_csv_fields.CountryA2];
+
+              g_adressen.push(p_adresse2)
+            }     
+            
+            if (data[google_contact_csv_fields.StreetA3] != "")                 
+            {
+              p_adresse3 = initKundeAdresse()
+              p_adresse3.fk_kontakt_uid.value = p_uid
+              p_adresse3.adress_art.value = data[google_contact_csv_fields.AddressTypeA3];                 
+              p_adresse3.adresse_formatiert.value = data[google_contact_csv_fields.AddressA3];
+              p_adresse3.strasse.value = data[google_contact_csv_fields.StreetA3];
+              p_adresse3.ort.value = data[google_contact_csv_fields.RegionA3];
+              p_adresse3.stadt.value = data[google_contact_csv_fields.CityA3];
+              p_adresse3.plz.value = data[google_contact_csv_fields.PostalCodeA3];
+              p_adresse3.land.value = data[google_contact_csv_fields.CountryA3];
+
+              console.log('Strasse3: ' + p_adresse3.strasse.value)
+              
+              g_kunde.adressen[2].art.value = data[google_contact_csv_fields.AddressTypeA3];
+              g_kunde.adressen[2].adresse_formatiert.value = data[google_contact_csv_fields.AddressA3];
+              g_kunde.adressen[2].strasse.value = data[google_contact_csv_fields.StreetA3];
+              g_kunde.adressen[2].ort.value = data[google_contact_csv_fields.RegionA3];
+              g_kunde.adressen[2].stadt.value = data[google_contact_csv_fields.CityA3];
+              g_kunde.adressen[2].plz.value = data[google_contact_csv_fields.PostalCodeA3];
+              g_kunde.adressen[2].land.value = data[google_contact_csv_fields.CountryA3];
+
+              g_adressen.push(p_adresse3)
+            }                 
+
+            if (data[google_contact_csv_fields.StreetA4] != "")                 
+            {
+              p_adresse4 = initKundeAdresse()
+              p_adresse4.fk_kontakt_uid.value = p_uid
+              p_adresse4.adress_art.value = data[google_contact_csv_fields.AddressTypeA4];                 
+              p_adresse4.adresse_formatiert.value = data[google_contact_csv_fields.AddressA4];
+              p_adresse4.strasse.value = data[google_contact_csv_fields.StreetA4];
+              p_adresse4.ort.value = data[google_contact_csv_fields.RegionA4];
+              p_adresse4.stadt.value = data[google_contact_csv_fields.CityA4];
+              p_adresse4.plz.value = data[google_contact_csv_fields.PostalCodeA4];
+              p_adresse4.land.value = data[google_contact_csv_fields.CountryA4];
+
+              console.log('Strasse4: ' + p_adresse4.strasse.value)
+              
+              g_kunde.adressen[3].art.value = data[google_contact_csv_fields.AddressTypeA4];
+              g_kunde.adressen[3].adresse_formatiert.value = data[google_contact_csv_fields.AddressA4];
+              g_kunde.adressen[3].strasse.value = data[google_contact_csv_fields.StreetA4];
+              g_kunde.adressen[3].ort.value = data[google_contact_csv_fields.RegionA4];
+              g_kunde.adressen[3].stadt.value = data[google_contact_csv_fields.CityA4];
+              g_kunde.adressen[3].plz.value = data[google_contact_csv_fields.PostalCodeA4];
+              g_kunde.adressen[3].land.value = data[google_contact_csv_fields.CountryA4];
+
+              g_adressen.push(p_adresse4)
+            }                   
 
 
-            //console.log('THEN FILLKUNDE: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-            //console.log('FilledKunde: ' + filled_kunde)
-            //console.log('new_contact: ' + new_contact)
 
             // Kontaktzuordnungen ermitteln
             if ($.inArray("Lieferanten", s_group) != -1)
@@ -1116,7 +1263,33 @@ function readKundenCSV()
             if ($.inArray("Familie", s_group) != -1)
             {
               listKontaktarten.push(12);
-            }                  
+            }          
+            
+            if ($.inArray("Ärzte", s_group) != -1)
+            {
+              listKontaktarten.push(13);
+            }  
+
+            if ($.inArray("Behörden", s_group) != -1)
+            {
+              listKontaktarten.push(15);
+            }              
+
+            if ($.inArray("Restaurants", s_group) != -1)
+            {
+              listKontaktarten.push(14);
+            }              
+
+
+            // Kollegen 
+            // Kunden
+            // Lieferanten
+            // Privat
+            // Restaurants
+            // Shows4Kids
+            // Sonstiges
+            // Behörden
+            // Ärzte
 
 
             // Kontaktzuordnungen löschen
@@ -1126,7 +1299,7 @@ function readKundenCSV()
               g_kunde.uid.value = p_uid;
                 
               //importSummaryContent.append('<br>KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-              createKunde(db, g_kunde, g_emails, g_telefon, listKontaktarten, true).then(function(rc)
+              createKunde(db, g_kunde, g_emails, g_telefon, g_adressen, listKontaktarten, true).then(function(rc)
               {
                 //importSummaryContent.append('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
                 //console.log('KUNDE AKTUALISIERT: uid: '+ g_kunde.uid.value +', vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)              
@@ -1140,7 +1313,7 @@ function readKundenCSV()
             {
               
               //importSummaryContent.append('<br>KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
-              createKunde(db, g_kunde, g_emails, g_telefon, listKontaktarten, false).then(function(rc)
+              createKunde(db, g_kunde, g_emails, g_telefon, g_adressen, listKontaktarten, false).then(function(rc)
               {
                 //importSummaryContent.append('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value + '<br>')
                 //console.log('KUNDE ERSTELLT: vorname:' + g_kunde.vorname.value + ', nachname: ' + g_kunde.nachname.value)
@@ -1149,19 +1322,17 @@ function readKundenCSV()
               });     
 
             }
-              
+                          
           })
         
       })
       .on('end', () => 
-      {
-      
+      {      
         //importSummaryContent.append('<br>Erstellte Kunden: ' + createdContacts);
         //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
         //return results;
 
-        //loaderAnimation.hide();
-        resolve(1);
+        //loaderAnimation.hide();        
       });
 
       // loaderAnimation.hide()
@@ -1169,7 +1340,8 @@ function readKundenCSV()
 
     });
   
-    //resolve(1);
+    //return deferred.promise()
+    resolve(1);
 
   }) // promise
 }
@@ -1999,10 +2171,11 @@ function fillDataTable(datatable_id, json_data)
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "asc" ]],        
         "stripeClasses": [],
-        "bPaginate": false,
-        "info": false,
+        "bPaginate": true,
+        "info": true,
         "searching": true,
         "language": { "search": "" },
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
       });
 
       resolve(1);
@@ -2290,7 +2463,22 @@ function getAllKontakte(db)
           if (tmp.indexOf('Shows4Kids') > -1) 
           {
             mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
-          }              
+          }           
+          
+          if (tmp.indexOf('Ärzte') > -1) 
+          {
+            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
+          }  
+          
+          if (tmp.indexOf('Behörden') > -1) 
+          {
+            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
+          }            
+
+          if (tmp.indexOf('Restaurants') > -1) 
+          {
+            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
+          }            
                     
           if (mR.groupMembership == "")
           {

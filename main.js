@@ -280,7 +280,7 @@ document_addPosWindow.on('close', function(e)
     console.log('main-js -- ipcMain.on -- get-file-from-filedialog');
     
     mainWindow.webContents.send('read-file',arg);
-    //event.sender.send('read-file', arg);       
+    event.sender.send('read-file', arg);       
   });
 
   ipcMain.on('materielWindow-drawTable',  (event, arg) => 

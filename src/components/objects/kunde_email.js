@@ -20,13 +20,26 @@ var KundeEmail = {
      "fk_kontakt_uid":  { "value": -1, "type": "number", "label": "Kontakt UID"},
      "email_art": { "value": "", "type": "text", "label": "Art"},
      "email": { "value": "", "type": "text", "label": "Email"},
+     
+}
 
+var KundeAdresse = {
 
-     // Emailadressen []
-     // Telefonnummern []
-     // Adressen []
+    "uid": { "value": -1, "type": "number", "label": "UID"},
+
+    "fk_kontakt_uid":  { "value": -1, "type": "number", "label": "Kontakt UID"},
+    "adress_art": { "value": "", "type": "text", "label": ""},
+    "adresse_formatiert": { "value": "", "type": "text", "label": ""},
+    "strasse": { "value": "", "type": "text", "label": ""},
+    "ort": { "value": "", "type": "text", "label": ""},
+    "stadt": { "value": "", "type": "text", "label": ""},
+    "plz": { "value": "", "type": "text", "label": ""},
+    "land": { "value": "", "type": "text", "label": ""},
+    "adresse_erweitert": { "value": "", "type": "text", "label": ""}    
+  
 
 }
+
 
 printValueObject = function (o_obj)
 {
@@ -77,3 +90,11 @@ initKundeTelefon = function ()
     return v_obj;
 };
 module.exports  = initKundeTelefon;
+
+initKundeAdresse = function () 
+{
+    var v_obj = Object.create(KundeAdresse);
+
+    return v_obj;
+};
+module.exports  = initKundeAdresse;

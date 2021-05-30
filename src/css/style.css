@@ -475,6 +475,7 @@ body
 {
     display:none;
 }
+
 .p_telefon1_art
 {
     margin-top: 15px;
@@ -542,8 +543,89 @@ body
 }
 
 
+.p_adresse1_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_adresse1_adresse
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+
+
+.p_adresse2_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_adresse2_adresse
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+
+
+
+.p_adresse3_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_adresse3_adresse
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
+
+
+.p_adresse4_art
+{
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.p_adresse4_adresse
+{
+    margin-top: 15px;
+    font-size: 14px;    
+    margin-right: 10px;
+    text-align: right;    
+}
+
 
 .p_telefon_header
+{
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 30px;
+    background-color: #033c73;
+    padding: 10px;    
+}
+
+
+.p_adresse_header
 {
     font-size: 16px;
     font-weight: bold;

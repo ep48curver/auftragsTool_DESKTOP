@@ -76,8 +76,25 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
     $(".p_telefon4_art").empty()
     $(".p_telefon4_nummer").empty()       
 
+    $(".adresse_row1").css("display","none")
+    $(".p_adresse1_art").empty()
+    $(".p_adresse1_adresse").empty()    
+    
+    $(".adresse_row2").css("display","none")
+    $(".p_adresse2_art").empty()
+    $(".p_adresse2_adresse").empty()    
+
+    $(".adresse_row3").css("display","none")
+    $(".p_adresse3_art").empty()
+    $(".p_adresse3_adresse").empty()    
+
+    $(".adresse_row4").css("display","none")
+    $(".p_adresse4_art").empty()
+    $(".p_adresse4_adresse").empty()        
+
     var arr_arten
     var arr_emails
+    var arr_adressen
 
     var x
 
@@ -92,8 +109,6 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
         x=1
         for (let e of arr_emails)
         {
-//            $(".p_email"+x+"_art").empty()
-//            $(".p_email"+x+"_email").empty()
             $(".email_row"+x).css("display","block")
 
             $(".p_email"+x+"_art").append(arr_arten[x-1])
@@ -120,8 +135,6 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
         x=1
         for (let e of arr_tel_nummern)
         {
-//            $(".p_email"+x+"_art").empty()
-//            $(".p_email"+x+"_email").empty()
             $(".telefon_row"+x).css("display","block")
 
             $(".p_telefon"+x+"_art").append(arr_tel_arten[x-1])
@@ -133,14 +146,33 @@ ipcRenderer.on('fill-input-fields-kunde', (event, arg) =>
     }    
     
 
-    
 
-    // var p_email2_art = $(".p_email2_art")
-    // var p_email2_email = $(".p_email2_email")
-    // var p_email3_art = $(".p_email3_art")
-    // var p_email3_email = $(".p_email3_email")
-    // var p_email4_art = $(".p_email4_art")
-    // var p_email4_email = $(".p_email4_email")      
+    var arr_adr_arten
+    var arr_adr_adressen
+
+    x = 0
+
+    if (arg[0].ADRESSEN != null)
+    {           
+        arr_adr_arten  = arg[0].ADRESS_ARTEN.split(",") 
+        arr_adr_adressen = arg[0].ADRESSEN.split(",")
+
+        console.log('arten Length: ' + arr_adr_arten.length)
+        console.log('Length: ' + arr_adr_adressen.length)
+
+        x=1
+        for (let e of arr_adr_adressen)
+        {
+            $(".adresse_row"+x).css("display","block")
+
+            $(".p_adresse"+x+"_art").append(arr_adr_arten[x-1])
+            $(".p_adresse"+x+"_adresse").append(arr_adr_adressen[x-1])            
+
+            x=x+1
+        }
+
+    }   
+
 
     var tmp
     var val
@@ -242,49 +274,6 @@ function createForm(p_obj)
 
 jQuery(document).ready(function($)
 {
-    var sql_insert_fields = "";
-    var i = 0;
-
-    //createForm(o_kunde);
-
-    /*
-    $(document).on('click','#addKunde', function (event)     
-    {     
-        let form_data = new Array();    
-      
-        //if (!validateInputArtikel())
-          //return;        
-          
-
-        sql_insert_fields = "";
-        i = 0;
-
-         $.each(o_kunde, function(i,v) {
-
-            console.log(i + ' ' + v.value + ' ' + v.type)
-
-            if (i != 'uid')
-            {            
-                var val = $('#edit_kunde #' + i).val();
-                console.log('value for '+ i +': ' + val);
-
-                form_data.push(val);
-
-                // create insert string for statement
-                sql_insert_fields = sql_insert_fields + i;
-                if (i>0)
-                    sql_insert_fields = sql_insert_fields + ', ';
-            }   
-    
-            i++;
-        })      
-
-        
-        console.log('sqlINSERT: ' + sql_insert_fields);
-
-        console.log('form_data: ' + form_data);
-    });
-    */
 
 
 });

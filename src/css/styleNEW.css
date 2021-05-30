@@ -177,39 +177,63 @@ table.dataTable.no-footer
     border: 0 !important;
 }
 
+.inner_kunde
+{
+    display: block;
+}
+
+.inner_kontakt
+{
+    display: flex;
+}
+
 .inner .header
 {
     font-size: 20px;
 }
 
 .inner_kontakt_email
-{
-    
-    float: left;
+{    
     text-align: left;
-    width: 350px;
-    margin: 20px;
-    margin-top: 20px;
+    width: 450px;
+    margin: 20px;    
     font-size: 13px;
     margin-bottom: 20px;    
+}
+
+.inner_left 
+{
+    display: inline-block;
+}
+
+.inner_right 
+{
+    display: inline-block;
+    vertical-align: top;  
+    margin-top: 12px;
 }
 
 .inner_formDiv
 {
     display: inline-block;
-    margin-left: 60px;
-    width: 650px;
+    width: 550px;
 }
 
 .inner_kontakt_telefon
-{
-width: 350px;
-margin: 20px;
-margin-top: 20px;
-font-size: 13px;
-margin-bottom: 20px;
+{    
+    width: 450px;
+    margin: 20px;    
+    font-size: 13px;
+    margin-bottom: 20px;
 }
 
+.inner_kontakt_adresse
+{
+    width: 450px;
+    margin: 20px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
 
 .positionTable
 {
