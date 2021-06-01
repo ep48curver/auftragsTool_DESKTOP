@@ -22,6 +22,7 @@ require('./src/components/objects/kunde');
 require('./src/components/objects/kunde_email');
 require('./src/components/objects/lieferant');
 require('./src/components/objects/dokument');
+require('./src/components/objects/offert');
 
 
 var material_csv_fields = {
@@ -178,7 +179,13 @@ ipcRenderer.on('draw-table-dokument-positionen', (event, arg) =>
   refreshDataTableDocPosition('positionTable',arg)
 });
 
+ipcRenderer.on('draw-table-offerte', (event, arg) => 
+{
+  refreshDataTableOffert('offertTable')
 
+  $(".notificationbar").show()
+  $(".notificationbar").fadeOut(6000)
+});
 
 
 jQuery(document).ready(function($)
@@ -305,7 +312,7 @@ jQuery(document).ready(function($)
     $(".navigation #offerte").css("border-left","6px solid orange") 
     $(".navigation #offerte").css("background-color","#003c6c")
 
-    drawDataTable();    
+    refreshDataTableOffert('offertTable') 
 
     $(".topbar_title").html('Offerte')
     $("#wrapperMenu").hide()
@@ -384,6 +391,13 @@ jQuery(document).ready(function($)
   });      
   /**************************** CONTENTPAGE KONTAKTE ******************************/
 
+  /**************************** CONTENTPAGE OFFERT ******************************/
+  $(document).on( "click",'#add_offert', function(e)   
+  {     
+    ipcRenderer.send('open-offert-window','');
+    ipcRenderer.send('empty-fields-offert-window','');      
+  });  
+  /**************************** CONTENTPAGE OFFERT ******************************/
 
   /**************************** CONTENTPAGE MATERIALLISTE ******************************/
   $(document).on( "click",'#add_material', function(e)   
@@ -553,6 +567,23 @@ jQuery(document).ready(function($)
   });     
   
 
+  $(document).on( "click",'#delete-offert-button', function(e) 
+  {
+    e.preventDefault();
+    e.stopPropagation();  
+  
+    var offertUID = $(this).attr('data-uid');
+    //var matName = $(this).attr('data-name');
+
+    console.log(offertUID);
+    
+    r = confirm(offertUID + ' wirklich löschen?1');
+
+    if (r)
+      deleteOffert(offertUID);                                                    
+
+  });     
+
   $(document).on( "click",'.toggle-vis-cb', function(e) 
   {
     e.preventDefault();
@@ -588,6 +619,7 @@ function hideAllSections()
     $("#wrapper #dokumente").hide()
     $("#wrapper #dashboard").hide()
     $("#wrapper #buchhaltung").hide()
+    $("#wrapper #offerte").hide()
 }
 
 function displayActiveMenuEntry()
@@ -1592,6 +1624,47 @@ function refreshDetailTableDoc(selector, data)
 
 }
 
+function refreshDataTableOffert(p_datatable_id)
+{
+  $("#"+p_datatable_id).hide();
+
+  var t = $("#"+p_datatable_id).DataTable();
+  t.destroy();
+
+  $('#loaderAnimation').show()
+
+  getDBObject().then(function(db)
+  {
+    getAllOfferte(db).then(function(obj_offerte)
+    {
+      getJSONFromObject(obj_offerte).then(function(json_offerte)
+      {                    
+            fillDataTableOfferte(p_datatable_id,json_offerte).then(function(rc_fillDataTableOfferte)
+            {                                          
+
+              $('#loaderAnimation').hide()
+              $("#"+p_datatable_id).show();                                    
+
+            },
+            function (err){
+      
+            });                
+      },
+      function (err){
+
+      });
+    },
+    function(err)  
+    {
+      console.err('refreshDataTable - getAllKontakte: ' + err);
+    })    
+  },
+  function(err)  
+  {
+    console.err('refreshDataTable - getDBObject: ' + err);
+  })  
+}
+
 function getDatarowHTML(p_label, p_value)
 {
   if (p_value == null)
@@ -2182,6 +2255,58 @@ function fillDataTable(datatable_id, json_data)
     })
 };
 
+function fillDataTableOfferte(datatable_id, json_data)
+{  
+    console.log('fillDataTableOfferte');
+
+    return new Promise(function (resolve, reject)
+    {
+
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+                          
+          "columns" : [
+            { "data" : "_actions_" },
+            { "data" : "UID" },
+            { "data" : "KV_Nummer" },
+            { "data" : "AustellungsDatum" },
+            { "data" : "Kontakt" },            
+            { "data" : "Betreff" },
+            { "data" : "Anfrage_Datum", "visible":  false },
+            { "data" : "Anfrage_Art" },
+            { "data" : "fruehest_moegliche_Umsetzung" },
+            { "data" : "geplante_Umsetzung", "visible":  false },
+            { "data" : "geplante_Fertigstellung", "visible":  false },
+            { "data" : "Summe_Materialaufwand" },
+            { "data" : "Summe_Arbeitsaufwand" },
+            { "data" : "Anzahl_Arbeit_Pos" },
+            { "data" : "Summe_Arbeit_Stunden" },
+            { "data" : "Summe_Arbeit_Betrag" },
+            { "data" : "Anzahl_Material_Pos" },
+            { "data" : "Summe_Material_Stunden" },
+            { "data" : "Summe_Material_Betrag" }     
+
+
+        ],    
+
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "order": [[ 2, "asc" ]],        
+        "stripeClasses": [],
+        "bPaginate": true,
+        "info": true,
+        "searching": true,
+        "language": { "search": "" },
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })
+};
+
 
 function fillMaterialTable(json_data)
 {
@@ -2581,7 +2706,74 @@ function getDokument(db, p_dok_uid)
 }
 
 
+function getAllOfferte(db)
+{
+  console.log('Inside getAllOfferte');
 
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+      let sql = 'SELECT * FROM v_offerte'
+
+      db.all(sql, [], (err, rows) => 
+      {  
+          if (err) 
+          {
+            console.log('db error: ' + err)
+          }
+      
+          rows.forEach((row) => 
+          {
+            mR._actions_ = '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+            '<div class="action_icon_edit">' +
+              '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+              '</svg>' +
+             '</div>' +
+             '</a>' +
+             '<a class="navEntry_delete_offert_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.KV_NUMMER +' id="delete-offert-button" href="#">' +
+             '<div class="action_icon_delete">' +
+             '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+             '</svg>' +                       
+             '</div>' +
+             '</a>';
+
+            mR.UID = row.UID;
+            mR.KV_Nummer = row.KV_NUMMER;
+            mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
+            mR.Kontakt = row.FK_KONTAKT_UID;
+            mR.Betreff = row.BETREFF;
+            mR.Anfrage_Datum = row.ANFRAGE_DATUM;
+            mR.Anfrage_Art = row.ANFRAGE_ART;
+            mR.fruehest_moegliche_Umsetzung = row.FRUEHEST_MOEGLICHE_UMSETZUNG;
+            mR.geplante_Umsetzung = row.GEPLANTE_UMSETZUNG;
+            mR.geplante_Fertigstellung = row.GEPLANTE_FERTIGSTELLUNG;
+            mR.Summe_Arbeitsaufwand = row.SUMME_ARBEITSAUFWAND;
+            mR.Summe_Materialaufwand = row.SUMME_MATERIALAUFWAND;
+            mR.Anzahl_Arbeit_Pos = row.ANZAHL_ARBEIT_POS;
+            mR.Summe_Arbeit_Stunden = row.SUMME_ARBEIT_STUNDEN;
+            mR.Summe_Arbeit_Betrag = row.SUMME_ARBEIT_BETRAG;
+            mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
+            mR.Summe_Material_Stunden = row.SUMME_MATERIAL_STUNDEN;
+            mR.Summe_Material_Betrag = row.SUMME_MATERIAL_BETRAG;
+  
+            console.log(mR);
+            data_mR.push(mR);    
+
+          })
+
+          console.log('anzahl: ' + data_mR.length);
+        
+          resolve(data_mR);          
+      })
+})
+
+}
 
 function getAllDokumente(db, p_dokument_art)
 {

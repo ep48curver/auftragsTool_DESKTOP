@@ -120,7 +120,7 @@ a:active
 
 .table-striped>tbody>tr:nth-child(odd)>td, .table-striped>tbody>tr:nth-child(odd)>th
 {
-    background-color: #002f54  !important;
+    background-color: #003c6c  !important;
     
 }
 
@@ -274,6 +274,24 @@ table.dataTable.no-footer
     width: 300px;
 }
 
+.offertetableContainer #offertTable_filter
+{
+    float: left;    
+    width: 100%;
+    text-align: left;
+}
+
+.offertetableContainer #offertTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 25px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
 .kundentableContainer #kontaktTable_filter
 {
     float: left;    
@@ -343,6 +361,22 @@ table.dataTable.no-footer
 }
 
 .kundentableContainer select
+{
+    color: black;
+    font-size: 17px;
+    background-color: #176db1 !important;
+    border: 0 !important;
+}
+
+.offertetableContainer #offertTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+}
+
+.offertetableContainer select
 {
     color: black;
     font-size: 17px;

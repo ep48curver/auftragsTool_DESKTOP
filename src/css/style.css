@@ -98,6 +98,18 @@ body
     color: white;
 }
 
+#offertTable 
+{
+    width: 100% !important;
+}
+
+#offertTable th 
+{
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
+}
+
 #kontaktTable 
 {
     width: 100% !important;
@@ -927,6 +939,18 @@ label
     padding-bottom: 10px;
 }
 
+.offertetableContainer
+{
+    margin: 20px;
+}
+
+.offertetableContainer label
+{
+    margin: 20px 0px 0px 0px !important;
+    font-size: 18px;
+    width: 100%;    
+}
+
 .kundentableContainer
 {
     margin: 20px;
@@ -967,6 +991,14 @@ label
     /* margin-top: 10px;
     margin-left: 10px; */
     width: 300px;
+    background-color: #d69827;
+    color: #ffffff;
+}
+
+#add_offert
+{
+    font-size: 16px;    
+    width: 250px;
     background-color: #d69827;
     color: #ffffff;
 }

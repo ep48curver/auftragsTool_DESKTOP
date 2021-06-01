@@ -14,6 +14,7 @@ let materialWindow
 let contactWindow
 let kundenWindow
 let documentWindow
+let offertWindow
 
 let attachmentWindow
 let document_addPosWindow
