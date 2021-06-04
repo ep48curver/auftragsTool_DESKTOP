@@ -1209,3 +1209,84 @@ table.dataTable
     font-size: 20px;
     line-height: 40px;
 }
+
+#inner_mat_left
+{
+    float: left;
+    min-width: 550px;
+}
+
+#inner_mat_right
+{
+    float: right;
+    width: 325px;
+}
+
+.p_preisverlauf_von_header
+{
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.p_preisverlauf_bis_header
+{
+    font-size: 15px;
+    font-weight: bold;    
+}
+
+.p_preisverlauf_vpO_header
+{
+    font-size: 15px;
+    font-weight: bold;    
+    text-align: right;
+}
+
+.p_preisverlauf_vpF_header
+{
+    font-size: 15px;
+    font-weight: bold;    
+    text-align: right;
+}
+
+.p_preisverlauf_ekP_header
+{
+    font-size: 15px;
+    font-weight: bold;    
+    text-align: right;
+}
+
+.p_preisverlauf_eiP_header
+{
+    font-size: 15px;
+    font-weight: bold;    
+    text-align: right;
+}
+
+.preisverlauf_p
+{
+    display: inline-block;
+}
+
+.preisverlauf_header
+{
+    background-color: #033c73;
+}
+
+.preisverlauf_row
+{
+    background-color: #003c6c !important;
+    padding: 8px;
+    padding-bottom: 1px;
+
+
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
+
+    font-size: 16px;
+}
+
+.p_icon
+{
+    display: inline-block;
+}

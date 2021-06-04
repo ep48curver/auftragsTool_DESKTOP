@@ -1772,13 +1772,13 @@ function refreshDataTableBelegkreise(p_datatable_id)
 // derzeit noch für Materialen verwendet
 function drawDataTable()
 {
-  console.log('!!!!!!________ DRAW');
+  console.log('____DRAW MATERIALTABLE');
   $('#materialTable').hide();
 
-
   var t = $("#materialTable").DataTable();
+  $("#materialTable").off()
+  $("#materialTable").empty()
   t.destroy();
-
   
   $('#loaderAnimation').show()
 
@@ -1788,7 +1788,7 @@ function drawDataTable()
 
         getAllMaterials(db).then(function(rc2)
         {
-              console.log('rc2: ' + rc2);
+              //console.log('rc2: ' + rc2);
 
               getJSONFromObject(rc2).then(function(rc3)
               {                    
@@ -2385,15 +2385,13 @@ function getJSONFromObject(data)
 {
   return new Promise(function (resolve, reject)
   {
-    console.log('objects returned: ' + data.length)
+    // console.log('objects returned: ' + data.length)
     var json = JSON.stringify(data);
-    console.log('JSON!!!');
-    console.log(json);
+    // console.log('JSON!!!');
+    // console.log(json);
 
     resolve(json);
-
   })
-
 };
 
 
@@ -2489,12 +2487,13 @@ function getAllMaterials(db)
           
           console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');
           data_mR.push(mR);
-  
 
-            $(document).on( "click",'.navEntry_edit_material_' + row.UID, function() {
+
+            $(document).on( "click",'.navEntry_edit_material_' + row.UID, function(evt) {
               console.log( $( this ).text() );
               ipcRenderer.send('open-material-window','');
               ipcRenderer.send('send-data-to-material-window', [row.UID,row.ARTIKELNUMMER,row.ARTIKELNAME]);
+              evt.stopImmediatePropagation();
             });
 
         

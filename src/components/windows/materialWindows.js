@@ -42,6 +42,8 @@ var iF_einstandspreis = $('#edit_material #einstandspreis');
 var iF_einkaufspreis = $('#edit_material #einkaufspreis');
 
 
+var div_preisverlauf = $('#inner_mat_right');
+
 ipcRenderer.on('empty-input-fields', (event, arg) => 
 {
     windowTitle.html('Material hinzufügen');
@@ -72,15 +74,13 @@ ipcRenderer.on('empty-input-fields', (event, arg) =>
 
 ipcRenderer.on('fill-input-fields', (event, arg) => 
 {
-    //alert('Daten angekommen!!!');
-
     $('#addMaterial').hide();
     $('#saveMaterial').show();
 
     var string_arg = arg + ''; // for string casting to use split
     var arg_values = string_arg.split(",");
 
-    materialUID = arg_values[0];
+    materialUID = arg_values[0];    
 
     let sql = 'SELECT UID, '+
                      'KZ_AKTUELL, '+
@@ -96,6 +96,8 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
                         'EINSTANDSPREIS,'+
                         'EINKAUFSPREIS'+
                 ' FROM MATERIAL WHERE UID=' + materialUID;
+
+    let sql_verlauf = 'SELECT * FROM v_material_preisverlauf WHERE FK_MATERIAL_UID = ' + materialUID + ' ORDER BY VON DESC'                
     
     db.all(sql, [], (err, rows) => 
     {
@@ -162,10 +164,109 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
         
     }); // db.all
     
-    
+    let rightContainer = $('#inner_mat_right')
+
+    rightContainer.empty();    
+
+    db.all(sql_verlauf, [], (err, rows) => 
+    {
+
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        var htmlBlock
+        var vp_o_icon
+        var vp_f_icon
+        var ek_icon
+        var ei_icon
+
+
+        rows.forEach((row) => 
+        {  
+            vp_o_icon = ''
+            vp_f_icon = ''
+            ek_icon = ''
+            ei_icon = ''
+
+            if (row.VERKAUFSPREIS_OFFIZIEL != row.VERKAUFSPREIS_OFFIZIEL_AKT)
+            {
+                vp_o_icon = '<div class="p_icon">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-circle-fill" viewBox="0 0 16 16">' +
+                                    '<path d="M16 8A8 8 0 1 0 0 8a8 8 0 0 0 16 0zm-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11.5z"/>' +
+                                '</svg>' +
+                            '</div>'
+            }
+
+            if (row.VERKAUFSPREIS_FREUND != row.VERKAUFSPREIS_FREUND_AKT)
+            {
+                vp_f_icon = '<div class="p_icon">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-circle-fill" viewBox="0 0 16 16">' +
+                                    '<path d="M16 8A8 8 0 1 0 0 8a8 8 0 0 0 16 0zm-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11.5z"/>' +
+                                '</svg>' +
+                            '</div>'                
+            }
+
+            if (row.EINKAUFSPREIS != row.EINKAUFSPREIS_AKT)
+            {
+                ek_icon = '<div class="p_icon">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-circle-fill" viewBox="0 0 16 16">' +
+                                    '<path d="M16 8A8 8 0 1 0 0 8a8 8 0 0 0 16 0zm-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11.5z"/>' +
+                                '</svg>' +
+                            '</div>'                
+            }
+
+            if (row.EINSTANDSPREIS != row.EINSTANDSPREIS_AKT)
+            {
+                ei_icon = '<div class="p_icon">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-circle-fill" viewBox="0 0 16 16">' +
+                                    '<path d="M16 8A8 8 0 1 0 0 8a8 8 0 0 0 16 0zm-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707V11.5z"/>' +
+                                '</svg>' +
+                            '</div>'                
+            }            
 
 
 
+            htmlBlock = '<div class="form-group preisverlauf_row">' +
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_von">Von: ' + row.VON + '</p>' +
+                            '</div>' +
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_bis">Bis: ' + row.BIS + '</p>' +
+                            '</div>' +              
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_p">' + 
+                                    'VP Offiziel: ' + (Math.round(row.VERKAUFSPREIS_OFFIZIEL * 100) / 100).toFixed(2) + ' €' + 
+                            //        '( ' + vp_o_icon + (Math.round(row.VERKAUFSPREIS_OFFIZIEL_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                '</p>' +
+                            '</div>' +                                
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_p">' +
+                                    'VP Freund: ' + (Math.round(row.VERKAUFSPREIS_FREUND * 100) / 100).toFixed(2) + ' €' + 
+                            //        '(' + vp_f_icon + (Math.round(row.VERKAUFSPREIS_FREUND_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                '</p>' +
+                            '</div>' +          
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_p">' + 
+                                    'Einstandspreis: ' + (Math.round(row.EINSTANDSPREIS * 100) / 100).toFixed(2) + ' €' + 
+                            //        '(' + ei_icon + (Math.round(row.EINSTANDSPREIS_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                '</p>' +
+                            '</div>' +                                  
+                            '<div class="preisverlauf_column">' +
+                                '<p class="preisverlauf_p">' + 
+                                    'Einkaufspreis: ' + (Math.round(row.EINKAUFSPREIS * 100) / 100).toFixed(2) + ' €' + 
+                            //        '(' + ek_icon + (Math.round(row.EINKAUFSPREIS_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                '</p>' +
+                            '</div>' +                                                                                                                                                                                     
+                        '</div>' 
+                
+            rightContainer.append(htmlBlock)
+
+        })
+        
+    })
 
 
 });

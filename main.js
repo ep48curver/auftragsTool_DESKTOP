@@ -89,7 +89,7 @@ function createWindow ()
 
   /*BearbeiteMaterial Window *********************************************************************/
   materialWindow = new BrowserWindow({frame: false,
-    width: 800,
+    width: 1600,
     height: 950,
     //minWidth: 1800,
     //minHeight: 900,
