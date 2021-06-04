@@ -276,7 +276,7 @@ function fillSelect(targetSelect, targetTable)
     //target_select = '#select_einheit';
     //target_table = '_stamm_einheit';
 
-    var t_sel = $('.edit_material_select');
+    var t_sel = $(targetSelect);
 
     let sql = 'SELECT * FROM ' + targetTable;
     
@@ -536,5 +536,6 @@ jQuery(document).ready(function($)
 
 
     fillSelect('.edit_material_select','_stamm_einheit');
+    fillSelect('.edit_lieferant_select','v_ddl_kontakte_lieferant');
 })
 

@@ -1410,6 +1410,7 @@ label
     border-top: 0;
     text-transform: uppercase;
     padding: 15px;
+    padding-right: 40px;
 }
 
 #materialTable th.dt-right
@@ -1433,8 +1434,9 @@ label
 
 #materialTable td
 {    
-    font-size: 12px;
+    font-size: 15px;
     background-color: #003c6c !important;
     vertical-align: middle;
     padding-left: 15px !important;
+    
 }
