@@ -46,6 +46,37 @@ function createWindow ()
 
 
 
+  /*BearbeitenOffert Window *********************************************************************/
+  offertWindow = new BrowserWindow({frame: false,
+    width: 1800,
+    height: 950,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  offertWindow.loadFile('./src/components/windows/offertWindow.html');
+  offertWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    offertWindow.webContents.openDevTools();
+  
+  offertWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    offertWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeitenOffert Window *********************************************************************/
+
 
   /*BearbeiteKunde Window *********************************************************************/
   kundenWindow = new BrowserWindow({frame: false,
@@ -329,6 +360,13 @@ document_addPosWindow.on('close', function(e)
     materialWindow.show();    
   });
 
+  ipcMain.on('open-offert-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-offert-window [arg]: ' + arg);
+    
+    offertWindow.show();    
+  });  
+
   ipcMain.on('open-contact-window', (event, arg) => 
   {
     console.log('main.js -- ipcMain.on --- open-contact-window [arg]: ' + arg);
@@ -364,6 +402,14 @@ document_addPosWindow.on('close', function(e)
     materialWindow.webContents.send('empty-input-fields', '');
     event.sender.send('empty-input-fields', '');    
   });     
+
+  ipcMain.on('empty-fields-offert-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-offert-window');
+    
+    materialWindow.webContents.send('empty-input-fields-offert', '');
+    event.sender.send('empty-input-fields-offert', '');    
+  });
 
   ipcMain.on('empty-fields-kunde-window', (event, arg) => 
   {    
@@ -434,6 +480,17 @@ document_addPosWindow.on('close', function(e)
     document_addPosWindow.webContents.send('fill-input-fields-dokument-posiiton', arg);
     event.sender.send('fill-input-fields-dokument-posiiton', arg);    
   });        
+
+  ipcMain.on('close-offert-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
 
   // for closing with user defined button
   ipcMain.on('close-material-window', (event, arg) => 

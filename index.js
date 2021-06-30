@@ -281,10 +281,10 @@ jQuery(document).ready(function($)
 
     $(".navigation #kontakte").css("border-left","6px solid orange")   
     $(".navigation #kontakte").css("background-color","#003c6c")
-    refreshDataTable('kontaktTable',initKunde())
+    refreshDataTable('kontaktTable',0)
 
     $(".topbar_title").html('Kontakte')
-    $("#wrapperMenu").hide()
+    $("#wrapperMenu").show()
   });
 
   
@@ -368,7 +368,7 @@ jQuery(document).ready(function($)
   {
 
     $('#loaderAnimation').hide();
-    refreshDataTable('kontaktTable',initKunde());
+    refreshDataTable('kontaktTable',0);
 
   })
 
@@ -410,35 +410,83 @@ jQuery(document).ready(function($)
   /**************************** CONTENTPAGE DOKBIBLIOTHEK ******************************/
 
   $(document).on("click",'.wrapperMenu_entry', function(e)   
-  {
+  {    
     e.stopPropagation();
     e.preventDefault();
 
+    // get section 
+    var p = $(this).parent().parent().attr('id');
     console.log('click id: ' + $(this).attr('id'));
 
     $(".wrapperMenu_entry").each(function() 
     { 
       $(this).removeClass('wrapperMenu_entry_selected') 
     })
-    $(this).addClass('wrapperMenu_entry_selected')
+    $(this).addClass('wrapperMenu_entry_selected')    
 
-    dok_art = 0;
-
-    switch($(this).attr('id'))
+    switch(p)
     {
-      case "alle": dok_art = 0;
+      case 'kunden':
+
+        kontakt_art = 0;
+
+        switch($(this).attr('id'))
+        {
+          
+          case "alle": kontakt_art = 0;
+            break;
+          case "Lieferanten": kontakt_art = 6;
+            break;
+          case "Kunden": kontakt_art = 7;
+            break;
+          case "Kollegen": kontakt_art = 10;
+            break;
+          case "Shows4Kids": kontakt_art = 11;
+            break;
+          case "Familie": kontakt_art = 12;
+            break;
+          case "Privat": kontakt_art = 9;
+            break;            
+          case "Aerzte": kontakt_art = 13;
+            break;
+          case "Restaurants": kontakt_art = 14;
+            break;
+          case "Behoerden": kontakt_art = 15;
+            break;
+          case "Sonstiges": kontakt_art = 8;
+            break;
+                                                                      
+        }        
+
+        refreshDataTable('kontaktTable',kontakt_art)
+
         break;
-      case "foto_video": dok_art = 2;
+
+      case 'dokumente':
+
+          dok_art = 0;
+
+          switch($(this).attr('id'))
+          {
+            case "alle": dok_art = 0;
+              break;
+            case "foto_video": dok_art = 2;
+              break;
+            case "rechnung": dok_art = 1;
+              break;
+            case "privat": dok_art = 3;
+              break;
+            case "versicherung": dok_art = 4;
+              break;
+          }
+      
+          refreshDataTableDoc('dokumentTable',dok_art)
+
         break;
-      case "rechnung": dok_art = 1;
-        break;
-      case "privat": dok_art = 3;
-        break;
-      case "versicherung": dok_art = 4;
-        break;
+
     }
 
-    refreshDataTableDoc('dokumentTable',dok_art)
+
   });  
 
   $(document).on("click",'#add_document', function(e)   
@@ -1364,7 +1412,8 @@ function readKundenCSV()
         //importSummaryContent.append('<br>Aktualisierte Kunden: ' + updatedContacts);
         //return results;
 
-        //loaderAnimation.hide();        
+        //loaderAnimation.hide();      
+        console.log('on end')  
       });
 
       // loaderAnimation.hide()
@@ -1386,7 +1435,7 @@ function showContacts()
 
 
 
-function refreshDataTable(p_datatable_id, p_obj)
+function refreshDataTable(p_datatable_id, p_kontakt_art)
 {
   $("#"+p_datatable_id).hide();
 
@@ -1397,7 +1446,7 @@ function refreshDataTable(p_datatable_id, p_obj)
 
   getDBObject().then(function(db)
   {
-    getAllKontakte(db).then(function(obj_kontakte)
+    getAllKontakte(db, p_kontakt_art).then(function(obj_kontakte)
     {
       getJSONFromObject(obj_kontakte).then(function(json_kontakte)
       {                    
@@ -2510,14 +2559,29 @@ function getAllMaterials(db)
 
 }
 
-function getAllKontakte(db)
+function getAllKontakte(db, p_kontakt_art)
 {
   return new Promise(function(resolve, reject)
   {
     var mR = {};    
     var data_mR = [];    
   
-    let sql = 'SELECT * FROM v_kontakte';
+    let sql 
+
+    switch (p_kontakt_art)
+    {
+      case 0: sql = 'SELECT * FROM v_kontakte'; break;
+      case 6: sql = 'SELECT * FROM v_sub_lieferanten'; break;
+      case 7: sql = 'SELECT * FROM v_sub_kunden'; break;
+      case 8: sql = 'SELECT * FROM v_sub_sonstige'; break;
+      case 9: sql = 'SELECT * FROM v_sub_private'; break;
+      case 10: sql = 'SELECT * FROM v_sub_kollegen'; break;
+      case 11: sql = 'SELECT * FROM v_sub_shows4kids'; break;
+      case 12: sql = 'SELECT * FROM v_sub_familie'; break;
+      case 13: sql = 'SELECT * FROM v_sub_aerzte'; break;
+      case 14: sql = 'SELECT * FROM v_sub_restaurants'; break;
+      case 15: sql = 'SELECT * FROM v_sub_behoerden'; break;
+    }
   
     console.log('vor db.all');
 

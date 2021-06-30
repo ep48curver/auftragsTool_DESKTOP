@@ -523,12 +523,13 @@ table.dataTable
     height: 30px;
     background-color: #00182b;
     z-index: 10;
+    overflow-y: scroll;
 }
 
 .wrapperMenu_entry
 {
     display: inline-block;
-    width: 150px;
+    width: 125px;
     height: 30px;
     line-height: 30px;    
     text-align: center;
@@ -943,7 +944,7 @@ table.dataTable
     cursor: pointer;
     border-radius: 3px;
     transition: all 0.25s ease-out;
-    width: 100%;
+    /* width: 100%; */
     color: orange;
 }
 
@@ -963,6 +964,11 @@ table.dataTable
 	transition: transform .2s ease-out;
 } */
 
+
+.edit_form .fixed-content {
+    text-align: center;
+    margin: 10px;
+}
 
 .edit_form .collapsible-content {
     /* max-height: 0px; */
@@ -1051,7 +1057,7 @@ table.dataTable
 
 .form-group
 {
-    margin: 17px !important;
+    /* margin: 17px !important; */
     flex-grow: 1 !important;
     width: 100% !important;
 }
@@ -1118,6 +1124,28 @@ table.dataTable
 {
     flex-basis: 100%;
     height: 0;
+}
+
+#addOffert
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#saveOffert
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+
+#close-me-button-offert
+{
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
 }
 
 #addDokument
@@ -1290,3 +1318,365 @@ table.dataTable
 {
     display: inline-block;
 }
+
+.edit_form_kontakt
+{
+    width: 100%;
+}
+
+.edit_form_basis
+{
+    width: 100%;
+}
+
+.edit_form_arbeitsaufwand
+{
+    width: 100%;
+}
+
+.edit_form_materialaufwand
+{
+    width: 100%;
+}
+
+.edit_offert_field 
+{
+    text-align: left !important;
+    margin-bottom: 8px;
+    margin-top: 8px;
+    color: white !important;
+    background-color: #66afe91f !important;
+    max-width: 600px !important;
+    height: 28px !important;
+    border: 1px solid transparent !important;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    font-size: 17px !important;
+}
+
+.edit_select_container
+{
+    max-width: 600px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.col-form-label-right
+{
+    margin-top: 15px !important;
+    font-size: 15px;
+    text-align: right;
+}
+
+.col-form-label
+{
+    margin-top: 15px !important;
+    font-size: 15px;
+    text-align: left;
+}
+
+.col-form-label-pos
+{
+    margin-left: 10px !important;
+    /* width: 35px !important; 
+    max-width: 100% !important; */
+    font-size: 15px;
+    text-align: left;
+}
+
+.col-form-label-pos-std
+{    
+    font-size: 15px;
+    /* text-align: left; */
+    color: yellowgreen;
+    margin-left: 15px !important;
+    margin-top: 3px !important;
+    color: black;
+}
+
+.row-pos-del
+{
+    display: inline-block;
+    margin-left: -10px;
+    margin-top: 4px;
+}
+
+.col-form-label-pos-pauschale
+{    
+    font-size: 15px;    
+    margin-left: 15px !important;
+    margin-top: 3px !important;
+    color: black;
+}
+
+.col-form-label-sum
+{
+    font-size: 20px;
+    font-weight: bold;
+    text-align: left;
+    padding-top: 15px;
+}
+
+.col-form-label-header
+{
+    margin-top: 45px !important;
+    font-size: 22px !important;
+    text-align: left;
+}
+
+.edit_fixed_datum_offert_row
+{
+    background-color: #02233e;
+}
+
+.edit_offert_field_right
+{
+    float: right;
+}
+
+.edit_fixed_datum_offert_field
+{
+    max-width: 200px;
+    float: right !important;
+}
+
+.edit_fixed_datum_offert_field input[type='date']
+{
+    width: 180px !important;
+    margin-top: 10px;
+    background-color: #02233e;
+    color: orange;
+    font-size: 18px;
+    border-color: #02233e;
+}
+
+.edit_offert_textarea
+{
+    background-color: #66afe91f !important;
+    color: orange !important;
+    margin-top: 20px;
+    font-size: 19px !important;
+}
+
+.edit_offert_textarea:focus
+{
+    /* box-shadow: 3px 3px 3px 3px orange !important; */
+}
+
+.kvHeader
+{
+    color: orange !important;
+    width: 180px;
+    font-size: 20px;
+    margin-left: 18px;
+    /* padding-top: 10px; */
+    line-height: 50px;
+}
+
+.arbeitsaufwand_row
+{
+    /* border-top: 1px solid white; */
+}
+
+.edit_sum_materialaufwand
+{
+    text-align: right !important;
+    font-size: 22px !important;
+    border-color: transparent !important;
+    /* width: 130px !important; */
+    background-color: #07355a !important;
+}
+
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button 
+{
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+.edit_sum_materialaufwand input[type=number] 
+{
+  -moz-appearance: textfield;
+}
+
+.add_arbeitsaufwand_std
+{
+    color: yellowgreen;
+    cursor: pointer;
+    border: 1px solid;
+    border-radius: 5px;
+    padding-left: 20px;
+    padding-top: 6px;
+    padding-bottom: 3px;
+    padding-right: 20px;
+    display: inline-block;
+}
+
+.add_arbeitsaufwand_std:hover
+{
+    background-color: rgba(153, 205, 50, 0.20);
+}
+
+.add_arbeitsaufwand_pauschale
+{
+    color: #d8d800;
+    cursor: pointer;
+    border: 1px solid;
+    border-radius: 5px;
+    padding-left: 20px;
+    padding-top: 6px;
+    padding-bottom: 3px;
+    padding-right: 20px;
+    display: inline-block;
+}
+
+.add_arbeitsaufwand_pauschale:hover
+{
+    background-color: rgba(153, 205, 50, 0.20);
+}
+
+.remove_arbeitsaufwand_std
+{
+    color: orangered;
+    cursor: pointer;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    background: linear-gradient(120deg, #10e80dd4 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    height: 28px;
+    padding-left: 14px !important;
+    height: 33px;
+}
+
+.remove_arbeitsaufwand_pauschale
+{
+    color: orangered;
+    cursor: pointer;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    background: linear-gradient(120deg, yellow 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    height: 28px;
+    padding-left: 14px !important;
+    height: 33px;
+}
+
+.arbeitsaufwandTable
+{
+    width: 100%;
+    /* border: 2px solid #02233e; */
+    /* border-radius: 5px; */
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;    
+}
+
+.add_arbeitsaufwand_text
+{
+    display: inline-block;
+    vertical-align: top;
+    padding-left: 10px;
+    padding-top: 5px;
+    font-size: 20px;
+}
+
+.add_arbeitsaufwand_text_pos
+{
+    display: inline-block;
+    vertical-align: top;
+    /* padding-left: 10px; */
+    font-size: 20px;
+    margin-left: -8px;
+    margin-top: 2px;
+    margin-right: -10px;
+}
+
+.arbeitsaufwandStd
+{
+    text-align: right !important;
+}
+
+.arbeitsaufwandeinzPreis
+{
+    text-align: right !important;    
+}
+
+.arbeitsaufwandeinzPreis::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.arbeitsaufwand_header_row
+{    
+    font-size: 18px;
+    background-color: #02233e;
+    /* border-radius: 5px; */
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important
+}
+
+.edit_ges_arbeitsaufwand_preisEinheit_field
+{
+    text-align: right !important;
+    font-size: 22px !important;
+    border-color: transparent !important;
+    /* width: 130px !important; */
+    background-color: #07355a !important;
+}
+
+.text_right
+{
+    text-align:right;    
+    padding-right: 25px !important;    
+}
+
+.arbeitsaufwandBeschreibung
+{
+    background-color: #07355a !important;
+    /* border-bottom-color: orange; */
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    /* border-bottom: 1px solid orange !important; */
+}
+
+.arbeitsaufwandPreis
+{
+    text-align: right !important;
+}
+
+.arbeitsaufwandPreis::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.row-pos-number
+{
+    font-size: 30px;
+    color: black;
+    font-weight: 750;
+    display: inline-block;
+    margin-left: 3px;
+    margin-top: 0px;
+    font-style: italic;
+    height: 33px;
+    line-height: 35px;
+    padding-top: -3px !important;
+}
+
+/* #arbeitsaufwandStd
+{
+    background-color: #07355a !important;    
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 1px solid #02233e !important;
+} */
