@@ -1680,3 +1680,131 @@ input::-webkit-inner-spin-button
     border-right: transparent !important;
     border-bottom: 1px solid #02233e !important;
 } */
+
+
+.importSummary
+{
+    position: absolute;
+    width: 90%;
+    height: 80%;
+    background-color: #02233e !important;
+}
+
+
+
+#importContainer {
+    width: 100%;
+    height: 100%;
+    position: fixed !important;
+    top: 0px;
+    left: 0px;
+    display:none;
+    background-color: rgba(22,22,22,0.5);
+    z-index: 9999;
+}
+
+#importContainer:target 
+{
+    visibility: visible;
+    display: block;
+}
+
+.importSummary
+{
+    background-color: #333 !important;
+    margin: 0 auto;
+    /* width: 700px;
+    height: 450px; */
+    position: relative;
+    z-index: 41;
+    top: 70px;
+    padding: 13px;
+    -webkit-box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    -moz-box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    box-shadow: 0 0 10px rgba(0,0,0,0.6);
+}
+
+.p_close-importSummary
+{
+    font-size: 45px;
+}
+
+#import_rowCounter
+{
+    padding-top: 10px;
+    font-size: 20px;
+}
+
+#import_header
+{
+    font-size: 25px;
+}
+
+#import_guid
+{
+    padding: 5px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    max-height: 35%;
+    overflow: hidden;
+    overflow-y: scroll;
+    font-size: 15px;
+    line-height: 20px;
+    background-color: #555;
+    border-radius: 3px;
+}
+
+#import_guid_error
+{
+    padding: 5px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    max-height: 35%;
+    overflow: hidden;
+    overflow-y: scroll;
+    font-size: 15px;
+    line-height: 20px;
+    background-color: #555;
+    border-radius: 3px;
+}
+
+#kontakt_row
+{
+    padding: 5px;
+    border-bottom: 1px solid #999;
+}
+
+.row_valid
+{
+    color: lightgreen;
+    display: inline-block;
+}
+
+.row_corrupt
+{
+    color: #ff6262;
+    /* display: inline-block; */
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.row_content
+{
+    display: inline-block;
+    font-size: 18px;
+    margin-left: 10px;
+    margin-top: 5px;
+}
+
+#import-button
+{
+    font-size: 20px;
+    margin-top: 15px;
+}
+
+#close-me-button-importSummary
+{
+    float: right;
+    font-size: 20px;
+    margin-top: 15px;
+}

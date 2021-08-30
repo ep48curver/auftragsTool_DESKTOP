@@ -9,7 +9,9 @@
 const path = require('path');
 const sqlite = require('sqlite3').verbose();
 const electron = require('electron')
-const {ipcRenderer} = require('electron')
+const {ipcRenderer, Accelerator} = require('electron')
+const util    = require('util');
+
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -23,6 +25,9 @@ require('./src/components/objects/kunde_email');
 require('./src/components/objects/lieferant');
 require('./src/components/objects/dokument');
 require('./src/components/objects/offert');
+
+var tempTable_importData = []
+var importData = initKunde()
 
 
 var material_csv_fields = {
@@ -58,6 +63,7 @@ var google_contact_csv_fields = {
   "BillingInformation": "Billing Information",
   "Birthday": "Birthday",
 
+  "OrganizationName": "Organization 1 - Name",
   "FamilyName": "Family Name",
   "Gender": "Gender",
   "GivenName": "Given Name",
@@ -146,6 +152,8 @@ require('./src/js/dialog')
 require( 'datatables.net' )( window, $ );
 
 var connectToDB = require('./src/js/modules/db/db.js');
+var async_DBMODULE = require('./src/js/modules/db/async_db.js');
+const { SSL_OP_EPHEMERAL_RSA } = require('constants');
 
 ipcRenderer.on('read-file', (event, arg) => 
 {
@@ -380,15 +388,52 @@ jQuery(document).ready(function($)
 
   $(document).on('click','#import_kunde', function (event)     
   { 
-    //ipcRenderer.send('get-file-from-filedialog','');
+    tempTable_importData = []
 
-    readKundenCSV().then(function(rc_fillDataTable)
+    $('#import_rowCounter').hide()
+    $('#import_rowCounter').html('')
+    $('#import_guid').hide()
+    $('#import_guid').html('')
+    $('#import_guid_error').hide()
+    $('#import_guid_error').html('')
+    $('#importContainer').show()
+    
+    importCSVData().then(function(rc_fillDataTable)
     {
-      console.log('readKundenCSV finished')      
-    })    
-    //data_kundenCSV = readKundenCSV();
-    //console.log('DATA_KUNDENCSV: ' + data_kundenCSV);
+      console.log('importCSVData finished')
+      console.log('________________________________________________') 
+      tempTable_importData = rc_fillDataTable
+      console.log(tempTable_importData)       
+    })        
+    
   });      
+
+  $(document).on('click','#import-button', function (event)     
+  {     
+    // um den 2. Klick zu verhindern ?
+    //$('#import-button').prop('disabled',true)
+
+    importCSVToDB().then(function(rc) 
+    {          
+      console.log('importCSVToDB finished')      
+      console.log('________________________________________________') 
+      //alert('Import abgeschlossen!')
+    })    
+
+
+  });
+  
+
+  $(document).on('click','.p_close-importSummary', function (event)     
+  { 
+    
+    refreshDataTable('kontaktTable',0);
+
+    $('#importContainer').hide()    
+
+
+  });      
+  
   /**************************** CONTENTPAGE KONTAKTE ******************************/
 
   /**************************** CONTENTPAGE OFFERT ******************************/
@@ -909,14 +954,566 @@ function readMaterialCSV()
 
 }
 
+
+
+
+
+function importCSVData() 
+{
+  return new Promise(function (resolve, reject)
+  {
+    var path;
+    var results = [];
+
+    var valid = 0;
+    var errorMessage = "";
+    var rowCounter = 0;
+    var valid_rowCounter = 0;
+    var broken_rowCounter = 0;
+      
+    var broken_guid = 0;
+    var broken_kundennummer = 0;
+    var broken_firma = 0;
+
+    var guid 
+    var arr_guid = []
+    var kundennummer
+
+    var div_row;
+    var div_icon;
+    var div_content;
+    var i = 2;
+
+    dialog.showOpenDialog().then((data) => 
+    {
+      path = data.filePaths[0];
+
+      if (data === undefined || path == null)
+        return;
+
+        $('#loaderAnimation_import').show()
+
+        fs.createReadStream(path)
+        .pipe(csv())
+        .on('data', function(data)
+        { 
+          console.log('on data')
+          
+          valid = 1    
+          errorMessage = ""    
+          div_row = '<div id="kontakt_row">'
+
+          // 
+          // KENNZAHLEN CHECK -- GUID / KUNDENNUMMER
+          //
+          if ((data[google_contact_csv_fields.CF1_V] == '' || data[google_contact_csv_fields.CF1_V] === undefined) && (data[google_contact_csv_fields.CF2_V] == '' || data[google_contact_csv_fields.CF2_V] === undefined))
+          {
+            valid = 0
+          }
+
+          // KUNDENNUMMER CHECK
+          //
+          if (data[google_contact_csv_fields.CF1_T] != 'Kundennummer')
+          {
+            console.log('broken_kundennummer')
+            errorMessage = ' Text Kundennummer falsch!  | '
+            broken_kundennummer++
+            valid = 0
+          }
+          else
+          {
+            // Check ob Kundennummer != 0 
+            if (data[google_contact_csv_fields.CF1_V] == '' || data[google_contact_csv_fields.CF1_V] === undefined)
+            {
+              console.log('broken_kundennummer null')
+              errorMessage = ' Kundennummer darf nicht leer sein!  | '
+              broken_kundennummer++
+              valid = 0
+            }
+          }
+
+          //
+          // GUID CHECK
+          //
+          if (data[google_contact_csv_fields.CF2_T] != 'GUID')
+          {
+            errorMessage = errorMessage + ' Text GUID falsch!  | '
+            broken_guid++
+            valid = 0
+          }
+          else
+          {
+            if (data[google_contact_csv_fields.CF2_V] == '' || data[google_contact_csv_fields.CF2_V] === undefined) 
+            {
+              errorMessage = errorMessage + ' GUID darf nicht leer sein!  | '
+              broken_guid++
+              valid = 0
+            }
+          }
+
+          //  
+          // FIRMEN CHECK
+          //
+          if ((data[google_contact_csv_fields.FamilyName] == '' || data[google_contact_csv_fields.FamilyName] === undefined) &&
+              ((data[google_contact_csv_fields.OrganizationName] == '' || data[google_contact_csv_fields.OrganizationName] === undefined)))
+          {
+              errorMessage = errorMessage + ' Nachname und Unternehmen dürfen nicht leer sein!'
+              broken_firma++
+              valid = 0
+          }
+
+
+
+
+          if (valid == 1)
+          {
+              div_row = '<div id="kontakt_row" class="kontakt_row_'+ data[google_contact_csv_fields.CF2_V] +'" data-uid="'+ data[google_contact_csv_fields.CF2_V] +'">'
+
+              div_icon = '<div class="row_valid">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-square-fill" viewBox="0 0 16 16">' +
+                              '<path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm10.03 4.97a.75.75 0 0 1 .011 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.75.75 0 0 1 1.08-.022z"/>' +
+                            '</svg>' +
+                          '</div>'
+
+              div_content = '<div class="row_content">' +
+                               ' Zeile: ' + i + ' GUID: ' + data[google_contact_csv_fields.CF2_V]
+                            '</div>'
+                            
+              //importData = initKunde()
+              console.log('Set GOOGLE_GUID: ' + data[google_contact_csv_fields.CF2_V])
+              //importData.google_guid.value = data[google_contact_csv_fields.CF2_V]
+              //tempTable_importData.push(initKundeValues(data[google_contact_csv_fields.CF2_V]))
+              
+              arr_guid.push(parseInt(data[google_contact_csv_fields.CF2_V]))
+
+              tempTable_importData.push( [ rowCounter, 
+                                           data[google_contact_csv_fields.CF2_V], // Google GUID 1
+                                           data[google_contact_csv_fields.CF1_V], // Kundenummer
+                                           data[google_contact_csv_fields.GroupMembership], // Kontaktart 3
+                                           data[google_contact_csv_fields.Organization],
+                                           data[google_contact_csv_fields.Name],
+                                           data[google_contact_csv_fields.NamePrefix],
+                                           data[google_contact_csv_fields.GivenName],
+                                           data[google_contact_csv_fields.FamilyName],
+                                           data[google_contact_csv_fields.NameSuffix],
+                                           data[google_contact_csv_fields.Notes], // 10
+                                           data[google_contact_csv_fields.Phone1Type], 
+                                           data[google_contact_csv_fields.Phone1Value],
+                                           data[google_contact_csv_fields.Phone2Type],
+                                           data[google_contact_csv_fields.Phone2Value],
+                                           data[google_contact_csv_fields.Phone3Type],
+                                           data[google_contact_csv_fields.Phone3Value],
+                                           data[google_contact_csv_fields.Phone4Type],
+                                           data[google_contact_csv_fields.Phone4Value],
+                                           data[google_contact_csv_fields.Email1Type],
+                                           data[google_contact_csv_fields.Email1Value], // 20
+                                           data[google_contact_csv_fields.Email2Type],
+                                           data[google_contact_csv_fields.Email2Value],
+                                           data[google_contact_csv_fields.Email3Type],
+                                           data[google_contact_csv_fields.Email3Value],
+                                           data[google_contact_csv_fields.Email4Type],
+                                           data[google_contact_csv_fields.Email4Value],
+                                           data[google_contact_csv_fields.StreetA1],
+                                           data[google_contact_csv_fields.AddressTypeA1],
+                                           data[google_contact_csv_fields.AddressA1],
+                                           data[google_contact_csv_fields.RegionA1], // 30
+                                           data[google_contact_csv_fields.CityA1],
+                                           data[google_contact_csv_fields.PostalCodeA1],
+                                           data[google_contact_csv_fields.CountryA1],
+                                           data[google_contact_csv_fields.StreetA2],
+                                           data[google_contact_csv_fields.AddressTypeA2],
+                                           data[google_contact_csv_fields.AddressA2],
+                                           data[google_contact_csv_fields.RegionA2],
+                                           data[google_contact_csv_fields.CityA2],
+                                           data[google_contact_csv_fields.PostalCodeA2],
+                                           data[google_contact_csv_fields.CountryA2], // 40                                        
+                                           data[google_contact_csv_fields.StreetA3],
+                                           data[google_contact_csv_fields.AddressTypeA3],
+                                           data[google_contact_csv_fields.AddressA3],
+                                           data[google_contact_csv_fields.RegionA3],
+                                           data[google_contact_csv_fields.CityA3],
+                                           data[google_contact_csv_fields.PostalCodeA3],
+                                           data[google_contact_csv_fields.CountryA3],
+                                           data[google_contact_csv_fields.StreetA4],
+                                           data[google_contact_csv_fields.AddressTypeA4],
+                                           data[google_contact_csv_fields.AddressA4], // 50
+                                           data[google_contact_csv_fields.RegionA4],
+                                           data[google_contact_csv_fields.CityA4],
+                                           data[google_contact_csv_fields.PostalCodeA4],
+                                           data[google_contact_csv_fields.CountryA4],
+                                          ])
+
+
+          }                      
+          else
+          {
+              div_icon = '<div class="row_corrupt">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-square-fill" viewBox="0 0 16 16">' +
+                                '<path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm3.354 4.646L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 1 1 .708-.708z"/>' +                    
+                            '</svg>' +
+                            ' Zeile: ' + i + ' ' + errorMessage + 
+                          '</div>'    
+              
+              
+
+              div_content = '<div class="row_content">' + 
+                              ' Kundennummer: ' + data[google_contact_csv_fields.CF1_V] + ' GUID: ' + data[google_contact_csv_fields.CF2_V] + ' NAME: ' + data[google_contact_csv_fields.Name] +
+                            '</div>'
+          }
+
+
+
+          div_row = div_row + div_icon   
+
+          div_row = div_row + div_content
+          //div_row = div_row + '<br>NAME: ' + data[google_contact_csv_fields.CF1_V]          
+
+          div_row = div_row + '<div/>'
+
+          
+          $('#import_guid').append(div_row)     
+
+          if (valid == 1)
+          {
+            valid_rowCounter++              
+          }
+          else
+          {
+            broken_rowCounter++
+            $('#import_guid_error').append(div_row)        
+          }
+
+
+          rowCounter++
+          i++
+
+        })
+        .on('end', () => 
+        {      
+          $('#loaderAnimation_import').hide()
+          $('#import_guid').show()
+          $('#import_guid_error').show()
+          $('#import_rowCounter').show()
+          $('#import_rowCounter').html(rowCounter + ' Kontakte gefunden ('+ valid_rowCounter + ' OK -- ' + broken_rowCounter + ' fehlerhaft -- KN: ' + broken_kundennummer + '  -- GUID: ' + broken_guid + '  -- FIRMA: ' + broken_firma + ')<br>MIN GUID: ' + Math.min.apply(Math,arr_guid) + ' MAX GUID: ' + Math.max.apply(Math,arr_guid) +'')
+          console.log('on end')  
+
+          // console.log('________________________________________________') 
+          // console.log(tempTable_importData)   
+
+          resolve (tempTable_importData)
+        });
+
+    })
+    
+  })
+}
+  
+
+// new Promise(function(resolve, reject) 
+// {
+
+//   setTimeout(() => resolve(1), 1000); // (*)
+
+// }).then(function(result) { // (**)
+
+//   alert(result); // 1
+//   return result * 2;
+
+// }).then(function(result) { // (***)
+
+//   alert(result); // 2
+//   return result * 2;
+
+// }).then(function(result) {
+
+//   alert(result); // 4
+//   return result * 2;
+
+// });
+
+
+
+function importCSVToDB()
+{
+  return new Promise(function (resolve, reject)
+  {    
+      var guid = 0
+      var g_guid = 0
+      var g_kunde = initKunde();
+      var kundeExists 
+      var g_emails = []
+      var g_telefon = []
+      var g_adressen = []
+      var listKontaktarten = []
+      var s_group = ''
+      var p_db = connectToDB();      
+      
+
+      tempTable_importData.forEach(function(element)
+      {
+          //console.log(element[0])
+          //console.log(element[1])          
+
+          g_guid = element[1]
+          
+          t = $('.kontakt_row_' + g_guid + ' .row_content')                
+          t[0].innerText = t[0].innerText + ' -- Erfolgreich importiert!'
+
+          // $("#kontakt_row").each(function(i,v)
+          // {
+          //   console.log('Data UID: ' + $(this)[i].attr['data-uid'])
+          //   console.log('I: ' + $(this)[i].innerHTML)
+          // })
+
+          async_DBMODULE.findContactByGOOGLEGUID(g_guid).then(function(rc) {    
+            
+              console.log('...................Importing contact with GOOGLE_GUID: ' + element[1] + '.........')
+
+              console.log('rc: ' + rc)
+
+              //
+              // FILLING CONTACT DATA
+              // 
+
+              listKontaktarten = []
+              group = element[3]                    
+              s_group = group.split(":::");
+              $.each(s_group, function(idx, val) 
+              {                            
+                  s_group[idx] = val.trim();    
+              })      
+
+              if ($.inArray("Lieferanten", s_group) != -1) { listKontaktarten.push(6); }   
+              if ($.inArray("Kunden", s_group) != -1) { listKontaktarten.push(7); }
+              if ($.inArray("Sonstiges", s_group) != -1)  { listKontaktarten.push(8); }          
+              if ($.inArray("Privat", s_group) != -1) { listKontaktarten.push(9); }                    
+              if ($.inArray("Kollegen", s_group) != -1) { listKontaktarten.push(10); }                               
+              if ($.inArray("Shows4Kids", s_group) != -1) { listKontaktarten.push(11); }             
+              if ($.inArray("Familie", s_group) != -1) { listKontaktarten.push(12); }                              
+              if ($.inArray("Ärzte", s_group) != -1) { listKontaktarten.push(13); }  
+              if ($.inArray("Behörden", s_group) != -1) { listKontaktarten.push(15); }              
+              if ($.inArray("Restaurants", s_group) != -1) { listKontaktarten.push(14); }           
+
+              g_kunde = null
+              g_kunde = initKunde();            
+              g_kunde.uid.value = rc;
+              g_kunde.group_membership.value = element[3]
+
+              g_kunde.google_guid.value = element[1]
+              g_kunde.kundennummer.value = element[2]
+
+              g_kunde.organisation.value = element[4]
+              g_kunde.name.value = element[5]
+              g_kunde.name_prefix.value = element[6]
+              g_kunde.vorname.value = element[7]
+              g_kunde.nachname.value = element[8]
+              g_kunde.name_suffix.value = element[9]
+              g_kunde.notizen.value = element[10]       
+
+              g_kunde.telefon[0].telefon_art.value = "";
+              g_kunde.telefon[0].telefon.value = "";
+              g_kunde.telefon[1].telefon_art.value = "";
+              g_kunde.telefon[1].telefon.value = "";
+              g_kunde.telefon[2].telefon_art.value = "";
+              g_kunde.telefon[2].telefon.value = "";
+              g_kunde.telefon[3].telefon_art.value = "";
+              g_kunde.telefon[3].telefon.value = "";
+
+              g_kunde.emails[0].art.value = "";
+              g_kunde.emails[0].email.value = "";
+              g_kunde.emails[1].art.value = "";
+              g_kunde.emails[1].email.value = "";
+              g_kunde.emails[2].art.value = "";
+              g_kunde.emails[2].email.value = "";
+              g_kunde.emails[3].art.value = "";
+              g_kunde.emails[3].email.value = "";
+
+              g_kunde.adressen[0].art.value = "";
+              g_kunde.adressen[0].adresse_formatiert.value = "";
+              g_kunde.adressen[0].strasse.value = ""
+              g_kunde.adressen[0].ort.value = ""
+              g_kunde.adressen[0].stadt.value = ""
+              g_kunde.adressen[0].plz.value = ""
+              g_kunde.adressen[0].land.value = ""
+              g_kunde.adressen[0].adresse_erweitert.value = ""
+
+              g_kunde.adressen[1].art.value = "";
+              g_kunde.adressen[1].adresse_formatiert.value = "";
+              g_kunde.adressen[1].strasse.value = ""
+              g_kunde.adressen[1].ort.value = ""
+              g_kunde.adressen[1].stadt.value = ""
+              g_kunde.adressen[1].plz.value = ""
+              g_kunde.adressen[1].land.value = ""
+              g_kunde.adressen[1].adresse_erweitert.value = ""
+
+              g_kunde.adressen[2].art.value = "";
+              g_kunde.adressen[2].adresse_formatiert.value = "";
+              g_kunde.adressen[2].strasse.value = ""
+              g_kunde.adressen[2].ort.value = ""
+              g_kunde.adressen[2].stadt.value = ""
+              g_kunde.adressen[2].plz.value = ""
+              g_kunde.adressen[2].land.value = ""
+              g_kunde.adressen[2].adresse_erweitert.value = ""
+              
+              g_kunde.adressen[3].art.value = "";
+              g_kunde.adressen[3].adresse_formatiert.value = "";
+              g_kunde.adressen[3].strasse.value = ""
+              g_kunde.adressen[3].ort.value = ""
+              g_kunde.adressen[3].stadt.value = ""
+              g_kunde.adressen[3].plz.value = ""
+              g_kunde.adressen[3].land.value = ""
+              g_kunde.adressen[3].adresse_erweitert.value = ""        
+
+
+              //
+              // Telefonnummerm
+
+              if (element[12] != "")  // Phone1Value               
+              {
+                g_kunde.telefon[0].telefon_art.value = element[11]
+                g_kunde.telefon[0].telefon.value = element[12]
+              }
+
+              if (element[14] != "") // Phone2Value                
+              {
+                g_kunde.telefon[1].telefon_art.value = element[13]
+                g_kunde.telefon[1].telefon.value = element[14]
+              }            
+
+              if (element[16] != "") // Phone3Value                
+              {
+                g_kunde.telefon[2].telefon_art.value = element[15]
+                g_kunde.telefon[2].telefon.value = element[16]
+              }           
+              
+              if (element[18] != "") // Phone4Value                          
+              {
+                g_kunde.telefon[3].telefon_art.value = element[17]
+                g_kunde.telefon[3].telefon.value = element[18]
+              }         
+
+              //
+              // Emailadressen
+
+              if (element[20] != "")                 
+              {      
+                g_kunde.emails[0].art.value = element[19]
+                g_kunde.emails[0].email.value = element[20]
+              }
+              if (element[22] != "")                 
+              {                 
+                g_kunde.emails[1].art.value = element[21]
+                g_kunde.emails[1].email.value = element[22]
+              }    
+              if (element[24] != "")                 
+              {                
+                g_kunde.emails[2].art.value = element[23]
+                g_kunde.emails[2].email.value = element[24]
+              }      
+              if (element[26] != "")                 
+              {
+                g_kunde.emails[3].art.value = element[25]
+                g_kunde.emails[3].email.value = element[26]
+              }      
+
+              //
+              // Adressen
+              if (element[27] != "")                 
+              {                
+                g_kunde.adressen[0].strasse.value = element[27]
+                g_kunde.adressen[0].art.value = element[28]
+                g_kunde.adressen[0].adresse_formatiert.value = element[29]
+                g_kunde.adressen[0].ort.value = element[30]
+                g_kunde.adressen[0].stadt.value = element[31]
+                g_kunde.adressen[0].plz.value = element[32]
+                g_kunde.adressen[0].land.value = element[33]
+              }                 
+  
+              if (element[34] != "")                 
+              { 
+                g_kunde.adressen[1].strasse.value = element[34]
+                g_kunde.adressen[1].art.value = element[35]
+                g_kunde.adressen[1].adresse_formatiert.value = element[36]
+                g_kunde.adressen[1].ort.value = element[37]
+                g_kunde.adressen[1].stadt.value = element[38]
+                g_kunde.adressen[1].plz.value = element[39]
+                g_kunde.adressen[1].land.value = element[40]
+              }     
+              
+              if (element[41] != "")                 
+              { 
+                g_kunde.adressen[2].strasse.value = element[41]
+                g_kunde.adressen[2].art.value = element[42]
+                g_kunde.adressen[2].adresse_formatiert.value = element[43]
+                g_kunde.adressen[2].ort.value = element[44]
+                g_kunde.adressen[2].stadt.value = element[45]
+                g_kunde.adressen[2].plz.value = element[46]
+                g_kunde.adressen[2].land.value = element[47]
+              }                 
+  
+              if (element[48] != "")                 
+              {
+                g_kunde.adressen[3].strasse.value = element[48]
+                g_kunde.adressen[3].art.value = element[49]
+                g_kunde.adressen[3].adresse_formatiert.value = element[50]
+                g_kunde.adressen[3].ort.value = element[51]
+                g_kunde.adressen[3].stadt.value = element[52]
+                g_kunde.adressen[3].plz.value = element[53]
+                g_kunde.adressen[3].land.value = element[54]
+  
+               
+              }                   
+              //
+              // FILLING CONTACT DATA
+              // 
+
+
+              
+              // creating new contact
+              if (rc == -1)
+              {
+                  console.log('.....creating new contact....')
+                  kundeExists = false
+              }
+              else
+              {
+                  console.log('.....updating contact....')
+                  kundeExists = true
+              }
+
+ 
+              f_createKunde(p_db, g_kunde, listKontaktarten, kundeExists).then(function(uid){
+
+                console.log('UID: ' + uid)
+
+              })
+
+              
+              console.log('...................FINISHED Importing contact with GOOGLE_GUID: ' + element[1] + '........')
+          })
+
+          // kundeExists(element).then(function (new_contact) 
+          // {  
+          //   console.log('new_contact: ' + new_contact)            
+          // })
+
+          
+      })
+
+      
+
+      resolve(1)
+  })
+
+}
+
+
 function readKundenCSV()
 {
   //var deferred = $.Deferred()
 
    return new Promise(function (resolve, reject)
    {
-
-
     var loaderAnimation = $('#loaderAnimation');
     //var importSummaryContent = $('#importSummaryContent');
     //importSummaryContent.empty();

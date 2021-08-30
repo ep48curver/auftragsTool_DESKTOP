@@ -1,0 +1,170 @@
+            // -----------------------------------------------------------
+              // -----------------------------------------------------------
+
+              //   listKontaktarten = []
+              //   group = element[3]                    
+              //   s_group = group.split(":::");
+              //   $.each(s_group, function(idx, val) 
+              //   {                            
+              //       s_group[idx] = val.trim();    
+              //   })      
+
+              //   if ($.inArray("Lieferanten", s_group) != -1) { listKontaktarten.push(6); }   
+              //   if ($.inArray("Kunden", s_group) != -1) { listKontaktarten.push(7); }
+              //   if ($.inArray("Sonstiges", s_group) != -1)  { listKontaktarten.push(8); }          
+              //   if ($.inArray("Privat", s_group) != -1) { listKontaktarten.push(9); }                    
+              //   if ($.inArray("Kollegen", s_group) != -1) { listKontaktarten.push(10); }                               
+              //   if ($.inArray("Shows4Kids", s_group) != -1) { listKontaktarten.push(11); }             
+              //   if ($.inArray("Familie", s_group) != -1) { listKontaktarten.push(12); }                              
+              //   if ($.inArray("Ärzte", s_group) != -1) { listKontaktarten.push(13); }  
+              //   if ($.inArray("Behörden", s_group) != -1) { listKontaktarten.push(15); }              
+              //   if ($.inArray("Restaurants", s_group) != -1) { listKontaktarten.push(14); }           
+
+              //   g_uid = -1
+              //   g_kunde = null
+              //   g_kunde = initKunde();            
+              //   g_kunde.uid.value = g_uid;
+              //   g_kunde.group_membership.value = element[3]
+
+              //   g_kunde.google_guid.value = element[1]
+              //   g_kunde.kundennummer.value = element[2]
+
+              //   g_kunde.organisation.value = element[4]
+              //   g_kunde.name.value = element[5]
+              //   g_kunde.name_prefix.value = element[6]
+              //   g_kunde.vorname.value = element[7]
+              //   g_kunde.nachname.value = element[8]
+              //   g_kunde.name_suffix.value = element[9]
+              //   g_kunde.notizen.value = element[10]       
+
+              //   g_kunde.telefon[0].telefon_art.value = "";
+              //   g_kunde.telefon[0].telefon.value = "";
+              //   g_kunde.telefon[1].telefon_art.value = "";
+              //   g_kunde.telefon[1].telefon.value = "";
+              //   g_kunde.telefon[2].telefon_art.value = "";
+              //   g_kunde.telefon[2].telefon.value = "";
+              //   g_kunde.telefon[3].telefon_art.value = "";
+              //   g_kunde.telefon[3].telefon.value = "";
+
+              //   g_kunde.emails[0].art.value = "";
+              //   g_kunde.emails[0].email.value = "";
+              //   g_kunde.emails[1].art.value = "";
+              //   g_kunde.emails[1].email.value = "";
+              //   g_kunde.emails[2].art.value = "";
+              //   g_kunde.emails[2].email.value = "";
+              //   g_kunde.emails[3].art.value = "";
+              //   g_kunde.emails[3].email.value = "";
+
+              //   g_kunde.adressen[0].art.value = "";
+              //   g_kunde.adressen[0].adresse_formatiert.value = "";
+              //   g_kunde.adressen[0].strasse.value = ""
+              //   g_kunde.adressen[0].ort.value = ""
+              //   g_kunde.adressen[0].stadt.value = ""
+              //   g_kunde.adressen[0].plz.value = ""
+              //   g_kunde.adressen[0].land.value = ""
+              //   g_kunde.adressen[0].adresse_erweitert.value = ""
+
+              //   g_kunde.adressen[1].art.value = "";
+              //   g_kunde.adressen[1].adresse_formatiert.value = "";
+              //   g_kunde.adressen[1].strasse.value = ""
+              //   g_kunde.adressen[1].ort.value = ""
+              //   g_kunde.adressen[1].stadt.value = ""
+              //   g_kunde.adressen[1].plz.value = ""
+              //   g_kunde.adressen[1].land.value = ""
+              //   g_kunde.adressen[1].adresse_erweitert.value = ""
+
+              //   g_kunde.adressen[2].art.value = "";
+              //   g_kunde.adressen[2].adresse_formatiert.value = "";
+              //   g_kunde.adressen[2].strasse.value = ""
+              //   g_kunde.adressen[2].ort.value = ""
+              //   g_kunde.adressen[2].stadt.value = ""
+              //   g_kunde.adressen[2].plz.value = ""
+              //   g_kunde.adressen[2].land.value = ""
+              //   g_kunde.adressen[2].adresse_erweitert.value = ""
+                
+              //   g_kunde.adressen[3].art.value = "";
+              //   g_kunde.adressen[3].adresse_formatiert.value = "";
+              //   g_kunde.adressen[3].strasse.value = ""
+              //   g_kunde.adressen[3].ort.value = ""
+              //   g_kunde.adressen[3].stadt.value = ""
+              //   g_kunde.adressen[3].plz.value = ""
+              //   g_kunde.adressen[3].land.value = ""
+              //   g_kunde.adressen[3].adresse_erweitert.value = ""        
+
+
+              //   if (element[12] != "")  // Phone1Value               
+              //   {
+              //     p_telefon = initKundeTelefon()
+              //     p_telefon.fk_kontakt_uid.value = g_uid
+              //     p_telefon.telefon_art.value = element[11]
+              //     p_telefon.telefon.value = element[12]
+              //     console.log('Telefon Art: ' + p_telefon.telefon_art.value)
+              //     console.log('telefon: ' + p_telefon.telefon.value)
+
+              //     g_kunde.telefon[0].telefon_art.value = element[11]
+              //     g_kunde.telefon[0].telefon.value = element[12]
+              //     g_telefon.push(p_telefon)
+              //   }
+
+              //   if (element[14] != "") // Phone2Value                
+              //   {
+              //     p_telefon2 = initKundeTelefon()
+              //     p_telefon2.fk_kontakt_uid.value = g_uid
+              //     p_telefon2.telefon_art.value = element[13]
+              //     p_telefon2.telefon.value = element[14]
+              //     console.log('Telefon Art: ' + p_telefon2.telefon_art.value)
+              //     console.log('telefon: ' + p_telefon2.telefon.value)
+
+              //     g_kunde.telefon[1].telefon_art.value = element[13]
+              //     g_kunde.telefon[1].telefon.value = element[14]
+              //     g_telefon.push(p_telefon2)
+              //   }            
+
+              //   if (element[16] != "") // Phone3Value                
+              //   {
+              //     p_telefon3 = initKundeTelefon()
+              //     p_telefon3.fk_kontakt_uid.value = g_uid
+              //     p_telefon3.telefon_art.value = element[15]
+              //     p_telefon3.telefon.value = element[16]
+              //     console.log('Telefon Art: ' + p_telefon3.telefon_art.value)
+              //     console.log('telefon: ' + p_telefon3.telefon.value)
+
+              //     g_kunde.telefon[2].telefon_art.value = element[15]
+              //     g_kunde.telefon[2].telefon.value = element[16]
+              //     g_telefon.push(p_telefon3)
+              //   }           
+                
+              //   if (element[18] != "") // Phone4Value                          
+              //   {
+              //     p_telefon4 = initKundeTelefon()
+              //     p_telefon4.fk_kontakt_uid.value = g_uid
+              //     p_telefon4.telefon_art.value = element[17]
+              //     p_telefon2.telefon.value = element[18]
+              //     console.log('Telefon Art: ' + p_telefon4.telefon_art.value)
+              //     console.log('telefon: ' + p_telefon4.telefon.value)
+        
+              //     g_kunde.telefon[3].telefon_art.value = element[17]
+              //     g_kunde.telefon[3].telefon.value = element[18]
+              //     g_telefon.push(p_telefon4)
+              //   }                  
+
+              // // -----------------------------------------------------------
+              // // -----------------------------------------------------------
+
+              // if (new_contact != -1)
+              // {
+              //     p_uid = new_contact;
+              //     console.log('Kunde wird AKTUALISIERT mit UID: ' + new_contact)
+              // }
+              // else
+              // {
+              //     p_uid = -1;
+              //     console.log('Kunde wird ERSTELLT: ' + new_contact)
+
+              //     //alert('vor createKunde...')
+              //     createKunde(p_db, g_kunde, g_emails, g_telefon, g_adressen, listKontaktarten, false).then(function(rc)
+              //     {
+              //         console.log('after createKunde...')
+              //     })
+              // }
+                        

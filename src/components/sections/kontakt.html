@@ -27,6 +27,10 @@
                   <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
                 </svg>
                 <span class="button_label">Kontakte importieren</span></button>   
+
+                
+                <!--<a href="#p_container" data-reveal-id="p_exampleModal">POP UP</a>-->
+
             </div>            
 
             <table id="kontaktTable" class="table">
@@ -52,10 +56,27 @@
       
       </div>
 
-      <div id='loaderAnimation'>
-          <div class='import-loader'>
-            
-          </div>
+
+      <div id="importContainer">
+        <div id="import_modalBox" class="importSummary">
+               <div id="import_header"> KONTAKTE Import </div>
+               <div id="import_rowCounter">xx Kontakte gefunden</div>
+               <div id="import_guid"></div>               
+               <div id="import_guid_error"></div>
+
+            <!-- <a href="#" class="p_close-importSummary">×</a> -->
+            <div class="editMaterial_ButtonContainer">
+              <button id="import-button" type="button" class="btn btn-primary">IMPORTIEREN</button>              
+              <button id="close-me-button-importSummary" type="button" class="btn btn-warning p_close-importSummary">Abbrechen</button>						
+            </div>
+        </div>
+      </div>
+
+
+      <div id='loaderAnimation_import'>
+        <div class='import-loader'>
+          
+        </div>
       </div>
 
 
