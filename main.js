@@ -15,6 +15,7 @@ let contactWindow
 let kundenWindow
 let documentWindow
 let offertWindow
+let offertPreviewWindow
 
 let attachmentWindow
 let document_addPosWindow
@@ -77,6 +78,36 @@ function createWindow ()
   });
   /*BearbeitenOffert Window *********************************************************************/
 
+  /*Offertvorschau Window *********************************************************************/
+  offertPreviewWindow = new BrowserWindow({frame: false,
+    width: 1800,
+    height: 950,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  offertPreviewWindow.loadFile('./src/components/windows/offertePreview.html');
+  offertPreviewWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    offertPreviewWindow.webContents.openDevTools();
+  
+  offertPreviewWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    offertPreviewWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*Offertvorschau Window *********************************************************************/
 
   /*BearbeiteKunde Window *********************************************************************/
   kundenWindow = new BrowserWindow({frame: false,
@@ -367,6 +398,14 @@ document_addPosWindow.on('close', function(e)
     offertWindow.show();    
   });  
 
+  ipcMain.on('open-preview-offert-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-preview-offert-window [arg]: ' + arg);
+    
+    offertPreviewWindow.show();    
+  });  
+  
+
   ipcMain.on('open-contact-window', (event, arg) => 
   {
     console.log('main.js -- ipcMain.on --- open-contact-window [arg]: ' + arg);
@@ -407,7 +446,7 @@ document_addPosWindow.on('close', function(e)
   {    
     console.log('main.js -- ipcMain.on -- request empty-fields-offert-window');
     
-    materialWindow.webContents.send('empty-input-fields-offert', '');
+    offertWindow.webContents.send('empty-input-fields-offert', '');
     event.sender.send('empty-input-fields-offert', '');    
   });
 

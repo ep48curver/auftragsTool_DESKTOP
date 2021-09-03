@@ -1131,6 +1131,15 @@ table.dataTable
     float: right;
     font-size: 22px !important;
     margin: 15px 30px;
+    width: 150px;
+}
+
+#previewOffert
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+    width: 150px;
 }
 
 #saveOffert
@@ -1138,6 +1147,7 @@ table.dataTable
     float: right;
     font-size: 22px !important;
     margin: 15px 30px;
+    width: 150px;
 }
 
 
@@ -1339,6 +1349,19 @@ table.dataTable
     width: 100%;
 }
 
+.edit_offert_checkbox
+{
+    text-align: left !important;
+    margin-bottom: 8px;
+    margin-top: 8px;
+    color: white !important;
+    background-color: #66afe91f !important;
+    max-width: 600px !important;
+    height: 28px !important;
+    font-size: 17px !important;
+}
+
+
 .edit_offert_field 
 {
     text-align: left !important;
@@ -1480,10 +1503,12 @@ table.dataTable
 .edit_sum_materialaufwand
 {
     text-align: right !important;
-    font-size: 22px !important;
     border-color: transparent !important;
     /* width: 130px !important; */
     background-color: #07355a !important;
+    color: orange !important;
+    font-size: 30px !important;
+
 }
 
 
@@ -1537,6 +1562,20 @@ input::-webkit-inner-spin-button
     background-color: rgba(153, 205, 50, 0.20);
 }
 
+.remove_materialaufwand
+{
+    color: orangered;
+    cursor: pointer;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    background: linear-gradient(120deg, orange 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    height: 28px;
+    padding-left: 14px !important;
+    height: 33px;
+}
+
 .remove_arbeitsaufwand_std
 {
     color: orangered;
@@ -1566,6 +1605,15 @@ input::-webkit-inner-spin-button
 }
 
 .arbeitsaufwandTable
+{
+    width: 100%;
+    /* border: 2px solid #02233e; */
+    /* border-radius: 5px; */
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;    
+}
+
+.materialaufwandTable
 {
     width: 100%;
     /* border: 2px solid #02233e; */
@@ -1610,6 +1658,28 @@ input::-webkit-inner-spin-button
     opacity: 1;
 }
 
+.materialVPreis
+{
+    text-align: right !important;    
+}
+
+.materialVPreis::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.materialaufwandPreis
+{
+    text-align: right !important;    
+}
+
+.materialaufwandAnzahl
+{
+    text-align: right !important;    
+}
+
+
 .arbeitsaufwand_header_row
 {    
     font-size: 18px;
@@ -1619,25 +1689,53 @@ input::-webkit-inner-spin-button
     border-top-right-radius: 5px;
     padding-top: 5px;
     padding-bottom: 5px;
-    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+}
+
+.materialaufwand_header_row
+{
+    font-size: 18px;
+    background-color: #02233e;
+    /* border-radius: 5px; */
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
 }
 
 .edit_ges_arbeitsaufwand_preisEinheit_field
 {
     text-align: right !important;
-    font-size: 22px !important;
     border-color: transparent !important;
     /* width: 130px !important; */
     background-color: #07355a !important;
+    color: orange !important;
+    font-size: 30px !important;
+}
+
+.text_center
+{
+    text-align: center;
 }
 
 .text_right
 {
-    text-align:right;    
+    text-align: right;    
     padding-right: 25px !important;    
 }
 
 .arbeitsaufwandBeschreibung
+{
+    background-color: #07355a !important;
+    /* border-bottom-color: orange; */
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    /* border-bottom: 1px solid orange !important; */
+}
+
+.materialaufwandBeschreibung
 {
     background-color: #07355a !important;
     /* border-bottom-color: orange; */
@@ -1807,4 +1905,39 @@ input::-webkit-inner-spin-button
     float: right;
     font-size: 20px;
     margin-top: 15px;
+}
+
+.arbeitsaufwandTable input[type='checkbox']
+{
+    margin: 0;
+    margin-top: 7px;
+}
+
+.arbeitsaufwandTable input[type='checkbox']:focus
+{
+    border: 0 !important;
+    box-shadow: unset;
+}
+
+.materialaufwandTable input[type='checkbox']
+{
+    margin: 0;
+    margin-top: 7px;
+}
+
+.materialaufwandTable input[type='checkbox']:focus
+{
+    border: 0 !important;
+    box-shadow: unset;
+}
+
+.labelEuro
+{
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.labelContainer
+{
+    display: inline-block;
 }

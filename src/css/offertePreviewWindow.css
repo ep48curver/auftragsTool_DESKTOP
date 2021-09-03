@@ -1,0 +1,489 @@
+body {
+    background: rgb(204,204,204); 
+  }
+  page {
+    background: white;
+    display: block;
+    margin: 0 auto;
+    margin-bottom: 0.5cm;
+    box-shadow: 0 0 0.5cm rgba(0,0,0,0.5);
+  }
+  page[size="A4"] {  
+    width: 21cm;
+    height: 29.7cm; 
+  }
+  page[size="A4"][layout="landscape"] {
+    width: 29.7cm;
+    height: 21cm;  
+  }
+  page[size="A3"] {
+    width: 29.7cm;
+    height: 42cm;
+  }
+  page[size="A3"][layout="landscape"] {
+    width: 42cm;
+    height: 29.7cm;  
+  }
+  page[size="A5"] {
+    width: 14.8cm;
+    height: 21cm;
+  }
+  page[size="A5"][layout="landscape"] {
+    width: 21cm;
+    height: 14.8cm;  
+  }
+  @media print {
+    body, page {
+      margin: 0;
+      box-shadow: 0;
+    }
+  }
+
+  .pageContainer
+  {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .print_offert_header
+  {
+    font-size: 16px;    
+    padding-top: 20px;
+    text-align: center;
+  }
+
+  .title_offert_header
+  {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .title_offert_adress
+  {
+    font-size: 13px;
+  }
+
+  .contact_details
+  {
+    width: 300px;
+  }
+
+  .print_offert_details_header
+  {
+    font-size: 18px;
+    font-weight: 500;
+    margin-top: 10px;
+  }
+
+  .print_offert_contact_details
+  {
+    width: 595px;
+    margin-top: 20px;
+    margin-left: auto;
+    margin-right: auto;
+    border-top: 1px solid black;
+    padding-top: 5px;
+  }
+
+  .print_offert_details
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    border-top: 1px solid black;
+    padding-top: 5px;
+  }
+
+
+  .contact_details_description
+  {
+    display: inline-block;
+    width: 95px;
+  }
+
+  .offert_details_description
+  {
+    display: inline-block;
+    width: 245px;
+    text-align: right;
+  }  
+
+  .contact_details_value
+  {
+    width: 500px;
+    display: inline;
+  }
+
+  .offert_details_value
+  {
+    width: 350px;
+    display: inline;    
+  }
+
+  .contact_details_row
+  {
+    font-size: 13px;
+  }
+
+  .offert_details_row
+  {
+    font-size: 13px;
+  }  
+
+  .print_offert_details_header_title
+  {
+    width: 450px;
+    text-align: center;
+    display: inline-block;
+    padding-left: 95px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .print_offert_details_header_kv
+  {
+    width: 145px;
+    display: inline;
+    font-size: 15px;
+    font-weight: 700;
+  }  
+
+  .print_offert_betreff
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 10px;  
+  }
+
+  .print_offert_betreff_label
+  {
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: underline;
+    width: 60px;
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .print_offert_betreff_value
+  {
+    width: 530px;
+    font-size: 14px;
+    display: inline-block;
+    font-weight: 600;
+    text-decoration: underline;    
+  }
+
+  .print_offert_arbeitsaufwand_header
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 16px;
+  }
+
+  .print_offert_materialaufwand_header
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 16px;
+  }  
+
+  .print_offert_arbeitsaufwand_label
+  {
+    font-size: 16px;
+    /* font-weight: 800; */
+    /* text-decoration: underline; */
+    /* width: 60px; */
+    display: inline-block;
+  }
+
+  .print_offert_materialaufwand_label
+  {
+    font-size: 16px;
+    /* font-weight: 800; */
+    /* text-decoration: underline; */
+    /* width: 60px; */
+    display: inline-block;
+  }  
+
+  .print_offert_arbeitsaufwand_positionen
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 10px;    
+  }
+
+  .print_offert_materialaufwand_positionen
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 10px;    
+  }  
+
+  .offert_arbeitsaufwand_pos_row
+  {
+    font-size: 15px;
+  }
+
+  .offert_materialaufwand_pos_row
+  {
+    font-size: 15px;
+  }
+
+  .offert_arbeitsaufwand_pos_row_counter
+  {
+    width: 45px;
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .offert_materialaufwand_pos_row_counter
+  {
+    width: 75px;
+    display: inline-block;
+    vertical-align: top;    
+  }
+
+  .offert_arbeitsaufwand_pos_row_kz_pauschale
+  {
+    width: 30px;
+    display: inline-block;
+  }
+
+  .offert_arbeitsaufwand_pos_row_beschreibung
+  {
+    width: 260px;
+    display: inline-block;
+  }
+
+  .offert_materialaufwand_pos_row_artikelname
+  {
+    width: 260px;
+    display: inline-block;    
+  }
+
+  .offert_arbeitsaufwand_pos_row_aufwand
+  {
+    width: 80px;
+    display: inline-block;
+    font-size: 12px;
+    vertical-align: top;
+    text-align: right;
+  }
+
+  .offert_materialaufwand_pos_row_anzahl_verkaufseinheiten
+  {
+    width: 80px;
+    display: inline-block;
+    font-size: 12px;
+    vertical-align: top;
+    text-align: right;    
+  }
+
+  .offert_arbeitsaufwand_pos_row_preis
+  {
+    width: 75px;
+    display: inline-block;
+    font-size: 12px;
+    vertical-align: top;
+    padding-left: 10px;
+    text-align: right;
+    /* height: 15px; */
+    /* vertical-align: middle; */
+  }
+
+  .offert_materialaufwand_pos_row_verkaufspreis
+  {
+    width: 75px;
+    display: inline-block;
+    font-size: 12px;
+    vertical-align: top;
+    padding-left: 10px;
+    text-align: right;
+    /* height: 15px; */
+    /* vertical-align: middle; */    
+  }
+
+  .offert_arbeitsaufwand_pos_row_gespreis
+  {
+    width: 90px;
+    display: inline-block;
+    text-align: right;
+    font-weight: 800;
+    vertical-align: top;
+  }
+
+  .offert_materialaufwand_pos_row_gespreis
+  {
+    width: 90px;
+    display: inline-block;
+    text-align: right;
+    font-weight: 800;
+    vertical-align: top;    
+  }
+
+  .print_offert_arbeitsaufwand_footer
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 5px; 
+  }
+
+  .print_offert_materialaufwand_footer
+  {
+    width: 595px;
+    margin-left: auto;
+    margin-right: auto;
+    /* border-top: 1px solid black; */
+    /* padding-top: 5px; */
+    margin-top: 5px; 
+  }  
+
+  .print_offert_arbeitsaufwand_footer_label
+  {
+    width: 332px;
+    display: inline-block;
+  }
+
+  .print_offert_materialaufwand_footer_label
+  {
+    width: 500px;
+    display: inline-block;
+  }
+
+
+  .print_offert_arbeitsaufwand_footer_sumAufwand
+  {
+    width: 70px;
+    display: inline-block;
+    border-top: 1px solid black;
+    border-bottom: 1px solid black;
+    padding-top: 5px;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .print_offert_arbeitsaufwand_footer_placeholder
+  {
+    display: inline-block;
+    width: 90px;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumPreis
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    border-top: 1px solid black;
+    border-bottom: 1px solid black;
+    padding-top: 2px;
+  }
+
+  .print_offert_materialaufwand_footer_sumPreis
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    border-top: 1px solid black;
+    border-bottom: 1px solid black;
+    padding-top: 2px;
+  }  
+
+
+
+  .pageFooter
+  {
+    position: absolute;
+    /* border: 1px solid black; */
+    width: 792px;
+    height: 92px;
+    bottom: 0px;
+    left: 0px; 
+  }
+
+  .pageFooter_leftBlock
+  {
+    width: 230px;
+    height: 90px;
+    /* border: 1px solid black; */
+    display: inline-block;
+    vertical-align: top;
+    line-height: 12px;
+    padding-left: 50px;
+  }
+
+  .pageFooter_leftBlock_Personal
+  {
+    line-height: 14px;
+  }
+
+  .pageFooter_leftBlock_Firma
+  {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .pageFooter_leftBlock_Name
+  {
+    font-size: 13px;
+  }
+
+  .pageFooter_leftBlock_Adress
+  {
+    font-size: 11px;
+  }
+
+
+  .pageFooter_centerBlock
+  {
+    width: 218px;
+    height: 90px;
+    /* border: 1px solid black; */
+    display: inline-block;
+    vertical-align: top;
+    text-align: center;
+    line-height: 14px;
+    font-size: 13px;
+  }
+
+
+
+  .pageFooter_rightBlock
+  {
+    width: 230px;
+    height: 35px;
+    /* border: 1px solid black; */
+    display: inline-block;
+    padding-right: 50px;
+    text-align: right;
+    padding-top: 55px;
+    font-size: 14px;
+  }
+
+  .pageFooter_rightBlock_pager
+  {
+    text-align: right;
+    vertical-align: bottom;
+    font-size: 14px;
+  }

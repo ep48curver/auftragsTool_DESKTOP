@@ -42,6 +42,11 @@
 										</select>
 									</div>	
 
+									<div class="form-group field">
+										<select class="form-control edit_kontakt2_select" id="kontakt2" name="kontakt2">
+										</select>
+									</div>										
+
 									<!-- <div class="form-group field">
 										<label for="Firma">Firma</label>
 										<input type="text" class="form-control edit_offert_field edit_kontakt_firma_field" id="kontaktFirma" name="kontaktFirma" />
@@ -109,7 +114,6 @@
 											<input type="text" class="form-control edit_offert_field edit_kontakt_kn_field" id="kundenNummer" name="kundenNummer" />
 										</div>
 									</div>	
-
 
 								</div>
 							</div>
@@ -222,8 +226,11 @@
 									<div class="form-group row arbeitsaufwand_header_row">		
 										<div class="col-sm-1">
 											
-										</div>																													
-										<div class="col-sm-5">
+										</div>		
+										<div class="col-sm-1 text_center">
+											WS
+										</div>																															
+										<div class="col-sm-4">
 											Beschreibung
 										</div>										
 										<div class="col-sm-2 text_right">
@@ -243,16 +250,16 @@
 									</div>
 
 									<div class="form-group row arbeitsaufwand_row">
-										<label for="gesArbeitsaufwand" class="col-sm-6 col-form-label-sum">Gesamter Arbeitsaufwand</label>
+										<label for="gesArbeitsaufwand" class="col-sm-6 col-form-label-sum"></label>
 										<div class="col-sm-2">
-											<input type="number" step="0.01" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" id="gesArbeitsaufwandStd" name="gesArbeitsaufwandStd" value="0.00" />
+											<input type="number" step="0.01" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" id="gesArbeitsaufwandStd" name="gesArbeitsaufwandStd" value="0.00" disabled="disabled" />
 										</div>	
 										<div class="col-sm-2">
 											<!-- <input type="number" step="0.01" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" id="gesArbeitsaufwandStdSatz" name="gesArbeitsaufwandStdSatz" value="0.00" /> -->
 										</div>	
 										<div class="col-sm-2">
 											<!-- <input type="number" step="0.01" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" id="gesArbeitsaufwandPrEin" name="gesArbeitsaufwandPrEin" value="0.00" /> -->
-											<input type="text" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" name="gesArbeitsaufwandPrEin" id="gesArbeitsaufwandPrEin" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00">
+											<input type="text" class="form-control edit_offert_field edit_ges_arbeitsaufwand_preisEinheit_field" name="gesArbeitsaufwandPrEin" id="gesArbeitsaufwandPrEin" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00" disabled="disabled">
 										</div>	
 									</div>
 
@@ -278,10 +285,39 @@
 										</select>
 									</div>	
 
-									<div class="form-group row arbeitsaufwand_row">
-										<label for="sumMaterialaufwand" class="col-sm-8 col-form-label-sum">Gesamter Materialaufwand</label>	
+									<div class="form-group row materialaufwand_header_row">		
+										<div class="col-sm-1">
+											
+										</div>		
+										<div class="col-sm-1 text_center">
+											WS
+										</div>																															
 										<div class="col-sm-4">
-											<input type="number" step="0.01" value="0.00" class="form-control edit_offert_field edit_sum_materialaufwand" id="sumMaterialaufwand" name="sumMaterialaufwand" />
+											Artikelname
+										</div>				
+										<div class="col-sm-2">
+											Verkaufseinheit
+										</div>										
+										<div class="col-sm-1 text_right">
+											Verkaufspreis
+										</div>																		
+										<div class="col-sm-1 text_right">
+											Anzahl Einheiten
+										</div>	
+										<div class="col-sm-2 text_right">
+											€ Preis
+										</div>	
+									</div>		
+
+									<div class="materialaufwandTable">
+
+									</div>
+
+									<div class="form-group row materialaufwand_row">
+										<label for="sumMaterialaufwand" class="col-sm-10 col-form-label-sum"></label>	
+										<div class="col-sm-2">
+											<input type="text" class="form-control edit_offert_field edit_sum_materialaufwand" name="sumMaterialaufwand" id="sumMaterialaufwand" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00" disabled="disabled">
+											<!-- <input type="number" step="0.01" value="0.00" class="form-control edit_offert_field edit_sum_materialaufwand" id="sumMaterialaufwand" name="sumMaterialaufwand" /> -->
 										</div>	
 									</div>
 
@@ -300,6 +336,7 @@
 
 		<section id="edit_footer_form">
 					<div class="editOffert_ButtonContainer">
+						<button id="previewOffert" type="button" class="btn btn-success">Vorschau</button>
 						<button id="saveOffert" type="button" class="btn btn-primary">Speichern</button>
 						<button id="addOffert" type="button" class="btn btn-primary">Erstellen</button>
 						<button id="close-me-button-offert" type="button" class="btn btn-warning">Abbrechen</button>
