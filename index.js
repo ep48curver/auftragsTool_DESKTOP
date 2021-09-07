@@ -25,6 +25,7 @@ require('./src/components/objects/kunde_email');
 require('./src/components/objects/lieferant');
 require('./src/components/objects/dokument');
 require('./src/components/objects/offert');
+require('./src/components/windows/offertePreview');
 
 var tempTable_importData = []
 var importData = initKunde()
@@ -204,6 +205,14 @@ jQuery(document).ready(function($)
   $(".navigation #welcome").css("background-color","#003c6c")
   $("#wrapperMenu").hide();
 
+
+  $('.a_action_icon_preview').on('click',function(e) 
+  { 
+     e.preventDefault()
+     e.stopPropagation()  
+
+     alert('offerte preview')
+  });  
 
 
   $("#minimize-dok").on('click',function(e) 
@@ -660,6 +669,24 @@ jQuery(document).ready(function($)
   });     
   
 
+
+  $('#open-offertPreviewWindow-button').on('click',function(e){
+
+    alert('hu')
+
+  })
+
+  $(document).on( "click",'#open-offertPreviewWindow-button', function(e) 
+  {
+    var offertUID = $(this).attr('data-uid');
+    alert('offertUID: ' + offertUID)
+
+    //ipcRenderer.send('fill-preview-offert-window', [offertUID])
+    //ipcRenderer.send('open-preview-offert-window','');  
+
+  })
+  
+
   $(document).on( "click",'#delete-offert-button', function(e) 
   {
     e.preventDefault();
@@ -676,6 +703,8 @@ jQuery(document).ready(function($)
       deleteOffert(offertUID);                                                    
 
   });     
+
+
 
   $(document).on( "click",'.toggle-vis-cb', function(e) 
   {
@@ -2650,9 +2679,15 @@ function deletePosition(posUID, dokUID)
   function (err) {
 
   })
-
-
 } 
+
+function deleteOffert(offert_uid)
+{
+  console.log('deleteOffert...');
+
+  async_DBMODULE.deleteOffert(offert_uid)
+} 
+
 
 function fillDataTableDoc(datatable_id, json_data)
 {  
@@ -2939,6 +2974,7 @@ function fillDataTableOfferte(datatable_id, json_data)
 
         ],    
 
+        "bDestroy": true,
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "asc" ]],        
         "stripeClasses": [],
@@ -3386,7 +3422,17 @@ function getAllOfferte(db)
       
           rows.forEach((row) => 
           {
-            mR._actions_ = '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+            mR = {};
+
+            mR._actions_ = '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+            '<div class="action_icon_preview">' +
+              '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+              '</svg>' +
+             '</div>' +
+             '</a>' +
+            '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
             '<div class="action_icon_edit">' +
               '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                 '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
@@ -3394,7 +3440,7 @@ function getAllOfferte(db)
               '</svg>' +
              '</div>' +
              '</a>' +
-             '<a class="navEntry_delete_offert_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.KV_NUMMER +' id="delete-offert-button" href="#">' +
+             '<a class="navEntry_delete_offert_' + row.UID +'" data-uid='+ row.UID +' id="delete-offert-button" href="#">' +
              '<div class="action_icon_delete">' +
              '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                 '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
@@ -3402,7 +3448,7 @@ function getAllOfferte(db)
              '</svg>' +                       
              '</div>' +
              '</a>';
-
+            
             mR.UID = row.UID;
             mR.KV_Nummer = row.KV_NUMMER;
             mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
@@ -3424,6 +3470,20 @@ function getAllOfferte(db)
   
             console.log(mR);
             data_mR.push(mR);    
+
+
+            $(document).on("click",'.navEntry_preview_offert_'+row.UID, function(e) 
+            {                          
+              var offertUID = row.UID
+          
+              console.log('index.js -- ipcRenderer.send -- fill-preview-offert-window ' + offertUID)              
+              
+              ipcRenderer.send('fill-preview-offert-window', [offertUID])
+              ipcRenderer.send('open-preview-offert-window','');      
+
+              e.stopImmediatePropagation();
+                                                     
+            });      
 
           })
 

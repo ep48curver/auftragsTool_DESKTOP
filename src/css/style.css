@@ -828,6 +828,20 @@ label
     float: left;
 }
 
+.action_icon_preview
+{
+    border: 1px solid rgb(24, 170, 68);
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: rgb(24, 170, 68);
+    color: black;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
+    float: left;
+}
+
 .action_icon_delete
 {
     border: 1px solid orangered;

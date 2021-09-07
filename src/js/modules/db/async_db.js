@@ -1,6 +1,7 @@
 const sqlite3 = require('sqlite3');
 const util    = require('util');
 const path = require('path');
+const {ipcRenderer, ipcMain} = require('electron')
 
 //              ///
 //      _DEV_     ///
@@ -51,6 +52,28 @@ db.delete_ALL = async function()
     await db.run("delete from kontakt_telefon")
     await db.run("delete from kontakt")
     console.log('ASYNC_DB delete_ALL()')
+}
+
+db.addOffertPositionen = async function(sql)
+{
+    return new Promise (async function(resolve,reject)
+    {
+        await db.run(sql)            
+        alert('Positionen erstellt')
+        
+        resolve(1)
+    })
+
+}
+
+db.deleteOffert = async function(offert_uid)
+{
+    await db.run("DELETE FROM offert_arbeit WHERE FK_OFFERT_UID = " + offert_uid)
+    await db.run("DELETE FROM offert_material WHERE FK_OFFERT_UID = " + offert_uid)
+    await db.run("DELETE FROM offert WHERE UID = " + offert_uid)
+    alert('Offert gelöscht')
+
+    ipcRenderer.send('draw-table-offerte','');
 }
 
 // empty all data from db

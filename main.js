@@ -405,7 +405,6 @@ document_addPosWindow.on('close', function(e)
     offertPreviewWindow.show();    
   });  
   
-
   ipcMain.on('open-contact-window', (event, arg) => 
   {
     console.log('main.js -- ipcMain.on --- open-contact-window [arg]: ' + arg);
@@ -448,6 +447,14 @@ document_addPosWindow.on('close', function(e)
     
     offertWindow.webContents.send('empty-input-fields-offert', '');
     event.sender.send('empty-input-fields-offert', '');    
+  });
+
+  ipcMain.on('fill-preview-offert-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request fill-preview-offert-window', arg);
+    
+    offertPreviewWindow.webContents.send('fill-preview-offert-window', arg);
+    event.sender.send('fill-preview-offert-window', arg);    
   });
 
   ipcMain.on('empty-fields-kunde-window', (event, arg) => 

@@ -28,6 +28,13 @@ var pdf_options = {
     landscape: false
 }
 
+ipcRenderer.on('fill-preview-offert-window', (event, arg) => 
+{        
+    fillOffertPreviewByUID(arg)
+})
+
+
+
 
 function fillOffertPreviewByUID(offert_uid)
 { 
@@ -35,9 +42,9 @@ function fillOffertPreviewByUID(offert_uid)
 
     var contact_text = ""
 
-    let sql = 'SELECT * FROM v_offerte WHERE UID = ?'
+    let sql = 'SELECT * FROM v_offerte WHERE UID = ' + offert_uid
     
-    db.all(sql, [offert_uid], (err, rows) => 
+    db.all(sql, [], (err, rows) => 
     {
         if (err) 
         {
@@ -51,42 +58,155 @@ function fillOffertPreviewByUID(offert_uid)
             {
                 switch (idx)
                 {
-                    case 0: contact_text = row.KONTAKT_FIRMA; break;
-                    case 1: contact_text = row.KONTAKT_NAME; break;                             
-                    case 2: contact_text = row.KONTAKT_STRASSE; break;                          
-                    case 3: contact_text = row.KONTAKT_ORT; break;                          
-                    case 4: contact_text = row.KONTAKT_TEL; break;                          
-                    case 5: contact_text = row.KONTAKT_EMAIL; break;                             
-                    case 6: contact_text = row.KONTAKT_KUNDENNUMMER; break;                                                
+                    // Kontakt Firma
+                    case 0:
+                        if (row.KONTAKT_FIRMA != "")                       
+                            contact_text = row.KONTAKT_FIRMA; 
+                        else
+                            $(this).hide()
+                    break;
+
+                    // Kontakt Name
+                    case 1: 
+                        if (row.KONTAKT_NAME != "")                        
+                            contact_text = row.KONTAKT_NAME;
+                        else
+                            $(this).hide()
+                    break;
+
+                    // Kontakt Strasse
+                    case 2: 
+                        if (row.KONTAKT_STRASSE != "")                        
+                            contact_text = row.KONTAKT_STRASSE;
+                        else
+                            $(this).hide()
+                    break;            
+                    
+                    // Kontakt Ort
+                    case 3: 
+                        if (row.KONTAKT_ORT != "")              
+                        {
+                            $(this).show()
+                            contact_text = row.KONTAKT_ORT;
+                        }          
+                        else
+                            $(this).hide()
+                    break;     
+                    
+                    // Kontakt Tel
+                    case 4: 
+                        if (row.KONTAKT_TEL != "")                        
+                            contact_text = row.KONTAKT_TEL;
+                        else
+                            $(this).hide()
+                    break;                          
+
+                    // Kontakt Email
+                    case 5: 
+                        if (row.KONTAKT_EMAIL != "")                        
+                            contact_text = row.KONTAKT_EMAIL;
+                        else
+                            $(this).hide()                    
+                    break;                 
+
+                    // Kontakt Kundennummer
+                    case 6: 
+                        if (row.KONTAKT_KUNDENNUMMER != "")                        
+                            contact_text = row.KONTAKT_KUNDENNUMMER;
+                        else
+                            $(this).hide()                                           
+                    break;                                                
                 }
 
                 $(this).find('.contact_details_value')[0].innerHTML = contact_text                
             })
+                        
+            try
+            {
+                $('.pageContainer').find('.print_offert_details_header_title')[0].innerText = 'Unverbindliches Richtoffert ' + row.KV_NUMMER        
+            }
+            catch (err) { console.log('Abgefanen undefined') }
 
-            $('.print_offert_details_header_title')[0].innerHTML = 'Unverbindliches Richtoffert ' + row.KV_NUMMER
-            $('.print_offert_details_header_kv')[0].innerHTML = 'KV ' + row.KV_NUMMER
+            try
+            {
+                $('.pageContainer').find('.print_offert_details_header_kv')[0].innerText = 'KV ' + row.KV_NUMMER
+            }
+            catch (err) { console.log('Abgefanen undefined') }
+            
             
             $('.offert_details_row').each(function(idx)
             {
                 switch (idx)
                 {
-                    case 0: contact_text = row.REFERENZ; break;
-                    case 1: contact_text = row.ANFRAGE_DATUM; break;                             
-                    case 2: contact_text = row.ANFRAGE_ART; break;                          
-                    case 3: contact_text = row.FRUEHEST_MOEGLICHE_UMSETZUNG; break;                             
-                    case 4: contact_text = row.GEPLANTE_UMSETZUNG; break;                                                
-                    case 5: contact_text = row.GEPLANTE_FERTIGSTELLUNG; break;                                                
+                    case 0:
+                        if (row.REFERENZ != "")                       
+                            contact_text = row.REFERENZ; 
+                        else
+                            $(this).hide()                        
+                    break;
+                    
+                    case 1: 
+                        if (row.ANFRAGE_DATUM != "")                       
+                            contact_text = row.ANFRAGE_DATUM; 
+                        else
+                            $(this).hide()                                            
+                    break;                             
+
+                    case 2: 
+                        if (row.ANFRAGE_ART != "")                       
+                            contact_text = row.ANFRAGE_ART; 
+                        else
+                            $(this).hide()                            
+                    break;                          
+                    
+                    case 3: 
+                        if (row.FRUEHEST_MOEGLICHE_UMSETZUNG != "")                       
+                            contact_text = row.FRUEHEST_MOEGLICHE_UMSETZUNG; 
+                        else
+                            $(this).hide()                    
+                    break;                             
+
+                    case 4: 
+                        if (row.GEPLANTE_UMSETZUNG != "")                       
+                            contact_text = row.GEPLANTE_UMSETZUNG; 
+                        else
+                            $(this).hide()                                                 
+                    break;                                                
+
+                    case 5: 
+                        if (row.GEPLANTE_FERTIGSTELLUNG != "")                       
+                            contact_text = row.GEPLANTE_FERTIGSTELLUNG; 
+                        else
+                            $(this).hide()                                               
+                    break;                                                
                 }
 
                 $(this).find('.offert_details_value')[0].innerHTML = contact_text                    
             })
 
-            $('.print_offert_betreff_value')[0].innerHTML = row.BETREFF
-
-            $('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerHTML = parseFloat(row.SUMME_ARBEITSAUFWAND).toFixed(2) + ' Std'
-            $('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerHTML = '€ ' + parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2)
-            $('.print_offert_materialaufwand_footer_sumPreis')[0].innerHTML = '€ ' + parseFloat(row.SUMME_GESAMT_BETRAG).toFixed(2)
+            try
+            {
+                $('.pageContainer').find('.print_offert_betreff_value')[0].innerText = row.BETREFF
+            }
+            catch (err) { console.log('Abgefanen undefined') }
             
+            try
+            {
+                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = parseFloat(row.SUMME_ARBEIT_STUNDEN).toFixed(2) + ' Std'
+            }  
+            catch (err) { console.log('Abgefanen undefined') }
+
+            try
+            {
+                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2)            
+            }
+            catch (err) { console.log('Abgefanen undefined') }
+
+            try
+            {
+                $('.pageContainer').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + parseFloat(row.SUMME_GESAMT_BETRAG).toFixed(2)
+            }
+            catch (err) { console.log('Abgefanen undefined') }
             
 
         });        
@@ -96,10 +216,10 @@ function fillOffertPreviewByUID(offert_uid)
 
     $('.print_offert_arbeitsaufwand_positionen').empty()
 
-    let sql_pos_aufwand = "SELECT * FROM offert_arbeit WHERE FK_OFFERT_UID = ? ORDER BY OFFERT_POS"
+    let sql_pos_aufwand = 'SELECT * FROM offert_arbeit WHERE FK_OFFERT_UID = '+offert_uid+' ORDER BY OFFERT_POS'
     let html = ""
 
-    db.all(sql_pos_aufwand, [offert_uid], (err, rows) => 
+    db.all(sql_pos_aufwand, [], (err, rows) => 
     {
         if (err) 
         {
@@ -127,9 +247,9 @@ function fillOffertPreviewByUID(offert_uid)
 
     $('.print_offert_materialaufwand_positionen').empty()
 
-    let sql_pos_material = "SELECT * FROM offert_material WHERE FK_OFFERT_UID = ? ORDER BY OFFERT_POS"    
+    let sql_pos_material = 'SELECT * FROM offert_material WHERE FK_OFFERT_UID = '+offert_uid+' ORDER BY OFFERT_POS'
 
-    db.all(sql_pos_material, [offert_uid], (err, rows) => 
+    db.all(sql_pos_material, [], (err, rows) => 
     {
         if (err) 
         {
@@ -142,7 +262,7 @@ function fillOffertPreviewByUID(offert_uid)
             html = '<div class="offert_materialaufwand_pos_row">' +
                         '<div class="offert_materialaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                         '<div class="offert_materialaufwand_pos_row_artikelname">'+row.ARTIKELNAME+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">'+row.ANZAHL_VERKAUFSEINHEITEN+' '+row.VERKAUFSEINHEIT+'     a</div>' +
+                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">'+parseFloat(row.ANZAHL_VERKAUFSEINHEITEN).toFixed(2)+' '+row.VERKAUFSEINHEIT+'     a</div>' +
                         '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+parseFloat(row.VERKAUFSPREIS).toFixed(2)+'</div>' +                      
                         '<div class="offert_materialaufwand_pos_row_gespreis">€ '+parseFloat(row.GESAMTBETRAG).toFixed(2)+'</div>' +
                     '</div>'	
@@ -154,30 +274,26 @@ function fillOffertPreviewByUID(offert_uid)
 
     });        
 
-
-
 }
-
 
 
 jQuery(document).ready(function($)
 {
-    fillOffertPreviewByUID(1)
+    console.log('-- offertePreview ready')
+    //fillOffertPreviewByUID(24)
 
-    //alert('ready')
-
-        // let win = BrowserWindow.getFocusedWindow();
-        
-        // win.webContents.printToPDF(pdf_options).then(data => {
-        //     fs.writeFile(pdf_filepath, data, function (err) {
-        //         if (err) {
-        //             console.log(err);
-        //         } else {
-        //             console.log('PDF Generated Successfully');
-        //            // alert('pdf')
-        //         }
-        //     });
-        // }).catch(error => {
-        //     console.log(error)
-        // });
+    // let win = BrowserWindow.getFocusedWindow();
+    
+    // win.webContents.printToPDF(pdf_options).then(data => {
+    //     fs.writeFile(pdf_filepath, data, function (err) {
+    //         if (err) {
+    //             console.log(err);
+    //         } else {
+    //             console.log('PDF Generated Successfully');
+    //            // alert('pdf')
+    //         }
+    //     });
+    // }).catch(error => {
+    //     console.log(error)
+    // });
 })
