@@ -35,7 +35,7 @@
 							  
 							<div class="form-group field">
 								<label for="aktuell">Aktuell</label>
-								<input type="checkbox" class="form-control edit_material_field" id="aktuell" name="aktuell" />
+								<input type="checkbox" class="form-control edit_material_field edit_material_checkbox" id="aktuell" name="aktuell" />
 							</div>
 
 							<div class="form-group field">
@@ -43,10 +43,10 @@
 								<input type="date" class="form-control edit_material_field" id="letzterEinkauf" name="letzterEinkauf" />
 							</div>
 
-							<div class="form-group field">
+							<!-- <div class="form-group field">
 								<label for="fortlaufende Nummer">fortlaufende Nummer</label>
 								<input type="text" class="form-control edit_material_field" id="fortlNummer" name="fortlNummer" />
-							</div>							
+							</div>							 -->
 
 							<div class="form-group field">
 								<label for="artikelnummer">Artikelnummer</label>
@@ -66,7 +66,7 @@
 							</div>			
 							
 							<div class="form-group field">
-								<label for="material_einheit">Material Einheit</label>
+								<label for="material_einheit">Verkaufseinheit</label>
 								<input type="text" class="form-control edit_material_field" id="material_einheit" name="material_einheit" />
 							</div>								
 
@@ -78,28 +78,28 @@
 							</div>								
 
 							<div class="form-group field">
+								<label for="einkaufspreis">Einkaufspreis</label>
+								<!-- <input type="text" class="form-control edit_material_field" id="einkaufspreis" name="einkaufspreis" /> -->
+								<input type="text" class="form-control edit_material_field edit_material_field_currency" name="einkaufspreis" id="einkaufspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00">
+							</div>	
+
+							<div class="form-group field">
+								<label for="einstandspreis">Einstandspreis</label>
+								<!-- <input type="text" class="form-control edit_material_field" id="einstandspreis" name="einstandspreis" /> -->
+								<input type="text" class="form-control edit_material_field edit_material_field_currency" name="einstandspreis" id="einstandspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00">
+							</div>										
+
+							<div class="form-group field">
 								<label for="verkaufspreis">Verkaufspreis</label>
-								<input type="text" class="form-control edit_material_field" id="verkaufspreis" name="verkaufspreis" />
+								<!-- <input type="text" class="form-control edit_material_field" id="verkaufspreis" name="verkaufspreis" /> -->
+								<input type="text" class="form-control edit_material_field edit_material_field_currency" name="verkaufspreis" id="verkaufspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00">
 							</div>		
-
-
 
 							<div class="form-group field">
 								<label for="verkaufspreis_freund">Freundschaftspreis</label>
-								<input type="text" class="form-control edit_material_field" id="verkaufspreis_freund" name="verkaufspreis_freund" />
-							</div>			
-							
-							<div class="form-group field">
-								<label for="einstandspreis">Einstandspreis</label>
-								<input type="text" class="form-control edit_material_field" id="einstandspreis" name="einstandspreis" />
-							</div>								
-
-							<div class="form-group field">
-								<label for="einkaufspreis">Einkaufspreis</label>
-								<input type="text" class="form-control edit_material_field" id="einkaufspreis" name="einkaufspreis" />
-							</div>								
-
-	
+								<!-- <input type="text" class="form-control edit_material_field" id="verkaufspreis_freund" name="verkaufspreis_freund" /> -->
+								<input type="text" class="form-control edit_material_field edit_material_field_currency" name="verkaufspreis_freund" id="verkaufspreis_freund" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0.00" data-type="currency" placeholder="€ 0.00">
+							</div>																		
 					
 					</div>
 

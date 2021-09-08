@@ -467,6 +467,16 @@ body
     background-color: #66afe91f !important;
 }
 
+.edit_material_field_currency
+{
+    text-align: right !important;
+}
+
+.edit_material_checkbox
+{
+    box-shadow: unset !important;
+}
+
 .edit_kunde_field
 {
     text-align: left !important;    
@@ -1442,6 +1452,9 @@ label
     text-transform: uppercase;
     padding: 15px;
     padding-right: 40px;
+    position: sticky;
+    top: 0px;
+    background-color: #002f54;
 }
 
 #materialTable th.dt-right

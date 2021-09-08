@@ -151,10 +151,14 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             sel_einheit.val(row.FK_EINHEIT_UID);
             iF_material_einheit.val(row.MATERIAL_EINHEIT);
             sel_lieferant.val(row.FK_KONTAKT_UID);            
-            iF_verkaufspreis.val(row.VERKAUFSPREIS_OFFIZIEL);                        
-            iF_verkaufspreis_freund.val(row.VERKAUFSPREIS_FREUND);                        
+            iF_einkaufspreis.val(row.EINKAUFSPREIS);     
+            formatCurrency($('#einkaufspreis'),true,"blur")
             iF_einstandspreis.val(row.EINSTANDSPREIS);                            
-            iF_einkaufspreis.val(row.EINKAUFSPREIS);               
+            formatCurrency($('#einstandspreis'),true,"blur")
+            iF_verkaufspreis.val(row.VERKAUFSPREIS_OFFIZIEL);                        
+            formatCurrency($('#verkaufspreis'),true,"blur")
+            iF_verkaufspreis_freund.val(row.VERKAUFSPREIS_FREUND);                                  
+            formatCurrency($('#verkaufspreis_freund'),true,"blur")
 
             $(".edit_material_select").select2()
             $(".edit_lieferant_select").select2()
@@ -228,7 +232,6 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             }            
 
 
-
             htmlBlock = '<div class="form-group preisverlauf_row">' +
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_von">Von: ' + row.VON + '</p>' +
@@ -238,26 +241,22 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
                             '</div>' +              
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_p">' + 
-                                    'VP Offiziel: ' + (Math.round(row.VERKAUFSPREIS_OFFIZIEL * 100) / 100).toFixed(2) + ' €' + 
-                            //        '( ' + vp_o_icon + (Math.round(row.VERKAUFSPREIS_OFFIZIEL_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                    'VP Offiziel: ' + row.VERKAUFSPREIS_OFFIZIEL +                  
                                 '</p>' +
                             '</div>' +                                
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_p">' +
-                                    'VP Freund: ' + (Math.round(row.VERKAUFSPREIS_FREUND * 100) / 100).toFixed(2) + ' €' + 
-                            //        '(' + vp_f_icon + (Math.round(row.VERKAUFSPREIS_FREUND_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                    'VP Freund: ' + row.VERKAUFSPREIS_FREUND +
                                 '</p>' +
                             '</div>' +          
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_p">' + 
-                                    'Einstandspreis: ' + (Math.round(row.EINSTANDSPREIS * 100) / 100).toFixed(2) + ' €' + 
-                            //        '(' + ei_icon + (Math.round(row.EINSTANDSPREIS_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                    'Einstandspreis: ' + row.EINSTANDSPREIS +
                                 '</p>' +
                             '</div>' +                                  
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_p">' + 
-                                    'Einkaufspreis: ' + (Math.round(row.EINKAUFSPREIS * 100) / 100).toFixed(2) + ' €' + 
-                            //        '(' + ek_icon + (Math.round(row.EINKAUFSPREIS_AKT * 100) / 100).toFixed(2) + ' €' + ')' +
+                                    'Einkaufspreis: ' + row.EINKAUFSPREIS +
                                 '</p>' +
                             '</div>' +                                                                                                                                                                                     
                         '</div>' 
@@ -290,7 +289,7 @@ function fillSelect(targetSelect, targetTable)
 
         rows.forEach((row) => 
         {  
-            console.log('inner row: ' + row.uid)
+            // console.log('inner row: ' + row.uid)
             t_sel.append($('<option value='+ row.uid +'/>').text(row.bezeichnung));
         });        
 
@@ -312,15 +311,15 @@ function validateInputArtikel()
         $("#fehler_artikelname").css("display","none");
     }
 
-    if (iF_fortl_nummer.val() == null || iF_fortl_nummer.val() == "")
-    {
-        showErrorMessage('fortlNummer','Der fortlaufende Nummer fehlt!');
-        valid = false;
-    }
-    else
-    {
-        $("#fehler_fortlNummer").css("display","none");
-    }    
+    // if (iF_fortl_nummer.val() == null || iF_fortl_nummer.val() == "")
+    // {
+    //     showErrorMessage('fortlNummer','Der fortlaufende Nummer fehlt!');
+    //     valid = false;
+    // }
+    // else
+    // {
+    //     $("#fehler_fortlNummer").css("display","none");
+    // }    
 
 
     if (valid)
@@ -359,6 +358,109 @@ function showErrorMessage(fieldID, msg)
     field.focus();
 
 }
+
+function formatNumber(n) {
+    // format number 1000000 to 1,234,567
+    return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+  }
+  
+  
+  function formatCurrency(input, addSymbol, blur) 
+  {
+    // appends $ to value, validates decimal side
+    // and puts cursor back in right position.
+    
+  
+    var input_val = input.val();
+    
+  
+    if (input_val === "") { return; }
+    
+    // original length
+    var original_len = input_val.length;
+  
+    // initial caret position 
+    var caret_pos = input.prop("selectionStart");
+      
+    // check for decimal
+    if (input_val.indexOf(".") >= 0) 
+    {
+  
+      // get position of first decimal
+      // this prevents multiple decimals from
+      // being entered
+      var decimal_pos = input_val.indexOf(".");
+  
+      // split number by decimal point
+      var left_side = input_val.substring(0, decimal_pos);
+      var right_side = input_val.substring(decimal_pos);
+  
+      // add commas to left side of number
+      left_side = formatNumber(left_side);
+  
+  
+      // validate right side
+      right_side = formatNumber(right_side);
+      
+      // On blur make sure 2 numbers after decimal
+      if (blur === "blur") {
+        right_side += "00";
+      }
+      
+      // Limit decimal to only 2 digits
+      right_side = right_side.substring(0, 2);
+  
+      // join number by .
+      if (addSymbol)
+      {
+          input_val = "€ " + left_side + "." + right_side;
+      }
+      else
+      {
+          input_val = left_side + "." + right_side;        
+      }
+      
+  
+    } 
+    else 
+    {
+      // no decimal entered
+      // add commas to number
+      // remove all non-digits
+      input_val = formatNumber(input_val);
+  
+      if (addSymbol)
+      {
+          input_val = "€ " + input_val;
+      }
+      else
+      {
+          input_val = input_val;
+      }    
+          
+      // final formatting
+      if (blur === "blur") 
+      {
+        input_val += ".00";
+      }
+    }
+    
+    // send updated string to input
+    input.val(input_val);
+  
+    // put caret back in the right position
+    var updated_len = input_val.length;
+    caret_pos = updated_len - original_len + caret_pos;
+  
+    if (addSymbol)
+    {
+      input[0].setSelectionRange(caret_pos, caret_pos);
+    }
+    else
+    {
+      
+    }
+  }
 
 
 jQuery(document).ready(function($)
@@ -534,8 +636,83 @@ jQuery(document).ready(function($)
 
     });    
 
-
     fillSelect('.edit_material_select','_stamm_einheit');
     fillSelect('.edit_lieferant_select','v_ddl_kontakte_lieferant');
+
+    $(document).on("keyup",'#einkaufspreis:input[data-type="currency"]', function(e)   
+    {        
+        formatCurrency($(this), true);
+    })
+
+    $(document).on("blur",'#einkaufspreis:input[data-type="currency"]', function(e)   
+    {  
+        var t_ep = ""
+        var n_ep = 0    // Einkaufspreis        
+        var n_ept = 0
+        var n_vp = 0    // Verkaufspreis
+        var n_eip = 0   // Einstandspreis
+
+        formatCurrency($(this), true, "blur");     
+        
+        t_ep = $('#einkaufspreis').val()
+        t_ep = t_ep.substr(2,t_ep.length)       
+        n_ep = parseFloat(t_ep).toFixed(2) * 1.05
+        n_ept = parseFloat(t_ep).toFixed(2) * 1.00
+        n_eip = parseFloat(t_ep).toFixed(2) * 1.15
+
+        $('#einstandspreis').val(n_ep)
+        formatCurrency($('#einstandspreis'), true, "blur");         
+
+        if ((parseFloat(t_ep)+50) < 80)
+            n_vp = 80
+        else
+            n_vp = n_ept + 50
+
+        $('#verkaufspreis').val(n_vp)
+        formatCurrency($('#verkaufspreis'), true, "blur");         
+
+        $('#verkaufspreis_freund').val(n_eip)
+        formatCurrency($('#verkaufspreis_freund'), true, "blur");         
+    })      
+
+
+    $(document).on("keyup",'#einstandspreis:input[data-type="currency"]', function(e)   
+    {        
+        formatCurrency($(this), true);
+    })
+
+    $(document).on("blur",'#einstandspreis:input[data-type="currency"]', function(e)   
+    {       
+        formatCurrency($(this), true, "blur");
+    })       
+
+
+    $(document).on("keyup",'#verkaufspreis:input[data-type="currency"]', function(e)   
+    {        
+        formatCurrency($(this), true);
+    })
+
+    $(document).on("blur",'#verkaufspreis:input[data-type="currency"]', function(e)   
+    {           
+        formatCurrency($(this), true, "blur");    
+    })       
+
+
+    $(document).on("keyup",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
+    {        
+        formatCurrency($(this), true);
+    })
+
+    $(document).on("blur",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
+    {       
+        formatCurrency($(this), true, "blur");
+    })   
+
+
+
+
+    
+ 
+
 })
 
