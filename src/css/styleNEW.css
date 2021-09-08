@@ -105,7 +105,7 @@ a:active
     position: fixed;
     bottom: 0px;
     left: 160px;
-    top: 30px;
+    top: 60px;
     right: 0px;
     /*
     padding-left: 35px;
@@ -1252,6 +1252,14 @@ table.dataTable
 {
     float: left;
     min-width: 550px;
+
+    background-color: #003c6c;
+    padding: 20px;
+    border-radius: 5px;    
+
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
 }
 
 #inner_mat_right
@@ -1321,7 +1329,7 @@ table.dataTable
     -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
 
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .p_icon

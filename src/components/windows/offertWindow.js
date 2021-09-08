@@ -990,7 +990,7 @@ jQuery(document).ready(function($)
         sql_query = 'INSERT INTO offert (' + sql_insert_fields + ') VALUES (' + sql_data +')';
 
         console.log(sql_query)
-        alert('check query')
+        //alert('check query')
 
         var insertUID = 0
 
@@ -1002,7 +1002,7 @@ jQuery(document).ready(function($)
                 return;
             }
 
-            alert('OFFERT ERSTELLT with UID: ' + this.lastID)
+            //alert('OFFERT ERSTELLT with UID: ' + this.lastID)
             insertUID = this.lastID
 
             var sql_insert_stmt = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
@@ -1050,7 +1050,7 @@ jQuery(document).ready(function($)
             {
                 sql_insert_stmt = sql_insert_stmt + sql_insert_values        
                 var arbPosCreated = await async_DBMODULE.addOffertPositionen(sql_insert_stmt)
-                alert('arbPosCreated: ' + arbPosCreated)
+                //alert('arbPosCreated: ' + arbPosCreated)
             }
             
                         
@@ -1094,10 +1094,10 @@ jQuery(document).ready(function($)
             {
                 sql_insert_stmt_mat = sql_insert_stmt_mat + sql_insert_values_mat        
                 var matPosCreated = await async_DBMODULE.addOffertPositionen(sql_insert_stmt_mat)
-                alert('matPosCreated: ' + matPosCreated)
+                //alert('matPosCreated: ' + matPosCreated)
             }
                    
-            
+            alert('OFFERT ERSTELLT!')
 
         });        
  

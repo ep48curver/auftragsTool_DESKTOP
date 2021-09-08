@@ -28,6 +28,7 @@ var v_einkaufspreis;
 
 var windowTitle = $('#edit_sidebar .inner h2');
 var iF_kz_aktuell = $('#edit_material #aktuell');
+var iF_kz_moebelstoff = $('#edit_material #kz_moebelstoff');
 var iF_letzter_einkauf = $('#edit_material #letzterEinkauf');
 var iF_fortl_nummer = $('#edit_material #fortlNummer');
 var iF_artikelnummer = $('#edit_material #artikelnummer');
@@ -49,6 +50,7 @@ ipcRenderer.on('empty-input-fields', (event, arg) =>
     windowTitle.html('Material hinzufügen');
     
     iF_kz_aktuell.val("");
+    iF_kz_moebelstoff.val("");
     iF_letzter_einkauf.val("");
     iF_fortl_nummer.val("");
     iF_artikelnummer.val("");            
@@ -84,6 +86,7 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
 
     let sql = 'SELECT UID, '+
                      'KZ_AKTUELL, '+
+                        'KZ_MOEBELSTOFF,'+
                         'LETZTER_EINKAUF,'+
                         'FORTLAUFENDE_NUMMER,'+
                         'ARTIKELNUMMER,'+
@@ -111,6 +114,7 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
         rows.forEach((row) => 
         {  
             v_kz_aktuell = row.KZ_AKTUELL;
+            v_kz_moebelstoff = row.KZ_MOEBELSTOFF;
             v_letzter_einkauf = row.LETZER_EINKAUF;
             v_artikelnummer = row.ARTIKELNUMMER;
             v_artikelname = row.ARTIKELNAME;
@@ -139,9 +143,18 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             {
                 iF_kz_aktuell.prop('checked',false)
             }
-
-
             iF_kz_aktuell.val(row.KZ_AKTUELL);
+
+            if (row.KZ_MOEBELSTOFF == 1)
+            {
+                iF_kz_moebelstoff.prop('checked',true)
+            }
+            else
+            {
+                iF_kz_moebelstoff.prop('checked',false)
+            }
+            iF_kz_moebelstoff.val(row.KZ_AKTUELL);
+
             iF_letzter_einkauf.val(row.LETZTER_EINKAUF);
             iF_artikelnummer.val(row.ARTIKELNUMMER);            
             console.log('AN: ' + row.ARTIKELNUMMER);
@@ -463,48 +476,53 @@ function formatNumber(n) {
   }
 
 
+/*
+******************
+
+    DOCUMENT READY
+
+***************
+********************
+
+*/
+
+
+
+
+
 jQuery(document).ready(function($)
 {
     $("#fehler_ArtikelName").css("display","none");
 
-    // var options = {
-    //     lang: 'DE', // default 'EN'. One of 'EN', 'zh-CN'
-    //     format: 'dd.MM.yyyy', // default 'yyyy-MM-dd'
-    //     default: new Date(), // default `new Date()`. If `default` type is string, then it will be parsed to `Date` instance by `format` . Or it can be a `Date` instance
-    //     min: '01.01.1980', // min date value, `{String | Date}`, default `new Date(1900, 0, 1, 0, 0, 0, 0)`
-    //     max: '31.12.2080' // max date value, `{String | Date}`, default `new Date(2100, 11, 31, 23, 59, 59, 999)`
-    //   }
+    $('#kz_moebelstoff').on('change','', function (event)     
+    {            
+        var t_ep = $('#einkaufspreis').val()
+        t_ep = t_ep.substr(2,t_ep.length)       
+        n_ep = parseFloat(t_ep * 1.05).toFixed(2) 
+        n_ept = parseFloat(t_ep * 1.00).toFixed(2) 
+        n_eip = parseFloat(t_ep * 1.15).toFixed(2) 
 
-    // var config = {        
-    //         day: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-    //         shortDay: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
-    //         MDW: 'D, dd.MM',
-    //         YM: 'yyyy.MM',
-    //         OK: 'OK',
-    //         CANCEL: 'Abbrechen',
-    //         CLEAR: 'Leeren'          
-    // }
-    // // var datePicker = new DateTimePicker.Date(options,config)
-    // // datePicker.hide();
+        if ($(this).prop('checked') == true)
+        {
+            if ((parseFloat(t_ep)+50).toFixed(2) < 80.00)
+            {
+                n_vp = parseFloat(80.00).toFixed(2)
+            }
+            else
+            {
+                n_vp = parseFloat(n_ept) + 50
+                n_vp = parseFloat(n_vp).toFixed(2)
+            }
+        }
+        else
+        {
+            n_vp = parseFloat(n_ept * 1.5).toFixed(2)
+        }
 
-    // $(document).on('click','#letzterEinkauf', function (event)     
-    // {     
-    //     datePicker.show();
-    //     datePicker.on('selected', function (formatDate, now) 
-    //     {
-    //         // formatData = 2016-10-19
-    //         // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
-    //         dateFormat: 'dd:mm:yyyy',
-    //         console.log('Datum: ' + formatDate);
-    //         iF_letzter_einkauf.val(formatDate)
+        $('#verkaufspreis').val(n_vp)
+        formatCurrency($('#verkaufspreis'), true, "blur"); 
 
-
-    //         datePicker.hide();
-    //       })
-    //       datePicker.on('cleared', function () {
-    //         // clicked clear btn
-    //       })        
-    // });
+    })
 
     $(document).on('click','#addMaterial', function (event)     
     {                     
@@ -512,6 +530,7 @@ jQuery(document).ready(function($)
           return;        
         
         var val_kz_aktuell
+        var val_kz_moebelstoff
 
         if (iF_kz_aktuell.prop('checked') == true)
         {
@@ -522,8 +541,18 @@ jQuery(document).ready(function($)
             val_kz_aktuell = 0
         }
 
+        if (iF_kz_moebelstoff.prop('checked') == true)
+        {
+            val_kz_moebelstoff = 1
+        }
+        else
+        {
+            val_kz_moebelstoff = 0
+        }        
+
         let data = [ 
             val_kz_aktuell,
+            val_kz_moebelstoff,
             iF_letzter_einkauf.val(),
             iF_artikelnummer.val(),
             iF_artikelname.val(),
@@ -538,6 +567,7 @@ jQuery(document).ready(function($)
         
 
         let data_sql = 'INSERT INTO MATERIAL (KZ_AKTUELL, '+
+                                             'KZ_MOEBELSTOFF, '+ 
                                              'LETZTER_EINKAUF, '+ 
                                              'ARTIKELNUMMER, '+ 
                                              'ARTIKELNAME, '+ 
@@ -548,7 +578,7 @@ jQuery(document).ready(function($)
                                              'VERKAUFSPREIS_OFFIZIEL, '+ 
                                              'VERKAUFSPREIS_FREUND, '+ 
                                              'EINSTANDSPREIS, '+ 
-                                             'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
+                                             'EINKAUFSPREIS) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)';
 
         db.run(data_sql, data, function(err) {
 
@@ -575,6 +605,7 @@ jQuery(document).ready(function($)
           return;        
 
           var val_kz_aktuell
+          var val_kz_moebelstoff
 
           if (iF_kz_aktuell.prop('checked') == true)
           {
@@ -585,8 +616,18 @@ jQuery(document).ready(function($)
               val_kz_aktuell = 0
           }
 
+          if (iF_kz_moebelstoff.prop('checked') == true)
+          {
+            val_kz_moebelstoff = 1
+          }
+          else
+          {
+            val_kz_moebelstoff = 0
+          }          
+
         let data = [ 
                      val_kz_aktuell,
+                     val_kz_moebelstoff,
                      iF_letzter_einkauf.val(),
                      iF_artikelnummer.val(),
                      iF_artikelname.val(),
@@ -601,6 +642,7 @@ jQuery(document).ready(function($)
                      materialUID ];
 
         let data_sql = 'UPDATE MATERIAL SET KZ_AKTUELL = ?, '+ 
+                                           'KZ_MOEBELSTOFF = ?, '+ 
                                            'LETZTER_EINKAUF = ?, '+ 
                                            'ARTIKELNUMMER = ?, '+ 
                                            'ARTIKELNAME = ?, '+ 
@@ -656,17 +698,29 @@ jQuery(document).ready(function($)
         
         t_ep = $('#einkaufspreis').val()
         t_ep = t_ep.substr(2,t_ep.length)       
-        n_ep = parseFloat(t_ep).toFixed(2) * 1.05
-        n_ept = parseFloat(t_ep).toFixed(2) * 1.00
-        n_eip = parseFloat(t_ep).toFixed(2) * 1.15
+        n_ep = parseFloat(t_ep * 1.05).toFixed(2) 
+        n_ept = parseFloat(t_ep * 1.00).toFixed(2) 
+        n_eip = parseFloat(t_ep * 1.15).toFixed(2) 
 
         $('#einstandspreis').val(n_ep)
         formatCurrency($('#einstandspreis'), true, "blur");         
 
-        if ((parseFloat(t_ep)+50) < 80)
-            n_vp = 80
+        if ($('#kz_moebelsteoff').prop('checked') == true)
+        {
+            if ((parseFloat(t_ep)+50).toFixed(2) < 80.00)
+            {
+                n_vp = parseFloat(80.00).toFixed(2)
+            }
+            else
+            {
+                n_vp = parseFloat(n_ept) + 50
+                n_vp = parseFloat(n_vp).toFixed(2)
+            }
+        }
         else
-            n_vp = n_ept + 50
+        {
+            n_vp = parseFloat(n_ept * 1.5).toFixed(2)
+        }
 
         $('#verkaufspreis').val(n_vp)
         formatCurrency($('#verkaufspreis'), true, "blur");         
@@ -707,12 +761,61 @@ jQuery(document).ready(function($)
     {       
         formatCurrency($(this), true, "blur");
     })   
-
-
-
-
-    
  
 
 })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // var options = {
+    //     lang: 'DE', // default 'EN'. One of 'EN', 'zh-CN'
+    //     format: 'dd.MM.yyyy', // default 'yyyy-MM-dd'
+    //     default: new Date(), // default `new Date()`. If `default` type is string, then it will be parsed to `Date` instance by `format` . Or it can be a `Date` instance
+    //     min: '01.01.1980', // min date value, `{String | Date}`, default `new Date(1900, 0, 1, 0, 0, 0, 0)`
+    //     max: '31.12.2080' // max date value, `{String | Date}`, default `new Date(2100, 11, 31, 23, 59, 59, 999)`
+    //   }
+
+    // var config = {        
+    //         day: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    //         shortDay: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+    //         MDW: 'D, dd.MM',
+    //         YM: 'yyyy.MM',
+    //         OK: 'OK',
+    //         CANCEL: 'Abbrechen',
+    //         CLEAR: 'Leeren'          
+    // }
+    // // var datePicker = new DateTimePicker.Date(options,config)
+    // // datePicker.hide();
+
+    // $(document).on('click','#letzterEinkauf', function (event)     
+    // {     
+    //     datePicker.show();
+    //     datePicker.on('selected', function (formatDate, now) 
+    //     {
+    //         // formatData = 2016-10-19
+    //         // now = Date instance -> Wed Oct 19 2016 20:28:12 GMT+0800 (CST)
+    //         dateFormat: 'dd:mm:yyyy',
+    //         console.log('Datum: ' + formatDate);
+    //         iF_letzter_einkauf.val(formatDate)
+
+
+    //         datePicker.hide();
+    //       })
+    //       datePicker.on('cleared', function () {
+    //         // clicked clear btn
+    //       })        
+    // });
 

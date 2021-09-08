@@ -170,7 +170,7 @@ ipcRenderer.on('read-file', (event, arg) =>
 ipcRenderer.on('draw-table', (event, arg) => 
 {
   //console.log('DRAWING MATERIALTABLE!!!!!!!');
-  drawDataTable();
+  drawDataTable(1,0,0);
 });
 
 ipcRenderer.on('draw-table-dokumente', (event, arg) => 
@@ -211,7 +211,7 @@ jQuery(document).ready(function($)
      e.preventDefault()
      e.stopPropagation()  
 
-     alert('offerte preview')
+     //alert('offerte preview')
   });  
 
 
@@ -314,10 +314,10 @@ jQuery(document).ready(function($)
     $(".navigation #materialliste").css("border-left","6px solid orange") 
     $(".navigation #materialliste").css("background-color","#003c6c")
 
-    drawDataTable();    
+    drawDataTable(1,0,0);    
 
     $(".topbar_title").html('Materialliste')
-    $("#wrapperMenu").hide()
+    $("#wrapperMenu").show()
   });
 
   $(".navEntry_offerte").click(function(evt) 
@@ -344,7 +344,7 @@ jQuery(document).ready(function($)
     $(".navigation #termine").css("border-left","6px solid orange") 
     $(".navigation #termine").css("background-color","#003c6c")
 
-    drawDataTable();    
+    drawDataTable(1,0,0);    
 
     $(".topbar_title").html('Termine')
     $("#wrapperMenu").hide()
@@ -480,6 +480,33 @@ jQuery(document).ready(function($)
 
     switch(p)
     {
+      case 'material':
+
+        var kz_alle = 0
+        var kz_aktuell = 0 
+        var kz_moebelstoff = 0
+        
+
+        switch($(this).attr('id'))
+        {
+          case 'kz_alle_true': kz_alle = 1
+            break;
+
+          case 'kz_moebelstoff_true': kz_moebelstoff = 1
+            break;            
+
+          case 'kz_aktuell_true': kz_aktuell = 1
+            break;
+
+          case 'kz_aktuell_false': kz_aktuell = 0
+            break;
+
+        }
+
+      drawDataTable(kz_alle, kz_moebelstoff, kz_aktuell)
+
+      break;
+
       case 'kunden':
 
         kontakt_art = 0;
@@ -672,7 +699,7 @@ jQuery(document).ready(function($)
 
   $('#open-offertPreviewWindow-button').on('click',function(e){
 
-    alert('hu')
+    //alert('hu')
 
   })
 
@@ -2445,7 +2472,7 @@ function refreshDataTableBelegkreise(p_datatable_id)
 
 
 // derzeit noch für Materialen verwendet
-function drawDataTable()
+function drawDataTable(p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
 {
   console.log('____DRAW MATERIALTABLE');
   $('#materialTable').hide();
@@ -2457,11 +2484,20 @@ function drawDataTable()
   
   $('#loaderAnimation').show()
 
+  // if (p_kz_alle === undefined)
+  //   p_kz_alle = 1
+
+  // if (p_kz_aktuell === undefined)
+  //   p_kz_aktuell = 1  
+
+  //alert('p_kz_aktuell1: ' + p_kz_aktuell)
+
   getDBObject().then(function(db)
   {
         console.log('getdbobject..' + db);
+        //alert('p_kz_aktuell2: ' + p_kz_aktuell)
 
-        getAllMaterials(db).then(function(rc2)
+        getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell).then(function(rc2)
         {
               //console.log('rc2: ' + rc2);
 
@@ -2534,7 +2570,7 @@ function deleteMaterial(matUID)
       prom_delFromDB.then(function(rc) {
 
         console.log('prom FINISHED')
-        drawDataTable();
+        drawDataTable(1,0,0);
       
 
       })
@@ -3024,6 +3060,7 @@ function fillMaterialTable(json_data)
           "columns" : [
             { "data" : "_actions_", "width": "50px" },
             { "data" : "Aktuell", "visible": true },
+            { "data" : "KZ_Moebelstoff", "visible": true },
             { "data" : "letzterEinkauf", "visible": true },
             { "data" : "Artikelname" },
             { "data" : "Artikelnummer", "visible": false },
@@ -3101,7 +3138,7 @@ function getDBObject()
    })
 };
 
-function getAllMaterials(db)
+function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
 {
   console.log('Inside getAllMaterials');
 
@@ -3109,10 +3146,24 @@ function getAllMaterials(db)
   {
     var mR = {};
     var data_mR = [];
-  
-    let sql = 'SELECT * FROM v_materialliste';
-  
-     console.log('vor db.all');
+
+    var sql = ''
+
+    if (p_kz_alle == 1)
+    {
+        sql = 'SELECT * FROM v_materialliste'
+    }
+    else
+    {
+        if (p_kz_moebelstoff == 1)
+        {
+           sql = 'SELECT * FROM v_materialliste WHERE KZ_MOEBELSTOFF = ' + parseInt(p_kz_moebelstoff)
+        }
+        else
+        {
+           sql = 'SELECT * FROM v_materialliste WHERE KZ_AKTUELL = ' + parseInt(p_kz_aktuell)
+        }
+    }
 
     db.all(sql, [], (err, rows) => {
   
@@ -3151,6 +3202,15 @@ function getAllMaterials(db)
             mR.Aktuell = 'nein'
           }
 
+          if (row.KZ_MOEBELSTOFF == 1)
+          {
+            mR.KZ_Moebelstoff = 'ja'
+          }
+          else
+          {
+            mR.KZ_Moebelstoff = 'nein'
+          }          
+
           //mR.Aktuell = row.KZ_AKTUELL;
           mR.letzterEinkauf = row.LETZTER_EINKAUF;
           mR.Artikelname = row.ARTIKELNAME;
@@ -3165,14 +3225,13 @@ function getAllMaterials(db)
           mR.Freundschaftspreis = row.VERKAUFSPREIS_FREUND;
           mR.Einstandspreis = row.EINSTANDSPREIS;
           mR.Einkaufspreis = row.EINKAUFSPREIS;
-          
-          
-          console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');
+                    
+          //console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');
           data_mR.push(mR);
 
 
             $(document).on( "click",'.navEntry_edit_material_' + row.UID, function(evt) {
-              console.log( $( this ).text() );
+              //console.log( $( this ).text() );
               ipcRenderer.send('open-material-window','');
               ipcRenderer.send('send-data-to-material-window', [row.UID,row.ARTIKELNUMMER,row.ARTIKELNAME]);
               evt.stopImmediatePropagation();
