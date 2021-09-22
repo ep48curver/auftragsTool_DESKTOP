@@ -144,7 +144,7 @@ function fillKontaktData(uid)
             f_firma.val(row.ORGANISATION)
             f_vorname.val(row.VORNAME)
             f_nachname.val(row.NACHNAME)
-            f_kundennummer.val(row.KUNDENNUMMER)
+            f_kundennummer.val(row.GOOGLE_GUID)
          
             if (row.EMAILS != null)
             {                
@@ -940,9 +940,8 @@ jQuery(document).ready(function($)
         p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
         p_offert.fruehest_moegliche_umsetzung.value = $("#fruehUmsetzung").val()
         p_offert.geplante_umsetzung.value = $("#geplUmsetzung").val()
-        p_offert.geplante_fertigstellung.value = $("geplFertigstellung").val()
-        p_offert.summe_arbeitsaufwand.value = 0
-        p_offert.summe_materialaufwand.value = 0
+        p_offert.geplante_fertigstellung.value = $("#geplFertigstellung").val()
+        
 
         var sql_insert_fields = 'KV_NUMMER, ' +
                                 'FK_KONTAKT_UID, ' +
@@ -961,9 +960,7 @@ jQuery(document).ready(function($)
                                 'ANFRAGE_ART, ' +
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG, ' +
                                 'GEPLANTE_UMSETZUNG, ' +
-                                'GEPLANTE_FERTIGSTELLUNG, ' +
-                                'SUMME_ARBEITSAUFWAND, ' +
-                                'SUMME_MATERIALAUFWAND '                                                              
+                                'GEPLANTE_FERTIGSTELLUNG '                                                       
 
         var sql_data = '"' + p_offert.kv_nummer.value + '",' +
                        p_offert.fk_kontakt_uid.value + ',' +
@@ -982,9 +979,7 @@ jQuery(document).ready(function($)
                        '"' + p_offert.anfrage_art.value + '",' +
                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
                        '"' + p_offert.geplante_umsetzung.value + '",' +
-                       '"' + p_offert.geplante_fertigstellung.value + '",' +
-                       p_offert.summe_arbeitsaufwand.value + ',' +
-                       p_offert.summe_materialaufwand.value
+                       '"' + p_offert.geplante_fertigstellung.value + '"'
 
 
         sql_query = 'INSERT INTO offert (' + sql_insert_fields + ') VALUES (' + sql_data +')';
@@ -1008,6 +1003,8 @@ jQuery(document).ready(function($)
             var sql_insert_stmt = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
             var sql_insert_values = ""
 
+            var n = 0
+
             $('.aufwandTable-row').each(function(idx) 
             {
                 var off_pos = initOffert_Arbeit_Positon()
@@ -1026,9 +1023,36 @@ jQuery(document).ready(function($)
                 { off_pos.kz_workshop = 0 }
 
                 off_pos.beschreibung = $(this).find("#arbeitsaufwandBeschreibung").val()
-                off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()
-                off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()
-                off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
+
+                // if ($(this).find("#arbeitsaufwandStd").val() ==! undefined)
+                // {
+                //     off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()
+                // }
+                // else
+                {
+                    off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()
+                    //off_pos.aufwand = parseFloat(0.00).toFixed(2)    
+                }
+
+                // if ($(this).find("#arbeitsaufwandeinzPreis").val() ==! undefined)
+                // {
+                //     off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()
+                // }
+                // else
+                {
+                    off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()
+                    //off_pos.stundensatz = parseFloat(0.00).toFixed(2)    
+                }
+                
+                // if ($(this).find("#arbeitsaufwandPreis").val() ==! undefined)
+                // {
+                //     off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
+                // }
+                // else
+                {
+                    off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
+                    //off_pos.gesamtbetrag = parseFloat(0.00).toFixed(2)    
+                }                
 
                 if (idx > 0) sql_insert_values = sql_insert_values + ','
 
@@ -1066,7 +1090,6 @@ jQuery(document).ready(function($)
                 off_pos_mat.offert_pos = idx+1
 
                 off_pos_mat.fk_material_uid = $(this).attr('data-uid')
-
 
                 off_pos_mat.artikelname = $(this).find("#materialaufwandBeschreibung").val()
                 off_pos_mat.verkaufseinheit = $(this).find("#materialaufwandEinheit").val()

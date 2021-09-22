@@ -23,9 +23,12 @@
     "electron-rebuild": "^1.11.0"
   },
   "dependencies": {
+    "cldr-data": "^36.0.0",
     "csv-parser": "^2.3.3",
     "datatables.net": "^1.10.21",
     "fs-extra": "^9.0.1",
+    "globalize": "^1.7.0",
+    "iana-tz-data": "^2019.1.0",
     "jquery": "^3.5.1",
     "sqlite3": "^4.2.0"
   },

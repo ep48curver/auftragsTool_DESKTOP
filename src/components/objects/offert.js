@@ -21,8 +21,9 @@ var Offert = {
     "fruehest_moegliche_umsetzung": { "value": "", "type": "date", "label": "frühest mögliche Umsetzung"},
     "geplante_umsetzung": { "value": "", "type": "date", "label": "geplante Umsetzung"},
     "geplante_fertigstellung": { "value": "", "type": "date", "label": "geplante Fertigstellung"},
-    "summe_arbeitsaufwand": { "value": 0, "type": "number", "label": "Summe Arbeitsaufwand"},
-    "summe_materialaufwand": { "value": 0, "type": "number", "label": "Summe Materialaufwand"},
+    // "summe_arbeitsaufwand_stunden": { "value": 0, "type": "number", "label": "Summe Arbeitsaufwand Stunden"},
+    // "summe_arbeitsaufwand": { "value": 0, "type": "number", "label": "Summe Arbeitsaufwand"},
+    // "summe_materialaufwand": { "value": 0, "type": "number", "label": "Summe Materialaufwand"},
 
 }
 

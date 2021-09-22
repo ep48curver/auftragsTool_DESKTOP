@@ -2998,8 +2998,8 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "fruehest_moegliche_Umsetzung" },
             { "data" : "geplante_Umsetzung", "visible":  false },
             { "data" : "geplante_Fertigstellung", "visible":  false },
-            { "data" : "Summe_Materialaufwand" },
-            { "data" : "Summe_Arbeitsaufwand" },
+            // { "data" : "Summe_Materialaufwand" },
+            // { "data" : "Summe_Arbeitsaufwand" },
             { "data" : "Anzahl_Arbeit_Pos" },
             { "data" : "Summe_Arbeit_Stunden" },
             { "data" : "Summe_Arbeit_Betrag" },
@@ -3069,10 +3069,14 @@ function fillMaterialTable(json_data)
             { "data" : "MaterialEinheit", "visible": false },
             { "data" : "NameEinheit"},            
             { "data" : "fortlNummer", "visible": false },
-            { "data" : "Verkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },            
-            { "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
-            { "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
-            { "data" : "Einkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )  },
+            //{ "data" : "Verkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },            
+            { "data" : "Verkaufspreis" },            
+            //{ "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
+            { "data" : "Freundschaftspreis", "visible": false },
+            //{ "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
+            { "data" : "Einstandspreis", "visible": false },
+            //{ "data" : "Einkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )  },
+            { "data" : "Einkaufspreis" },
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
@@ -3087,7 +3091,7 @@ function fillMaterialTable(json_data)
         "columnDefs": [ 
 
           { "className": "dt-action-column", "targets": [0] },
-          { "className": "dt-right", "targets": [10, 11, 12, 13] },
+          { "className": "dt-right", "targets": [10, 11, 12, 13, 14] },
           { "orderable": false, "targets": [0] }
         ]
       });
@@ -3146,6 +3150,7 @@ function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
   {
     var mR = {};
     var data_mR = [];
+    var str_i = ""
 
     var sql = ''
 
@@ -3221,10 +3226,18 @@ function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
           mR.NameEinheit = row.NAME_EINHEIT;
           mR.MaterialEinheit = row.MATERIAL_EINHEIT;                            
           mR.fortlNummer = row.FORTLAUFENDE_NUMMER;      
-          mR.Verkaufspreis = row.VERKAUFSPREIS_OFFIZIEL;              
-          mR.Freundschaftspreis = row.VERKAUFSPREIS_FREUND;
-          mR.Einstandspreis = row.EINSTANDSPREIS;
-          mR.Einkaufspreis = row.EINKAUFSPREIS;
+
+          str_i = row.VERKAUFSPREIS_OFFIZIEL          
+          mR.Verkaufspreis = str_i.replace('.',',')
+
+          str_i = row.VERKAUFSPREIS_FREUND;
+          mR.Freundschaftspreis = str_i.replace('.',',')
+
+          str_i = row.EINSTANDSPREIS;
+          mR.Einstandspreis = str_i.replace('.',',')
+
+          str_i = row.EINSTANDSPREIS;
+          mR.Einkaufspreis = str_i.replace('.',',')
                     
           //console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');
           data_mR.push(mR);
@@ -3518,8 +3531,8 @@ function getAllOfferte(db)
             mR.fruehest_moegliche_Umsetzung = row.FRUEHEST_MOEGLICHE_UMSETZUNG;
             mR.geplante_Umsetzung = row.GEPLANTE_UMSETZUNG;
             mR.geplante_Fertigstellung = row.GEPLANTE_FERTIGSTELLUNG;
-            mR.Summe_Arbeitsaufwand = row.SUMME_ARBEITSAUFWAND;
-            mR.Summe_Materialaufwand = row.SUMME_MATERIALAUFWAND;
+            // mR.Summe_Arbeitsaufwand = row.SUMME_ARBEITSAUFWAND;
+            // mR.Summe_Materialaufwand = row.SUMME_MATERIALAUFWAND;
             mR.Anzahl_Arbeit_Pos = row.ANZAHL_ARBEIT_POS;
             mR.Summe_Arbeit_Stunden = row.SUMME_ARBEIT_STUNDEN;
             mR.Summe_Arbeit_Betrag = row.SUMME_ARBEIT_BETRAG;

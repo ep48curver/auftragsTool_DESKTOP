@@ -4,6 +4,9 @@ console.log('init materialWindows...');
 
 const {ipcRenderer, ipcMain} = require('electron')
 
+// var Globalize = require ( "globalize" )
+// Globalize.load( require("cldr-data").entireMainFor("de"))
+
 require('../../js/menu')
 require('../../js/ipc')
 
@@ -396,13 +399,13 @@ function formatNumber(n) {
     var caret_pos = input.prop("selectionStart");
       
     // check for decimal
-    if (input_val.indexOf(".") >= 0) 
+    if (input_val.indexOf(",") >= 0) 
     {
   
       // get position of first decimal
       // this prevents multiple decimals from
       // being entered
-      var decimal_pos = input_val.indexOf(".");
+      var decimal_pos = input_val.indexOf(",");
   
       // split number by decimal point
       var left_side = input_val.substring(0, decimal_pos);
@@ -426,11 +429,11 @@ function formatNumber(n) {
       // join number by .
       if (addSymbol)
       {
-          input_val = "€ " + left_side + "." + right_side;
+          input_val = "€ " + left_side + "," + right_side;
       }
       else
       {
-          input_val = left_side + "." + right_side;        
+          input_val = left_side + "," + right_side;        
       }
       
   
@@ -454,7 +457,7 @@ function formatNumber(n) {
       // final formatting
       if (blur === "blur") 
       {
-        input_val += ".00";
+        input_val += ",00";
       }
     }
     
@@ -504,9 +507,9 @@ jQuery(document).ready(function($)
 
         if ($(this).prop('checked') == true)
         {
-            if ((parseFloat(t_ep)+50).toFixed(2) < 80.00)
+            if ((parseFloat(t_ep)+50).toFixed(2) < 80,00)
             {
-                n_vp = parseFloat(80.00).toFixed(2)
+                n_vp = parseFloat(80,00).toFixed(2)
             }
             else
             {
@@ -681,9 +684,19 @@ jQuery(document).ready(function($)
     fillSelect('.edit_material_select','_stamm_einheit');
     fillSelect('.edit_lieferant_select','v_ddl_kontakte_lieferant');
 
+    $("input[data-type='currency']").on("click", function() {
+        $(this).select();
+    });
+    $("input").focus(function() {
+        $(this).select();
+    });
+    $("input").focusin(function() {
+        $(this).select();
+    })
+
     $(document).on("keyup",'#einkaufspreis:input[data-type="currency"]', function(e)   
     {        
-        formatCurrency($(this), true);
+        formatCurrency($(this), true);        
     })
 
     $(document).on("blur",'#einkaufspreis:input[data-type="currency"]', function(e)   
@@ -698,18 +711,21 @@ jQuery(document).ready(function($)
         
         t_ep = $('#einkaufspreis').val()
         t_ep = t_ep.substr(2,t_ep.length)       
-        n_ep = parseFloat(t_ep * 1.05).toFixed(2) 
-        n_ept = parseFloat(t_ep * 1.00).toFixed(2) 
-        n_eip = parseFloat(t_ep * 1.15).toFixed(2) 
 
-        $('#einstandspreis').val(n_ep)
+        // t_ep = Globalize.numberParser(t_ep)
+
+        n_ep = parseFloat(t_ep.replace(',','.') * 1.05).toFixed(2) 
+        n_ept = parseFloat(t_ep.replace(',','.') * 1.00).toFixed(2) 
+        n_eip = parseFloat(t_ep.replace(',','.') * 1.15).toFixed(2) 
+
+        $('#einstandspreis').val(n_ep.replace('.',','))
         formatCurrency($('#einstandspreis'), true, "blur");         
 
         if ($('#kz_moebelsteoff').prop('checked') == true)
         {
-            if ((parseFloat(t_ep)+50).toFixed(2) < 80.00)
+            if ((parseFloat(t_ep.replace(',','.'))+50).toFixed(2) < 80)
             {
-                n_vp = parseFloat(80.00).toFixed(2)
+                n_vp = parseFloat(80).toFixed(2)
             }
             else
             {
@@ -719,32 +735,33 @@ jQuery(document).ready(function($)
         }
         else
         {
-            n_vp = parseFloat(n_ept * 1.5).toFixed(2)
+            n_vp = parseFloat(n_ept.replace(',','.') * 1.5).toFixed(2)
         }
 
-        $('#verkaufspreis').val(n_vp)
+        $('#verkaufspreis').val(n_vp.replace('.',','))
         formatCurrency($('#verkaufspreis'), true, "blur");         
 
-        $('#verkaufspreis_freund').val(n_eip)
+        $('#verkaufspreis_freund').val(n_eip.replace('.',','))
         formatCurrency($('#verkaufspreis_freund'), true, "blur");         
     })      
 
 
-    $(document).on("keyup",'#einstandspreis:input[data-type="currency"]', function(e)   
-    {        
-        formatCurrency($(this), true);
-    })
+    // $(document).on("keyup",'#einstandspreis:input[data-type="currency"]', function(e)   
+    // {        
+    //     // alert('keyup')
+    //     // formatCurrency($(this), true);
+    // })
 
     $(document).on("blur",'#einstandspreis:input[data-type="currency"]', function(e)   
     {       
-        formatCurrency($(this), true, "blur");
+        formatCurrency($(this), true, "blur");        
     })       
 
 
-    $(document).on("keyup",'#verkaufspreis:input[data-type="currency"]', function(e)   
-    {        
-        formatCurrency($(this), true);
-    })
+    // $(document).on("keyup",'#verkaufspreis:input[data-type="currency"]', function(e)   
+    // {        
+    //     formatCurrency($(this), true);
+    // })
 
     $(document).on("blur",'#verkaufspreis:input[data-type="currency"]', function(e)   
     {           
@@ -752,10 +769,10 @@ jQuery(document).ready(function($)
     })       
 
 
-    $(document).on("keyup",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
-    {        
-        formatCurrency($(this), true);
-    })
+    // $(document).on("keyup",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
+    // {        
+    //     formatCurrency($(this), true);
+    // })
 
     $(document).on("blur",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
     {       
