@@ -501,15 +501,15 @@ jQuery(document).ready(function($)
     {            
         var t_ep = $('#einkaufspreis').val()
         t_ep = t_ep.substr(2,t_ep.length)       
-        n_ep = parseFloat(t_ep * 1.05).toFixed(2) 
-        n_ept = parseFloat(t_ep * 1.00).toFixed(2) 
-        n_eip = parseFloat(t_ep * 1.15).toFixed(2) 
+        n_ep = parseFloat(t_ep.replace(',','.') * 1.05).toFixed(2) 
+        n_ept = parseFloat(t_ep.replace(',','.') * 1.00).toFixed(2) 
+        n_eip = parseFloat(t_ep.replace(',','.') * 1.15).toFixed(2) 
 
         if ($(this).prop('checked') == true)
         {
-            if ((parseFloat(t_ep)+50).toFixed(2) < 80,00)
+            if ((parseFloat(t_ep.replace(',','.'))+50).toFixed(2) < 80)
             {
-                n_vp = parseFloat(80,00).toFixed(2)
+                n_vp = parseFloat(80).toFixed(2)
             }
             else
             {
@@ -519,10 +519,10 @@ jQuery(document).ready(function($)
         }
         else
         {
-            n_vp = parseFloat(n_ept * 1.5).toFixed(2)
+            n_vp = parseFloat(n_ept.replace(',','.') * 1.5).toFixed(2)
         }
 
-        $('#verkaufspreis').val(n_vp)
+        $('#verkaufspreis').val(n_vp.replace('.',','))
         formatCurrency($('#verkaufspreis'), true, "blur"); 
 
     })
