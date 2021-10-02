@@ -59,7 +59,7 @@ db.addOffertPositionen = async function(sql)
     return new Promise (async function(resolve,reject)
     {
         await db.run(sql)            
-        alert('Positionen erstellt')
+        //alert('Positionen erstellt')
         
         resolve(1)
     })
@@ -71,9 +71,9 @@ db.deleteOffert = async function(offert_uid)
     await db.run("DELETE FROM offert_arbeit WHERE FK_OFFERT_UID = " + offert_uid)
     await db.run("DELETE FROM offert_material WHERE FK_OFFERT_UID = " + offert_uid)
     await db.run("DELETE FROM offert WHERE UID = " + offert_uid)
-    alert('Offert gelöscht')
+    //alert('Offert gelöscht')
 
-    ipcRenderer.send('draw-table-offerte','');
+    ipcRenderer.send('offertWindow-drawTable','');
 }
 
 // empty all data from db

@@ -2,7 +2,7 @@ window.$ = window.jQuery = require('../../js/jquery.min.js');
 
 console.log('init offertWindow...');
 
-const {ipcRenderer, ipcMain} = require('electron')
+const {ipcRenderer} = require('electron')
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -36,10 +36,25 @@ var pdf_options = {
     landscape: false
 }
 
-ipcRenderer.on('draw-table-offerte', (event, arg) => 
-{
-    alert('draw')
+ipcRenderer.on('add-offert-pos-arbeit', (event, arg) => 
+{    
+    addPosArbeit()
 })
+
+ipcRenderer.on('add-offert-pos-pauschale', (event, arg) => 
+{    
+    addPosPauschale()
+})
+
+ipcRenderer.on('add-offert-pos-material', (event, arg) => 
+{    
+    $('.edit_material_select').select2('open')
+})
+
+// ipcRenderer.on('draw-table-offerte', (event, arg) => 
+// {
+//     alert('draw')
+// })
 
 ipcRenderer.on('empty-input-fields-offert', (event, arg) => 
 {
@@ -71,9 +86,9 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
     $('.arbeitsaufwandTable').empty()
     $('.materialaufwandTable').empty()
 
-    $('#gesArbeitsaufwandStd').val(0.00)
-    $('#gesArbeitsaufwandPrEin').val(0.00)
-    $('#sumMaterialaufwand').val(0.00)
+    $('#gesArbeitsaufwandStd').val(0,00)
+    $('#gesArbeitsaufwandPrEin').val(0,00)
+    $('#sumMaterialaufwand').val(0,00)
 
     $('#saveOffert').hide()
     
@@ -81,6 +96,91 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
 
 }); // empty-input-fields
 
+
+function addPosArbeit()
+{
+    var table = $('.arbeitsaufwandTable')
+
+    var count_rows = $('.aufwandTable-row').length        
+
+    var html = '<div class="form-group row aufwandTable-row std" >' +                        
+                    '<div class="col-sm-1 remove_arbeitsaufwand_std" id="remove_arbeitsaufwand">' + 
+                        '<div class="row-pos-del">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
+                                '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/>' +
+                            '</svg>' +                   
+                        '</div>' +      
+                        '<p class="row-pos-number">' + (count_rows+1) + '</p>' +          
+                        '<p class="add_arbeitsaufwand_text_pos"><label for="arbeitsaufwandBeschreibung" id="mat_pos" class="col-form-label-pos-std">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-alarm" viewBox="0 0 16 16">' +
+                                '<path d="M8.5 5.5a.5.5 0 0 0-1 0v3.362l-1.429 2.38a.5.5 0 1 0 .858.515l1.5-2.5A.5.5 0 0 0 8.5 9V5.5z"/>' +
+                                '<path d="M6.5 0a.5.5 0 0 0 0 1H7v1.07a7.001 7.001 0 0 0-3.273 12.474l-.602.602a.5.5 0 0 0 .707.708l.746-.746A6.97 6.97 0 0 0 8 16a6.97 6.97 0 0 0 3.422-.892l.746.746a.5.5 0 0 0 .707-.708l-.601-.602A7.001 7.001 0 0 0 9 2.07V1h.5a.5.5 0 0 0 0-1h-3zm1.038 3.018a6.093 6.093 0 0 1 .924 0 6 6 0 1 1-.924 0zM0 3.5c0 .753.333 1.429.86 1.887A8.035 8.035 0 0 1 4.387 1.86 2.5 2.5 0 0 0 0 3.5zM13.5 1c-.753 0-1.429.333-1.887.86a8.035 8.035 0 0 1 3.527 3.527A2.5 2.5 0 0 0 13.5 1z"/>' +
+                            '</svg>' +
+                        '</label></p>' +
+                    '</div>' +                            
+                    '<div class="col-sm-1">' +
+                        '<input type="checkbox" class="form-control edit_offert_checkbox arbeitsaufwandWorkshop" id="arbeitsaufwandWorkshop" name="arbeitsaufwandBeschreibung" />' +
+                    '</div>' +                        
+                    '<div class="col-sm-4">' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Stundenarbeit Beschreibung" />' +
+                    '</div>' +
+                    '<div class="col-sm-2">' +                           
+                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="0,00" step="0,01" />' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandStd" name="arbeitsaufwandStd" id="arbeitsaufwandStd" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00"></input>' +
+                    '</div>' +	                        
+                    '<div class="col-sm-2">' +
+                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
+                    '</div>' +	
+                    '<div class="col-sm-2">' +
+                        //'<input type="number" step="0.01" class="" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
+                    '</div>' +	
+               '</div>'
+
+    table.append(html)      
+
+}
+
+function addPosPauschale()
+{
+    var table = $('.arbeitsaufwandTable')
+
+    var count_rows = $('.aufwandTable-row').length        
+
+    var html = '<div class="form-group row aufwandTable-row p" >' +                        
+                    '<div class="col-sm-1 remove_arbeitsaufwand_pauschale" id="remove_arbeitsaufwand">' +
+                        '<div class="row-pos-del">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
+                                '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/>' +
+                            '</svg>' +                    
+                        '</div>' +
+                        '<p class="row-pos-number">' + (count_rows+1) + '</p>' + 
+                        '<p class="add_arbeitsaufwand_text_pos"><label for="arbeitsaufwandBeschreibung" id="mat_pos" class="col-form-label-pos-pauschale">'+                            
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-asterisk" viewBox="0 0 16 16">' +
+                              '<path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>' +
+                            '</svg>' +                            
+                        '</label></p>' +        
+                    '</div>' +         
+                    '<div class="col-sm-1">' +        
+                    '</div>' +                                         
+                    '<div class="col-sm-4">' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Pauschale" />' +
+                    '</div>' +
+                    '<div class="col-sm-2">' +                           
+                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="Stundensatz" />' +
+                    '</div>' +	                        
+                    '<div class="col-sm-2">' +
+                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
+                    '</div>' +	
+                    '<div class="col-sm-2">' +
+                        //'<input type="number" step="0.01" class="form-control edit_offert_field arbeitsaufwandPreis" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
+                    '</div>' +	
+               '</div>'
+
+    table.append(html)     
+}
 
 function fillSelect(targetSelect, targetTable, firstRowText)
 {
@@ -192,6 +292,7 @@ function fillKontaktData(uid)
                 })                
             }
             
+            $('.edit_kontakt_adresse_ort').val('')
             if (row.ADRESSEN != null)
             {
                 let sql_adressen = 'SELECT * FROM v_ddl_kontaktdaten_adressen WHERE fk_kontakt_uid = ' + uid
@@ -206,6 +307,11 @@ function fillKontaktData(uid)
                             value: row_adresse.uid,
                             text: row_adresse.bezeichnung
                         }));
+
+                        if (c_a == 0) 
+                        {
+                            $('.edit_kontakt_adresse_ort').val(row_adresse.ort)
+                        }
 
                         c_a++
                     })
@@ -235,54 +341,57 @@ function refreshArbeitsaufwandSums()
     var t_preis2 = ""
     var n_preis2 = 0
 
+    var t1 = ""
+
     $('.aufwandTable-row.std').each(function(e)
     {        
         t_std = $(this).find('#arbeitsaufwandStd').val()
-        //n_std = parseFloat(t_std.replace(',',''))
-        n_std = parseFloat(t_std)
+        n_std = parseFloat(t_std.replace(',','.'))
+        //n_std = parseFloat(t_std)
 
         if(isNaN(n_std))
         {         
-            n_std = parseFloat("0.00")
+            n_std = parseFloat("0,00")
         }
 
         sum_std = parseFloat(sum_std) + parseFloat(n_std)
 
 
         t_preis = $(this).find('#arbeitsaufwandeinzPreis').val()
-        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',',''))
+        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',','.'))
 
         if(isNaN(n_preis))
         {         
-            n_preis = parseFloat("0.00")
+            n_preis = parseFloat("0,00")
         }
 
+        
         sum_preis = parseFloat(n_std) * parseFloat(n_preis)       
+        t1 = sum_preis.toString()
 
-        $(this).find('#arbeitsaufwandPreis').val(sum_preis)
+        $(this).find('#arbeitsaufwandPreis').val(t1.replace('.',','))
         formatCurrency($(this).find('#arbeitsaufwandPreis'), true, "blur");    
     })
 
 
+    var t2 = ""
 
     $('.aufwandTable-row').each(function(e)
     { 
         t_preis2 = $(this).find('#arbeitsaufwandPreis').val()
-        n_preis2 = parseFloat(t_preis2.substr(1,t_preis2.length-1).replace(',',''))
+        n_preis2 = parseFloat(t_preis2.substr(1,t_preis2.length-1).replace(',','.'))
 
         if(isNaN(n_preis2))
         {         
-            n_preis2 = parseFloat("0.00")
+            n_preis2 = parseFloat("0,00")
         }
         sum_preis2 = parseFloat(sum_preis2) + parseFloat(n_preis2)        
-
+        t2 = sum_preis2.toString()
 
     })
 
-    $('#gesArbeitsaufwandPrEin').val(sum_preis2)
+    $('#gesArbeitsaufwandPrEin').val(t2.replace('.',','))
     formatCurrency($('#gesArbeitsaufwandPrEin'), true, "blur");
-
- 
 
 }
 
@@ -300,50 +409,63 @@ function refreshArbeitsaufwandStd()
     $('.aufwandTable-row.std').each(function(e)
     {
         t_std = $(this).find('#arbeitsaufwandStd').val()
-        //n_std = parseFloat(t_std.replace(',',''))
-        n_std = parseFloat(t_std)
+        n_std = parseFloat(t_std.replace(',','.'))
+        //n_std = parseFloat(t_std)
 
         if(isNaN(n_std))
         {         
-            n_std = parseFloat("0.00")
+            n_std = parseFloat("0,00")
         }
 
         sum_std = parseFloat(sum_std) + parseFloat(n_std)
 
 
         t_preis = $(this).find('#arbeitsaufwandeinzPreis').val()
-        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',',''))
+        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',','.'))
 
         if(isNaN(n_preis))
         {         
-            n_preis = parseFloat("0.00")
+            n_preis = parseFloat("0,00")
         }
 
-        sum_preis = parseFloat(n_std) * parseFloat(n_preis)       
+        sum_preis = parseFloat(n_std * n_preis).toFixed(2)       
     
-        $(this).find('#arbeitsaufwandPreis').val(sum_preis)
+        var t = sum_preis.toString()
+
+        //Konvert
+        $(this).find('#arbeitsaufwandPreis').val(t.replace('.',','))
         formatCurrency($(this).find('#arbeitsaufwandPreis'), true, "blur");                
     })
 
     var sum_std = 0
     var t_std = ""
     var n_std = 0    
+    var t3 = ""
 
     $('.aufwandTable-row').each(function(e)
     {
         t_std = $(this).find('#arbeitsaufwandStd').val()
-        //n_std = parseFloat(t_std.replace(',',''))
-        n_std = parseFloat(t_std)
+        try
+        {
+            n_std = parseFloat(t_std.replace(',','.'))
+        }
+        catch (e1)
+        {
+            console.log('TYPEERROR CATCHED')  
+        }
+        
+        //n_std = parseFloat(t_std)
 
         if(isNaN(n_std))
         {         
-            n_std = parseFloat("0.00")
+            n_std = parseFloat("0,00")
         }
-
-        sum_std = parseFloat(sum_std) + parseFloat(n_std)
+        
+        sum_std = parseFloat(parseFloat(sum_std) + n_std).toFixed(2)
+        t3 = sum_std.toString()
     })
 
-    $('#gesArbeitsaufwandStd').val(sum_std)
+    $('#gesArbeitsaufwandStd').val(t3.replace('.',','))
     formatCurrency($('#gesArbeitsaufwandStd'), false, "blur"); 
 
 }
@@ -358,11 +480,11 @@ function refreshMaterialaufwandGesamt()
     {        
         t_preis = $(this).find('#materialaufwandPreis').val()
         console.log('t_preis: ' + t_preis)
-        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',',''))
+        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',','.'))
 
         if(isNaN(n_preis))
         {         
-            n_preis = parseFloat("0.00")
+            n_preis = parseFloat("0,00")
         }
     
         sum_preis = parseFloat(sum_preis) + parseFloat(n_preis)        
@@ -386,43 +508,50 @@ function refreshMaterialaufwandSum()
     var t_stk = ""
     var n_stk = 0
 
+    var t = ""
+    var t2 = ""
+
     $('.materialaufwandTable-row').each(function(e)
     {
         t_preis = $(this).find('#materialVPreis').val()
         console.log('t_preis: ' + t_preis)
-        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',',''))
+        n_preis = parseFloat(t_preis.substr(1,t_preis.length-1).replace(',','.'))
 
         if(isNaN(n_preis))
         {         
-            n_preis = parseFloat("0.00")
+            n_preis = parseFloat("0,00")
         }
     
         t_stk = $(this).find('#materialaufwandAnzahl').val()
         console.log('t_stk: ' + t_stk)
-        //n_stk = parseFloat(t_stk.replace(',',''))
-        n_stk = parseFloat(t_stk)
+        n_stk = parseFloat(t_stk.replace(',','.'))
+        //n_stk = parseFloat(t_stk)
 
         if(isNaN(n_stk))
         {         
-            n_stk = parseFloat("0.00")
+            n_stk = parseFloat("0,00")
         }
 
-        sum_preis = parseFloat(n_stk) * parseFloat(n_preis)        
+        sum_preis = parseFloat(parseFloat(n_stk) * parseFloat(n_preis)).toFixed(2)        
+        t2 = sum_preis.toString()
 
-        $(this).find('#materialaufwandPreis').val(sum_preis)
+        $(this).find('#materialaufwandPreis').val(t2.replace('.',','))
         formatCurrency($(this).find('#materialaufwandPreis'), true, "blur");             
-        
-        ges_preis = parseFloat(ges_preis) + parseFloat(sum_preis)
+                
+        ges_preis = parseFloat(parseFloat(ges_preis) + parseFloat(sum_preis)).toFixed(2)
+        t = ges_preis.toString()
     })
 
-    $('#sumMaterialaufwand').val(ges_preis)
+    $('#sumMaterialaufwand').val(t.replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur"); 
 }
 
 
 function formatNumber(n) {
   // format number 1000000 to 1,234,567
-  return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+
+  return n.replace(/\D/g, "")
+  //return n.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".")
 }
 
 
@@ -444,13 +573,13 @@ function formatCurrency(input, addSymbol, blur)
   var caret_pos = input.prop("selectionStart");
     
   // check for decimal
-  if (input_val.indexOf(".") >= 0) 
+  if (input_val.indexOf(",") >= 0) 
   {
 
     // get position of first decimal
     // this prevents multiple decimals from
     // being entered
-    var decimal_pos = input_val.indexOf(".");
+    var decimal_pos = input_val.indexOf(",");
 
     // split number by decimal point
     var left_side = input_val.substring(0, decimal_pos);
@@ -474,11 +603,11 @@ function formatCurrency(input, addSymbol, blur)
     // join number by .
     if (addSymbol)
     {
-        input_val = "€ " + left_side + "." + right_side;
+        input_val = "€ " + left_side + "," + right_side;
     }
     else
     {
-        input_val = left_side + "." + right_side;        
+        input_val = left_side + "," + right_side;        
     }
     
 
@@ -502,7 +631,7 @@ function formatCurrency(input, addSymbol, blur)
     // final formatting
     if (blur === "blur") 
     {
-      input_val += ".00";
+      input_val += ",00";
     }
   }
   
@@ -563,16 +692,17 @@ function addMaterialPosition(matUID)
                             '<div class="col-sm-1">' +
                                 //'<div class="labelContainer">' +
                                    //'<label class="labelEuro" for="materialVpreis">€' +
-                                        '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="€ '+row.VERKAUFSPREIS_OFFIZIEL+'" />' +
+                                        '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="'+row.VERKAUFSPREIS_OFFIZIEL+'" />' +
                                    //'</label>' +
                                 //'</div>' +                                   
                             '</div>' +                            
                             '<div class="col-sm-1">' +                           
-                                '<input type="number" class="form-control edit_offert_field materialaufwandAnzahl" id="materialaufwandAnzahl" name="materialaufwandAnzahl" value="0.00" step="0.01" />' +
+                                //'<input type="number" class="form-control edit_offert_field materialaufwandAnzahl" id="materialaufwandAnzahl" name="materialaufwandAnzahl" value="0.00" step="0.01" />' +
+                                '<input type="text" class="form-control edit_offert_field materialaufwandAnzahl" name="materialaufwandAnzahl" id="materialaufwandAnzahl" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00"></input>' +
                             '</div>' +	                        
                             '<div class="col-sm-2">' +
                                 //'<input type="number" step="0.01" class="" id="materialaufwandPreis" name="materialaufwandPreis" />' +
-                                '<input type="text" class="form-control edit_offert_field materialaufwandPreis" name="materialaufwandPreis" id="materialaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0.00"></input>' +
+                                '<input type="text" class="form-control edit_offert_field materialaufwandPreis" name="materialaufwandPreis" id="materialaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
                             '</div>' +	
                         '</div>'                    
 
@@ -586,6 +716,7 @@ function addMaterialPosition(matUID)
 
 jQuery(document).ready(function($)
 {
+
     console.log('ready offertWindow')
 
     $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
@@ -656,6 +787,17 @@ jQuery(document).ready(function($)
         }
     });
 
+    $('#kontaktAdresse').on('change', function (e) 
+    //$('.edit_kontakt_adresse_select').on('change', function (e) 
+    {
+        m_uid = $('.edit_kontakt_adresse_select').val()
+
+        if (m_uid != null)
+        {
+            $('#edit_kontakt_adresse_ort').val('ORT!!!')            
+        }        
+    });
+
     $('.edit_material_select').on('change', function (e) 
     {
         m_uid = $('.edit_material_select').val()
@@ -664,7 +806,6 @@ jQuery(document).ready(function($)
         {
             console.log('MaterialUID: ' + m_uid)
             addMaterialPosition(m_uid)
-
         }
     });    
 
@@ -679,112 +820,76 @@ jQuery(document).ready(function($)
 
     $('.add_arbeitsaufwand_std').on('click', function (e) 
     {
-        var table = $('.arbeitsaufwandTable')
-
-        var count_rows = $('.aufwandTable-row').length        
-
-        var html = '<div class="form-group row aufwandTable-row std" >' +                        
-                        '<div class="col-sm-1 remove_arbeitsaufwand_std" id="remove_arbeitsaufwand">' + 
-                            '<div class="row-pos-del">' +
-                                '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
-                                    '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/>' +
-                                '</svg>' +                   
-                            '</div>' +      
-                            '<p class="row-pos-number">' + (count_rows+1) + '</p>' +          
-                            '<p class="add_arbeitsaufwand_text_pos"><label for="arbeitsaufwandBeschreibung" id="mat_pos" class="col-form-label-pos-std">' +
-                                '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-alarm" viewBox="0 0 16 16">' +
-                                    '<path d="M8.5 5.5a.5.5 0 0 0-1 0v3.362l-1.429 2.38a.5.5 0 1 0 .858.515l1.5-2.5A.5.5 0 0 0 8.5 9V5.5z"/>' +
-                                    '<path d="M6.5 0a.5.5 0 0 0 0 1H7v1.07a7.001 7.001 0 0 0-3.273 12.474l-.602.602a.5.5 0 0 0 .707.708l.746-.746A6.97 6.97 0 0 0 8 16a6.97 6.97 0 0 0 3.422-.892l.746.746a.5.5 0 0 0 .707-.708l-.601-.602A7.001 7.001 0 0 0 9 2.07V1h.5a.5.5 0 0 0 0-1h-3zm1.038 3.018a6.093 6.093 0 0 1 .924 0 6 6 0 1 1-.924 0zM0 3.5c0 .753.333 1.429.86 1.887A8.035 8.035 0 0 1 4.387 1.86 2.5 2.5 0 0 0 0 3.5zM13.5 1c-.753 0-1.429.333-1.887.86a8.035 8.035 0 0 1 3.527 3.527A2.5 2.5 0 0 0 13.5 1z"/>' +
-                                '</svg>' +
-                            '</label></p>' +
-                        '</div>' +                            
-                        '<div class="col-sm-1">' +
-                            '<input type="checkbox" class="form-control edit_offert_checkbox arbeitsaufwandWorkshop" id="arbeitsaufwandWorkshop" name="arbeitsaufwandBeschreibung" />' +
-                        '</div>' +                        
-                        '<div class="col-sm-4">' +
-                            '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Stundenarbeit Beschreibung" />' +
-                        '</div>' +
-                        '<div class="col-sm-2">' +                           
-                            '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="0.00" step="0.01" />' +
-                        '</div>' +	                        
-                        '<div class="col-sm-2">' +
-                            // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
-                            '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0.00"></input>' +
-                        '</div>' +	
-                        '<div class="col-sm-2">' +
-                            //'<input type="number" step="0.01" class="" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
-                            '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0.00"></input>' +
-                        '</div>' +	
-                   '</div>'
-
-        table.append(html)        
+        addPosArbeit()    
     })
 
     $('.add_arbeitsaufwand_pauschale').on('click', function (e) 
     {
-        var table = $('.arbeitsaufwandTable')
-
-        var count_rows = $('.aufwandTable-row').length        
-
-        var html = '<div class="form-group row aufwandTable-row p" >' +                        
-                        '<div class="col-sm-1 remove_arbeitsaufwand_pauschale" id="remove_arbeitsaufwand">' +
-                            '<div class="row-pos-del">' +
-                                '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
-                                    '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/>' +
-                                '</svg>' +                    
-                            '</div>' +
-                            '<p class="row-pos-number">' + (count_rows+1) + '</p>' + 
-                            '<p class="add_arbeitsaufwand_text_pos"><label for="arbeitsaufwandBeschreibung" id="mat_pos" class="col-form-label-pos-pauschale">'+                            
-                                '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-asterisk" viewBox="0 0 16 16">' +
-                                  '<path d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1z"/>' +
-                                '</svg>' +                            
-                            '</label></p>' +        
-                        '</div>' +         
-                        '<div class="col-sm-1">' +        
-                        '</div>' +                                         
-                        '<div class="col-sm-4">' +
-                            '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Pauschale" />' +
-                        '</div>' +
-                        '<div class="col-sm-2">' +                           
-                            // '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="Stundensatz" />' +
-                        '</div>' +	                        
-                        '<div class="col-sm-2">' +
-                            // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
-                        '</div>' +	
-                        '<div class="col-sm-2">' +
-                            //'<input type="number" step="0.01" class="form-control edit_offert_field arbeitsaufwandPreis" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
-                            '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0.00"></input>' +
-                        '</div>' +	
-                   '</div>'
-
-        table.append(html)        
+        addPosPauschale()  
     })    
 
-    $(document).on("keyup",'#gesArbeitsaufwandPrEin:input[data-type="currency"]', function(e)   
-    {
-        formatCurrency($(this), true);
+    $("input[data-type='currency']").on("click", function() {
+        $(this).select();
+    });
+    $("input").focus(function() {
+        $(this).select();
+    });
+    $("input").focusin(function() {
+        $(this).select();
     })
+
+    $(document).on("focusout",'#arbeitsaufwandStd:input', function(e)   
+    {
+        formatCurrency($(this), false, "blur");
+        refreshArbeitsaufwandStd()
+        refreshArbeitsaufwandSums()
+    })        
+
+
+    // $(document).on("blur",'#arbeitsaufwandStd:input', function(e)   
+    // {
+    //     formatCurrency($(this), false, "blur");
+    //     refreshArbeitsaufwandStd()
+    //     refreshArbeitsaufwandSums()
+    // })        
+
+    // $(document).on("keyup",'#gesArbeitsaufwandPrEin:input[data-type="currency"]', function(e)   
+    // {
+    //     formatCurrency($(this), true);
+    // })
 
     $(document).on("blur",'#gesArbeitsaufwandPrEin:input[data-type="currency"]', function(e)   
     {
         formatCurrency($(this), true, "blur");
     })    
 
-    $(document).on("keyup",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
-    {
-        formatCurrency($(this), true);
-    })
+    // $(document).on("keyup",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
+    // {
+    //     formatCurrency($(this), true);
+    // })
+
 
     $(document).on("blur",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
     {
-        formatCurrency($(this), true, "blur");
+        formatCurrency($(this), true, "blur");        
+        refreshArbeitsaufwandStd()
+        //refreshMaterialaufwandGesamt()
     })    
-    
-    $(document).on("keyup",'#materialVPreis:input', function(e)   
+
+    $(document).on("focusout",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
     {
-        formatCurrency($(this), true);
-        refreshMaterialaufwandSum();
-    })
+        formatCurrency($(this), true, "blur");        
+        refreshArbeitsaufwandStd()
+        refreshArbeitsaufwandSums()
+    })       
+
+    
+    
+    // $(document).on("keyup",'#materialVPreis:input', function(e)   
+    // {
+    //     formatCurrency($(this), true);
+    //     refreshMaterialaufwandSum();
+    // })
 
     $(document).on("blur",'#materialVPreis:input', function(e)   
     {
@@ -792,10 +897,16 @@ jQuery(document).ready(function($)
         //refreshMaterialaufwandSum();
     })    
 
-    $(document).on("keyup",'#materialaufwandAnzahl:input', function(e)   
+    $(document).on("focusout",'#materialVPreis:input', function(e)   
     {
-        formatCurrency($(this), false);
+        formatCurrency($(this), true, "blur");
         refreshMaterialaufwandSum();
+    })        
+
+    $(document).on("focusout",'#materialaufwandAnzahl:input', function(e)   
+    {
+        formatCurrency($(this), false, "blur");
+        refreshMaterialaufwandSum()        
     })
 
     // $(document).on("blur",'#materialaufwandAnzahl:input', function(e)   
@@ -804,38 +915,38 @@ jQuery(document).ready(function($)
     //     refreshMaterialaufwandSum();
     // })       
 
-    $(document).on("keyup",'#materialaufwandPreis:input', function(e)   
-    {
-        formatCurrency($(this), true);
-        refreshMaterialaufwandGesamt();
-    })
+    // $(document).on("keyup",'#materialaufwandPreis:input', function(e)   
+    // {
+    //     formatCurrency($(this), true);
+    //     refreshMaterialaufwandGesamt();
+    // })
 
     $(document).on("blur",'#materialaufwandPreis:input', function(e)   
     {
         formatCurrency($(this), true, "blur");
-        refreshMaterialaufwandGesamt()
+        refreshMaterialaufwandSum()
     })    
-    
-        
-    $(document).on("keyup",'#arbeitsaufwandStd:input', function(e)   
-    {
-        formatCurrency($(this), false);
-        refreshArbeitsaufwandStd()
-    })
+         
+    // $(document).on("keyup",'#arbeitsaufwandStd:input', function(e)   
+    // {
+    //     formatCurrency($(this), false);
+    //     refreshArbeitsaufwandStd()
+    // })    
 
-    $(document).on("blur",'#arbeitsaufwandStd:input', function(e)   
-    {
-        formatCurrency($(this), false, "blur");
-        refreshArbeitsaufwandStd()
-    })        
+
 
     
-    $(document).on("keyup mouseup",'#arbeitsaufwandPreis:input[data-type="currency"]', function(e)   
-    {    
-        console.log('mouseup - arbeitsaufwandPreis')
-        formatCurrency($(this), true);
-        //refreshArbeitsaufwandEinzGesamt()
-        refreshArbeitsaufwandSums()        
+    // $(document).on("keyup mouseup",'#arbeitsaufwandPreis:input[data-type="currency"]', function(e)   
+    // {    
+    //     console.log('mouseup - arbeitsaufwandPreis')
+    //     //formatCurrency($(this), true);
+    //     //refreshArbeitsaufwandEinzGesamt()
+    //     refreshArbeitsaufwandSums()        
+    // })
+
+    $(document).on("focus",'#arbeitsaufwandStd:input', function(e)   
+    { 
+        //alert('focus')
     })
 
     $(document).on("blur",'#arbeitsaufwandPreis:input[data-type="currency"]', function(e)   
@@ -926,10 +1037,37 @@ jQuery(document).ready(function($)
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
         p_offert.kontakt_firma.value = $(".edit_kontakt_firma_field").val()
         p_offert.kontakt_name.value = $(".edit_kontakt_nachname_field").val() + $(".edit_kontakt_vorname_field").val()
-        p_offert.kontakt_strasse.value = $(".edit_kontakt_adresse_select").text()
-        p_offert.kontakt_ort.value = $(".edit_kontakt_adresse_select").text()
-        p_offert.kontakt_email.value = $(".edit_kontakt_email_select").text()
-        p_offert.kontakt_tel.value = $(".edit_kontakt_tel_select").text()
+
+
+        if ($('.edit_kontakt_adresse_ow').val() != '')
+        {
+            p_offert.kontakt_strasse.value = $(".edit_kontakt_adresse_ow").val()
+            p_offert.kontakt_ort.value = $(".edit_kontakt_adresse_ort").val()
+        }
+        else
+        {
+            p_offert.kontakt_strasse.value = $(".edit_kontakt_adresse_select").text()
+            p_offert.kontakt_ort.value = $(".edit_kontakt_adresse_ort").val()
+        }
+
+        if ($('.edit_kontakt_email_ow').val() != '')
+        {
+            p_offert.kontakt_email.value = $(".edit_kontakt_email_ow").val()
+        }
+        else
+        {
+            p_offert.kontakt_email.value = $(".edit_kontakt_email_select").text()
+        }        
+
+        if ($('.edit_kontakt_telefon_ow').val() != '')
+        {
+            p_offert.kontakt_tel.value = $(".edit_kontakt_telefon_ow").val()
+        }
+        else
+        {
+            p_offert.kontakt_tel.value = $(".edit_kontakt_telefon_select").text()
+        }             
+        
         p_offert.kontakt_kn.value = $(".edit_kontakt_firma_field").val()
         
         p_offert.fk_kontakt2_uid.value = $(".edit_kontakt2_select").val()
@@ -1024,35 +1162,19 @@ jQuery(document).ready(function($)
 
                 off_pos.beschreibung = $(this).find("#arbeitsaufwandBeschreibung").val()
 
-                // if ($(this).find("#arbeitsaufwandStd").val() ==! undefined)
-                // {
-                //     off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()
-                // }
-                // else
+                if (off_pos.kz_pauschale == 0)
                 {
-                    off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()
-                    //off_pos.aufwand = parseFloat(0.00).toFixed(2)    
+                    off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()                            
+                    off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()                            
                 }
+                else
+                {
+                    off_pos.aufwand = ''
+                    off_pos.stundensatz = ''
+                }            
+               
+                off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
 
-                // if ($(this).find("#arbeitsaufwandeinzPreis").val() ==! undefined)
-                // {
-                //     off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()
-                // }
-                // else
-                {
-                    off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()
-                    //off_pos.stundensatz = parseFloat(0.00).toFixed(2)    
-                }
-                
-                // if ($(this).find("#arbeitsaufwandPreis").val() ==! undefined)
-                // {
-                //     off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
-                // }
-                // else
-                {
-                    off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
-                    //off_pos.gesamtbetrag = parseFloat(0.00).toFixed(2)    
-                }                
 
                 if (idx > 0) sql_insert_values = sql_insert_values + ','
 
@@ -1119,8 +1241,8 @@ jQuery(document).ready(function($)
                 var matPosCreated = await async_DBMODULE.addOffertPositionen(sql_insert_stmt_mat)
                 //alert('matPosCreated: ' + matPosCreated)
             }
-                   
-            alert('OFFERT ERSTELLT!')
+                               
+            ipcRenderer.send('offertWindow-drawTable','');
 
         });        
  

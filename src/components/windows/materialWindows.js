@@ -694,10 +694,10 @@ jQuery(document).ready(function($)
         $(this).select();
     })
 
-    $(document).on("keyup",'#einkaufspreis:input[data-type="currency"]', function(e)   
-    {        
-        formatCurrency($(this), true);        
-    })
+    // $(document).on("keyup",'#einkaufspreis:input[data-type="currency"]', function(e)   
+    // {        
+    //     formatCurrency($(this), true);        
+    // })
 
     $(document).on("blur",'#einkaufspreis:input[data-type="currency"]', function(e)   
     {  
@@ -746,33 +746,16 @@ jQuery(document).ready(function($)
     })      
 
 
-    // $(document).on("keyup",'#einstandspreis:input[data-type="currency"]', function(e)   
-    // {        
-    //     // alert('keyup')
-    //     // formatCurrency($(this), true);
-    // })
-
     $(document).on("blur",'#einstandspreis:input[data-type="currency"]', function(e)   
     {       
         formatCurrency($(this), true, "blur");        
     })       
 
 
-    // $(document).on("keyup",'#verkaufspreis:input[data-type="currency"]', function(e)   
-    // {        
-    //     formatCurrency($(this), true);
-    // })
-
     $(document).on("blur",'#verkaufspreis:input[data-type="currency"]', function(e)   
     {           
         formatCurrency($(this), true, "blur");    
     })       
-
-
-    // $(document).on("keyup",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
-    // {        
-    //     formatCurrency($(this), true);
-    // })
 
     $(document).on("blur",'#verkaufspreis_freund:input[data-type="currency"]', function(e)   
     {       

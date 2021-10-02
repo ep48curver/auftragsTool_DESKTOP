@@ -192,19 +192,52 @@ function fillOffertPreviewByUID(offert_uid)
             
             try
             {
-                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = parseFloat(row.SUMME_ARBEIT_STUNDEN).toFixed(2) + ' Std'
+                var p1 = 0
+
+                if (isNaN(parseFloat(row.SUMME_ARBEIT_STUNDEN)))
+                {    
+                    p1 = parseFloat(0).toFixed(2)
+                }
+                else
+                {                 
+                    p1 = parseFloat(row.SUMME_ARBEIT_STUNDEN).toFixed(2).replace('.',',')
+                }
+
+                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = p1 + ' Std'
             }  
             catch (err) { console.log('Abgefanen undefined') }
 
             try
             {
-                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2)            
+                var p2 = 0
+
+                if (isNaN(parseFloat(row.SUMME_ARBEIT_BETRAG)))
+                {
+                    p2 = parseFloat(0).toFixed(2)
+                }
+                else
+                {
+                    p2 = parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2).replace('.',',')
+                }                
+
+                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + p2
             }
             catch (err) { console.log('Abgefanen undefined') }
 
             try
             {
-                $('.pageContainer').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + parseFloat(row.SUMME_GESAMT_BETRAG).toFixed(2)
+                var p3 = 0
+
+                if (isNaN(parseFloat(row.SUMME_GESAMT_BETRAG)))
+                {
+                    p3 = parseFloat(0).toFixed(2)
+                }
+                else
+                {
+                    p3 = parseFloat(row.SUMME_GESAMT_BETRAG).toFixed(2).replace('.',',')
+                }    
+
+                $('.pageContainer').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + p3
             }
             catch (err) { console.log('Abgefanen undefined') }
             
@@ -228,15 +261,31 @@ function fillOffertPreviewByUID(offert_uid)
         }
 
         rows.forEach((row) => 
-        {                          
-            html = '<div class="offert_arbeitsaufwand_pos_row">' +
+        {                     
+            if (row.KZ_PAUSCHALE == 0)
+            {
+            
+                html = '<div class="offert_arbeitsaufwand_pos_row">' +
+                            '<div class="offert_arbeitsaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_beschreibung">'+row.BESCHREIBUNG+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_aufwand">'+row.AUFWAND+' Std a</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_preis">'+row.STUNDENSATZ+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
+                        '</div>'	
+
+            }
+            else
+            {
+                html = '<div class="offert_arbeitsaufwand_pos_row">' +
                         '<div class="offert_arbeitsaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_beschreibung">'+row.BESCHREIBUNG+'</div>' +
-                        '<div class="offert_arbeitsaufwand_pos_row_aufwand">'+parseFloat(row.AUFWAND).toFixed(2)+' Std a</div>' +
-                        '<div class="offert_arbeitsaufwand_pos_row_preis">€ '+parseFloat(row.STUNDENSATZ).toFixed(2)+'</div>' +
-                        '<div class="offert_arbeitsaufwand_pos_row_gespreis">€ '+parseFloat(row.GESAMTBETRAG).toFixed(2)+'</div>' +
-                    '</div>'	
+                        '<div class="offert_arbeitsaufwand_pos_row_aufwand"></div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_preis"></div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
+                    '</div>'	                
+            }
               
             $('.print_offert_arbeitsaufwand_positionen').append(html)
         });        
@@ -262,9 +311,9 @@ function fillOffertPreviewByUID(offert_uid)
             html = '<div class="offert_materialaufwand_pos_row">' +
                         '<div class="offert_materialaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                         '<div class="offert_materialaufwand_pos_row_artikelname">'+row.ARTIKELNAME+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">'+parseFloat(row.ANZAHL_VERKAUFSEINHEITEN).toFixed(2)+' '+row.VERKAUFSEINHEIT+'     a</div>' +
-                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+parseFloat(row.VERKAUFSPREIS).toFixed(2)+'</div>' +                      
-                        '<div class="offert_materialaufwand_pos_row_gespreis">€ '+parseFloat(row.GESAMTBETRAG).toFixed(2)+'</div>' +
+                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">'+row.ANZAHL_VERKAUFSEINHEITEN+' '+row.VERKAUFSEINHEIT+'     a</div>' +
+                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">'+row.VERKAUFSPREIS+'</div>' +                      
+                        '<div class="offert_materialaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
                     '</div>'	
 
             //console.log(html)                    

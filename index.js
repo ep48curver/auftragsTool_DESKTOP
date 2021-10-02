@@ -706,7 +706,7 @@ jQuery(document).ready(function($)
   $(document).on( "click",'#open-offertPreviewWindow-button', function(e) 
   {
     var offertUID = $(this).attr('data-uid');
-    alert('offertUID: ' + offertUID)
+    //alert('offertUID: ' + offertUID)
 
     //ipcRenderer.send('fill-preview-offert-window', [offertUID])
     //ipcRenderer.send('open-preview-offert-window','');  

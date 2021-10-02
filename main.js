@@ -1,5 +1,5 @@
 // Modules to control application life and create native browser window
-const {app, BrowserWindow, ipcMain, webContents} = require('electron');
+const {app, BrowserWindow, ipcMain, webContents, globalShortcut} = require('electron');
 const { dialog } = require('electron')
 const path = require('path');
 const { create } = require('domain');
@@ -346,6 +346,15 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('read-file', arg);       
   });
 
+  ipcMain.on('offertWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- draw-table Offerte');
+
+    offertWindow.hide();
+    mainWindow.webContents.send('draw-table-offerte',arg);
+    event.sender.send('draw-table-offerte', arg);       
+  });
+
   ipcMain.on('materielWindow-drawTable',  (event, arg) => 
   {
     console.log('main-js -- ipcMain.on -- draw-table Material');
@@ -593,6 +602,32 @@ app.whenReady().then(() => {
     // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+
+  /*
+  /* SHORTCUTS
+  */
+
+  globalShortcut.register('CommandOrControl+Shift+A', (event) => 
+  {  
+    console.log('SHORTCUT --> CommandOrControl + Shift + A')
+    
+    offertWindow.webContents.send('add-offert-pos-arbeit', [])
+  })  
+
+  globalShortcut.register('CommandOrControl+Shift+P', (event) => 
+  {  
+    console.log('SHORTCUT --> CommandOrControl + Shift + P')
+    
+    offertWindow.webContents.send('add-offert-pos-pauschale', [])
+  })    
+
+  globalShortcut.register('CommandOrControl+Shift+M', (event) => 
+  {  
+    console.log('SHORTCUT --> CommandOrControl + Shift + M')
+    
+    offertWindow.webContents.send('add-offert-pos-material', [])        
+  })    
+
 })
 
 // Quit when all windows are closed.
