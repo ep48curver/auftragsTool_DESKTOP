@@ -241,8 +241,10 @@ function createForm(p_obj)
                 case "checkbox":
                         
                     v_field = '<div class="form-group field">' +
-                                 '<label for="'+i+'">'+v.label+'</label>' +
-                                 str_input + 
+                                 '<div class="row_100">' +
+                                    '<label for="'+i+'">'+v.label+'</label>' +
+                                    str_input + 
+                                  '</div>' +
                                '</div>'
 
                 

@@ -17,7 +17,7 @@ require('../../js/ipc')
 require('../objects/offert');
 var async_DBMODULE = require('../../js/modules/db/async_db.js'); 
 
-var DateTimePicker = require('../../js/date-time-picker.min.js')
+// var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
@@ -72,6 +72,45 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
     $(".edit_kontakt_kn_field").val("")
 
     $(".edit_kontakt_referenz_field").val("")
+
+    // $('#datumOffert').datetimepicker({
+    //     format: 'DD.MM.YYYY'
+    //  });
+     
+    var d = new Date();
+
+    var month = d.getMonth()+1;
+    var day = d.getDate();
+    
+    var output = d.getFullYear() + '-' +
+        (month<10 ? '0' : '') + month + '-' +
+        (day<10 ? '0' : '') + day;
+
+    $("#datumOffert").val(output)
+
+    var y = d.getFullYear()
+
+    y = y.toString().substr(2,2)
+
+    $(".edit_kvJahr").val(y)
+
+    // get max number from year
+    //
+    async_DBMODULE.getMaxKVJahr(d.getFullYear().toString()).then(function(result_kvJahr) 
+    {
+        $(".edit_kvNummer").val(result_kvJahr)
+        num = $(".edit_kvNummer").val()
+
+        async_DBMODULE.getMaxKVTeil(d.getFullYear().toString(), num).then(function(result_kvTeil) 
+        {
+            $(".edit_kvTeil").val(result_kvTeil)
+
+            $(".edit_kvVariante").val('0')
+            $(".edit_kvAufstellung").val('1')
+
+            $(".lbl_offert_kvNummer").html('Unverbindliches Richtoffert '+y+num+'/'+result_kvTeil+'/0/1')
+        })        
+    })
     
     $("#datumAnfrage").val("")
     $("#fruehUmsetzung").val("")
@@ -222,11 +261,11 @@ function fillKontaktData(uid)
     sel_adr.select2()
 
     sel_email.empty().trigger('change')
-    $('.count_e').html('(0)')
+    $('.count_e').html('0')
     sel_telnr.empty().trigger('change')
-    $('.count_t').html('(0)')
+    $('.count_t').html('0')
     sel_adr.empty().trigger('change')
-    $('.count_a').html('(0)')
+    $('.count_a').html('0')
 
 
     let sql = 'SELECT * FROM v_kontakte WHERE UID = ' + uid
@@ -265,7 +304,7 @@ function fillKontaktData(uid)
                     })
 
                     console.log('Count E: ' + c_e)
-                    $('.count_e').html('(' + c_e + ')')
+                    $('.count_e').html(c_e)
                 })
             }   
   
@@ -288,7 +327,7 @@ function fillKontaktData(uid)
                     })
 
                     console.log('Count T: ' + c_t)
-                    $('.count_t').html('(' + c_t + ')')
+                    $('.count_t').html(c_t)
                 })                
             }
             
@@ -317,7 +356,7 @@ function fillKontaktData(uid)
                     })
 
                     console.log('Count A: ' + c_a)
-                    $('.count_a').html('(' + c_a + ')')
+                    $('.count_a').html(c_a)
                 })         
             }
         });        
@@ -1032,12 +1071,16 @@ jQuery(document).ready(function($)
     {    
         p_offert = initOffert()
         
-        p_offert.uid.value = -1
-        p_offert.kv_nummer.value = $('.kvHeader').html()
+        p_offert.uid.value = -1        
+        p_offert.kv_0_jahr.value = "20"+$('#kvJahr').val()
+        p_offert.kv_1_nummer.value = $('#kvNummer').val()
+        p_offert.kv_2_teil.value = $('#kvTeil').val()
+        p_offert.kv_3_variante.value = $('#kvVariante').val()
+        p_offert.kv_4_aufstellung.value = $('#kvAufstellung').val()
+        p_offert.kv_nummer.value = $('#kvJahr').val() + p_offert.kv_1_nummer.value + '/' + p_offert.kv_2_teil.value + '/' + p_offert.kv_3_variante.value + '/' + p_offert.kv_4_aufstellung.value
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
         p_offert.kontakt_firma.value = $(".edit_kontakt_firma_field").val()
         p_offert.kontakt_name.value = $(".edit_kontakt_nachname_field").val() + $(".edit_kontakt_vorname_field").val()
-
 
         if ($('.edit_kontakt_adresse_ow').val() != '')
         {
@@ -1080,8 +1123,12 @@ jQuery(document).ready(function($)
         p_offert.geplante_umsetzung.value = $("#geplUmsetzung").val()
         p_offert.geplante_fertigstellung.value = $("#geplFertigstellung").val()
         
-
-        var sql_insert_fields = 'KV_NUMMER, ' +
+        var sql_insert_fields = 'KV_0_JAHR, ' +
+                                'KV_1_NUMMER, ' +
+                                'KV_2_TEIL, ' +
+                                'KV_3_VARIANTE, ' +
+                                'KV_4_AUFSTELLUNG, ' +
+                                'KV_NUMMER, ' +
                                 'FK_KONTAKT_UID, ' +
                                 'KONTAKT_FIRMA, ' +
                                 'KONTAKT_NAME, ' +
@@ -1100,8 +1147,13 @@ jQuery(document).ready(function($)
                                 'GEPLANTE_UMSETZUNG, ' +
                                 'GEPLANTE_FERTIGSTELLUNG '                                                       
 
-        var sql_data = '"' + p_offert.kv_nummer.value + '",' +
-                       p_offert.fk_kontakt_uid.value + ',' +
+        var sql_data = '"' + p_offert.kv_0_jahr.value + '",' +
+                            p_offert.kv_1_nummer.value + ',' +
+                            p_offert.kv_2_teil.value + ',' +
+                            p_offert.kv_3_variante.value + ',' +
+                            p_offert.kv_4_aufstellung.value + ',' +
+                      '"' + p_offert.kv_nummer.value + '",' +
+                            p_offert.fk_kontakt_uid.value + ',' +
                        '"' + p_offert.kontakt_firma.value + '",' +
                        '"' + p_offert.kontakt_name.value + '",' +
                        '"' + p_offert.kontakt_strasse.value + '",' +

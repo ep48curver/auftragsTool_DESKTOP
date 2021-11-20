@@ -847,6 +847,7 @@ label
     font-size: 28px;
     margin-right: 10px;
     float: left;
+    line-height: 32px;
 }
 
 .action_icon_preview
@@ -861,6 +862,7 @@ label
     font-size: 28px;
     margin-right: 10px;
     float: left;
+    line-height: 32px;
 }
 
 .action_icon_delete
@@ -874,6 +876,7 @@ label
     border-radius: 3px;
     font-size: 28px;
     display: inline-block;
+    line-height: 32px;
 }
 
 .action_icon_show_dok
@@ -1170,9 +1173,9 @@ label
 .select2-container--default .select2-selection--single
 {
     background-color: rgb(0, 72, 129) !important;
-    border: 1px solid orange !important;
+    border: 1px solid transparent !important;
     border-radius: 2px !important;
-    
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
 }
 
 .select2-results
@@ -1213,7 +1216,7 @@ label
 {
     color: orange !important;
     line-height: 28px !important;
-    font-size: 18px !important;
+    font-size: 16px !important;
 }
 
 .select2-container--default .select2-results__option[aria-selected=true] 

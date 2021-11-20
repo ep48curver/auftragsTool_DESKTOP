@@ -248,7 +248,7 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             }            
 
 
-            htmlBlock = '<div class="form-group preisverlauf_row">' +
+            htmlBlock = '<div class="preisverlauf_row">' +
                             '<div class="preisverlauf_column">' +
                                 '<p class="preisverlauf_von">Von: ' + row.VON + '</p>' +
                             '</div>' +

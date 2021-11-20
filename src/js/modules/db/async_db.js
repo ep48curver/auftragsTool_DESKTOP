@@ -86,9 +86,29 @@ db.delete_kontaktzuordnungen = async function(kontakt_uid)
     return rc
 }
 
-// any kind of other function ...
+db.getMaxKVJahr = async function(kvJahr)
+{
+    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
 
-// and then export your module
+    const kvNummer = await db.get(query_max_kvNummer)
+
+    if (!kvNummer)
+      return -1
+    else
+      return kvNummer.max_kvNummer    
+}
+
+db.getMaxKVTeil = async function(kvJahr, kvNummer)
+{
+    var query_max_kvTeil = "SELECT IFNULL(MAX(KV_2_TEIL),-1)+1 max_kvTeil FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND kv_1_nummer = " + kvNummer
+
+    const kvTeil = await db.get(query_max_kvTeil)
+
+    if (!kvTeil)
+      return -1
+    else
+      return kvTeil.max_kvTeil    
+}
 
 module.exports = db;
 

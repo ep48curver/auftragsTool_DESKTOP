@@ -2990,9 +2990,9 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "_actions_" },
             { "data" : "UID" },
             { "data" : "KV_Nummer" },
-            { "data" : "AustellungsDatum" },
-            { "data" : "Kontakt" },            
-            { "data" : "Betreff" },
+            { "data" : "Kontakt" },  
+            { "data" : "AustellungsDatum", "visible":  false },
+            { "data" : "Betreff", "visible":  false },
             { "data" : "Anfrage_Datum", "visible":  false },
             { "data" : "Anfrage_Art" },
             { "data" : "fruehest_moegliche_Umsetzung" },
@@ -3000,13 +3000,12 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "geplante_Fertigstellung", "visible":  false },
             // { "data" : "Summe_Materialaufwand" },
             // { "data" : "Summe_Arbeitsaufwand" },
-            { "data" : "Anzahl_Arbeit_Pos" },
-            { "data" : "Summe_Arbeit_Stunden" },
+            { "data" : "Anzahl_Arbeit_Pos", "visible":  false },
+            { "data" : "Summe_Arbeit_Stunden", "visible":  false },
             { "data" : "Summe_Arbeit_Betrag" },
-            { "data" : "Anzahl_Material_Pos" },
-            { "data" : "Summe_Material_Stunden" },
-            { "data" : "Summe_Material_Betrag" }     
-
+            { "data" : "Anzahl_Material_Pos", "visible":  false },
+            { "data" : "Summe_Material_Betrag"},
+            { "data" : "Summe" }
 
         ],    
 
@@ -3537,8 +3536,8 @@ function getAllOfferte(db)
             mR.Summe_Arbeit_Stunden = row.SUMME_ARBEIT_STUNDEN;
             mR.Summe_Arbeit_Betrag = row.SUMME_ARBEIT_BETRAG;
             mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
-            mR.Summe_Material_Stunden = row.SUMME_MATERIAL_STUNDEN;
             mR.Summe_Material_Betrag = row.SUMME_MATERIAL_BETRAG;
+            mR.Summe = row.SUMME;
   
             console.log(mR);
             data_mR.push(mR);    

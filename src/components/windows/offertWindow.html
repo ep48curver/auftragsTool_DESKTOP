@@ -13,6 +13,7 @@
 		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
 		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
 		<link rel="stylesheet" href="../../css/select2.min.css" />
+		<link rel="stylesheet" href="../../css/w3.css" />
 	</head>
 	<body>
 
@@ -52,12 +53,26 @@
 										<input type="text" class="form-control edit_offert_field edit_kontakt_firma_field" id="kontaktFirma" name="kontaktFirma" />
 									</div> -->
 
+
+									<div class="form-group row">
+										<div class="row_30">											
+											<label for="kundenNummer">Kundennummer</label>
+											<input type="text" class="form-control edit_offert_field edit_kontakt_kn_field" id="kundenNummer" name="kundenNummer" />
+										</div>
+										<div class="row_70">											
+											<label for="Firma">Firma</label>
+											<input type="text" class="form-control edit_offert_field edit_kontakt_firma_field" id="kontaktFirma" name="kontaktFirma" />
+										</div>										
+									</div>	
+
+									<!--
 									<div class="form-group row">
 										<label for="Firma" class="col-sm-2 col-form-label">Firma</label>
-										<div class="col-sm-10">
+										<div class="col-sm-12">
 											<input type="text" class="form-control edit_offert_field edit_kontakt_firma_field" id="kontaktFirma" name="kontaktFirma" />
 										</div>	
 									</div>
+									-->
 
 									<!-- <div class="form-group field">
 										<label for="Vorname">Vorname</label>
@@ -65,22 +80,24 @@
 									</div>		 -->
 
 									<div class="form-group row">
-										<label for="Vorname" class="col-sm-2 col-form-label">Vorname</label>
-										<div class="col-sm-10">
-											<input type="text" class="form-control edit_offert_field edit_kontakt_vorname_field" id="kontaktVorname" name="kontaktVorname" />
+										<div class="row_100">
+											<label for="Vorname">Vorname</label>
+											<input type="text" class="form-control edit_offert_field edit_kontakt_vorname_field" id="kontaktVorname" name="kontaktVorname" />											
 										</div>
 									</div>										
 									
 									<div class="form-group row">
-										<label for="Nachname" class="col-sm-2 col-form-label">Nachname</label>
-										<div class="col-sm-10">
+										<div class="row_100">
+											<label for="Nachname">Nachname</label>
 											<input type="text" class="form-control edit_offert_field edit_kontakt_nachname_field" id="kontaktNachname" name="kontaktNachname" />
-										</div>
+										</div>										
 									</div>											
 		
+									<hr>
+
 									<div class="form-group row">
-										<label for="kontaktAdresse" class="col-sm-2 col-form-label">Adresse <span class='count_a'>(0)</span></label>
-										<div class="col-sm-10">
+									    <div class="row_100">
+											<label for="kontaktAdresse">Adresse <span class='count_a w3-badge batch_select_count'>0</span></label>										
 											<div class="edit_select_container">
 												<select class="form-control edit_kontakt_adresse_select" id="kontaktAdresse" name="kontaktAdresse">
 												</select>
@@ -90,43 +107,42 @@
 											</div>
 											<div class="edit_select_containter_ow_ort">
 												<input type="text" class="form-control edit_offert_field edit_kontakt_adresse_ort" id="edit_kontakt_adresse_ort" name="edit_kontakt_adresse_ort" />
-											</div>
+											</div>										
 										</div>
 									</div>	
 
-									<div class="form-group row">
-										<label for="kontaktTelefon" class="col-sm-2 col-form-label">Telefon <span class='count_t'>(0)</span></label>
-										<div class="col-sm-10">
+									<div class="form-group row">										
+										<div class="row_50">
+											<!--<span class="w3-badge">9</span>-->
+											<label for="kontaktTelefon">Telefon <span class='count_t w3-badge batch_select_count'>0</span></label>
 											<div class="edit_select_container">
 												<select class="form-control edit_kontakt_tel_select" id="kontaktTelefon" name="kontaktTelefon">
 												</select>
 											</div>
+										</div>
+										<div class="row_50">
+											<label for="kontaktow"></label>
 											<div class="edit_select_containter_ow">
 												<input type="text" class="form-control edit_offert_field edit_kontakt_telefon_ow" id="kontaktTelefon_ow" name="kontaktTelefon_ow" />
 											</div>											
-										</div>
+										</div>										
 									</div>	
 									
 									<div class="form-group row">
-										<label for="kontaktEmail" class="col-sm-2 col-form-label">Email <span class='count_e'>(0)</span></label>
-										<div class="col-sm-10">
+										<div class="row_50">
+											<label for="kontaktEmail">Email <span class='count_e w3-badge batch_select_count'>0</span></label>
 											<div class="edit_select_container">
 												<select class="form-control edit_kontakt_email_select" id="kontaktEmail" name="kontaktEmail">
 												</select>
 											</div>
+										</div>
+										<div class="row_50">
+											<label for="kontaktow"></label>
 											<div class="edit_select_containter_ow">
 												<input type="text" class="form-control edit_offert_field edit_kontakt_email_ow" id="kontaktEmail_ow" name="kontaktEmail_ow" />
 											</div>											
-										</div>
+										</div>									
 									</div>									
-
-									<div class="form-group row">
-										<label for="kundenNummer" class="col-sm-2 col-form-label">Kundennummer</label>
-										<div class="col-sm-10">
-											<input type="text" class="form-control edit_offert_field edit_kontakt_kn_field" id="kundenNummer" name="kundenNummer" />
-										</div>
-									</div>	
-
 								</div>
 							</div>
 						</div>	
@@ -136,58 +152,67 @@
 					<div class="edit_form_basis">
 
 						<div class="wrap-collabsible basis">	
-							<div class="notCollabsible-content">
-								
-								<div class="form-group row edit_fixed_datum_offert_row">
-									<!-- <label for="datumOffert" class="col-sm-4 col-form-label">Datum:</label> -->
-									<label for="collapsible" class="col-sm-9 col-form-label-header lbl-toggle lbl_offert_kvNummer">Unverbindliches Richtoffert 2111/1/0/1</label>
-									<div class="col-sm-3 edit_fixed_datum_offert_field">
-										<input type="date" class="form-control edit_offert_field_right" id="datumOffert" name="datumOffert" />
-										<span class="kvHeader">KV 21110/1/0/1</span>
-									</div>
-								</div>							
-							</div>					
+		
+							<label for="collapsible" class="col-form-label-header lbl-toggle lbl_offert_kvNummer">Unverbindliches Richtoffert</label>
+
 							<div class="collapsible-content">
 								<div class="content-inner">
 
-									<div class="form-group row">
-										<label for="kontaktperson" class="col-sm-4 col-form-label-right">Referenz oder Kontaktperson: </label>
-										<div class="col-sm-8">
-											<input type="text" class="form-control edit_offert_field edit_kontakt_referenz_field" id="kontaktperson" name="kontaktperson" />
-										</div>	
+									<div class="form-group row edit_fixed_datum_offert_row">																		
+										<div class="col-sm-12 edit_fixed_datum_offert_field">													
+											<input type="date" class="form-control edit_offert_field_right" id="datumOffert" name="datumOffert" />							
+										</div>
 									</div>
 
+									<div class="form-group row edit_fixed_datum_offert_row">																		
+										<div class="col-sm-12 edit_fixed_datum_offert_field">
+											<div class="kvHeader"> KV
+												<input type="number" class="form-control edit_offert_fieldKV edit_kvJahr" name="kvJahr" id="kvJahr">
+												<input type="number" class="form-control edit_offert_fieldKV edit_kvNummer" name="kvNummer" id="kvNummer">
+												<input type="number" class="form-control edit_offert_fieldKV edit_kvTeil" name="kvTeil" id="kvTeil">
+												<input type="number" class="form-control edit_offert_fieldKV edit_kvVariante" name="kvVariante" id="kvVariante">
+												<input type="number" class="form-control edit_offert_fieldKV edit_kvAufstellung" name="kvAufstellung" id="kvAufstellung">
+											</div>
+										</div>
+									</div>
+
+
+
 									<div class="form-group row">
-										<label for="datumAnfrage" class="col-sm-4 col-form-label-right">Datum Anfrage:</label>
-										<div class="col-sm-8">
-											<input type="date" class="form-control edit_offert_field" id="datumAnfrage" name="datumAnfrage" />
+										<div class="row_100">
+											<label for="kontaktperson">Referenz oder Kontaktperson: </label>
+											<input type="text" class="form-control edit_offert_field edit_kontakt_referenz_field" id="kontaktperson" name="kontaktperson" />
 										</div>
 									</div>
 
 									<div class="form-group row">
-										<label for="artAnfrage" class="col-sm-4 col-form-label-right">Art Anfrage: </label>
-										<div class="col-sm-8">
+										<div class="row_50">
+											<label for="datumAnfrage">Datum Anfrage:</label>											
+											<input type="date" class="form-control edit_offert_field" id="datumAnfrage" name="datumAnfrage" />											
+										</div>
+										<div class="row_50">
+											<label for="artAnfrage">Art Anfrage: </label>
 											<input type="text" class="form-control edit_offert_field edit_kontakt_artanfrage_field" id="artAnfrage" name="artAnfrage" />
-										</div>	
-									</div>		
+										</div>
+									</div>	
 									
 									<div class="form-group row">
-										<label for="fruehUmsetzung" class="col-sm-4 col-form-label-right">frühest mögliche Umsetzung:</label>
-										<div class="col-sm-8">
+										<div class="row_100">
+											<label for="fruehUmsetzung">frühest mögliche Umsetzung:</label>										
 											<input type="date" class="form-control edit_offert_field" id="fruehUmsetzung" name="fruehUmsetzung" />
 										</div>
 									</div>		
 									
 									<div class="form-group row">
-										<label for="geplUmsetzung" class="col-sm-4 col-form-label-right">geplante Umsetzung:</label>
-										<div class="col-sm-8">
+										<div class="row_100">
+											<label for="geplUmsetzung">geplante Umsetzung:</label>
 											<input type="date" class="form-control edit_offert_field" id="geplUmsetzung" name="geplUmsetzung" />
-										</div>
+										</div>									
 									</div>		
 									
 									<div class="form-group row">
-										<label for="geplFertigstellung" class="col-sm-4 col-form-label-right">geplante Fertigstellung:</label>
-										<div class="col-sm-8">
+										<div class="row_100">
+											<label for="geplFertigstellung">geplante Fertigstellung:</label>
 											<input type="date" class="form-control edit_offert_field" id="geplFertigstellung" name="geplFertigstellung" />
 										</div>
 									</div>		

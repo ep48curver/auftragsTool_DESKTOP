@@ -607,7 +607,7 @@ table.dataTable
 .dokEntry_Row_Value
 {
     display: inline-block;
-    width: 150px;
+    width: 140px;
     /* text-align: right; */
     /* height: 40px; */
     line-height: 25px;
@@ -892,6 +892,7 @@ table.dataTable
     /* overflow-y: scroll; */
     display: flex;
     flex-wrap: wrap;    
+    justify-content: center;
 }
 
 #wrapper_form
@@ -940,12 +941,15 @@ table.dataTable
     text-align: center;
     padding: 1rem;
     color: #DDD;
-    background: #02233e;
+    background: #00335d;
+    border-bottom: 1px solid #016ac1;
     cursor: pointer;
-    border-radius: 3px;
+    /* border-radius: 3px; */
     transition: all 0.25s ease-out;
     /* width: 100%; */
     color: orange;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
 }
 
 /* .edit_form .lbl-toggle:hover {
@@ -983,8 +987,8 @@ table.dataTable
 } */
 
 .edit_form .collapsible-content .content-inner {
-    background: #07355a;
-    border-bottom: 1px solid rgba(0, 105, 255, .45);
+    background: #003c6c;
+    /*border-bottom: 1px solid rgba(0, 105, 255, .45);*/
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
     padding: 20px 25px;
@@ -1057,9 +1061,16 @@ table.dataTable
 
 .form-group
 {
-    /* margin: 17px !important; */
     flex-grow: 1 !important;
     width: 100% !important;
+    display: flex;
+    margin-bottom: 8px !important;
+}
+
+.edit_form_kontakt .form-group label
+{
+    display: inline-block;    
+    /* width: 100% !important; */
 }
 
 .form-group input[type='date']
@@ -1322,14 +1333,12 @@ table.dataTable
 {
     background-color: #003c6c !important;
     padding: 8px;
-    padding-bottom: 1px;
-
-
+    /* padding-bottom: 1px; */
     -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
-    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
-
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     font-size: 14px;
+    margin-bottom: 10px;
 }
 
 .p_icon
@@ -1339,12 +1348,17 @@ table.dataTable
 
 .edit_form_kontakt
 {
-    width: 100%;
+    /* width: 100%; */
+    max-width: 575px;
+    flex: 34%;
+    margin-right: 10px;
 }
 
 .edit_form_basis
 {
-    width: 100%;
+    /* width: 100%; */
+    flex: 64%;
+    margin-left: 10px;
 }
 
 .edit_form_arbeitsaufwand
@@ -1372,6 +1386,19 @@ table.dataTable
 
 .edit_offert_field 
 {
+    text-align: left !important;
+    margin-bottom: 8px;
+    margin-top: 8px;
+    color: white !important;
+    background-color: #66afe91f !important;
+    max-width: 600px !important;
+    height: 28px !important;
+    border: 1px solid transparent !important;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    font-size: 17px !important;
+}
+
+.edit_offert_fieldKV {
     text-align: left !important;
     margin-bottom: 8px;
     margin-top: 8px;
@@ -1449,14 +1476,14 @@ table.dataTable
 
 .col-form-label-header
 {
-    margin-top: 45px !important;
-    font-size: 22px !important;
+    /*margin-top: 45px !important;*/
+    /*font-size: 22px !important;*/
     text-align: left;
 }
 
 .edit_fixed_datum_offert_row
 {
-    background-color: #02233e;
+    /* background-color: #02233e; */
 }
 
 .edit_offert_field_right
@@ -1466,18 +1493,18 @@ table.dataTable
 
 .edit_fixed_datum_offert_field
 {
-    max-width: 200px;
+    /* max-width: 200px; */
     float: right !important;
 }
 
 .edit_fixed_datum_offert_field input[type='date']
 {
-    width: 180px !important;
-    margin-top: 10px;
-    background-color: #02233e;
+    width: 180px !important;  
+    background-color: #66afe91f !important;
     color: orange;
     font-size: 18px;
-    border-color: #02233e;
+    border-color: transparent;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
 }
 
 .edit_offert_textarea
@@ -1496,11 +1523,9 @@ table.dataTable
 .kvHeader
 {
     color: orange !important;
-    width: 180px;
+    /* width: 180px; */
     font-size: 20px;
-    margin-left: 18px;
-    /* padding-top: 10px; */
-    line-height: 50px;
+    float: right;
 }
 
 .arbeitsaufwand_row
@@ -1948,4 +1973,106 @@ input::-webkit-inner-spin-button
 .labelContainer
 {
     display: inline-block;
+}
+
+#kundenNummer
+{
+    font-size: 24px !important;
+    widtH: 110px;
+}
+
+.row_50
+{
+    flex: 50%;
+    margin-top: 15px;
+    margin-right: 10px;
+}
+
+.row_30
+{
+    flex: 30%;
+    margin-right: 10px;
+}
+
+.row_70
+{
+    flex: 70%;
+}
+
+.row_100
+{
+    flex: 100%;
+}
+
+.edit_form_kontakt hr
+{
+    border-top: 1px solid #016ac1;
+    width: 100%;
+    margin-bottom: 14px !important;
+    margin-top: 0px;
+}
+
+#inner_mat_left label
+{
+    width: 100%;
+}
+
+.batch_select_count
+{
+    background-color: #ffd009f5 !important;
+    color: black !important;
+}
+
+.edit_kvJahr
+{
+    width: 35px !important;
+    padding: 5px !important;
+    font-size: 20px !important;
+    margin-left: 10px !important; 
+    display: inline-block !important;
+    color: orange !important;
+}
+
+.edit_kvNummer
+{
+    width: 45px !important;
+    padding: 5px !important;
+    font-size: 20px !important;
+    /* margin-right: 5px !important; */
+    display: inline-block !important;
+    color: orange !important;
+}
+
+.edit_kvTeil
+{
+    width: 23px !important;
+    padding: 5px !important;
+    font-size: 20px !important;
+    /* margin-right: 5px !important; */
+    display: inline-block !important;
+    color: orange !important;
+}
+
+.edit_kvVariante
+{
+    width: 23px !important;
+    padding: 5px !important;
+    font-size: 20px !important;
+    /* margin-right: 5px !important; */
+    display: inline-block !important;
+    color: orange !important;
+}
+
+.edit_kvAufstellung
+{
+    width: 23px !important;
+    padding: 5px !important;
+    font-size: 20px !important;
+    display: inline-block !important;
+    color: orange !important;
+}
+
+.edit_kontakt_referenz_field
+{
+    width: 300px;
 }

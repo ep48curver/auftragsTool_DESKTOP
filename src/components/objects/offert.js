@@ -4,6 +4,11 @@ var Offert = {
 
     "uid": { "value": 0, "type": "number", "label": "UID"},   // kann als fortlaufende Nummer verwendet werden     
     "kv_nummer": { "value": "", "type": "text", "label": "KV Nummer"},
+    "kv_0_jahr": { "value": "", "type": "text", "label": "kv_0_jahr"},
+    "kv_1_nummer": { "value": "", "type": "text", "label": "kv_1_nummer"},
+    "kv_2_teil": { "value": "", "type": "text", "label": "kv_2_teil"},
+    "kv_3_variante": { "value": "", "type": "text", "label": "kv_3_variante"},
+    "kv_4_aufstellung": { "value": "", "type": "text", "label": "kv_4_aufstellung"},
     "fk_kontakt_uid": { "value": "-1", "type": "fk_kontakt", "label": "Kontakt"},  
     "kontakt_firma": { "value": "", "type": "text", "label": "Kontakt Firma"},
     "kontakt_name": { "value": "", "type": "text", "label": "Kontakt Name"},
