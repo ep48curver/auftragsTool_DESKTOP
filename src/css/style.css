@@ -1062,9 +1062,10 @@ label
 {
     font-size: 16px;
     margin-top: 10px;
-    width: 100%;
+    width: 300px;
     background-color: #d69827;
     color: #ffffff;
+    margin-left: 10px;
 }
 
 #add_belegkreis

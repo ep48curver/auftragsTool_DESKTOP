@@ -54,14 +54,52 @@ db.delete_ALL = async function()
     console.log('ASYNC_DB delete_ALL()')
 }
 
-db.addOffertPositionen = async function(sql)
+db.addOffertPosition = async function(sql)
 {
     return new Promise (async function(resolve,reject)
-    {
+    {        
         await db.run(sql)            
         //alert('Positionen erstellt')
         
         resolve(1)
+    })
+}
+
+db.deleteOffertPosition = async function(type, uid)
+{    
+    if (type == "Arbeit")
+    {
+        await db.run("DELETE FROM offert_arbeit WHERE UID = " + uid)
+        console.log('delete arbeit pos: ' + uid)
+    }
+    else
+    {
+        await db.run("DELETE FROM offert_material WHERE UID = " + uid)
+        console.log('delete material pos: ' + uid)
+    }        
+
+    return 1
+}
+
+db.checkIfOffertPositionExists = async function(offertType, offertPosUID)
+{
+    return new Promise (async function(resolve,reject)
+    {
+        var offert = ""
+
+        if (offertType == "Arbeit")
+        {
+            offert = await db.get("SELECT uid FROM offert_arbeit WHERE UID = ?", [offertPosUID])
+        }
+        else
+        {
+            offert = await db.get("SELECT uid FROM offert_material WHERE UID = ?", [offertPosUID])
+        }        
+
+        if (!offert)
+          resolve (-1)
+        else
+          resolve (offert.UID)
     })
 
 }

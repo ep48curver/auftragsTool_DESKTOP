@@ -1103,7 +1103,7 @@ jQuery(document).ready(function($)
                     form_data.push(val)
                     break;          
                     
-                    case 'fk_belegkreis_uid': 
+                  case 'fk_belegkreis_uid': 
                     val = $('.select-belegkreis').val()
                     form_data.push(val)
                     break;                        

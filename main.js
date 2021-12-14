@@ -466,6 +466,14 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('fill-preview-offert-window', arg);    
   });
 
+  ipcMain.on('fill-edit-offert-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request fill-edit-offert-window', arg);
+    
+    offertWindow.webContents.send('fill-edit-offert-window', arg);
+    event.sender.send('fill-edit-offert-window', arg);    
+  });  
+
   ipcMain.on('empty-fields-kunde-window', (event, arg) => 
   {    
     console.log('main.js -- ipcMain.on -- request empty-fields-kunde-window');

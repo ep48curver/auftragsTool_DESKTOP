@@ -1601,7 +1601,7 @@ input::-webkit-inner-spin-button
     cursor: pointer;
     margin-top: 6px;
     margin-bottom: 6px;
-    background: linear-gradient(120deg, orange 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    /* background: linear-gradient(120deg, orange 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%); */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
@@ -1611,11 +1611,11 @@ input::-webkit-inner-spin-button
 
 .remove_arbeitsaufwand_std
 {
-    color: orangered;
+    color: #7d0000;
     cursor: pointer;
     margin-top: 6px;
     margin-bottom: 6px;
-    background: linear-gradient(120deg, #10e80dd4 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    /*background: linear-gradient(120deg, #10e80dd4 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);*/
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
@@ -1625,17 +1625,44 @@ input::-webkit-inner-spin-button
 
 .remove_arbeitsaufwand_pauschale
 {
-    color: orangered;
+    color: #7d0000;
     cursor: pointer;
     margin-top: 6px;
     margin-bottom: 6px;
-    background: linear-gradient(120deg, yellow 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);
+    /*background: linear-gradient(120deg, yellow 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);*/
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
     padding-left: 14px !important;
     height: 33px;
 }
+
+/* .aufwandTable-row
+{
+    background-color: darkgoldenrod;
+} */
+
+.std 
+{
+    border-radius: 5px;
+    background-color: #b8860b78;
+    border: 1px solid yellow;
+}
+
+.p 
+{
+    border-radius: 5px;
+    background-color: #556b2f87;
+    border: 1px solid green;
+}
+
+.materialaufwandTable-row
+{
+    border-radius: 5px;
+    background-color: #6b522f87;
+    border: 1px solid #ffa5008a;
+}
+
 
 .arbeitsaufwandTable
 {
@@ -1678,6 +1705,7 @@ input::-webkit-inner-spin-button
 .arbeitsaufwandStd
 {
     text-align: right !important;
+    /* background-color: #07355a !important */
 }
 
 .arbeitsaufwandeinzPreis
@@ -1760,7 +1788,7 @@ input::-webkit-inner-spin-button
 
 .arbeitsaufwandBeschreibung
 {
-    background-color: #07355a !important;
+    /* background-color: #07355a !important; */
     /* border-bottom-color: orange; */
     border-top: transparent !important;
     border-left: transparent !important;
@@ -1992,6 +2020,13 @@ input::-webkit-inner-spin-button
 {
     flex: 30%;
     margin-right: 10px;
+}
+
+.row_30#kvdate
+{
+    min-width: 225px;
+    max-width: 225px;
+    margin-top: 10px;
 }
 
 .row_70

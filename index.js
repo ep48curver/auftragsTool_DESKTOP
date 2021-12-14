@@ -2993,9 +2993,9 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "Kontakt" },  
             { "data" : "AustellungsDatum", "visible":  false },
             { "data" : "Betreff", "visible":  false },
-            { "data" : "Anfrage_Datum", "visible":  false },
-            { "data" : "Anfrage_Art" },
-            { "data" : "fruehest_moegliche_Umsetzung" },
+            { "data" : "Anfrage_Datum" },
+            { "data" : "Anfrage_Art", "visible":  false },
+            { "data" : "fruehest_moegliche_Umsetzung", "visible":  false },
             { "data" : "geplante_Umsetzung", "visible":  false },
             { "data" : "geplante_Fertigstellung", "visible":  false },
             // { "data" : "Summe_Materialaufwand" },
@@ -3555,6 +3555,21 @@ function getAllOfferte(db)
               e.stopImmediatePropagation();
                                                      
             });      
+
+            $(document).on("click",'.navEntry_edit_offert_'+row.UID, function(e) 
+            {                          
+              var offertUID = row.UID
+          
+              //alert(offertUID)
+              console.log('index.js -- ipcRenderer.send -- fill-edit-offert-window ' + offertUID)              
+              
+              ipcRenderer.send('open-offert-window','') 
+              ipcRenderer.send('fill-edit-offert-window', [offertUID])
+              // ipcRenderer.send('open-preview-offert-window','');      
+
+              e.stopImmediatePropagation();
+                                                     
+            });   
 
           })
 
