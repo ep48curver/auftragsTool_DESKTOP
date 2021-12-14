@@ -1788,7 +1788,8 @@ jQuery(document).ready(function($)
                     off_pos_mat.uid = offertPosExists
                     
                     off_pos_mat.fk_kontakt_uid = p_offert.uid.value
-                    off_pos_mat.fk_material_uid = $(this).attr('data-uid')
+                    off_pos_mat.offert_pos = idx+1
+                    off_pos_mat.fk_material_uid = $(this).attr('data-uid')                    
     
                     off_pos_mat.artikelname = $(this).find("#materialaufwandBeschreibung").val()
                     off_pos_mat.verkaufseinheit = $(this).find("#materialaufwandEinheit").val()
