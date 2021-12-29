@@ -138,7 +138,13 @@ function fillOffertPreviewByUID(offert_uid)
 
                 $(this).find('.contact_details_value')[0].innerHTML = contact_text                
             })
-                        
+
+            try
+            {
+                $('.pageContainer').find('.print_offert_details_header_date')[0].innerText = row.AUSTELLUNGSDATUM
+            }
+            catch (err) { console.log('Abgefanen undefined') }            
+
             try
             {
                 $('.pageContainer').find('.print_offert_details_header_title')[0].innerText = 'Unverbindliches Richtoffert ' + row.KV_NUMMER        
@@ -151,6 +157,8 @@ function fillOffertPreviewByUID(offert_uid)
             }
             catch (err) { console.log('Abgefanen undefined') }
             
+            
+
             
             $('.offert_details_row').each(function(idx)
             {

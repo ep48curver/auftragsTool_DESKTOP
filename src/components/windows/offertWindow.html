@@ -1,6 +1,6 @@
 <!DOCTYPE HTML>
 
-<html>
+<html lang="at-DE">
 	<head>
 		<title>Offert bearbeiten</title>
 		<meta charset="utf-8" />
@@ -160,7 +160,8 @@
 
 									<div class="form-group row edit_fixed_datum_offert_row">																		
 										<div class="col-sm-12 edit_fixed_datum_offert_field">													
-											<input type="date" class="form-control edit_offert_field_right" id="datumOffert" name="datumOffert" />							
+											<input type="date" onchange="formatDateDDMMYYYY('datumOffert');" class="form-control edit_offert_field_right datumOffert" name="datumOffert"/>							
+											<input type="text" class="datumOffertText" name="datumOffertText"/><br>											
 										</div>
 									</div>
 
@@ -176,8 +177,6 @@
 										</div>
 									</div>
 
-
-
 									<div class="form-group row">
 										<div class="row_100">
 											<label for="kontaktperson">Referenz oder Kontaktperson: </label>
@@ -192,7 +191,8 @@
 										</div>										
 										<div class="row_50">
 											<label for="datumAnfrage">Datum Anfrage:</label>											
-											<input type="date" class="form-control edit_offert_field" id="datumAnfrage" name="datumAnfrage" />											
+											<input type="date" onchange="formatDateDDMMYYYY('datumAnfrage');" class="form-control edit_offert_field datumAnfrage" id="datumAnfrage" name="datumAnfrage" />	
+											<input type="text" class="datumAnfrageText" name="datumAnfrageText"/>																			
 										</div>
 									</div>	
 									
@@ -201,7 +201,8 @@
 											<label for="fruehUmsetzung">frühest mögliche Umsetzung:</label>										
 										</div>
 										<div class="row_70">
-											<input type="date" class="form-control edit_offert_field" id="fruehUmsetzung" name="fruehUmsetzung" />
+											<input type="date" onchange="formatDateDDMMYYYY('fruehUmsetzung');" class="form-control edit_offert_field fruehUmsetzung" id="fruehUmsetzung" name="fruehUmsetzung" />
+											<input type="text" class="fruehUmsetzungText" name="fruehUmsetzungText"/>
 										</div>
 									</div>		
 									
@@ -210,7 +211,8 @@
 											<label for="geplUmsetzung">geplante Umsetzung:</label>
 										</div>
 										<div class="row_70">
-											<input type="date" class="form-control edit_offert_field" id="geplUmsetzung" name="geplUmsetzung" />
+											<input type="date" onchange="formatDateDDMMYYYY('geplUmsetzung');" class="form-control edit_offert_field geplUmsetzung" id="geplUmsetzung" name="geplUmsetzung" />
+											<input type="text" class="geplUmsetzungText" name="geplUmsetzungText"/>
 										</div>									
 									</div>		
 									
@@ -219,7 +221,8 @@
 											<label for="geplFertigstellung">geplante Fertigstellung:</label>
 										</div>
 										<div class="row_70">
-											<input type="date" class="form-control edit_offert_field" id="geplFertigstellung" name="geplFertigstellung" />
+											<input type="date" onchange="formatDateDDMMYYYY('geplFertigstellung');" class="form-control edit_offert_field geplFertigstellung" id="geplFertigstellung" name="geplFertigstellung" />
+											<input type="text" class="geplFertigstellungText" name="geplFertigstellungText"/>
 										</div>
 									</div>		
 									
@@ -402,7 +405,7 @@
 		<script src="../../components/objects/offert.js"></script>
         <script src="../../components/objects/offert_aufwand_pos.js"></script>
         <script src="../../components/objects/offert_material_pos.js"></script>
-            
+        <script src="../../js/modules/dateFunctions.js"></script>    
             		     
 	</body>
 </html>

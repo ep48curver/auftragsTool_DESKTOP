@@ -15,6 +15,7 @@ const BrowserWindow = app.BrowserWindow;
 require('../../js/menu')
 require('../../js/ipc')
 require('../objects/offert');
+require('../../js/modules/dateFunctions')
 var async_DBMODULE = require('../../js/modules/db/async_db.js'); 
 
 // var DateTimePicker = require('../../js/date-time-picker.min.js')
@@ -96,14 +97,28 @@ function emptyFields()
     var output = d.getFullYear() + '-' +
         (month<10 ? '0' : '') + month + '-' +
         (day<10 ? '0' : '') + day;
-
-    $("#datumOffert").val(output)
+    
+    $(".datumOffert").val(output)
+    $(".datumOffertText").val(output)
+    formatDateDDMMYYYY("datumOffert")
 
     var y = d.getFullYear()
 
     y = y.toString().substr(2,2)
 
     $(".edit_kvJahr").val(y)
+
+    $(".datumAnfrage").val("")
+    $(".datumAnfrageText").val("")
+
+    $(".fruehUmsetzung").val("")
+    $(".fruehUmsetzungText").val("")    
+
+    $(".geplUmsetzung").val("")
+    $(".geplUmsetzungText").val("")     
+
+    $(".geplFertigstellung").val("")
+    $(".geplFertigstellungText").val("")     
 
     // get max number from year
     //
@@ -166,15 +181,24 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $(".edit_kontakt_select").val(row.FK_KONTAKT_UID).trigger('change')
             $(".edit_kontakt2_select").val(row.FK_KONTAKT_UID2).trigger('change')
 
-
             $(".edit_kontakt_firma_field").val(row.KONTAKT_FIRMA)
             $(".edit_kontakt_vorname_field").val(row.KONTAKT_NAME)
             $(".edit_kontakt_nachname_field").val("")
-            $(".edit_kontakt_kn_field").val(row.KONTAKT_KUNDENNUMMER)
+            $(".edit_kontakt_kn_field").val(row.KONTAKT_GOOGLEGUID)
         
             $(".edit_kontakt_referenz_field").val(row.REFERENZ)
+    
+            // muss im Format yyyy-MM-dd gesetzt werden derzeit dd.mm.yyyy
+            // var a = String(row.AUSTELLUNGSDATUM)            
 
-            $("#datumOffert").val(row.AUSTELLUNGSDATUM)
+            // var parts = a.split('.')
+            // var chr_date = parts[2] + '-' + parts[1].toString().padStart(2,'0') + '-' + parts[0].toString().padStart(2,'0')
+                    
+            if (row.AUSTELLUNGSDATUM != "")
+            {
+                $(".datumOffert").val(formatDateForDateField(String(row.AUSTELLUNGSDATUM)))
+                $(".datumOffertText").val(row.AUSTELLUNGSDATUM)
+            }
 
             jahr = row.KV_0_JAHR
             jahr = jahr.substring(2,4)
@@ -186,11 +210,30 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $(".edit_kvAufstellung").val(row.KV_4_AUFSTELLUNG)
 
             $(".lbl_offert_kvNummer").html('Unverbindliches Richtoffert '+jahr+pad(row.KV_1_NUMMER,3)+'/'+row.KV_2_TEIL+'/'+row.KV_3_VARIANTE+'/'+row.KV_4_AUFSTELLUNG)
+    
+            if (row.ANFRAGE_DATUM != "")
+            {
+                $(".datumAnfrage").val(formatDateForDateField(String(row.ANFRAGE_DATUM)))
+                $(".datumAnfrageText").val(row.ANFRAGE_DATUM)
+            }
 
-            $("#datumAnfrage").val(row.ANFRAGE_DATUM)
-            $("#fruehUmsetzung").val(row.FRUEHEST_MOEGLICHE_UMSETZUNG)
-            $("#geplUmsetzung").val(row.GEPLANTE_UMSETZUNG)
-            $("geplFertigstellung").val(row.GEPLANTE_FERTIGSTELLUNG)
+            if (row.FRUEHEST_MOEGLICHE_UMSETZUNG != "")
+            {
+                $(".fruehUmsetzung").val(formatDateForDateField(String(row.FRUEHEST_MOEGLICHE_UMSETZUNG)))
+                $(".fruehUmsetzungText").val(row.FRUEHEST_MOEGLICHE_UMSETZUNG)
+            }
+
+            if (row.GEPLANTE_UMSETZUNG != "")
+            {            
+                $(".geplUmsetzung").val(formatDateForDateField(String(row.GEPLANTE_UMSETZUNG)))
+                $(".geplUmsetzungText").val(row.GEPLANTE_UMSETZUNG)
+            }
+
+            if (row.GEPLANTE_FERTIGSTELLUNG != "")
+            {            
+                $(".geplFertigstellung").val(formatDateForDateField(String(row.GEPLANTE_FERTIGSTELLUNG)))
+                $(".geplFertigstellungText").val(row.GEPLANTE_FERTIGSTELLUNG)
+            }
         
             $(".edit_kontakt_artanfrage_field").val(row.ANFRAGE_ART)
             
@@ -504,7 +547,7 @@ function fillKontaktData(uid)
             f_firma.val(row.ORGANISATION)
             f_vorname.val(row.VORNAME)
             f_nachname.val(row.NACHNAME)
-            f_kundennummer.val(row.KUNDENNUMMER)
+            f_kundennummer.val(row.GOOGLE_GUID)
          
             if (row.EMAILS != null)
             {                
@@ -1349,13 +1392,13 @@ jQuery(document).ready(function($)
         
         p_offert.fk_kontakt2_uid.value = $(".edit_kontakt2_select").val()
         p_offert.referenz.value = $(".edit_kontakt_referenz_field").val()
-        p_offert.austellungsdatum.value = $("#datumOffert").val()
+        p_offert.austellungsdatum.value = $(".datumOffertText").val()
         p_offert.betreff.value = $("#betreff").val()
-        p_offert.anfrage_datum.value = $("#datumAnfrage").val()
+        p_offert.anfrage_datum.value = $(".datumAnfrageText").val()
         p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
-        p_offert.fruehest_moegliche_umsetzung.value = $("#fruehUmsetzung").val()
-        p_offert.geplante_umsetzung.value = $("#geplUmsetzung").val()
-        p_offert.geplante_fertigstellung.value = $("#geplFertigstellung").val()
+        p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
+        p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
+        p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
         
         var sql_insert_fields = 'KV_0_JAHR, ' +
                                 'KV_1_NUMMER, ' +
@@ -1583,13 +1626,13 @@ jQuery(document).ready(function($)
         
         p_offert.fk_kontakt2_uid.value = $(".edit_kontakt2_select").val()
         p_offert.referenz.value = $(".edit_kontakt_referenz_field").val()
-        p_offert.austellungsdatum.value = $("#datumOffert").val()
+        p_offert.austellungsdatum.value = $(".datumOffertText").val()
         p_offert.betreff.value = $("#betreff").val()
-        p_offert.anfrage_datum.value = $("#datumAnfrage").val()
+        p_offert.anfrage_datum.value = $(".datumAnfrageText").val()
         p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
-        p_offert.fruehest_moegliche_umsetzung.value = $("#fruehUmsetzung").val()
-        p_offert.geplante_umsetzung.value = $("#geplUmsetzung").val()
-        p_offert.geplante_fertigstellung.value = $("#geplFertigstellung").val()
+        p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
+        p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
+        p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
 
         var update_sql = "UPDATE offert SET FK_KONTAKT_UID = " + p_offert.fk_kontakt_uid.value + "," +
                                         "KONTAKT_FIRMA = '" + p_offert.kontakt_firma.value + "'," + 

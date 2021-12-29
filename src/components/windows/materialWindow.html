@@ -50,7 +50,8 @@
 							<div class="form-group field">
 								<div class="row_100">
 									<label for="letzterEinkauf">letzter Einkauf</label>
-									<input type="date" class="form-control edit_material_field" id="letzterEinkauf" name="letzterEinkauf" />
+									<input type="date" onchange="formatDateDDMMYYYY('letzterEinkauf');" class="form-control edit_material_field letzterEinkauf" id="letzterEinkauf" name="letzterEinkauf" />
+									<input type="text" class="letzterEinkaufText" name="letzterEinkaufText"/>
 								</div>
 							</div>
 
@@ -182,7 +183,7 @@
 		<script src="../../js//main.js"></script>
 		<script src="../../components/objects/kunde.js"></script>
 		<script src="../../js/select2.min.js"></script>
-            
+        <script src="../../js/modules/dateFunctions.js"></script>                
             		     
 	</body>
 </html>

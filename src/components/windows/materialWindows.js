@@ -9,6 +9,7 @@ const {ipcRenderer, ipcMain} = require('electron')
 
 require('../../js/menu')
 require('../../js/ipc')
+require('../../js/modules/dateFunctions')
 
 //var DateTimePicker = require('../../js/date-time-picker.min.js')
 
@@ -32,7 +33,7 @@ var v_einkaufspreis;
 var windowTitle = $('#edit_sidebar .inner h2');
 var iF_kz_aktuell = $('#edit_material #aktuell');
 var iF_kz_moebelstoff = $('#edit_material #kz_moebelstoff');
-var iF_letzter_einkauf = $('#edit_material #letzterEinkauf');
+var iF_letzter_einkauf = $('#edit_material .letzterEinkaufText');
 var iF_fortl_nummer = $('#edit_material #fortlNummer');
 var iF_artikelnummer = $('#edit_material #artikelnummer');
 var iF_artikelname = $('#edit_material #artikelname');
@@ -117,7 +118,7 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
         rows.forEach((row) => 
         {  
             v_kz_aktuell = row.KZ_AKTUELL;
-            v_kz_moebelstoff = row.KZ_MOEBELSTOFF;
+            v_kz_moebelstoff = row.KZ_MOEBELSTOFF;            
             v_letzter_einkauf = row.LETZER_EINKAUF;
             v_artikelnummer = row.ARTIKELNUMMER;
             v_artikelname = row.ARTIKELNAME;
@@ -159,6 +160,13 @@ ipcRenderer.on('fill-input-fields', (event, arg) =>
             iF_kz_moebelstoff.val(row.KZ_AKTUELL);
 
             iF_letzter_einkauf.val(row.LETZTER_EINKAUF);
+
+            if (row.LETZTER_EINKAUF != "")
+            {
+                $(".letzterEinkauf").val(formatDateForDateField(String(row.LETZTER_EINKAUF)))
+                $(".letzterEinkaufText").val(row.LETZTER_EINKAUF)
+            }
+
             iF_artikelnummer.val(row.ARTIKELNUMMER);            
             console.log('AN: ' + row.ARTIKELNUMMER);
             iF_artikelname.val(row.ARTIKELNAME);                    
