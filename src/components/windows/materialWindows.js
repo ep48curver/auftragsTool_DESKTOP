@@ -707,6 +707,18 @@ jQuery(document).ready(function($)
     //     formatCurrency($(this), true);        
     // })
 
+    $(document).on("blur",".letzterEinkaufText:input", function(e)    
+    {
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "letzterEinkaufText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "letzterEinkaufText")
+        }
+    })
+
     $(document).on("blur",'#einkaufspreis:input[data-type="currency"]', function(e)   
     {  
         var t_ep = ""

@@ -74,14 +74,35 @@ function emptyFields()
 {
     $(".edit_kontakt_select").select2()
     $(".edit_kontakt2_select").select2()
+    $(".edit_anfrageart_select").select2()
 
     $(".edit_kontakt_select").val(-1).trigger('change')
     $(".edit_kontakt2_select").val(-1).trigger('change')
-
+    $(".edit_anfrageart_select").val(-1).trigger('change')
+    
     $(".edit_kontakt_firma_field").val("")
+    if ($(".edit_kontakt_firma_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_firma_field").removeClass("overwrite")
+    }
+
     $(".edit_kontakt_vorname_field").val("")
+    if ($(".edit_kontakt_vorname_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_vorname_field").removeClass("overwrite")
+    }
+
     $(".edit_kontakt_nachname_field").val("")
+    if ($(".edit_kontakt_nachname_field").hasClass("overwrite"))
+    {      
+        $(".edit_kontakt_nachname_field").removeClass("overwrite")
+    }
+
     $(".edit_kontakt_kn_field").val("")
+    if ($(".edit_kontakt_kn_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_kn_field").removeClass("overwrite")
+    }
 
     $(".edit_kontakt_referenz_field").val("")
 
@@ -154,6 +175,7 @@ function emptyFields()
     $('#gesArbeitsaufwandStd').val(0,00)
     $('#gesArbeitsaufwandPrEin').val(0,00)
     $('#sumMaterialaufwand').val(0,00)
+
 }
 
 ipcRenderer.on('fill-edit-offert-window', (event, arg) => 
@@ -176,14 +198,14 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
         }
 
         rows.forEach((row) => 
-        {  
-            // set values of selects        
+        {              
             $(".edit_kontakt_select").val(row.FK_KONTAKT_UID).trigger('change')
-            $(".edit_kontakt2_select").val(row.FK_KONTAKT_UID2).trigger('change')
+            $(".edit_kontakt2_select").val(row.FK_KONTAKT2_UID).trigger('change')
+            $(".edit_anfrageart_select").val(row.FK_ANFRAGEART_UID).trigger('change')
 
             $(".edit_kontakt_firma_field").val(row.KONTAKT_FIRMA)
-            $(".edit_kontakt_vorname_field").val(row.KONTAKT_NAME)
-            $(".edit_kontakt_nachname_field").val("")
+            $(".edit_kontakt_vorname_field").val(row.KONTAKT_VORNAME)
+            $(".edit_kontakt_nachname_field").val(row.KONTAKT_NACHNAME)
             $(".edit_kontakt_kn_field").val(row.KONTAKT_GOOGLEGUID)
         
             $(".edit_kontakt_referenz_field").val(row.REFERENZ)
@@ -387,12 +409,21 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
         
             });    
 
-            refreshMaterialaufwandGesamt()
         });     
-
         
     }); 
+  
 })
+
+ipcRenderer.on('fill-edit-offert-window-sum', (event, arg) => 
+{          
+    refreshArbeitsaufwandStd()  
+    refreshArbeitsaufwandSums()
+
+    refreshMaterialaufwandSum()
+    refreshMaterialaufwandGesamt()
+})
+
 
 function pad (str, max) 
 {
@@ -544,9 +575,58 @@ function fillKontaktData(uid)
 
         rows.forEach((row) => 
         {              
-            f_firma.val(row.ORGANISATION)
-            f_vorname.val(row.VORNAME)
-            f_nachname.val(row.NACHNAME)
+            if (f_firma.val() == "")
+            {
+                f_firma.removeClass('overwrite')
+                f_firma.val(row.ORGANISATION)
+            }
+            else
+            {
+                if (f_firma.val() != row.ORGANISATION) 
+                {
+                    f_firma.addClass('overwrite')             
+                }              
+                else
+                {
+                    f_firma.removeClass('overwrite')
+                }  
+                
+            }
+
+            if (f_vorname.val() == "")
+            {
+                f_vorname.removeClass('overwrite')
+                f_vorname.val(row.VORNAME)
+            }
+            else
+            {
+                if (f_vorname.val() != row.VORNAME) 
+                {
+                    f_vorname.addClass('overwrite')
+                }            
+                else
+                {
+                    f_vorname.removeClass('overwrite')
+                }                                       
+            }
+
+            if (f_nachname.val() == "")
+            {
+                f_nachname.removeClass('overwrite')
+                f_nachname.val(row.NACHNAME)
+            }            
+            else
+            {         
+                if (f_nachname.val() != row.NACHNAME) 
+                {
+                    f_nachname.addClass('overwrite') 
+                }   
+                else
+                {
+                    f_nachname.removeClass('overwrite')
+                }
+            }
+
             f_kundennummer.val(row.GOOGLE_GUID)
          
             if (row.EMAILS != null)
@@ -700,6 +780,8 @@ function refreshArbeitsaufwandSums()
 
 function refreshArbeitsaufwandStd()
 {
+    console.log('!!!!!!! refreshArbeitsaufwandStd')
+
     var sum_std = 0
     var t_std = ""
     var n_std = 0
@@ -751,6 +833,15 @@ function refreshArbeitsaufwandStd()
         try
         {
             n_std = parseFloat(t_std.replace(',','.'))
+
+            if(isNaN(n_std))
+            {         
+                n_std = parseFloat("0,00")
+            }
+            
+            sum_std = parseFloat(parseFloat(sum_std) + n_std).toFixed(2)
+            console.log('arbeitsaufwandSTD ---- ' + sum_std.toString())
+            t3 = sum_std.toString()            
         }
         catch (e1)
         {
@@ -759,13 +850,14 @@ function refreshArbeitsaufwandStd()
         
         //n_std = parseFloat(t_std)
 
-        if(isNaN(n_std))
-        {         
-            n_std = parseFloat("0,00")
-        }
+        // if(isNaN(n_std))
+        // {         
+        //     n_std = parseFloat("0,00")
+        // }
         
-        sum_std = parseFloat(parseFloat(sum_std) + n_std).toFixed(2)
-        t3 = sum_std.toString()
+        // sum_std = parseFloat(parseFloat(sum_std) + n_std).toFixed(2)
+        // console.log('arbeitsaufwandSTD ---- ' + sum_std.toString())
+        // t3 = sum_std.toString()
     })
 
     $('#gesArbeitsaufwandStd').val(t3.replace('.',','))
@@ -775,6 +867,8 @@ function refreshArbeitsaufwandStd()
 
 function refreshMaterialaufwandGesamt()
 {
+    console.log('!!!!!!! refreshMaterialaufwandGesamt')
+
     var sum_preis = 0
     var t_preis = ""
     var n_preis = 0   
@@ -790,15 +884,18 @@ function refreshMaterialaufwandGesamt()
             n_preis = parseFloat("0,00")
         }
     
-        sum_preis = parseFloat(sum_preis) + parseFloat(n_preis)        
+        sum_preis = parseFloat(parseFloat(sum_preis) + parseFloat(n_preis)).toFixed(2)
+        console.log('sum_preis: ' + sum_preis)
     })
 
-    $('#sumMaterialaufwand').val(sum_preis)
+    $('#sumMaterialaufwand').val(sum_preis.toString().replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur");     
 }
 
 function refreshMaterialaufwandSum()
 {
+    console.log('!!!!!!! refreshMaterialaufwandSum')
+
     var ges_preis = 0
     var t_std = ""
     var n_std = 0
@@ -1016,12 +1113,11 @@ function addMaterialPosition(matUID)
 
 }
 
-
 jQuery(document).ready(function($)
 {
 
     console.log('ready offertWindow')
-
+    
     $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
     { 
        var el = $(this).parent().find(".collapsible-content")
@@ -1071,10 +1167,12 @@ jQuery(document).ready(function($)
 
     fillSelect('.edit_kontakt_select','v_ddl_kontakte','Kontakt auswählen...')
     fillSelect('.edit_kontakt2_select','v_ddl_kontakte','Zusatzkontakt auswählen...')
+    fillSelect('.edit_anfrageart_select','_stamm_anfrageart','Anfrageart auswählen...')
     fillSelect('.edit_material_select','v_ddl_materialliste','Materialposition hinzufügen...')
     
     $('.edit_kontakt_select').select2()
     $('.edit_kontakt2_select').select2()
+    $('.edit_anfrageart_select').select2()
     $('.edit_kontakt_adresse_select').select2()
     $('.edit_kontakt_tel_select').select2()
     $('.edit_kontakt_email_select').select2()
@@ -1148,29 +1246,10 @@ jQuery(document).ready(function($)
         refreshArbeitsaufwandSums()
     })        
 
-
-    // $(document).on("blur",'#arbeitsaufwandStd:input', function(e)   
-    // {
-    //     formatCurrency($(this), false, "blur");
-    //     refreshArbeitsaufwandStd()
-    //     refreshArbeitsaufwandSums()
-    // })        
-
-    // $(document).on("keyup",'#gesArbeitsaufwandPrEin:input[data-type="currency"]', function(e)   
-    // {
-    //     formatCurrency($(this), true);
-    // })
-
     $(document).on("blur",'#gesArbeitsaufwandPrEin:input[data-type="currency"]', function(e)   
     {
         formatCurrency($(this), true, "blur");
     })    
-
-    // $(document).on("keyup",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
-    // {
-    //     formatCurrency($(this), true);
-    // })
-
 
     $(document).on("blur",'#arbeitsaufwandeinzPreis:input[data-type="currency"]', function(e)   
     {
@@ -1185,14 +1264,6 @@ jQuery(document).ready(function($)
         refreshArbeitsaufwandStd()
         refreshArbeitsaufwandSums()
     })       
-
-    
-    
-    // $(document).on("keyup",'#materialVPreis:input', function(e)   
-    // {
-    //     formatCurrency($(this), true);
-    //     refreshMaterialaufwandSum();
-    // })
 
     $(document).on("blur",'#materialVPreis:input', function(e)   
     {
@@ -1212,40 +1283,12 @@ jQuery(document).ready(function($)
         refreshMaterialaufwandSum()        
     })
 
-    // $(document).on("blur",'#materialaufwandAnzahl:input', function(e)   
-    // {
-    //     formatCurrency($(this), false, "blur");
-    //     refreshMaterialaufwandSum();
-    // })       
-
-    // $(document).on("keyup",'#materialaufwandPreis:input', function(e)   
-    // {
-    //     formatCurrency($(this), true);
-    //     refreshMaterialaufwandGesamt();
-    // })
-
     $(document).on("blur",'#materialaufwandPreis:input', function(e)   
     {
         formatCurrency($(this), true, "blur");
         refreshMaterialaufwandSum()
     })    
-         
-    // $(document).on("keyup",'#arbeitsaufwandStd:input', function(e)   
-    // {
-    //     formatCurrency($(this), false);
-    //     refreshArbeitsaufwandStd()
-    // })    
-
-
-
-    
-    // $(document).on("keyup mouseup",'#arbeitsaufwandPreis:input[data-type="currency"]', function(e)   
-    // {    
-    //     console.log('mouseup - arbeitsaufwandPreis')
-    //     //formatCurrency($(this), true);
-    //     //refreshArbeitsaufwandEinzGesamt()
-    //     refreshArbeitsaufwandSums()        
-    // })
+        
 
     $(document).on("focus",'#arbeitsaufwandStd:input', function(e)   
     { 
@@ -1260,6 +1303,96 @@ jQuery(document).ready(function($)
         refreshArbeitsaufwandSums()        
     })    
 
+    // $(document).on("keyup",".datumOffertText:input", function(e)    
+    // {
+    //     console.log('check for dot: ' +  $(this).val())
+    //     CheckForDot($(this).val(), "datumOffertText")
+    // })
+
+    $(document).on("blur",".datumOffertText:input", function(e)    
+    {
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "datumOffertText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "datumOffertText")
+        }        
+    })
+
+    // $(document).on("keyup",".datumAnfrageText:input", function(e)    
+    // {
+    //     console.log('check for dot: ' +  $(this).val())
+    //     CheckForDot($(this).val(), "datumAnfrageText")
+    // })
+
+    $(document).on("blur",".datumAnfrageText:input", function(e)    
+    {     
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "datumAnfrageText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "datumAnfrageText")
+        }            
+    })
+
+    // $(document).on("keyup",".fruehUmsetzungText:input", function(e)    
+    // {
+    //     console.log('check for dot: ' +  $(this).val())
+    //     CheckForDot($(this).val(), "fruehUmsetzungText")
+    // })
+
+    $(document).on("blur",".fruehUmsetzungText:input", function(e)    
+    {
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "fruehUmsetzungText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "fruehUmsetzungText")
+        }            
+    })    
+
+    // $(document).on("keyup",".geplUmsetzungText:input", function(e)    
+    // {
+    //     console.log('check for dot: ' +  $(this).val())
+    //     CheckForDot($(this).val(), "geplUmsetzungText")
+    // })
+
+    $(document).on("blur",".geplUmsetzungText:input", function(e)    
+    {
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "geplUmsetzungText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "geplUmsetzungText")
+        }            
+    })    
+
+    // $(document).on("keyup",".geplFertigstellungText:input", function(e)    
+    // {
+    //     console.log('check for dot: ' +  $(this).val())
+    //     CheckForDot($(this).val(), "geplFertigstellungText")
+    // })
+
+    $(document).on("blur",".geplFertigstellungText:input", function(e)    
+    {
+        console.log('CheckFor2Dots: ' +  $(this).val())
+        var c = CheckFor2Dots($(this).val(), "geplFertigstellungText")
+    
+        if (c == 0)
+        {
+            console.log('CheckForOneDot: ' +  $(this).val())
+            CheckForOneDot($(this).val(), "geplFertigstellungText")
+        }    
+    })    
+    
     $(document).on( "click",'#remove_arbeitsaufwand', function(e)   
     {
         var count_rows = $('.aufwandTable-row').length   
@@ -1357,7 +1490,9 @@ jQuery(document).ready(function($)
         p_offert.kv_nummer.value = $('#kvJahr').val() + p_offert.kv_1_nummer.value + '/' + p_offert.kv_2_teil.value + '/' + p_offert.kv_3_variante.value + '/' + p_offert.kv_4_aufstellung.value
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
         p_offert.kontakt_firma.value = $(".edit_kontakt_firma_field").val()
-        p_offert.kontakt_name.value = $(".edit_kontakt_nachname_field").val() + $(".edit_kontakt_vorname_field").val()
+
+        p_offert.kontakt_vorname.value = $(".edit_kontakt_vorname_field").val()
+        p_offert.kontakt_nachname.value = $(".edit_kontakt_nachname_field").val()
 
         if ($('.edit_kontakt_adresse_ow').val() != '')
         {
@@ -1391,11 +1526,14 @@ jQuery(document).ready(function($)
         p_offert.kontakt_kn.value = $(".edit_kontakt_kn_field").val()
         
         p_offert.fk_kontakt2_uid.value = $(".edit_kontakt2_select").val()
+
+        p_offert.fk_anfrageart_uid.value = $(".edit_anfrageart_select").val()
+        p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
+
         p_offert.referenz.value = $(".edit_kontakt_referenz_field").val()
         p_offert.austellungsdatum.value = $(".datumOffertText").val()
         p_offert.betreff.value = $("#betreff").val()
         p_offert.anfrage_datum.value = $(".datumAnfrageText").val()
-        p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
         p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
@@ -1408,7 +1546,8 @@ jQuery(document).ready(function($)
                                 'KV_NUMMER, ' +
                                 'FK_KONTAKT_UID, ' +
                                 'KONTAKT_FIRMA, ' +
-                                'KONTAKT_NAME, ' +
+                                'KONTAKT_VORNAME, ' +
+                                'KONTAKT_NACHNAME,' +
                                 'KONTAKT_STRASSE, ' +
                                 'KONTAKT_ORT, ' +
                                 'KONTAKT_EMAIL, ' +
@@ -1419,6 +1558,7 @@ jQuery(document).ready(function($)
                                 'AUSTELLUNGSDATUM, ' +
                                 'BETREFF, ' +
                                 'ANFRAGE_DATUM, ' +
+                                'FK_ANFRAGEART_UID, ' +
                                 'ANFRAGE_ART, ' +
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG, ' +
                                 'GEPLANTE_UMSETZUNG, ' +
@@ -1432,7 +1572,8 @@ jQuery(document).ready(function($)
                       '"' + p_offert.kv_nummer.value + '",' +
                             p_offert.fk_kontakt_uid.value + ',' +
                        '"' + p_offert.kontakt_firma.value + '",' +
-                       '"' + p_offert.kontakt_name.value + '",' +
+                       '"' + p_offert.kontakt_vorname.value + '",' +
+                       '"' + p_offert.kontakt_nachname.value + '",' +
                        '"' + p_offert.kontakt_strasse.value + '",' +
                        '"' + p_offert.kontakt_ort.value + '",' +
                        '"' + p_offert.kontakt_email.value + '",' +
@@ -1443,6 +1584,7 @@ jQuery(document).ready(function($)
                        '"' + p_offert.austellungsdatum.value + '",' +
                        '"' + p_offert.betreff.value + '",' +
                        '"' + p_offert.anfrage_datum.value + '",' +
+                       p_offert.fk_anfrageart_uid.value + ',' +
                        '"' + p_offert.anfrage_art.value + '",' +
                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
                        '"' + p_offert.geplante_umsetzung.value + '",' +
@@ -1591,7 +1733,9 @@ jQuery(document).ready(function($)
         p_offert.kv_nummer.value = $('#kvJahr').val() + p_offert.kv_1_nummer.value + '/' + p_offert.kv_2_teil.value + '/' + p_offert.kv_3_variante.value + '/' + p_offert.kv_4_aufstellung.value
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
         p_offert.kontakt_firma.value = $(".edit_kontakt_firma_field").val()
-        p_offert.kontakt_name.value = $(".edit_kontakt_nachname_field").val() + $(".edit_kontakt_vorname_field").val()        
+
+        p_offert.kontakt_vorname.value = $(".edit_kontakt_vorname_field").val()
+        p_offert.kontakt_nachname.value = $(".edit_kontakt_nachname_field").val()        
 
         if ($('.edit_kontakt_adresse_ow').val() != '')
         {
@@ -1629,12 +1773,17 @@ jQuery(document).ready(function($)
         p_offert.austellungsdatum.value = $(".datumOffertText").val()
         p_offert.betreff.value = $("#betreff").val()
         p_offert.anfrage_datum.value = $(".datumAnfrageText").val()
+
+        p_offert.fk_anfrageart_uid.value = $(".edit_anfrageart_select").val()
         p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
+
         p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
 
         var update_sql = "UPDATE offert SET FK_KONTAKT_UID = " + p_offert.fk_kontakt_uid.value + "," +
+                                        "KONTAKT_VORNAME = '" + p_offert.kontakt_vorname.value + "'," + 
+                                        "KONTAKT_NACHNAME = '" + p_offert.kontakt_nachname.value + "'," + 
                                         "KONTAKT_FIRMA = '" + p_offert.kontakt_firma.value + "'," + 
                                         "KONTAKT_STRASSE = '" + p_offert.kontakt_strasse.value + "'," + 
                                         "KONTAKT_ORT = '" + p_offert.kontakt_ort.value + "'," + 
@@ -1646,6 +1795,7 @@ jQuery(document).ready(function($)
                                         "AUSTELLUNGSDATUM = '" + p_offert.austellungsdatum.value + "'," + 
                                         "BETREFF = '" + p_offert.betreff.value + "'," + 
                                         "ANFRAGE_DATUm = '" + p_offert.anfrage_datum.value + "'," + 
+                                        "FK_ANFRAGEART_UID = " + p_offert.fk_anfrageart_uid.value + "," +
                                         "ANFRAGE_ART = '" + p_offert.anfrage_art.value + "'," + 
                                         "FRUEHEST_MOEGLICHE_UMSETZUNG = '" + p_offert.fruehest_moegliche_umsetzung.value + "'," + 
                                         "GEPLANTE_UMSETZUNG = '" + p_offert.geplante_umsetzung.value + "'," + 
@@ -1832,7 +1982,7 @@ jQuery(document).ready(function($)
                     
                     off_pos_mat.fk_kontakt_uid = p_offert.uid.value
                     off_pos_mat.offert_pos = idx+1
-                    off_pos_mat.fk_material_uid = $(this).attr('data-uid')                    
+                    //off_pos_mat.fk_material_uid = $(this).attr('data-uid')                    
     
                     off_pos_mat.artikelname = $(this).find("#materialaufwandBeschreibung").val()
                     off_pos_mat.verkaufseinheit = $(this).find("#materialaufwandEinheit").val()
@@ -1841,7 +1991,7 @@ jQuery(document).ready(function($)
                     off_pos_mat.gesamtbetrag = $(this).find("#materialaufwandPreis").val()                    
 
                     var update_sql = "UPDATE offert_material SET OFFERT_POS = " + off_pos_mat.offert_pos + "," +
-                                                                "FK_MATERIAL_UID = '" + off_pos_mat.fk_material_uid + "'," + 
+                                                                // "FK_MATERIAL_UID = '" + off_pos_mat.fk_material_uid + "'," + 
                                                                 "ARTIKELNAME = '" + off_pos_mat.artikelname + "'," + 
                                                                 "VERKAUFSEINHEIT = '" +  off_pos_mat.verkaufseinheit + "'," + 
                                                                 "VERKAUFSPREIS = '" + off_pos_mat.verkaufspreis + "'," + 
@@ -1854,8 +2004,6 @@ jQuery(document).ready(function($)
                 }
 
             })
-
-
             
             ipcRenderer.send('offertWindow-drawTable','')
 

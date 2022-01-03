@@ -21,6 +21,77 @@ function formatDateForDateField(d)
     return chr_date
 }
 
+function CheckFor2Dots(value, elementName) 
+{
+    console.log('CheckFor2Dots')
+
+    if (value != null || value != '') 
+    {
+        var s
+        var str = value.toString();
+
+        if (str.indexOf('.', str.indexOf('.') + 1) != -1) 
+        {                     
+            s = str.split('.')
+
+            p2 = String(s[2])
+           
+            if (p2.length == 2)
+            {                
+                j = '20' + p2
+                $('.'+elementName).val(s[0] + '.' + s[1] + '.' + j)
+
+                return 1
+            }
+            else
+            {
+                return 0
+            }
+            
+        }
+        else
+        {
+            return 0
+        }
+    }
+    else
+    {
+        return 0
+    }    
+}
+
+function CheckForOneDot(value, elementName) 
+{
+    console.log('CheckForOneDot')
+
+    if (value != null || value != '') 
+    {
+        var str = value.toString();
+
+        if (str.indexOf('.') != -1) 
+        {
+            if (str.length < 6)
+            {
+                $('.'+elementName).val(value + '.2021')
+                console.log('one dot blur append .2021')
+                
+                return 1
+            }
+            else
+            {
+                return 0
+            }
+        }
+        else
+        {
+            return 0
+        }
+    }
+
+    return 0
+}
+
+
 function formatDateDDMMYYYY(className) //function mydate1()
 {
     console.log('formatDateDDMMYYYY ----- with ClassName: ' + className)

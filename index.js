@@ -111,8 +111,6 @@ var google_contact_csv_fields = {
   "RegionA4": "Address 4 - Region",
   "StreetA4": "Address 4 - Street",    
 
-
-
   "Email1Type": "E-mail 1 - Type",
   "Email1Value": "E-mail 1 - Value",
   "Email2Type": "E-mail 2 - Type",
@@ -131,7 +129,6 @@ var google_contact_csv_fields = {
   "Phone4Type": "Phone 3 - Type",
   "Phone4Value": "Phone 3 - Value"
   
-
 }
 
 
@@ -3536,7 +3533,7 @@ function getAllOfferte(db)
             mR.Summe_Arbeit_Stunden = row.SUMME_ARBEIT_STUNDEN;
             mR.Summe_Arbeit_Betrag = row.SUMME_ARBEIT_BETRAG;
             mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
-            mR.Summe_Material_Betrag = row.SUMME_MATERIAL_BETRAG;
+            mR.Summe_Material_Betrag = row.SUMME_MATERIAL_VERKAUFSPREIS;
             mR.Summe = row.SUMME;
   
             console.log(mR);
@@ -3565,7 +3562,12 @@ function getAllOfferte(db)
               
               ipcRenderer.send('open-offert-window','') 
               ipcRenderer.send('fill-edit-offert-window', [offertUID])
-              // ipcRenderer.send('open-preview-offert-window','');      
+
+              setTimeout(function () 
+              {
+                console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
+                ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
+              }, 1500);
 
               e.stopImmediatePropagation();
                                                      

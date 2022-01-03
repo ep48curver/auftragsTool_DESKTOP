@@ -1540,6 +1540,17 @@ table.dataTable
     padding-right: 6px;
 }
 
+#anfrageart
+{
+    margin: 10px;
+}
+
+#datumAnfrage
+{
+    vertical-align: middle;
+    margin-top: 10px;
+}
+
 ::-webkit-calendar-picker-indicator 
 {
     background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="15" viewBox="0 0 24 24"><path fill="%23ff8800" d="M20 3h-1V1h-2v2H7V1H5v2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 18H4V8h16v13z"/></svg>');
@@ -2126,7 +2137,7 @@ input::-webkit-inner-spin-button
 .row_50
 {
     flex: 50%;
-    margin-top: 15px;
+    margin-top: 5px;
     margin-right: 10px;
 }
 
@@ -2134,6 +2145,21 @@ input::-webkit-inner-spin-button
 {
     flex: 30%;
     margin-right: 10px;
+}
+
+.row_20
+{
+    flex: 20%;
+    margin-right: 10px;
+    margin-top: 10px;
+}
+
+
+.row_10
+{
+    flex: 10%;
+    margin-right: 10px;
+    margin-top: 10px;
 }
 
 .row_30#kvdate
@@ -2151,6 +2177,54 @@ input::-webkit-inner-spin-button
 .row_100
 {
     flex: 100%;
+}
+
+fieldset 
+{    
+    padding: 0 20px 20px 20px !important;
+    padding: 0 10px 10px;
+    border: 1px solid #666;
+    border-radius: 3px;
+    /* box-shadow: 0 0 10px #666; */
+    padding-top: 10px;
+    min-width: 100% !important;
+    background: rgba(1,1,1,0.2); 
+    margin-top: 15px !important;
+    border: 1px solid #02233e !important;
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.2);
+}
+
+legend 
+{
+    padding: 2px 4px;
+    background: #fff;
+    /* For better legibility against the box-shadow */
+}
+
+fieldset > legend 
+{
+    float: left;
+    margin-top: -1px;
+    background-color: #003c6c;
+    border-bottom: 0;
+    width: unset;
+    text-align: center;
+    font-size: 18px;
+    padding-left: 15px;
+    padding-right: 15px;
+    padding-bottom: 5px;
+    padding-top: 5px;
+    border-bottom: 1px solid #02233e !important;
+    border-left: 1px solid #02233e !important;
+    border-right: 1px solid #02233e !important;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    box-shadow: inset 7px 0 9px -7px rgba(0,0,0,0.4)
+}
+
+fieldset > legend + * 
+{
+    clear: both;
 }
 
 .edit_form_kontakt hr
@@ -2224,4 +2298,16 @@ input::-webkit-inner-spin-button
 .edit_kontakt_referenz_field
 {
     width: 300px;
+}
+
+.overwrite
+{
+    color: #eae417 !important;
+    font-style: italic;
+}
+
+#lbl_anfrageart
+{
+    margin-top: 5px !important;
+    margin-bottom: 10px !important;
 }

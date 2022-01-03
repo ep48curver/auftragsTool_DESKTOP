@@ -17,8 +17,10 @@ var Offert_Material_Positon = {
     fk_material_uid: 0,
     artikelname: "",
     verkaufseinheit: "",
+    einkaufspreis: 0,
     verkaufspreis: 0,
     anzahl_verkaufseinheiten: 0,
+    gesamtbetrag_einkaufspreis: 0,
     gesamtbetrag: 0
     
 }

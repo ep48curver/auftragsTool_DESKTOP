@@ -274,13 +274,13 @@ function fillOffertPreviewByUID(offert_uid)
             {
                 var p3 = 0
 
-                if (isNaN(parseFloat(row.SUMME_MATERIAL_BETRAG)))
+                if (isNaN(parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS)))
                 {
                     p3 = parseFloat(0).toFixed(2)
                 }
                 else
                 {
-                    p3 = parseFloat(row.SUMME_MATERIAL_BETRAG).toFixed(2).replace('.',',')
+                    p3 = parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS).toFixed(2).replace('.',',')
                 }    
 
                 $('.pageContainer').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + p3
