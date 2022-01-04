@@ -311,49 +311,66 @@ body
 
   .offert_arbeitsaufwand_pos_row_aufwand
   {
-    width: 80px;
+    width: 71px;
     display: inline-block;
     font-size: 12px;
     vertical-align: top;
     text-align: right;
+    vertical-align: baseline;
+  }
+
+  .offert_arbeitsaufwand_pos_row_zuje
+  {
+    display: inline-block;
+    width: 50px;
+    text-align: center;
+    font-size: 12px;
+    vertical-align: baseline;
   }
 
   .offert_materialaufwand_pos_row_anzahl_verkaufseinheiten
   {
-    width: 80px;
+    width: 71px;
     display: inline-block;
     font-size: 12px;
-    vertical-align: top;
-    text-align: right;    
+    vertical-align: baseline;
+    text-align: right;
+  }
+
+  .offert_materialaufwand_pos_row_zuje
+  {
+    display: inline-block;
+    font-size: 12px;
+    vertical-align: baseline;
+    text-align: center;
+    width: 50px;
   }
 
   .offert_arbeitsaufwand_pos_row_preis
   {
-    width: 75px;
+    width: 45px;
     display: inline-block;
     font-size: 12px;
-    vertical-align: top;
-    padding-left: 10px;
+    /* padding-left: 10px; */
+    vertical-align: baseline;
     text-align: right;
-    /* height: 15px; */
-    /* vertical-align: middle; */
+    padding-right: 5px;
   }
 
   .offert_materialaufwand_pos_row_verkaufspreis
   {
-    width: 75px;
+    width: 45px;
     display: inline-block;
     font-size: 12px;
-    vertical-align: top;
-    padding-left: 10px;
+    vertical-align: baseline;
+    /* padding-left: 10px; */
     text-align: right;
-    /* height: 15px; */
-    /* vertical-align: middle; */    
+    padding-right: 5px;
   }
 
   .offert_arbeitsaufwand_pos_row_gespreis
   {
-    width: 90px;
+    width: 83px;
     display: inline-block;
     text-align: right;
     font-weight: 800;
@@ -362,11 +379,11 @@ body
 
   .offert_materialaufwand_pos_row_gespreis
   {
-    width: 90px;
+    width: 83px;
     display: inline-block;
     text-align: right;
     font-weight: 800;
-    vertical-align: top;    
+    vertical-align: top;
   }
 
   .print_offert_arbeitsaufwand_footer

@@ -26,6 +26,7 @@ var Offert = {
     "fk_anfrageart_uid": { "value": "-1", "type": "fk_anfrageart", "label": "Anfrageart"},  
     "anfrage_art": { "value": "", "type": "text", "label": "Anfrageart"},
     "fruehest_moegliche_umsetzung": { "value": "", "type": "date", "label": "frühest mögliche Umsetzung"},
+    "fruehest_moegliche_umsetzung_text": { "value": "", "type": "text", "label": "Umsetzung Info"},
     "geplante_umsetzung": { "value": "", "type": "date", "label": "geplante Umsetzung"},
     "geplante_fertigstellung": { "value": "", "type": "date", "label": "geplante Fertigstellung"},
     // "summe_arbeitsaufwand_stunden": { "value": 0, "type": "number", "label": "Summe Arbeitsaufwand Stunden"},

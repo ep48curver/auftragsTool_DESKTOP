@@ -134,3 +134,31 @@ function formatDateDDMMYYYY(className) //function mydate1()
         // $("."+className).hidden=false;
     }
 }
+
+function getWeekday(p_date) // format dd.mm.yyyy
+{
+    var str = String(p_date)
+    var split = str.split('.')
+
+    var new_date = split[2] + '-' + split[1] + '-' + split[0]
+
+    var d = new Date(new_date).getDay()
+
+    var day 
+
+    switch(d)
+    {
+        // Sonntag
+        case 0: day = 'So'; break; 
+        case 1: day = 'Mo'; break; 
+        case 2: day = 'Di'; break; 
+        case 3: day = 'Mi'; break; 
+        case 4: day = 'Do'; break; 
+        case 5: day = 'Fr'; break; 
+        case 6: day = 'Sa'; break; 
+
+        default: day = 'xx'; break;
+    }
+
+    return day
+}

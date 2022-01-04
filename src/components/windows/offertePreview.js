@@ -71,9 +71,9 @@ function fillOffertPreviewByUID(offert_uid)
 
                     // Kontakt Name
                     case 1: 
-                        if (row.KONTAKT_NAME != "")            
+                        if (row.KONTAKT_VORNAME != "" || row.KONTAKT_NACHNAME != "")            
                         {
-                            contact_text = row.KONTAKT_NAME;
+                            contact_text = row.KONTAKT_VORNAME + ' ' + row.KONTAKT_NACHNAME;
                             $(this).show()
                         }            
                         else
@@ -140,8 +140,8 @@ function fillOffertPreviewByUID(offert_uid)
             })
 
             try
-            {
-                $('.pageContainer').find('.print_offert_details_header_date')[0].innerText = row.AUSTELLUNGSDATUM
+            {            
+                $('.pageContainer').find('.print_offert_details_header_date')[0].innerText = getWeekday(row.AUSTELLUNGSDATUM) + '. ' + row.AUSTELLUNGSDATUM
             }
             catch (err) { console.log('Abgefanen undefined') }            
 
@@ -177,7 +177,7 @@ function fillOffertPreviewByUID(offert_uid)
                     case 1: 
                         if (row.ANFRAGE_DATUM != "")                       
                         {
-                            contact_text = row.ANFRAGE_DATUM; 
+                            contact_text = getWeekday(row.ANFRAGE_DATUM) + '. ' + row.ANFRAGE_DATUM
                             $(this).show()
                         }
                         else
@@ -185,29 +185,61 @@ function fillOffertPreviewByUID(offert_uid)
                     break;                             
 
                     case 2: 
-                        if (row.ANFRAGE_ART != "")                       
+
+                        if (row.ANFRAGEART_TEXT != "" && row.ANFRAGEART_TEXT != null)
                         {
-                            contact_text = row.ANFRAGE_ART; 
+                            contact_text = row.ANFRAGEART_TEXT
                             $(this).show()
+
+                            if (row.ANFRAGE_ART != "")                       
+                            {
+                                contact_text = contact_text + ' (' + row.ANFRAGE_ART + ')'                              
+                            }
                         }
                         else
-                            $(this).hide()                            
+                        {
+                            if (row.ANFRAGE_ART != "")                       
+                            {
+                                contact_text = row.ANFRAGE_ART
+                                $(this).show()
+                            }
+                            else
+                            {
+                                $(this).hide()
+                            }
+                        }                      
                     break;                          
                     
                     case 3: 
-                        if (row.FRUEHEST_MOEGLICHE_UMSETZUNG != "")                       
+                        if (row.FRUEHEST_MOEGLICHE_UMSETZUNG != "" && row.FRUEHEST_MOEGLICHE_UMSETZUNG != null)                       
                         {
-                            contact_text = row.FRUEHEST_MOEGLICHE_UMSETZUNG; 
+                            contact_text = getWeekday(row.FRUEHEST_MOEGLICHE_UMSETZUNG) + '. ' + row.FRUEHEST_MOEGLICHE_UMSETZUNG
                             $(this).show()
+
+                            if (row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT != "")                       
+                            {
+                                contact_text = contact_text + ' (' + row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT + ')'                                   
+                            }
                         }
                         else
-                            $(this).hide()                    
+                        {
+                            if (row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT != "" && row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT != null)                       
+                            {
+                                contact_text = row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT 
+                                $(this).show()
+                            }
+                            else
+                            {
+                                $(this).hide()         
+                            }
+                            
+                        }                                                    
                     break;                             
 
                     case 4: 
                         if (row.GEPLANTE_UMSETZUNG != "")      
                         {                 
-                            contact_text = row.GEPLANTE_UMSETZUNG; 
+                            contact_text = getWeekday(row.GEPLANTE_UMSETZUNG) + '. ' + row.GEPLANTE_UMSETZUNG
                             $(this).show()
                         }
                         else
@@ -217,7 +249,7 @@ function fillOffertPreviewByUID(offert_uid)
                     case 5: 
                         if (row.GEPLANTE_FERTIGSTELLUNG != "")     
                         {                  
-                            contact_text = row.GEPLANTE_FERTIGSTELLUNG; 
+                            contact_text = getWeekday(row.GEPLANTE_FERTIGSTELLUNG) + '. ' + row.GEPLANTE_FERTIGSTELLUNG
                             $(this).show()
                         }
                         else
@@ -332,7 +364,8 @@ function fillOffertPreviewByUID(offert_uid)
                             '<div class="offert_arbeitsaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_beschreibung">'+row.BESCHREIBUNG+'</div>' +
-                            '<div class="offert_arbeitsaufwand_pos_row_aufwand">'+row.AUFWAND+' Std a</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_aufwand">'+row.AUFWAND+' Std</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_zuje">à</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_preis">'+row.STUNDENSATZ+'</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
                         '</div>'	
@@ -345,6 +378,7 @@ function fillOffertPreviewByUID(offert_uid)
                         '<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_beschreibung">'+row.BESCHREIBUNG+'</div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_aufwand"></div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_zuje"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_preis"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
                     '</div>'	                
@@ -374,7 +408,8 @@ function fillOffertPreviewByUID(offert_uid)
             html = '<div class="offert_materialaufwand_pos_row">' +
                         '<div class="offert_materialaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                         '<div class="offert_materialaufwand_pos_row_artikelname">'+row.ARTIKELNAME+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">('+row.VERKAUFSEINHEIT+') '+row.ANZAHL_VERKAUFSEINHEITEN+'  a</div>' +
+                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">('+row.VERKAUFSEINHEIT+') '+row.ANZAHL_VERKAUFSEINHEITEN+'</div>' +
+                        '<div class="offert_materialaufwand_pos_row_zuje">à</div>' +
                         '<div class="offert_materialaufwand_pos_row_verkaufspreis">'+row.VERKAUFSPREIS+'</div>' +                      
                         '<div class="offert_materialaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
                     '</div>'	

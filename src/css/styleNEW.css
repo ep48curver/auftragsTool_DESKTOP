@@ -1665,8 +1665,17 @@ table.dataTable
     /* width: 130px !important; */
     background-color: #07355a !important;
     color: orange !important;
-    font-size: 30px !important;
+    font-size: 20px !important;
+}
 
+.edit_sum_materialaufwandNetto
+{
+    text-align: right !important;
+    border-color: transparent !important;
+    /* width: 130px !important; */
+    background-color: #07355a !important;
+    color: orange !important;
+    font-size: 20px !important;
 }
 
 
@@ -1686,6 +1695,25 @@ input::-webkit-inner-spin-button
 
 .add_arbeitsaufwand_std
 {
+    color: #d8d800;
+    cursor: pointer;
+    border: 1px solid;
+    border-radius: 5px;
+    padding-left: 20px;
+    padding-top: 6px;
+    /* padding-bottom: 3px; */
+    padding-right: 20px;
+    display: inline-block;
+    height: 37px;
+}
+
+.add_arbeitsaufwand_std:hover
+{
+    background-color: rgba(153, 205, 50, 0.20);
+}
+
+.add_arbeitsaufwand_pauschale
+{    
     color: yellowgreen;
     cursor: pointer;
     border: 1px solid;
@@ -1695,24 +1723,8 @@ input::-webkit-inner-spin-button
     padding-bottom: 3px;
     padding-right: 20px;
     display: inline-block;
-}
-
-.add_arbeitsaufwand_std:hover
-{
-    background-color: rgba(153, 205, 50, 0.20);
-}
-
-.add_arbeitsaufwand_pauschale
-{
-    color: #d8d800;
-    cursor: pointer;
-    border: 1px solid;
-    border-radius: 5px;
-    padding-left: 20px;
-    padding-top: 6px;
-    padding-bottom: 3px;
-    padding-right: 20px;
-    display: inline-block;
+    height: 37px;
+    margin-left: 10px;
 }
 
 .add_arbeitsaufwand_pauschale:hover
@@ -1730,8 +1742,9 @@ input::-webkit-inner-spin-button
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
-    padding-left: 14px !important;
+    padding-left: 18px !important;
     height: 33px;
+    max-width: 85px !important;
 }
 
 .remove_arbeitsaufwand_std
@@ -1740,12 +1753,28 @@ input::-webkit-inner-spin-button
     cursor: pointer;
     margin-top: 6px;
     margin-bottom: 6px;
-    /*background: linear-gradient(120deg, #10e80dd4 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%);*/
+    /* background: linear-gradient(120deg, #10e80dd4 0%, rgba(7,53,90,1) 90%, rgba(7,53,90,1) 90%); */
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
-    padding-left: 14px !important;
+    padding-left: 18px !important;
     height: 33px;
+    max-width: 85px !important;
+}
+
+.arbeitsaufwandWS
+{
+    max-width: 50px !important;
+}
+
+.max65
+{
+    max-width: 85px !important;
+}
+
+.max50
+{
+    max-width: 50px !important;
 }
 
 .remove_arbeitsaufwand_pauschale
@@ -1758,8 +1787,9 @@ input::-webkit-inner-spin-button
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
     height: 28px;
-    padding-left: 14px !important;
+    padding-left: 18px !important;
     height: 33px;
+    max-width: 85px !important;
 }
 
 /* .aufwandTable-row
@@ -1812,8 +1842,7 @@ input::-webkit-inner-spin-button
     display: inline-block;
     vertical-align: top;
     padding-left: 10px;
-    padding-top: 5px;
-    font-size: 20px;
+    font-size: 16px;
 }
 
 .add_arbeitsaufwand_text_pos
@@ -1844,12 +1873,64 @@ input::-webkit-inner-spin-button
     opacity: 1;
 }
 
+.arbeitsaufwandeinzPreisNetto
+{
+    text-align: right !important;
+    color: darkgrey !important;
+    background: rgba(1,1,1,0.2) !important;
+}
+
+.arbeitsaufwandeinzPreisNetto::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.arbeitsaufwandPreisNetto
+{
+    text-align: right !important;
+    color: darkgrey !important;
+    background: rgba(1,1,1,0.2) !important;
+}
+
+.arbeitsaufwandPreisNetto::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
 .materialVPreis
 {
     text-align: right !important;    
 }
 
 .materialVPreis::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.materialaufwandEinheit
+{
+    text-align: left !important;    
+    color: darkgrey !important;
+    background: rgba(1,1,1,0.2) !important;        
+}
+
+.materialaufwandEinheit::placeholder
+{
+    color: #02233e !important;
+    opacity: 1;
+}
+
+.materialVPreisNetto
+{
+    text-align: right !important;    
+    color: darkgrey !important;
+    background: rgba(1,1,1,0.2) !important;    
+}
+
+.materialVPreisNetto::placeholder
 {
     color: #02233e !important;
     opacity: 1;
@@ -1868,7 +1949,7 @@ input::-webkit-inner-spin-button
 
 .arbeitsaufwand_header_row
 {    
-    font-size: 18px;
+    font-size: 14px;
     background-color: #02233e;
     /* border-radius: 5px; */
     border-top-left-radius: 5px;
@@ -1876,11 +1957,12 @@ input::-webkit-inner-spin-button
     padding-top: 5px;
     padding-bottom: 5px;
     box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    font-weight: bold;
 }
 
 .materialaufwand_header_row
 {
-    font-size: 18px;
+    font-size: 14px;
     background-color: #02233e;
     /* border-radius: 5px; */
     border-top-left-radius: 5px;
@@ -1888,6 +1970,7 @@ input::-webkit-inner-spin-button
     padding-top: 5px;
     padding-bottom: 5px;
     box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    font-weight: bold;
 }
 
 .edit_ges_arbeitsaufwand_preisEinheit_field
@@ -1897,7 +1980,7 @@ input::-webkit-inner-spin-button
     /* width: 130px !important; */
     background-color: #07355a !important;
     color: orange !important;
-    font-size: 30px !important;
+    font-size: 20px !important;
 }
 
 .text_center
@@ -1923,7 +2006,7 @@ input::-webkit-inner-spin-button
 
 .materialaufwandBeschreibung
 {
-    background-color: #07355a !important;
+    /* background-color: #07355a !important; */
     /* border-bottom-color: orange; */
     border-top: transparent !important;
     border-left: transparent !important;
@@ -2147,11 +2230,20 @@ input::-webkit-inner-spin-button
     margin-right: 10px;
 }
 
+.row_30_center
+{
+    display: flex;
+    flex: 30%;
+    margin-right: 10px;
+    align-items: center;
+    justify-content: left;
+}
+
 .row_20
 {
     flex: 20%;
     margin-right: 10px;
-    margin-top: 10px;
+    /* margin-top: 10px; */
 }
 
 
@@ -2310,4 +2402,10 @@ fieldset > legend + *
 {
     margin-top: 5px !important;
     margin-bottom: 10px !important;
+}
+
+.edit_frueh_umsetzung_info_field 
+{
+    margin-top: 3px;
+    margin-bottom: 0px;
 }

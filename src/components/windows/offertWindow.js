@@ -134,6 +134,7 @@ function emptyFields()
 
     $(".fruehUmsetzung").val("")
     $(".fruehUmsetzungText").val("")    
+    $(".fruehUmsetzungInfo").val("")    
 
     $(".geplUmsetzung").val("")
     $(".geplUmsetzungText").val("")     
@@ -174,6 +175,7 @@ function emptyFields()
 
     $('#gesArbeitsaufwandStd').val(0,00)
     $('#gesArbeitsaufwandPrEin').val(0,00)
+    $('#sumMaterialaufwandNetto').val(0,00)
     $('#sumMaterialaufwand').val(0,00)
 
 }
@@ -244,6 +246,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                 $(".fruehUmsetzung").val(formatDateForDateField(String(row.FRUEHEST_MOEGLICHE_UMSETZUNG)))
                 $(".fruehUmsetzungText").val(row.FRUEHEST_MOEGLICHE_UMSETZUNG)
             }
+            $(".fruehUmsetzungInfo").val(row.FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT)
 
             if (row.GEPLANTE_UMSETZUNG != "")
             {            
@@ -266,7 +269,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             var count_rows = $('.aufwandTable-row').length
             var i = 1
 
-            var query_arbeitsaufwand = "SELECT * FROM offert_arbeit WHERE FK_OFFERT_UID = " + arg + " ORDER BY OFFERT_POS"
+            var query_arbeitsaufwand = "SELECT * FROM v_offert_arbeit WHERE FK_OFFERT_UID = " + arg + " ORDER BY OFFERT_POS"
             db.all(query_arbeitsaufwand, [], (err, rowsA) => 
             {
                 if (err) 
@@ -294,18 +297,24 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                                                 //     '</svg>' +
                                                 // '</label></p>' +
                                             '</div>' +                            
-                                            '<div class="col-sm-1">' +
+                                            '<div class="col-sm-1 arbeitsaufwandWS">' +
                                                 '<input type="checkbox" class="form-control edit_offert_checkbox arbeitsaufwandWorkshop" id="arbeitsaufwandWorkshop" name="arbeitsaufwandBeschreibung" />' +
                                             '</div>' +                        
                                             '<div class="col-sm-4">' +
                                                 '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="'+rowA.BESCHREIBUNG+'" />' +
                                             '</div>' +
-                                            '<div class="col-sm-2">' +                                                                        
+                                            '<div class="col-sm-1">' +                                                                        
                                                 '<input type="text" class="form-control edit_offert_field arbeitsaufwandStd" name="arbeitsaufwandStd" id="arbeitsaufwandStd" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00" value="'+rowA.AUFWAND+'"></input>' +
-                                            '</div>' +	                        
-                                            '<div class="col-sm-2">' +                                                
+                                            '</div>' +	             
+                                            '<div class="col-sm-1">' +                                                
+                                                '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreisNetto" name="arbeitsaufwandeinzPreisNetto" id="arbeitsaufwandeinzPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="€ '+parseFloat(String(rowA.STUNDENSATZ_NETTO).replace('.',',')).toFixed(2)+'" disabled></input>' +
+                                            '</div>' +	                                                        
+                                            '<div class="col-sm-1">' +                                                
                                                 '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="'+rowA.STUNDENSATZ+'"></input>' +
                                             '</div>' +	
+                                            '<div class="col-sm-2">' +                                                
+                                                '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreisNetto" name="arbeitsaufwandPreisNetto" id="arbeitsaufwandPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="€ '+parseFloat(String(rowA.GESAMTBETRAG_NETTO).replace('.',',')).toFixed(2)+'" disabled></input>' +
+                                            '</div>' +	                                           
                                             '<div class="col-sm-2">' +                                                
                                                 '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="'+rowA.GESAMTBETRAG+'"></input>' +
                                             '</div>' +	
@@ -327,15 +336,16 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                                                 //     '</svg>' +                            
                                                 // '</label></p>' +        
                                             '</div>' +         
-                                            '<div class="col-sm-1">' +        
+                                            '<div class="col-sm-1 max50">' +        
                                             '</div>' +                                         
                                             '<div class="col-sm-4">' +
-                                                '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="'+rowA.BESCHREIBUNG+'" />' +
-                                            '</div>' +
-                                            '<div class="col-sm-2">' +                                                                        
-                                            '</div>' +	                        
-                                            '<div class="col-sm-2">' +                                                
+                                                '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="'+rowA.BESCHREIBUNG+'" />' +               
+                                            '</div>' +   
+                                            '<div class="col-sm-3">' +                                                
                                             '</div>' +	
+                                            '<div class="col-sm-2">' +                                                
+                                                '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreisNetto" name="arbeitsaufwandPreisNetto" id="arbeitsaufwandPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="€ '+parseFloat(String(rowA.GESAMTBETRAG_NETTO).replace('.',',')).toFixed(2)+'" disabled></input>' +
+                                            '</div>' +	                                            
                                             '<div class="col-sm-2">' +                                                
                                                 '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="'+rowA.GESAMTBETRAG+'"></input>' +
                                             '</div>' +	
@@ -355,7 +365,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             var mat_count_rows = $('.materialaufwandTable-row').length       
             var j = 1 
         
-            var query_materialaufwand = "SELECT * FROM offert_material WHERE FK_OFFERT_UID = " + arg + " ORDER BY OFFERT_POS"
+            var query_materialaufwand = "SELECT * FROM v_offert_material WHERE FK_OFFERT_UID = " + arg + " ORDER BY OFFERT_POS"
         
             db.all(query_materialaufwand, [], (err, rowsB) => 
             {
@@ -376,28 +386,26 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                                         '</div>' +      
                                         '<p class="row-pos-number">' + (mat_count_rows+j) + '</p>' +                                       
                                     '</div>' +                            
-                                    '<div class="col-sm-1">' +
-                                        // '<input type="checkbox" class="form-control edit_offert_checkbox materialaufwandWorkshop" id="materialaufwandWorkshop" name="materialaufwandBeschreibung" />' +
+                                    '<div class="col-sm-1 max50">' +                                        
                                     '</div>' +                        
                                     '<div class="col-sm-4">' +
                                         '<input type="text" class="form-control edit_offert_field materialaufwandBeschreibung" id="materialaufwandBeschreibung" name="materialaufwandBeschreibung" value="'+ rowB.ARTIKELNAME  +'" />' +
                                     '</div>' +
-                                    '<div class="col-sm-2">' +
-                                        '<input type="text" class="form-control edit_offert_field materialaufwandEinheit" id="materialaufwandEinheit" name="materialaufwandEinheit" value="'+rowB.VERKAUFSEINHEIT+'" />' +
+                                    '<div class="col-sm-1">' +
+                                        '<input type="text" class="form-control edit_offert_field materialaufwandEinheit" id="materialaufwandEinheit" name="materialaufwandEinheit" value="'+rowB.VERKAUFSEINHEIT+'" disabled/>' +
                                     '</div>' +                            
                                     '<div class="col-sm-1">' +
-                                        //'<div class="labelContainer">' +
-                                           //'<label class="labelEuro" for="materialVpreis">€' +
-                                                '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="'+rowB.VERKAUFSPREIS+'" />' +
-                                           //'</label>' +
-                                        //'</div>' +                                   
+                                        '<input type="text" class="form-control edit_offert_field materialVPreisNetto" id="materialVPreisNetto" name="materialVPreisNetto" value="€ '+String(rowB.EINKAUFSPREIS_PRO_EINHEIT).replace('.',',')+'" disabled/>' +                         
+                                    '</div>' +                                                    
+                                    '<div class="col-sm-1">' +
+                                        '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="'+rowB.VERKAUFSPREIS+'" />' +                         
                                     '</div>' +                            
-                                    '<div class="col-sm-1">' +                           
-                                        //'<input type="number" class="form-control edit_offert_field materialaufwandAnzahl" id="materialaufwandAnzahl" name="materialaufwandAnzahl" value="0.00" step="0.01" />' +
+                                    '<div class="col-sm-1">' +                                                             
                                         '<input type="text" class="form-control edit_offert_field materialaufwandAnzahl" name="materialaufwandAnzahl" id="materialaufwandAnzahl" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00" value="'+rowB.ANZAHL_VERKAUFSEINHEITEN+'"></input>' +
                                     '</div>' +	                        
-                                    '<div class="col-sm-2">' +
-                                        //'<input type="number" step="0.01" class="" id="materialaufwandPreis" name="materialaufwandPreis" />' +
+                                    '<div class="col-sm-1">' +                                                                                                     
+                                    '</div>' +                                    
+                                    '<div class="col-sm-2">' +                                        
                                         '<input type="text" class="form-control edit_offert_field materialaufwandPreis" name="materialaufwandPreis" id="materialaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" value="'+rowB.GESAMTBETRAG+'"></input>' +
                                     '</div>' +	
                                 '</div>'                    
@@ -452,28 +460,45 @@ function addPosArbeit()
                         //     '</svg>' +
                         // '</label></p>' +
                     '</div>' +                            
-                    '<div class="col-sm-1">' +
+                    '<div class="col-sm-1 arbeitsaufwandWS">' +
                         '<input type="checkbox" class="form-control edit_offert_checkbox arbeitsaufwandWorkshop" id="arbeitsaufwandWorkshop" name="arbeitsaufwandBeschreibung" />' +
                     '</div>' +                        
                     '<div class="col-sm-4">' +
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Stundenarbeit Beschreibung" />' +
                     '</div>' +
-                    '<div class="col-sm-2">' +                           
-                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="0,00" step="0,01" />' +
+                    '<div class="col-sm-1">' +                                                  
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandStd" name="arbeitsaufwandStd" id="arbeitsaufwandStd" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00"></input>' +
                     '</div>' +	                        
-                    '<div class="col-sm-2">' +
-                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
+                    '<div class="col-sm-1">' +                        
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreisNetto" name="arbeitsaufwandeinzPreisNetto" id="arbeitsaufwandeinzPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" disabled></input>' +
+                    '</div>' +	                    
+                    '<div class="col-sm-1">' +                        
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
                     '</div>' +	
-                    '<div class="col-sm-2">' +
-                        //'<input type="number" step="0.01" class="" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
+                    '<div class="col-sm-2">' +                        
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreisNetto" name="arbeitsaufwandPreisNetto" id="arbeitsaufwandPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" disabled></input>' +
+                    '</div>' +	                    
+                    '<div class="col-sm-2">' +                        
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
                     '</div>' +	
                '</div>'
 
+
+    if ($(".aufwandTable-row.std").length >= 1)
+    {
+        var v = $(".aufwandTable-row.std").last().find('#arbeitsaufwandeinzPreis').val()    
+    }    
+
     table.append(html)      
 
+    if ($(".aufwandTable-row.std").length > 1)
+    {
+        $(".aufwandTable-row.std").last().find('#arbeitsaufwandeinzPreis').val(v)
+    }    
+
+    $(".aufwandTable-row.std").last().find('#arbeitsaufwandBeschreibung').focus()
+    $(".aufwandTable-row.std").last().find('#arbeitsaufwandBeschreibung').select()
+    console.log('focus set')
 }
 
 function addPosPauschale()
@@ -496,24 +521,25 @@ function addPosPauschale()
                         //     '</svg>' +                            
                         // '</label></p>' +        
                     '</div>' +         
-                    '<div class="col-sm-1">' +        
+                    '<div class="col-sm-1 max50">' +        
                     '</div>' +                                         
                     '<div class="col-sm-4">' +
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandBeschreibung" id="arbeitsaufwandBeschreibung" name="arbeitsaufwandBeschreibung" value="Pauschale" />' +
                     '</div>' +
-                    '<div class="col-sm-2">' +                           
-                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandStd" id="arbeitsaufwandStd" name="arbeitsaufwandStd" value="Stundensatz" />' +
+                    '<div class="col-sm-3">' +                                                   
                     '</div>' +	                        
                     '<div class="col-sm-2">' +
-                        // '<input type="number" class="form-control edit_offert_field arbeitsaufwandeinzPreis" id="arbeitsaufwandeinzPreis" name="arbeitsaufwandeinzPreis" value="Stundensatz" />' +
+                        '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreisNetto" name="arbeitsaufwandPreisNetto" id="arbeitsaufwandPreisNetto" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00" disabled></input>' +
                     '</div>' +	
-                    '<div class="col-sm-2">' +
-                        //'<input type="number" step="0.01" class="form-control edit_offert_field arbeitsaufwandPreis" id="arbeitsaufwandPreis" name="arbeitsaufwandPreis" />' +
+                    '<div class="col-sm-2">' +                      
                         '<input type="text" class="form-control edit_offert_field arbeitsaufwandPreis" name="arbeitsaufwandPreis" id="arbeitsaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
                     '</div>' +	
                '</div>'
 
     table.append(html)     
+
+    $(".aufwandTable-row.p").last().find('#arbeitsaufwandBeschreibung').focus()
+    $(".aufwandTable-row.p").last().find('#arbeitsaufwandBeschreibung').select()
 }
 
 function fillSelect(targetSelect, targetTable, firstRowText)
@@ -750,7 +776,11 @@ function refreshArbeitsaufwandSums()
 
         
         sum_preis = parseFloat(n_std) * parseFloat(n_preis)       
+        sum_preis_netto = sum_preis * 0.8
         t1 = sum_preis.toString()
+
+        $(this).find('#arbeitsaufwandPreisNetto').val(sum_preis_netto.toString().replace('.',','))
+        formatCurrency($(this).find('#arbeitsaufwandPreisNetto'), true, "blur");    
 
         $(this).find('#arbeitsaufwandPreis').val(t1.replace('.',','))
         formatCurrency($(this).find('#arbeitsaufwandPreis'), true, "blur");    
@@ -758,6 +788,7 @@ function refreshArbeitsaufwandSums()
 
 
     var t2 = ""
+    var t2_netto = ""
 
     $('.aufwandTable-row').each(function(e)
     { 
@@ -768,10 +799,20 @@ function refreshArbeitsaufwandSums()
         {         
             n_preis2 = parseFloat("0,00")
         }
-        sum_preis2 = parseFloat(sum_preis2) + parseFloat(n_preis2)        
-        t2 = sum_preis2.toString()
+        sum_preis2 = parseFloat(sum_preis2) + parseFloat(n_preis2)   
+        sum_preis2_netto = parseFloat(sum_preis2 * 0.8).toFixed(2)
 
+        n_preis_netto = parseFloat(n_preis2 * 0.8).toFixed(2)
+
+        t2 = sum_preis2.toString()
+        t2_netto = sum_preis2_netto.toString()
+
+        $(this).find('#arbeitsaufwandPreisNetto').val(n_preis_netto.toString().replace('.',','))
+        formatCurrency($(this).find('#arbeitsaufwandPreisNetto'), true, "blur");          
     })
+
+    $('#gesArbeitsaufwandPrEinNetto').val(t2_netto.replace('.',','))
+    formatCurrency($('#gesArbeitsaufwandPrEinNetto'), true, "blur");
 
     $('#gesArbeitsaufwandPrEin').val(t2.replace('.',','))
     formatCurrency($('#gesArbeitsaufwandPrEin'), true, "blur");
@@ -813,11 +854,15 @@ function refreshArbeitsaufwandStd()
             n_preis = parseFloat("0,00")
         }
 
+        n_preis_netto = parseFloat(n_preis * 0.8).toFixed(2)
         sum_preis = parseFloat(n_std * n_preis).toFixed(2)       
     
         var t = sum_preis.toString()
 
         //Konvert
+        $(this).find('#arbeitsaufwandeinzPreisNetto').val(n_preis_netto.toString().replace('.',','))
+        formatCurrency($(this).find('#arbeitsaufwandeinzPreisNetto'), true, "blur");                
+
         $(this).find('#arbeitsaufwandPreis').val(t.replace('.',','))
         formatCurrency($(this).find('#arbeitsaufwandPreis'), true, "blur");                
     })
@@ -888,8 +933,13 @@ function refreshMaterialaufwandGesamt()
         console.log('sum_preis: ' + sum_preis)
     })
 
+    sum_preis_netto = sum_preis / 100 * 80
+
     $('#sumMaterialaufwand').val(sum_preis.toString().replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur");     
+
+    $('#sumMaterialaufwandNetto').val(sum_preis_netto.toString().replace('.',','))
+    formatCurrency($('#sumMaterialaufwandNetto'), true, "blur");         
 }
 
 function refreshMaterialaufwandSum()
@@ -942,8 +992,13 @@ function refreshMaterialaufwandSum()
         t = ges_preis.toString()
     })
 
+    ges_preis_netto = ges_preis / 100 * 80
+
     $('#sumMaterialaufwand').val(t.replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur"); 
+
+    $('#sumMaterialaufwandNetto').val(ges_preis_netto.toString().replace('.',','))
+    formatCurrency($('#sumMaterialaufwandNetto'), true, "blur"); 
 }
 
 
@@ -1080,33 +1135,34 @@ function addMaterialPosition(matUID)
                                 '</div>' +      
                                 '<p class="row-pos-number">' + (count_rows+1) + '</p>' +                                       
                             '</div>' +                            
-                            '<div class="col-sm-1">' +
-                                // '<input type="checkbox" class="form-control edit_offert_checkbox materialaufwandWorkshop" id="materialaufwandWorkshop" name="materialaufwandBeschreibung" />' +
+                            '<div class="col-sm-1 max50">' +                                
                             '</div>' +                        
                             '<div class="col-sm-4">' +
                                 '<input type="text" class="form-control edit_offert_field materialaufwandBeschreibung" id="materialaufwandBeschreibung" name="materialaufwandBeschreibung" value="'+ row.ARTIKELNAME  +'" />' +
                             '</div>' +
-                            '<div class="col-sm-2">' +
-                                '<input type="text" class="form-control edit_offert_field materialaufwandEinheit" id="materialaufwandEinheit" name="materialaufwandEinheit" value="'+row.MATERIAL_EINHEIT+'" />' +
+                            '<div class="col-sm-1">' +
+                                '<input type="text" class="form-control edit_offert_field materialaufwandEinheit" id="materialaufwandEinheit" name="materialaufwandEinheit" value="'+row.NAME_EINHEIT+'" disabled/>' +
                             '</div>' +                            
                             '<div class="col-sm-1">' +
-                                //'<div class="labelContainer">' +
-                                   //'<label class="labelEuro" for="materialVpreis">€' +
-                                        '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="'+row.VERKAUFSPREIS_OFFIZIEL+'" />' +
-                                   //'</label>' +
-                                //'</div>' +                                   
+                                '<input type="text" class="form-control edit_offert_field materialVPreisNetto" id="materialVPreisNetto" name="materialVPreisNetto" value="'+row.EINKAUFSPREIS+'" disabled/>' +                               
+                            '</div>' +                                                        
+                            '<div class="col-sm-1">' +
+                                '<input type="text" class="form-control edit_offert_field materialVPreis" id="materialVPreis" name="materialVPreis" value="'+row.VERKAUFSPREIS_OFFIZIEL+'" />' +                               
                             '</div>' +                            
-                            '<div class="col-sm-1">' +                           
-                                //'<input type="number" class="form-control edit_offert_field materialaufwandAnzahl" id="materialaufwandAnzahl" name="materialaufwandAnzahl" value="0.00" step="0.01" />' +
+                            '<div class="col-sm-1">' +                                                    
                                 '<input type="text" class="form-control edit_offert_field materialaufwandAnzahl" name="materialaufwandAnzahl" id="materialaufwandAnzahl" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="0,00"></input>' +
                             '</div>' +	                        
-                            '<div class="col-sm-2">' +
-                                //'<input type="number" step="0.01" class="" id="materialaufwandPreis" name="materialaufwandPreis" />' +
+                            '<div class="col-sm-1">' +                                                                                    
+                            '</div>' +	                                                    
+                            '<div class="col-sm-2">' +                                
                                 '<input type="text" class="form-control edit_offert_field materialaufwandPreis" name="materialaufwandPreis" id="materialaufwandPreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type="currency" placeholder="€ 0,00"></input>' +
                             '</div>' +	
                         '</div>'                    
 
             table.append(html)  
+
+            $('.materialaufwandTable-row').last().find('#materialaufwandBeschreibung').focus()
+            $('.materialaufwandTable-row').last().find('#materialaufwandBeschreibung').select()
         });        
 
     });    
@@ -1535,6 +1591,7 @@ jQuery(document).ready(function($)
         p_offert.betreff.value = $("#betreff").val()
         p_offert.anfrage_datum.value = $(".datumAnfrageText").val()
         p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
+        p_offert.fruehest_moegliche_umsetzung_text.value = $(".fruehUmsetzungInfo").val()
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
         
@@ -1561,6 +1618,7 @@ jQuery(document).ready(function($)
                                 'FK_ANFRAGEART_UID, ' +
                                 'ANFRAGE_ART, ' +
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG, ' +
+                                'FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT, ' +                                
                                 'GEPLANTE_UMSETZUNG, ' +
                                 'GEPLANTE_FERTIGSTELLUNG '                                                       
 
@@ -1587,6 +1645,7 @@ jQuery(document).ready(function($)
                        p_offert.fk_anfrageart_uid.value + ',' +
                        '"' + p_offert.anfrage_art.value + '",' +
                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
+                       '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
                        '"' + p_offert.geplante_umsetzung.value + '",' +
                        '"' + p_offert.geplante_fertigstellung.value + '"'
 
@@ -1778,6 +1837,7 @@ jQuery(document).ready(function($)
         p_offert.anfrage_art.value = $(".edit_kontakt_artanfrage_field").val()
 
         p_offert.fruehest_moegliche_umsetzung.value = $(".fruehUmsetzungText").val()
+        p_offert.fruehest_moegliche_umsetzung_text.value = $(".fruehUmsetzungInfo").val()
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
 
@@ -1798,6 +1858,7 @@ jQuery(document).ready(function($)
                                         "FK_ANFRAGEART_UID = " + p_offert.fk_anfrageart_uid.value + "," +
                                         "ANFRAGE_ART = '" + p_offert.anfrage_art.value + "'," + 
                                         "FRUEHEST_MOEGLICHE_UMSETZUNG = '" + p_offert.fruehest_moegliche_umsetzung.value + "'," + 
+                                        "FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT = '" + p_offert.fruehest_moegliche_umsetzung_text.value + "'," + 
                                         "GEPLANTE_UMSETZUNG = '" + p_offert.geplante_umsetzung.value + "'," + 
                                         "GEPLANTE_FERTIGSTELLUNG = '" + p_offert.geplante_fertigstellung.value + "' " + 
                             "WHERE UID = " + p_offert.uid.value
