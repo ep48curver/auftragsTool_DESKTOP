@@ -1,4 +1,6 @@
 window.$ = window.jQuery = require('../../js/jquery.min.js');
+//window.$ = window.jQuery = require('../../js/jquery-1.12.4.min.js');
+//window.$ = window.jQuery = require('../../js/jquery-ui.js');
 
 console.log('init offertWindow...');
 
@@ -17,8 +19,6 @@ require('../../js/ipc')
 require('../objects/offert');
 require('../../js/modules/dateFunctions')
 var async_DBMODULE = require('../../js/modules/db/async_db.js'); 
-
-// var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
@@ -437,7 +437,7 @@ function pad (str, max)
 {
     str = str.toString();
     return str.length < max ? pad("0" + str, max) : str;
-  }
+}
 
 function addPosArbeit()
 {

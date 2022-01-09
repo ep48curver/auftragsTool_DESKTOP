@@ -410,6 +410,27 @@ table.dataTable.no-footer
     -webkit-app-region: unset;
 }
 
+.minimizeOffertZuschnittWindow
+{
+    float: right;
+    padding: 5px;
+    cursor: pointer;    
+
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+}
+
+.closeOffertZuschnittWindow
+{
+    float: right;
+    padding: 5px;
+    padding-right: 10px;
+    cursor: pointer;    
+
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+}
+
 .standardControls
 {
     /* float: right; */

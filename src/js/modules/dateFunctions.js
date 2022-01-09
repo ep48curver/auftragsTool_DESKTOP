@@ -39,7 +39,7 @@ function CheckFor2Dots(value, elementName)
             if (p2.length == 2)
             {                
                 j = '20' + p2
-                $('.'+elementName).val(s[0] + '.' + s[1] + '.' + j)
+                $('.'+elementName).val(pad(s[0],2) + '.' + pad(s[1],2) + '.' + j)
 
                 return 1
             }
@@ -72,7 +72,9 @@ function CheckForOneDot(value, elementName)
         {
             if (str.length < 6)
             {
-                $('.'+elementName).val(value + '.2021')
+                sp = value.split('.')
+
+                $('.'+elementName).val(pad(sp[0],2) + '.' + pad(sp[1],2) + '.2021')
                 console.log('one dot blur append .2021')
                 
                 return 1
@@ -110,7 +112,7 @@ function formatDateDDMMYYYY(className) //function mydate1()
 
         //alert(dt+"."+mn+"."+yy)
 
-        $("."+className+"Text")[0].value=dt+"."+mn+"."+yy
+        $("."+className+"Text")[0].value=pad(dt,2)+"."+pad(mn,2)+"."+yy
         $("."+className+"Text")[0].hidden=false;
 
         $("."+className)[0].hidden=false;
@@ -161,4 +163,10 @@ function getWeekday(p_date) // format dd.mm.yyyy
     }
 
     return day
+}
+
+function pad (str, max) 
+{
+    str = str.toString();
+    return str.length < max ? pad("0" + str, max) : str;
 }

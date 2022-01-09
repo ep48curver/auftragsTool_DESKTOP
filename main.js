@@ -16,6 +16,7 @@ let kundenWindow
 let documentWindow
 let offertWindow
 let offertPreviewWindow
+let offertZuschnittWindow
 
 let attachmentWindow
 let document_addPosWindow
@@ -108,6 +109,38 @@ function createWindow ()
     mainWindow.webContents.focus();    
   });
   /*Offertvorschau Window *********************************************************************/
+
+  /*OffertZuschnitt Window *********************************************************************/
+  offertZuschnittWindow = new BrowserWindow({frame: false,
+    width: 1800,
+    height: 950,
+    resizable: true,
+    frame: false,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    skipTaskbar: true,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  offertZuschnittWindow.loadFile('./src/components/windows/offertZuschnitt.html');
+  offertZuschnittWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    offertZuschnittWindow.webContents.openDevTools();
+  
+  offertZuschnittWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    offertZuschnittWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*OffertZuschnitt Window *********************************************************************/
 
   /*BearbeiteKunde Window *********************************************************************/
   kundenWindow = new BrowserWindow({frame: false,
@@ -413,6 +446,13 @@ document_addPosWindow.on('close', function(e)
     
     offertPreviewWindow.show();    
   });  
+
+  ipcMain.on('open-offert-zuschnitt-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-offert-zuschnitt-window [arg]: ' + arg);
+    
+    offertZuschnittWindow.show();    
+  });    
   
   ipcMain.on('open-contact-window', (event, arg) => 
   {
@@ -474,6 +514,14 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('fill-edit-offert-window', arg);    
   });  
 
+  ipcMain.on('fill-offert-zuschnitt-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request fill-offert-zuschnitt-window', arg);
+    
+    offertZuschnittWindow.webContents.send('fill-offert-zuschnitt-window', arg);
+    event.sender.send('fill-offert-zuschnitt-window', arg);    
+  });
+
   ipcMain.on('fill-edit-offert-window-sum', (event, arg) => 
   {    
     console.log('main.js -- ipcMain.on -- request fill-edit-offert-window-sum', arg);
@@ -481,7 +529,6 @@ document_addPosWindow.on('close', function(e)
     offertWindow.webContents.send('fill-edit-offert-window-sum', arg);
     event.sender.send('fill-edit-offert-window-sum', arg);    
   });  
-
 
   ipcMain.on('empty-fields-kunde-window', (event, arg) => 
   {    
@@ -563,6 +610,18 @@ document_addPosWindow.on('close', function(e)
     mainWindow.focusOnWebView();
     mainWindow.webContents.focus();
   });
+
+  ipcMain.on('close-offert-zuschnitt-window', (event, arg) => 
+  {        
+    console.log('close-offert-zuschnitt-window')
+
+    let focusedWindow = window.getFocusedWindow()
+    focusedWindow.hide();
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  
 
   // for closing with user defined button
   ipcMain.on('close-material-window', (event, arg) => 

@@ -3,3 +3,9 @@ body
     background-color: rgb(0, 72, 129) !important;
 }
 
+body.offertZuschnitt
+{
+    background-color: #003c6c !important;
+    /* background: linear-gradient(0deg, rgba(1,1,1,0.8) 18%, rgba(1,1,1,0.6) 40%, rgba(1,1,1,0.5) 60%, rgba(1,1,1,0.3) 80%, transparent); */
+}
+
