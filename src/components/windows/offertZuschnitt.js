@@ -24,12 +24,17 @@ var connectToDB = require('../../js/modules/db/db');
 const { GridStack } = require('gridstack');
 var db = connectToDB();
 
-var dragged_element
+var board_elem
+var drag_elem
 var offsetX
 var offsetY
 
 var v_screenX
 var v_screenY
+
+var setX
+var setY 
+
 
 ipcRenderer.on('fill-offert-zuschnitt-window', (event, arg) => 
 {    
@@ -38,16 +43,125 @@ ipcRenderer.on('fill-offert-zuschnitt-window', (event, arg) =>
 
 function allowDrop(ev) 
 {
-    // console.log('allowDrop')
+    console.log('allowDrop')
 
-    // console.log('ev.X: ' + ev.x)
-    // console.log('ev.Y: ' + ev.y)
+    // because of divs in drag container
+    if (String(ev.target.className).match(/zuschnittPos*/) != null)
+    {
+        drag_elem = ev.target     
+    }
+    else
+    {
+        drag_elem = ev.target.parentElement
+    }    
 
-    // console.log('ev.screenX: ' + ev.screenX)
-    // console.log('ev.screenY: ' + ev.screenY)    
+    // Board dimensions
+    boardWidth = ev.currentTarget.clientWidth
+    boardHeight = ev.currentTarget.clientHeight
 
-    v_screenX = ev.screenX
-    v_screenY = ev.screenY
+    // Element Width/Height
+    elem_height = drag_elem.offsetHeight
+    elem_width = drag_elem.offsetWidth
+
+    // Click position inner container zuschnittPos
+    click_x_pos_elem = ev.offsetX
+    click_y_pos_elem = ev.offsetY
+
+    // get coordinates left corner of drag div
+    orig_x_pos = (elem_width - click_x_pos_elem) - boardWidth
+    orig_y_pos = (elem_height - click_y_pos_elem) - boardHeight
+
+    // Click position in parent board
+    elem_pos_x = drag_elem.offsetLeft
+    elem_pos_y = drag_elem.offsetTop
+
+    drop_x = $('.'+drag_elem.className).position().left
+    drop_y = $('.'+drag_elem.className).position().top
+
+    var new_x = offsetX - ev.offsetX
+    var new_y = offsetY - ev.offsetY
+    
+    // console.log('-------------new_x LEFT: ' + new_x)
+    // console.log('-------------new_y TOP: ' + new_y)
+
+    new_x = elem_pos_x - new_x
+    new_y = elem_pos_y - new_y 
+     
+
+    if (new_x < 0)
+    {
+       new_x = 0
+    }
+    else
+    {
+        if ((390 - elem_width) < new_x)
+        {
+            new_x = 390 - elem_width
+        }    
+    }
+
+    if (new_y < 0)
+    {
+       new_y = 0
+    }
+    else
+    {
+        if ((700 - elem_height) < new_y)
+        {
+            new_y = 700 - elem_height
+        }
+    }
+
+    setX = new_x
+    setY = new_y
+
+    if (String(ev.target.className) == 'offertMaterialflaeche')
+    {
+        board_elem = ev.target   
+        // drag_elem = ev.target   
+
+        new_x = (click_x_pos_elem - offsetX)
+        new_y = (click_y_pos_elem - offsetY)
+
+        clName = drag_elem.className
+
+        // console.log('-------------new_x LEFT: ' + new_x)
+        // console.log('-------------new_y TOP: ' + new_y)
+
+        $('.block.x')[0].innerHTML = 'X Pos: ' + new_x
+        $('.block.y')[0].innerHTML = 'Y Pos: ' + new_y
+
+        $('.'+clName).css('left',new_x +'px')    
+        $('.'+clName).css('top',new_y +'px')
+    
+    }
+    else
+    {
+        if (String(ev.target.className).match(/zuschnittPos*/) != null)
+        {           
+            board_elem = ev.target.parentElement
+            // drag_elem = ev.target
+        }
+        else
+        {
+            board_elem = ev.target.parentElement.parentElement
+            // drag_elem = ev.target.parentElement
+        }    
+
+
+        clName = drag_elem.className
+
+        blockIndex = parseInt(clName.substring(12,clName.length)) - 1
+
+        // console.log('-------------new_x LEFT: ' + setX)
+        // console.log('-------------new_y TOP: ' + setY)        
+
+        $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + setX
+        $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + setY
+
+        $('.'+clName).css('left',setX +'px')    
+        $('.'+clName).css('top',setY +'px') 
+    }
 
     ev.preventDefault();
 }
@@ -60,216 +174,89 @@ function drag(ev)
     offsetX = ev.offsetX
     offsetY = ev.offsetY
 
-    ev.dataTransfer.setData("target", ev.currentTarget);
+    ev.dataTransfer.setData("target", ev.target);
+    
 }
-  
+ 
+function onDragEnd(ev)
+{
+    // console.log('ON Drag End')
+
+    // drop_x = $('.'+drag_elem.className).position().left
+    // drop_y = $('.'+drag_elem.className).position().top
+    
+    // console.log('drop x: ' + drop_x)
+    // console.log('drop y: ' + drop_y)
+
+}
+
 function drop(ev) 
 {
-    console.log('-------------- DROP ')
+    console.log('-------------- DROP : ' + String(ev.target.className))
 
-    var clName = dragged_element.className
-
-    orig_left = $('.'+clName).css('left')
-    orig_top = $('.'+clName).css('top')
-    console.log('ORIG_LEFT: ' + orig_left)
-    console.log('ORIG_TOP: ' + orig_top)
-
-    ev.preventDefault();
-
-    var x = ev.offsetX
-    var y = ev.offsetY
-
-    var clientX = ev.clientX
-    var clientY = ev.clientY
-
-    var pageX = ev.pageX
-    var pageY = ev.pageY
-
-    console.log('Page X: ' + pageX)
-    console.log('Page Y: ' + pageY)    
-
-    // alert("x: " + x)
-    // alert("y: " + y)
-
-    console.log('x: ' + x)
-    console.log('y: ' + y)    
-
-    console.log('offsetX: ' + offsetX)
-    console.log('offsetY: ' + offsetY)    
-
-
-    var new_y = 0
-    var new_x = 0
-
-    new_y = parseInt(orig_top) + (y - offsetY) 
-    console.log('new_y1 ' + new_y)
-
-    //if (y != parseInt(orig_top))
-    {
-        if (y >= offsetY)
-        {
-            if (y > new_y)
-            {
-                new_y = (offsetY - y) 
-                console.log('new_y2 ' + new_y)
-
-                if (new_y < 0)
-                {
-                    new_y = new_y * (-1)
-                    console.log('new_y3 ' + new_y)
-                }
-                else
-                {
-                    if (new_y == 0)
-                    {
-                        new_y = parseInt(orig_top)
-                        console.log('new_y4 ' + new_y)
-                    }
-                    else
-                    {            
-                        new_y = parseInt(orig_top) - new_y      
-                        console.log('new_y5 ' + new_y)      
-                    }
-                }
-                console.log('-------------------------------------------Y !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
-            }
-            else
-            {
-                console.log('----------------------------------------Y 2 FALSCH IF!!!!')
-                new_y = parseInt(orig_top) + (y - offsetY) 
-                console.log('new_y6 ' + new_y) 
-            }
-        
-        }
-        else
-        {
-            if (y < new_y)
-            {
-                console.log('----------------------------------------Y 2 FALSCH')
-                new_y = parseInt(orig_top) - y
-                console.log('new_y7 ' + new_y)   
-            }        
-            else
-            {
-                console.log('----------------------------------------------Y 1 FALSCH')
-                new_y = parseInt(orig_top) + (y - offsetY) 
-                console.log('new_y8 ' + new_y)                   
-            }
-
-
-        }
-    }
-
-    //if ((new_x != orig_left))
-    {
-        new_x = parseInt(orig_left) + (x - offsetX)    
-        console.log('new_x1: ' + new_x)
-
-        if (x >= offsetX)
-        {
-                if (x > new_x)
-                {
-                    new_x = (offsetX - x)
-                    console.log('new_x2: ' + new_x)
+    var clName
     
-                    if (new_x < 0)
-                    {
-                        //new_x = new_x * (-1)
-                        new_x = parseInt(orig_left) + (x - offsetX)   
-                        console.log('new_x3: ' + new_x)
-                    }
-                    else
-                    {
-                        if (new_x == 0)
-                        {
-                            new_x = parseInt(orig_left)
-                            console.log('new_x4: ' + new_x)
-                        }
-                        else
-                        {
-                            new_x = parseInt(orig_left) - new_x
-                            console.log('new_x5: ' + new_x)
-                        }
-                    }           
-                    
-                    console.log('-------------------------------------------X !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!')
-                }
-                else
-                {
-                    console.log('-------------------------------------------X 2 FALSCH IF!!!!!!!!!!!!')
-                    new_x = x
-                }
-        }
-        else
-        {
-            if (x < new_x)
-            {
-                console.log('-------------------------------------------X 2 FALSCH')
-                new_x = parseInt(orig_left)
-                console.log('new_x6: ' + new_x)
-            }
-            else
-            {    
-                console.log('---------------------------------------------X 1 FALSCH')            
-                new_x = parseInt(orig_left) + (x - offsetX)   
-                console.log('new_x7: ' + new_x)
-            }
-            
-        }        
-
-    }
-
-    if (new_y < 0 || new_y > (700 - parseInt(dragged_element.offsetHeight)))
+    if (String(ev.target.className) == 'offertMaterialflaeche')
     {
-        if (new_y < 0)
-        {
-            new_y = 0
-        }
-        else
-        {
-            console.log('FEHLER NEW_Y > (700 - clientY) || < 0')
-            // new_y = (700 - parseInt(dragged_element.offsetHeight))
-            new_y = y - parseInt(offsetY)
-            console.log('new_y10: ' + new_y)
-        }
-    }
+        board_elem = ev.target   
+        // drag_elem = ev.target   
 
-    if (new_x < 0 || new_x > (390 - parseInt(dragged_element.offsetWidth)))
-    {
-        if (new_x < 0)
-        {
-            new_x = 0
-        }
-        else
-        {
-            console.log('FEHLER NEW_X > (390 - clientX) || < 0')
-            //new_x = (390 - parseInt(dragged_element.offsetWidth))
-            new_x = x - parseInt(offsetX)
-            console.log('new_x10: ' + new_y)            
-        }
-    }
+        new_x = (click_x_pos_elem - offsetX)
+        new_y = (click_y_pos_elem - offsetY)
 
+        clName = drag_elem.className
 
-    console.log('-------------new_x LEFT: ' + new_x)
-    console.log('-------------new_y TOP: ' + new_y)
+        console.log('-------------new_x LEFT: ' + new_x)
+        console.log('-------------new_y TOP: ' + new_y)
 
-            
-    if (orig_left != new_x && orig_top != new_y)
-    {
         $('.'+clName).css('left',new_x +'px')    
         $('.'+clName).css('top',new_y +'px')
+    
     }
     else
     {
-        console.log('KEINE ÄNDERUNG!!!')
+        if (String(ev.target.className).match(/zuschnittPos*/) != null)
+        {           
+            board_elem = ev.target.parentElement
+            // drag_elem = ev.target
+        }
+        else
+        {
+            board_elem = ev.target.parentElement.parentElement
+            // drag_elem = ev.target.parentElement
+        }    
+
+        clName = drag_elem.className
+
+        console.log('-------------new_x LEFT: ' + setX)
+        console.log('-------------new_y TOP: ' + setY)        
+
+        $('.'+clName).css('left',setX +'px')    
+        $('.'+clName).css('top',setY +'px') 
+    }
+
+    ev.preventDefault();
+    
+}
+
+function checkCollision(ev)
+{
+    //console.log('Check collision(ondragover zuschnittPos): ' + ev.target.className + ' currentTarget: ' + ev.currentTarget)
+
+    if (ev.target.className == 'zuschnittNum')
+    {
+        elem = ev.target.parentElement
+    }
+    else
+    {
+        elem = ev.target
     }
 
 
-
-
-
-    
-    
+    if ((ev.target.className != elem.className))
+    {
+        console.log('Collision detected: ' + ev.target.className  + ' elem.className: ' + elem.className)
+    }
 }
 
 
@@ -314,17 +301,18 @@ function drawBoard(off_uid)
                                     '<div class="entryBlock">'+      
                                         '<div class="block">Länge: '+l+'</div>'+
                                         '<div class="block">Breite: '+b+'</div>'+
-                                        '<div class="block">X Position: '+x_pos+'</div>'+
-                                        '<div class="block">Y Position: '+y_pos+'</div>'+
+                                        '<div class="block x">X Position: '+x_pos+'</div>'+
+                                        '<div class="block y">Y Position: '+y_pos+'</div>'+
                                     '</div>' +
                                 '</div>'
 
             posTable.append(posTableEntry)
 
-            var html = '<div id="zuschnittPos" draggable="true" ondragstart="drag(event)" class="zuschnittPos'+num+'">' +            
-                            '<div class="zuschnittNum">'+ num +'</div>' +
-                            '<div class="zuschnittLaenge">'+ l +'</div>' +
-                            '<div class="zuschnittBreite">'+ b +'</div>' +
+            //var html = '<div id="zuschnittPos" draggable="true" ondragstart="drag(event)" ondragover="checkCollision(event)" class="zuschnittPos'+num+'">' +            
+            var html = '<div id="zuschnittPos" draggable="true" ondragstart="drag(event)"class="zuschnittPos'+num+'">' +            
+                            '<div draggable="true" class="zuschnittNum">'+ num +'</div>' +
+                            '<div draggable="true" class="zuschnittLaenge">'+ l +'</div>' +
+                            '<div draggable="true" class="zuschnittBreite">'+ b +'</div>' +
                         '</div>'
 
             board.append(html)
@@ -509,7 +497,7 @@ jQuery(document).ready(function($)
 
         var num = $(this)[0].children[0].innerText
 
-        $('.zuschnittPos'+num).css('background-color','rgba(255, 153, 0, 0.61)')
+        $('.zuschnittPos'+num).css('background-color','rgba(193, 27, 27, 0.7)')
 
         $(this).css('background-color','rgba(193, 27, 27, 0.5)')        
         $(this).css('border','1px solid orange')
