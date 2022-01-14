@@ -81,21 +81,23 @@
     width: 100%;
 }
 
+.column-item-left
+{
+    width: 100%;
+}
+
 .board-item
 {
-    margin-bottom: 10px;
-    /* height: 100%; */
-    /* border: 5px solid #00182b; */
-    border-radius: 3px;
+    border-radius: 1px;
     border-top: 0px;
 
     overflow-y: auto;
     overflow-x: auto;    
 
-    max-width: 390px;
+    width: 390px;
 
     transition: width 3s, height 3s;
-    
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
 }
 
 .offertZuschnittHeader
@@ -118,35 +120,35 @@
 
 .offerteZuschnittLeftColumn
 {
-
-    width: 450px;
+    flex: 1;
     background-color: rgba(1,1,1,0.2);
     /* overflow: auto; */
-    padding: 20px 30px 20px 30px;
+    padding: 20px 30px 30px 30px;
+    /* max-width: 1500px; */
 }
 
 .offerteZuschnittRightColumn
 {    
-    flex: 1;
+    flex: 2;
     background-color: rgba(1,1,1,0.2);
     border-radius: 3px;
-
     overflow: auto;
+    max-width: 450px;
+    min-width: 450px;
 }
 
 .offertMaterialflaeche
 {
-    height: 700px;
-    width: 390px;
-
+    height: 701px;
+    width: 391px;
     background-size: 10px 10px;
     background-image: linear-gradient(to right, grey 1px, #18578e0d 1px), linear-gradient(to bottom, grey 1px, transparent 1px);
-
     position: relative;
-
     transition: width 3s, height 3s, background-size 3s;
-
     z-index: 0;
+    background-image: radial-gradient(circle, #e9df668c 1px, rgba(0, 0, 0, 0) 1px);
+    border: 3px solid #00182b;
+    border-radius: 4px;
 }
 
 #zuschnittPos
@@ -155,7 +157,7 @@
 
     cursor: pointer;
     border-radius: 1px;
-    border: 1px solid orange;
+    border: 1px inset orange;
     background: rgba(1,1,1,0.7);
     display: flex;
     flex-direction: column;
@@ -237,24 +239,78 @@
 
 #name
 {
-    margin-bottom: 20px;
+    font-size: 30px !important;
+    line-height: 30px !important;
+    background-color: transparent !important;
+    box-shadow: unset !important;
+    margin-bottom: 25px; 
+    max-width: unset !important;
+    height: 40px !important;
+    border-bottom: 1px solid orange !important;
+    color: orange !important;
 }
 
 #laenge
 {
     text-align: right !important;
     display: inline-block;
-    font-size: 22px !important;
-    color: orange !important;    
+    font-size: 23px !important;
+    color: orange !important;
+    width: 190px !important;
+    height: 33px !important;
+    margin-left: 70px !important;
+    box-shadow: unset !important;
+    background-color: transparent !important;
+    border: 1px solid #00182b !important;
+    box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important;
 }
 
 #breite
 {
     text-align: right !important;
-    display: inline-block; 
-    font-size: 22px !important;
-    color: orange !important;    
+    display: inline-block;
+    font-size: 23px !important;
+    color: orange !important;
+    width: 190px !important;
+    height: 33px !important;
+    margin-left: 70px !important;
+    box-shadow: unset !important;
+    background-color: transparent !important;
+    border: 1px solid #00182b !important;
+    box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important;
 }    
+
+.hoehe
+{
+    line-height: 35px;
+    font-size: 18px;
+    margin-left: 15px;
+    margin-right: 10px;
+    width: 100px;
+    /* text-align: right; */
+}
+
+.input-group
+{
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.input-group-text
+{
+    position: absolute;
+    z-index: 9;
+    color: orange;
+    background-color: #00182b;
+    height: 33px;
+    /* width: 70px; */
+    margin-top: 7px;
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+    display: inline-flex;
+    box-shadow: 6px 0px 8px 3px rgba(0,0,0,0.5) !important;
+    margin-bottom: 20px !important;
+}
 
 .offerteZuschnittContainer .row_100
 {
@@ -320,7 +376,7 @@
 .posTableEntry
 {
     cursor: pointer;
-    height: 100px;
+    height: 200px;
 
     background-color: rgba(1,1,1,0.2);
     border-radius: 3px;
@@ -374,9 +430,56 @@
     margin-left: 15px;
 }
 
-.block 
+.blockEntry
 {
+    display: flex;
     /* margin: 10px; */
+}
+
+.block
+{
+    margin: 5px;
+}
+
+.coordDim
+{
+    display: inline-block;
+    vertical-align: top;
+    font-size: 20px;
+    color: orange;
+    margin-left: 10px;
+    width: 80px;
+    text-align: right;
+    /* margin-right: 30px; */
+}
+
+.coordL
+{
+    display: inline-block;
+    vertical-align: top;
+    font-size: 16px;
+    color: orange;
+    margin-left: 10px;
+    width: 80px;
+    text-align: right;
+    /* margin-right: 30px; */
+}
+
+.coordR
+{
+    display: inline-block;
+    vertical-align: top;
+    font-size: 16px;
+    color: white;
+    margin-top: 1px;
+    width: 10px;
+}
+
+.blockIcon
+{
+    display: inline-block;
+    width: 35px;
+    text-align: center;
 }
 
 .grid-stack { background: transparent; }

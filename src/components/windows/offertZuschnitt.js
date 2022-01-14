@@ -35,6 +35,8 @@ var v_screenY
 var setX
 var setY 
 
+var orig_posX
+var orig_posY
 
 ipcRenderer.on('fill-offert-zuschnitt-window', (event, arg) => 
 {    
@@ -45,6 +47,8 @@ function allowDrop(ev)
 {
     console.log('allowDrop')
 
+    currentTarget = ev.currentTarget
+
     // because of divs in drag container
     if (String(ev.target.className).match(/zuschnittPos*/) != null)
     {
@@ -52,7 +56,7 @@ function allowDrop(ev)
     }
     else
     {
-        drag_elem = ev.target.parentElement
+        drag_elem = dragged_element
     }    
 
     // Board dimensions
@@ -81,9 +85,6 @@ function allowDrop(ev)
     var new_x = offsetX - ev.offsetX
     var new_y = offsetY - ev.offsetY
     
-    // console.log('-------------new_x LEFT: ' + new_x)
-    // console.log('-------------new_y TOP: ' + new_y)
-
     new_x = elem_pos_x - new_x
     new_y = elem_pos_y - new_y 
      
@@ -124,16 +125,39 @@ function allowDrop(ev)
         new_y = (click_y_pos_elem - offsetY)
 
         clName = drag_elem.className
+        blockIndex = parseInt(clName.substring(12,clName.length)) - 1
 
-        // console.log('-------------new_x LEFT: ' + new_x)
-        // console.log('-------------new_y TOP: ' + new_y)
+        chk = checkCollision(ev)
+        chk = 0
 
-        $('.block.x')[0].innerHTML = 'X Pos: ' + new_x
-        $('.block.y')[0].innerHTML = 'Y Pos: ' + new_y
+        if (chk == 0)
+        {            
+            $('.'+clName).css('left',new_x +'px')    
+            $('.'+clName).css('top',new_y +'px')
 
-        $('.'+clName).css('left',new_x +'px')    
-        $('.'+clName).css('top',new_y +'px')
-    
+            if (String(clName).match(/zuschnittPos*/))
+            {
+                $('.'+clName).css('background-color','rgba(1,1,1,0.7)')   
+                $('.'+clName).css('text-decoration','unset')   
+            } 
+
+            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + new_x
+            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + new_y
+        }
+        else
+        {
+            $('.'+clName).css('left',orig_posX +'px')    
+            $('.'+clName).css('top',orig_posY +'px')     
+
+            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + orig_posX
+            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + orig_posY
+
+            // $('.'+clName).css('background-color','rgba(1,1,1,0.1)')    
+            // $('.'+clName).css('text-decoration','line-through')    
+        }
+
+
+
     }
     else
     {
@@ -149,18 +173,38 @@ function allowDrop(ev)
         }    
 
 
-        clName = drag_elem.className
-
+        clName = dragged_element.className
         blockIndex = parseInt(clName.substring(12,clName.length)) - 1
 
-        // console.log('-------------new_x LEFT: ' + setX)
-        // console.log('-------------new_y TOP: ' + setY)        
 
-        $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + setX
-        $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + setY
+        chk = checkCollision(ev)
+        chk = 0 
 
-        $('.'+clName).css('left',setX +'px')    
-        $('.'+clName).css('top',setY +'px') 
+        if (chk == 0)
+        {            
+            $('.'+clName).css('left',setX +'px')    
+            $('.'+clName).css('top',setY +'px')
+
+            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + setX
+            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + setY            
+
+            if (String(clName).match(/zuschnittPos*/))
+            {
+                $('.'+clName).css('background-color','rgba(1,1,1,0.7)')   
+                $('.'+clName).css('text-decoration','unset')   
+            }             
+        }
+        else
+        {
+            $('.'+clName).css('left',orig_posX +'px')    
+            $('.'+clName).css('top',orig_posY +'px')             
+            
+
+            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + orig_posX
+            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + orig_posY       
+            // $('.'+clName).css('background-color','rgba(1,1,1,0.1)')    
+            // $('.'+clName).css('text-decoration','line-through')   
+        }
     }
 
     ev.preventDefault();
@@ -174,10 +218,25 @@ function drag(ev)
     offsetX = ev.offsetX
     offsetY = ev.offsetY
 
+    orig_posX = ev.target.offsetLeft
+    orig_posY = ev.target.offsetTop
+
     ev.dataTransfer.setData("target", ev.target);
     
 }
  
+function dragOver(ev)
+{
+
+    if (dragged_element.className != ev.target.className)
+    {
+        console.log('DRAG OVER!!!!!!!!!!!!!!!' + ev.target.className)
+        console.log('DRAG OVER!!!!!!!!!!!!!!!' + ev.currentTarget.className)
+    }
+
+    ev.preventDefault()
+}
+
 function onDragEnd(ev)
 {
     // console.log('ON Drag End')
@@ -194,69 +253,146 @@ function drop(ev)
 {
     console.log('-------------- DROP : ' + String(ev.target.className))
 
-    var clName
+    return
+
+    // var clName
     
-    if (String(ev.target.className) == 'offertMaterialflaeche')
-    {
-        board_elem = ev.target   
-        // drag_elem = ev.target   
+    // if (String(ev.target.className) == 'offertMaterialflaeche')
+    // {
+    //     board_elem = ev.target   
+    //     // drag_elem = ev.target   
 
-        new_x = (click_x_pos_elem - offsetX)
-        new_y = (click_y_pos_elem - offsetY)
+    //     new_x = (click_x_pos_elem - offsetX)
+    //     new_y = (click_y_pos_elem - offsetY)
 
-        clName = drag_elem.className
+    //     clName = drag_elem.className
 
-        console.log('-------------new_x LEFT: ' + new_x)
-        console.log('-------------new_y TOP: ' + new_y)
+    //     console.log('-------------new_x LEFT: ' + new_x)
+    //     console.log('-------------new_y TOP: ' + new_y)
 
-        $('.'+clName).css('left',new_x +'px')    
-        $('.'+clName).css('top',new_y +'px')
+    //     checkCollision(ev)
+
+    //     $('.'+clName).css('left',new_x +'px')    
+    //     $('.'+clName).css('top',new_y +'px')
     
-    }
-    else
-    {
-        if (String(ev.target.className).match(/zuschnittPos*/) != null)
-        {           
-            board_elem = ev.target.parentElement
-            // drag_elem = ev.target
-        }
-        else
-        {
-            board_elem = ev.target.parentElement.parentElement
-            // drag_elem = ev.target.parentElement
-        }    
+    // }
+    // else
+    // {
+    //     if (String(ev.target.className).match(/zuschnittPos*/) != null)
+    //     {           
+    //         board_elem = ev.target.parentElement
+    //         // drag_elem = ev.target
+    //     }
+    //     else
+    //     {
+    //         board_elem = ev.target.parentElement.parentElement
+    //         // drag_elem = ev.target.parentElement
+    //     }    
 
-        clName = drag_elem.className
+    //     clName = drag_elem.className
 
-        console.log('-------------new_x LEFT: ' + setX)
-        console.log('-------------new_y TOP: ' + setY)        
+    //     console.log('-------------new_x LEFT: ' + setX)
+    //     console.log('-------------new_y TOP: ' + setY)        
 
-        $('.'+clName).css('left',setX +'px')    
-        $('.'+clName).css('top',setY +'px') 
-    }
+    //     checkCollision(ev)
 
-    ev.preventDefault();
+    //     $('.'+clName).css('left',setX +'px')    
+    //     $('.'+clName).css('top',setY +'px') 
+    // }
+
+    // ev.preventDefault();
     
 }
 
 function checkCollision(ev)
-{
-    //console.log('Check collision(ondragover zuschnittPos): ' + ev.target.className + ' currentTarget: ' + ev.currentTarget)
+{    
 
-    if (ev.target.className == 'zuschnittNum')
+    console.log('checkCollision: ' + dragged_element.className)
+    //console.log('checkCollision: ' + $(this)[0].className)
+    
+    chk_startX = 0
+    chk_endX = 0
+    chk_startY = 0
+    chk_endY = 0
+
+    rangesAll = new Array()
+
+    $('div#zuschnittPos').each(function ()
     {
-        elem = ev.target.parentElement
-    }
-    else
-    {
-        elem = ev.target
-    }
+        if ($(this)[0].className != ev.target.className)
+        {
+            console.log('add ' + $(this)[0].className)
+
+            elem = $('.'+$(this)[0].className)
+
+            obj_position = elem.position()
+
+            elem_x = obj_position.left
+            elem_y = obj_position.top
+
+            elem_w = elem.width()
+            elem_h = elem.height()
+
+            start_x = elem_x
+            end_x = elem_x + elem_w
+
+            start_y = elem_y
+            end_y = elem_y + elem_h
+
+            range = 
+            { 
+                startX: start_x, 
+                endX: end_x, 
+                startY: start_y,
+                endY: end_y
+            }
+
+            rangesAll.push(range)
+        }
+        else
+        {
+            console.log('dragged object ' + dragged_element.className)
+            elem = $('.'+dragged_element.className)
+
+            obj_position = elem.position()
+
+            elem_x = obj_position.left
+            elem_y = obj_position.top
+
+            elem_w = elem.width()
+            elem_h = elem.height()
+
+            chk_startX = elem_x
+            chk_endX = elem_x + elem_w
+
+            chk_startY = elem_y
+            chk_endY = elem_y + elem_h
 
 
-    if ((ev.target.className != elem.className))
+        }
+
+
+
+    })
+
+    rc = 0
+    rangesAll.forEach(function(r)
     {
-        console.log('Collision detected: ' + ev.target.className  + ' elem.className: ' + elem.className)
-    }
+        if ( (chk_startX > r.startX && chk_startX < r.endX) && (chk_startY > r.startY && chk_startY < r.endY) )
+        {
+            rc = 1
+        }
+        else
+        {
+            if (rc != 1)
+            {
+                rc = 0
+            }                
+        }
+    })
+
+    return rc
+
 }
 
 
@@ -294,22 +430,116 @@ function drawBoard(off_uid)
             x_pos = row.X_POS
             y_pos = row.Y_POS
 
+
+
             var posTableEntry = '<div class="posTableEntry">' +
                                     '<div class="entryNum">' +
                                         '<span class="entryNumTxt">'+num+'</span>' +
                                     '</div>' +
-                                    '<div class="entryBlock">'+      
-                                        '<div class="block">Länge: '+l+'</div>'+
-                                        '<div class="block">Breite: '+b+'</div>'+
-                                        '<div class="block x">X Position: '+x_pos+'</div>'+
-                                        '<div class="block y">Y Position: '+y_pos+'</div>'+
+                                    '<div class="entryBlock">'+   
+                                        '<div class="blockEntry">'  +
+                                            '<div class="block">' +
+                                                // '<div class="coordR">L </div>' +
+                                                '<div class="blockIcon">' + 
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-rulers" viewBox="0 0 16 16">' +
+                                                        '<path d="M1 0a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5v-1H2v-1h4v-1H4v-1h2v-1H2v-1h4V9H4V8h2V7H2V6h4V2h1v4h1V4h1v2h1V2h1v4h1V4h1v2h1V2h1v4h1V1a1 1 0 0 0-1-1H1z"/>' +
+                                                    '</svg>' +                                  
+                                                '</div>' +            
+                                                '<div class="coordDim">'+l+' cm</div>'+
+                                                '<div class="coordDim">'+b+' cm</div>'+
+                                            '</div>' +       
+                                        '</div>' +
+                                        // '<div class="blockEntry">'  +   
+                                        //     '<div class="block">' +
+                                        //         '<div class="coordR">B </div>' +
+                                        //         '<div class="blockIcon">' + 
+                                        //             '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-grip-vertical" viewBox="0 0 16 16">' +
+                                        //                 '<path d="M7 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM7 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>' +
+                                        //             '</svg>' +                                            
+                                        //         '</div>' +
+                                        //         '<div class="coordL">'+b+' cm</div>'+
+                                        //     '</div>' +        
+                                        // '</div>' +                                        
+                                        '<div class="blockEntry">'  +
+                                            '<div class="block x">' +
+                                                // '<div class="coordR">X</div>' +
+                                                '<div class="blockIcon">' +                                         
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-left" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M7.364 3.5a.5.5 0 0 1 .5-.5H14.5A1.5 1.5 0 0 1 16 4.5v10a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 14.5V7.864a.5.5 0 1 1 1 0V14.5a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5H7.864a.5.5 0 0 1-.5-.5z"/>' +
+                                                        '<path fill-rule="evenodd" d="M0 .5A.5.5 0 0 1 .5 0h5a.5.5 0 0 1 0 1H1.707l8.147 8.146a.5.5 0 0 1-.708.708L1 1.707V5.5a.5.5 0 0 1-1 0v-5z"/>' +
+                                                    '</svg>' +  
+                                                '</div>' +
+                                                '<div class="coordL">X '+x_pos+' px</div>' +
+                                                '<div class="coordL">Y '+y_pos+' px</div>'+
+                                            '</div>'+
+                                            // '<div class="block x">' +
+                                            //     '<div class="coordR">X</div>' +
+                                            //     '<div class="blockIcon">' + 
+                                            //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right-short" viewBox="0 0 16 16">' +
+                                            //             '<path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/>' +
+                                            //         '</svg>' +                  
+                                            //     '</div>' +                        
+                                            //     '<div class="coordL">Y '+parseInt(x_pos+l)+' px</div>'+
+                                            // '</div>' +
+                                        '</div>' +                                                                                
+                                        '<div class="blockEntry">'  +
+                                            '<div class="block y">' + 
+                                                // '<div class="coordR">Y</div>' +
+                                                 '<div class="blockIcon">' + 
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
+                                                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
+                                                    '</svg>' +
+                                                '</div>' +
+                                                '<div class="coordL">X '+parseInt(x_pos)+' px</div>' +
+                                                '<div class="coordL">Y '+parseInt(y_pos+b)+' px</div>' +
+                                            '</div>' +
+                                            // '<div class="block y">' +
+                                            //     '<div class="coordR">Y</div>' +
+                                            //     '<div class="blockIcon">' + 
+                                            //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-down-short" viewBox="0 0 16 16">' +
+                                            //             '<path fill-rule="evenodd" d="M8 4a.5.5 0 0 1 .5.5v5.793l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 10.293V4.5A.5.5 0 0 1 8 4z"/>' +
+                                            //         '</svg>' +                  
+                                            //     '</div>' +                          
+                                            //     '<div class="coordL">'+parseInt(y_pos+b)+' px</div>' +
+                                            // '</div>' +
+                                        '</div>' +        
+                                        '<div class="blockEntry">'  +
+                                            '<div class="block y">' + 
+                                                // '<div class="coordR">Y</div>' +
+                                                 '<div class="blockIcon">' + 
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>' +
+                                                        '<path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>' +
+                                                    '</svg>' +
+                                                '</div>' +
+                                                '<div class="coordL">X '+parseInt(x_pos+l)+' px</div>' +
+                                                '<div class="coordL">Y '+parseInt(y_pos)+' px</div>' +
+                                            '</div>' +
+                                        '</div>' +    
+                                        '<div class="blockEntry">'  +
+                                            '<div class="block y">' + 
+                                                // '<div class="coordR">Y</div>' +
+                                                 '<div class="blockIcon">' + 
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-right" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M8.636 12.5a.5.5 0 0 1-.5.5H1.5A1.5 1.5 0 0 1 0 11.5v-10A1.5 1.5 0 0 1 1.5 0h10A1.5 1.5 0 0 1 13 1.5v6.636a.5.5 0 0 1-1 0V1.5a.5.5 0 0 0-.5-.5h-10a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h6.636a.5.5 0 0 1 .5.5z"/>' +
+                                                        '<path fill-rule="evenodd" d="M16 15.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1 0-1h3.793L6.146 6.854a.5.5 0 1 1 .708-.708L15 14.293V10.5a.5.5 0 0 1 1 0v5z"/>' +
+                                                    '</svg>' +
+                                                '</div>' +
+                                                '<div class="coordL">X '+parseInt(x_pos+l)+' px</div>' +
+                                                '<div class="coordL">Y '+parseInt(y_pos+b)+' px</div>' +
+                                            '</div>' +
+                                        '</div>' +                                                                                                                     
                                     '</div>' +
                                 '</div>'
+
+
+
 
             posTable.append(posTableEntry)
 
             //var html = '<div id="zuschnittPos" draggable="true" ondragstart="drag(event)" ondragover="checkCollision(event)" class="zuschnittPos'+num+'">' +            
-            var html = '<div id="zuschnittPos" draggable="true" ondragstart="drag(event)"class="zuschnittPos'+num+'">' +            
+            var html = '<div id="zuschnittPos" draggable="true" ondragover="dragOver(event)" ondragstart="drag(event)" class="zuschnittPos'+num+'">' +            
                             '<div draggable="true" class="zuschnittNum">'+ num +'</div>' +
                             '<div draggable="true" class="zuschnittLaenge">'+ l +'</div>' +
                             '<div draggable="true" class="zuschnittBreite">'+ b +'</div>' +
@@ -451,6 +681,49 @@ jQuery(document).ready(function($)
         $('.board-item').css('max-width',b10+'px')
         $('.offertMaterialflaeche').css('width',b1+'px')     
     })
+
+    // $(document).on("focusout",'.edit_offert_zuschnitt_laenge:input', function(e)   
+    // {
+    //     var l = parseInt($(this).val())
+    //     l1 = l + 1
+    //     l10 = l + 10
+
+    //     c = $(".offerteZuschnittContainer")
+
+    //     screenHeight = parseInt(c.clientHeight) 
+    //     screenWidth = parseInt(c.clientWidth) 
+
+    //     newHeight = parseInt(c.clientHeight) - 250
+    //     newWidth = parseInt(c.clientWidth) - 500            
+
+    //     console.log('laenge focus out: ' + $(this).val())
+    //     $('.board-item').css('height',screenHeight+'px')
+    //     $('.board-item').css('max-height',screenHeight+'px')
+    //     $('.offertMaterialflaeche').css('height',newHeight+'px')
+    //     $('.offertMaterialflaeche').css('max-height',newHeight+'px')
+    // })
+    
+    // $(document).on("focusout",'.edit_offert_zuschnitt_breite:input', function(e)   
+    // {
+    //     var b = parseInt($(this).val())
+    //     b1 = b + 1
+    //     b10 = b + 10        
+
+
+    //     c = $(".offerteZuschnittContainer")
+
+    //     screenHeight = parseInt(c.clientHeight) 
+    //     screenWidth = parseInt(c.clientWidth) 
+
+    //     newHeight = parseInt(c.clientHeight) - 250
+    //     newWidth = parseInt(c.clientWidth) - 500                
+
+    //     console.log('breite focus out:  ' + $(this).val())
+    //     $('.board-item').css('width',screenWidth+'px')
+    //     $('.board-item').css('max-width',screenWidth+'px')
+    //     $('.offertMaterialflaeche').css('width',newWidth+'px')     
+    //     $('.offertMaterialflaeche').css('max-width',newWidth+'px')     
+    // })
 
 
     $(document).on("change",'.ms_entry', function(e)   
