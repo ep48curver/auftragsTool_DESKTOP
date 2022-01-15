@@ -47,6 +47,11 @@ function allowDrop(ev)
 {
     console.log('allowDrop')
 
+    var f = $('input[name=masstab]:checked').val()
+
+    if (f == 11) f=1
+    else f=2
+
     currentTarget = ev.currentTarget
 
     // because of divs in drag container
@@ -60,8 +65,8 @@ function allowDrop(ev)
     }    
 
     // Board dimensions
-    boardWidth = ev.currentTarget.clientWidth
-    boardHeight = ev.currentTarget.clientHeight
+    boardWidth = parseInt(ev.currentTarget.offsetWidth)
+    boardHeight = parseInt(ev.currentTarget.offsetHeight)
 
     // Element Width/Height
     elem_height = drag_elem.offsetHeight
@@ -95,9 +100,9 @@ function allowDrop(ev)
     }
     else
     {
-        if ((390 - elem_width) < new_x)
+        if ((boardWidth - elem_width) < new_x)
         {
-            new_x = 390 - elem_width
+            new_x = boardWidth - elem_width
         }    
     }
 
@@ -107,9 +112,9 @@ function allowDrop(ev)
     }
     else
     {
-        if ((700 - elem_height) < new_y)
+        if ((boardHeight - elem_height) < new_y)
         {
-            new_y = 700 - elem_height
+            new_y = boardHeight - elem_height
         }
     }
 
@@ -141,16 +146,56 @@ function allowDrop(ev)
                 $('.'+clName).css('text-decoration','unset')   
             } 
 
-            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + new_x
-            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + new_y
+            x1 =      '<div class="blockIcon">' +                                         
+                          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-left" viewBox="0 0 16 16">' +
+                              '<path fill-rule="evenodd" d="M7.364 3.5a.5.5 0 0 1 .5-.5H14.5A1.5 1.5 0 0 1 16 4.5v10a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 14.5V7.864a.5.5 0 1 1 1 0V14.5a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5H7.864a.5.5 0 0 1-.5-.5z"/>' +
+                              '<path fill-rule="evenodd" d="M0 .5A.5.5 0 0 1 .5 0h5a.5.5 0 0 1 0 1H1.707l8.147 8.146a.5.5 0 0 1-.708.708L1 1.707V5.5a.5.5 0 0 1-1 0v-5z"/>' +
+                          '</svg>' +  
+                      '</div>' +
+                      '<div class="coordL">'+new_x+' px</div>' +
+                      '<div class="coordL">'+new_y+' px</div>'
+                 
+
+            $('.block.x1')[blockIndex].innerHTML = x1
+
+            x2 =        '<div class="blockIcon">' + 
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">' +
+                                '<path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>' +
+                                '<path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>' +
+                            '</svg>' +
+                        '</div>' +
+                        '<div class="coordL">'+parseInt(new_x+elem_width)+' px</div>' +
+                        '<div class="coordL">'+parseInt(new_y+elem_height)+' px</div>' 
+                 
+
+            $('.block.x2')[blockIndex].innerHTML = x2
         }
         else
         {
             $('.'+clName).css('left',orig_posX +'px')    
             $('.'+clName).css('top',orig_posY +'px')     
 
-            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + orig_posX
-            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + orig_posY
+            y1 = '<div class="blockIcon">' + 
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
+                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
+                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="coordL">'+parseInt(orig_posX+b)+' px</div>' +
+                '<div class="coordL">'+parseInt(orig_posY)+' px</div>' 
+
+            $('.block.y1')[blockIndex].innerHTML = y1
+
+            y2 =    '<div class="blockIcon">' + 
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-right" viewBox="0 0 16 16">' +
+                            '<path fill-rule="evenodd" d="M8.636 12.5a.5.5 0 0 1-.5.5H1.5A1.5 1.5 0 0 1 0 11.5v-10A1.5 1.5 0 0 1 1.5 0h10A1.5 1.5 0 0 1 13 1.5v6.636a.5.5 0 0 1-1 0V1.5a.5.5 0 0 0-.5-.5h-10a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h6.636a.5.5 0 0 1 .5.5z"/>' +
+                            '<path fill-rule="evenodd" d="M16 15.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1 0-1h3.793L6.146 6.854a.5.5 0 1 1 .708-.708L15 14.293V10.5a.5.5 0 0 1 1 0v5z"/>' +
+                        '</svg>' +
+                    '</div>' +
+                    '<div class="coordL">'+parseInt(orig_posX+l)+' px</div>' +
+                    '<div class="coordL">'+parseInt(orig_posY+b)+' px</div>' 
+
+            $('.block.y2')[blockIndex].innerHTML = y2
 
             // $('.'+clName).css('background-color','rgba(1,1,1,0.1)')    
             // $('.'+clName).css('text-decoration','line-through')    
@@ -185,8 +230,52 @@ function allowDrop(ev)
             $('.'+clName).css('left',setX +'px')    
             $('.'+clName).css('top',setY +'px')
 
-            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + setX
-            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + setY            
+            x1 =      '<div class="blockIcon">' +                                         
+                          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-left" viewBox="0 0 16 16">' +
+                              '<path fill-rule="evenodd" d="M7.364 3.5a.5.5 0 0 1 .5-.5H14.5A1.5 1.5 0 0 1 16 4.5v10a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 14.5V7.864a.5.5 0 1 1 1 0V14.5a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5H7.864a.5.5 0 0 1-.5-.5z"/>' +
+                              '<path fill-rule="evenodd" d="M0 .5A.5.5 0 0 1 .5 0h5a.5.5 0 0 1 0 1H1.707l8.147 8.146a.5.5 0 0 1-.708.708L1 1.707V5.5a.5.5 0 0 1-1 0v-5z"/>' +
+                          '</svg>' +  
+                      '</div>' +
+                      '<div class="coordL">'+setX+' px</div>' +
+                      '<div class="coordL">'+setY+' px</div>'
+        
+
+            $('.block.x1')[blockIndex].innerHTML = x1
+
+            x2 =        '<div class="blockIcon">' + 
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">' +
+                                '<path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>' +
+                                '<path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>' +
+                            '</svg>' +
+                        '</div>' +
+                        '<div class="coordL">'+parseInt(setX+l)+' px</div>' +
+                        '<div class="coordL">'+parseInt(setY+b)+' px</div>' 
+               
+
+            $('.block.x2')[blockIndex].innerHTML = x2          
+
+            y1 = '<div class="blockIcon">' + 
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
+                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
+                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="coordL">'+parseInt(setX+b)+' px</div>' +
+                '<div class="coordL">'+parseInt(setY+b)+' px</div>' 
+
+            $('.block.y1')[blockIndex].innerHTML = y1
+
+
+            y2 =    '<div class="blockIcon">' + 
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-right" viewBox="0 0 16 16">' +
+                            '<path fill-rule="evenodd" d="M8.636 12.5a.5.5 0 0 1-.5.5H1.5A1.5 1.5 0 0 1 0 11.5v-10A1.5 1.5 0 0 1 1.5 0h10A1.5 1.5 0 0 1 13 1.5v6.636a.5.5 0 0 1-1 0V1.5a.5.5 0 0 0-.5-.5h-10a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h6.636a.5.5 0 0 1 .5.5z"/>' +
+                            '<path fill-rule="evenodd" d="M16 15.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1 0-1h3.793L6.146 6.854a.5.5 0 1 1 .708-.708L15 14.293V10.5a.5.5 0 0 1 1 0v5z"/>' +
+                        '</svg>' +
+                    '</div>' +
+                    '<div class="coordL">'+parseInt(setX+l)+' px</div>' +
+                    '<div class="coordL">'+parseInt(setY+b)+' px</div>' 
+
+            $('.block.y2')[blockIndex].innerHTML = y2
 
             if (String(clName).match(/zuschnittPos*/))
             {
@@ -199,11 +288,29 @@ function allowDrop(ev)
             $('.'+clName).css('left',orig_posX +'px')    
             $('.'+clName).css('top',orig_posY +'px')             
             
+            y1 = '<div class="blockIcon">' + 
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
+                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
+                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="coordL">'+parseInt(orig_posX+b)+' px</div>' +
+                '<div class="coordL">'+parseInt(orig_posY+b)+' px</div>' 
 
-            $('.block.x')[blockIndex].innerHTML = 'X Pos: ' + orig_posX
-            $('.block.y')[blockIndex].innerHTML = 'Y Pos: ' + orig_posY       
-            // $('.'+clName).css('background-color','rgba(1,1,1,0.1)')    
-            // $('.'+clName).css('text-decoration','line-through')   
+            $('.block.y1')[blockIndex].innerHTML = y1
+
+
+            y2 =    '<div class="blockIcon">' + 
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-right" viewBox="0 0 16 16">' +
+                            '<path fill-rule="evenodd" d="M8.636 12.5a.5.5 0 0 1-.5.5H1.5A1.5 1.5 0 0 1 0 11.5v-10A1.5 1.5 0 0 1 1.5 0h10A1.5 1.5 0 0 1 13 1.5v6.636a.5.5 0 0 1-1 0V1.5a.5.5 0 0 0-.5-.5h-10a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h6.636a.5.5 0 0 1 .5.5z"/>' +
+                            '<path fill-rule="evenodd" d="M16 15.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1 0-1h3.793L6.146 6.854a.5.5 0 1 1 .708-.708L15 14.293V10.5a.5.5 0 0 1 1 0v5z"/>' +
+                        '</svg>' +
+                    '</div>' +
+                    '<div class="coordL">'+parseInt(orig_posX+l)+' px</div>' +
+                    '<div class="coordL">'+parseInt(orig_posY+b)+' px</div>' 
+
+            $('.block.y2')[blockIndex].innerHTML = y2
+ 
         }
     }
 
@@ -427,6 +534,7 @@ function drawBoard(off_uid)
             num = row.OFFERTZUSCHNITT_POS
             l = row.LAENGE
             b = row.BREITE
+            r = row.RADIUS
             x_pos = row.X_POS
             y_pos = row.Y_POS
 
@@ -438,15 +546,26 @@ function drawBoard(off_uid)
                                     '</div>' +
                                     '<div class="entryBlock">'+   
                                         '<div class="blockEntry">'  +
-                                            '<div class="block">' +
+                                            '<div class="block blockHeader">' +
                                                 // '<div class="coordR">L </div>' +
                                                 '<div class="blockIcon">' + 
                                                     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-rulers" viewBox="0 0 16 16">' +
                                                         '<path d="M1 0a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5v-1H2v-1h4v-1H4v-1h2v-1H2v-1h4V9H4V8h2V7H2V6h4V2h1v4h1V4h1v2h1V2h1v4h1V4h1v2h1V2h1v4h1V1a1 1 0 0 0-1-1H1z"/>' +
                                                     '</svg>' +                                  
                                                 '</div>' +            
-                                                '<div class="coordDim">'+l+' cm</div>'+
-                                                '<div class="coordDim">'+b+' cm</div>'+
+                                                '<div class="coordDim">' +
+                                                    l +' cm' +
+                                                    '<input class="rangeWidth" type="range" min="0" max="'+(l+500)+'" value="'+l+'">' +
+                                                '</div>'+
+                                                '<div class="coordDim">' +
+                                                    b+' cm' +
+                                                    '<input class="rangeHeight" type="range" min="0" max="'+(b+500)+'" value="'+b+'">' +
+                                                '</div>'+
+                                                '<div class="coordDimR">' +
+                                                    '<div class="quarter-circle-bottom-right"></div>'+
+                                                    '<div class="quarter-circle-bottom-right-text">'+r+'</div>' +
+                                                    '<input class="rangeRadius" type="range" min="0" max="'+l+'" value="'+r+'">' +
+                                                '</div>' +
                                             '</div>' +       
                                         '</div>' +
                                         // '<div class="blockEntry">'  +   
@@ -461,7 +580,7 @@ function drawBoard(off_uid)
                                         //     '</div>' +        
                                         // '</div>' +                                        
                                         '<div class="blockEntry">'  +
-                                            '<div class="block x">' +
+                                            '<div class="block x1">' +
                                                 // '<div class="coordR">X</div>' +
                                                 '<div class="blockIcon">' +                                         
                                                     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-left" viewBox="0 0 16 16">' +
@@ -469,43 +588,10 @@ function drawBoard(off_uid)
                                                         '<path fill-rule="evenodd" d="M0 .5A.5.5 0 0 1 .5 0h5a.5.5 0 0 1 0 1H1.707l8.147 8.146a.5.5 0 0 1-.708.708L1 1.707V5.5a.5.5 0 0 1-1 0v-5z"/>' +
                                                     '</svg>' +  
                                                 '</div>' +
-                                                '<div class="coordL">X '+x_pos+' px</div>' +
-                                                '<div class="coordL">Y '+y_pos+' px</div>'+
+                                                '<div class="coordL">'+x_pos+' px</div>' +
+                                                '<div class="coordL">'+y_pos+' px</div>'+
                                             '</div>'+
-                                            // '<div class="block x">' +
-                                            //     '<div class="coordR">X</div>' +
-                                            //     '<div class="blockIcon">' + 
-                                            //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-right-short" viewBox="0 0 16 16">' +
-                                            //             '<path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/>' +
-                                            //         '</svg>' +                  
-                                            //     '</div>' +                        
-                                            //     '<div class="coordL">Y '+parseInt(x_pos+l)+' px</div>'+
-                                            // '</div>' +
-                                        '</div>' +                                                                                
-                                        '<div class="blockEntry">'  +
-                                            '<div class="block y">' + 
-                                                // '<div class="coordR">Y</div>' +
-                                                 '<div class="blockIcon">' + 
-                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
-                                                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
-                                                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
-                                                    '</svg>' +
-                                                '</div>' +
-                                                '<div class="coordL">X '+parseInt(x_pos)+' px</div>' +
-                                                '<div class="coordL">Y '+parseInt(y_pos+b)+' px</div>' +
-                                            '</div>' +
-                                            // '<div class="block y">' +
-                                            //     '<div class="coordR">Y</div>' +
-                                            //     '<div class="blockIcon">' + 
-                                            //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-down-short" viewBox="0 0 16 16">' +
-                                            //             '<path fill-rule="evenodd" d="M8 4a.5.5 0 0 1 .5.5v5.793l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 10.293V4.5A.5.5 0 0 1 8 4z"/>' +
-                                            //         '</svg>' +                  
-                                            //     '</div>' +                          
-                                            //     '<div class="coordL">'+parseInt(y_pos+b)+' px</div>' +
-                                            // '</div>' +
-                                        '</div>' +        
-                                        '<div class="blockEntry">'  +
-                                            '<div class="block y">' + 
+                                            '<div class="block x2">' + 
                                                 // '<div class="coordR">Y</div>' +
                                                  '<div class="blockIcon">' + 
                                                     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">' +
@@ -513,12 +599,23 @@ function drawBoard(off_uid)
                                                         '<path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>' +
                                                     '</svg>' +
                                                 '</div>' +
-                                                '<div class="coordL">X '+parseInt(x_pos+l)+' px</div>' +
-                                                '<div class="coordL">Y '+parseInt(y_pos)+' px</div>' +
+                                                '<div class="coordL">'+parseInt(x_pos+l)+' px</div>' +
+                                                '<div class="coordL">'+parseInt(y_pos)+' px</div>' +
                                             '</div>' +
-                                        '</div>' +    
+                                        '</div>' +                                                                                
                                         '<div class="blockEntry">'  +
-                                            '<div class="block y">' + 
+                                            '<div class="block y1">' + 
+                                                // '<div class="coordR">Y</div>' +
+                                                 '<div class="blockIcon">' + 
+                                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-left" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M7.364 12.5a.5.5 0 0 0 .5.5H14.5a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 0h-10A1.5 1.5 0 0 0 3 1.5v6.636a.5.5 0 1 0 1 0V1.5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H7.864a.5.5 0 0 0-.5.5z"/>' +
+                                                        '<path fill-rule="evenodd" d="M0 15.5a.5.5 0 0 0 .5.5h5a.5.5 0 0 0 0-1H1.707l8.147-8.146a.5.5 0 0 0-.708-.708L1 14.293V10.5a.5.5 0 0 0-1 0v5z"/>' +
+                                                    '</svg>' +
+                                                '</div>' +
+                                                '<div class="coordL">'+parseInt(x_pos)+' px</div>' +
+                                                '<div class="coordL">'+parseInt(y_pos+b)+' px</div>' +
+                                            '</div>' +
+                                            '<div class="block y2">' + 
                                                 // '<div class="coordR">Y</div>' +
                                                  '<div class="blockIcon">' + 
                                                     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-down-right" viewBox="0 0 16 16">' +
@@ -526,10 +623,10 @@ function drawBoard(off_uid)
                                                         '<path fill-rule="evenodd" d="M16 15.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1 0-1h3.793L6.146 6.854a.5.5 0 1 1 .708-.708L15 14.293V10.5a.5.5 0 0 1 1 0v5z"/>' +
                                                     '</svg>' +
                                                 '</div>' +
-                                                '<div class="coordL">X '+parseInt(x_pos+l)+' px</div>' +
-                                                '<div class="coordL">Y '+parseInt(y_pos+b)+' px</div>' +
+                                                '<div class="coordL">'+parseInt(x_pos+l)+' px</div>' +
+                                                '<div class="coordL">'+parseInt(y_pos+b)+' px</div>' +
                                             '</div>' +
-                                        '</div>' +                                                                                                                     
+                                        '</div>' +                                                                                                                      
                                     '</div>' +
                                 '</div>'
 
@@ -551,6 +648,7 @@ function drawBoard(off_uid)
 
             lastPos.css('width',l+'px')
             lastPos.css('height',b+'px')
+            lastPos.css('border-radius',r+'px')
 
             lastPos.css('top',y_pos+'px')
             lastPos.css('left',x_pos+'px')
@@ -583,26 +681,33 @@ function changeSize(faktor)
             l = (l*2) / 2
             b = (b*2) / 2
 
-            if (i>0)
-            {
-                $(this).css('left', prev_l*2 + 'px')    
-            }
+            old_top = parseInt($(this).css('top'))
+            old_left = parseInt($(this).css('left'))
+        
+            $(this).css('transition', 'transform 3s, box-shadow .2s, background-color .5s ease-out, width 3s, height 3s, top 3s, left 3s !important')    
+            $(this).css('top', parseInt(old_top/2) + 'px')    
+            $(this).css('left', parseInt(old_left/2) + 'px')      
+            $(this).css('transition', 'transform 3s, box-shadow .2s, background-color .5s ease-out, width 3s, height 3s !important')    
 
             $(this)[0].children[1].innerText = l
-            $(this)[0].children[2].innerText = b              
+            $(this)[0].children[2].innerText = b         
+            
         }
         else
         {
-            l = l * 2
-            b = b * 2
+            l = l * faktor
+            b = b * faktor
 
-            if (i>0)
-            {
-                $(this).css('left', prev_l + 'px')    
-            }
+            old_top = parseInt($(this).css('top'))
+            old_left = parseInt($(this).css('left'))
 
-            $(this)[0].children[1].innerText = l/2
-            $(this)[0].children[2].innerText = b/2            
+            $(this).css('transition', 'transform 3s, box-shadow .2s, background-color .5s ease-out, width 3s, height 3s, top 3s, left 3s !important')    
+            $(this).css('top', parseInt(old_top*faktor) + 'px')    
+            $(this).css('left', parseInt(old_left*faktor) + 'px')    
+            $(this).css('transition', 'transform 3s, box-shadow .2s, background-color .5s ease-out, width 3s, height 3s !important')    
+
+            $(this)[0].children[1].innerText = l/faktor
+            $(this)[0].children[2].innerText = b/faktor       
 
         }
 
@@ -626,34 +731,28 @@ jQuery(document).ready(function($)
 
     drawBoard(58)
 
+    $(document).on("input",'.rangeWidth:input', function(e)   
+    {
+        console.log('rangeWidth: ' + $(this).val())
 
-    // var options = { // put in gridstack options here
-    //     disableOneColumnMode: true, // for jfiddle small window size
-    //     float: true,
-    //     animate: true,
-    //     always_show_resize_handle: true,
-    //     cellHeight: 110,
-    //     verticalMargin: 18,
-    //     horizontalMargin: 9,
-    //     placeholder_class: 'grid-stack-placeholder',
-    //     acceptWidgets: '.grid-stack-item'
-    //   };
-    //   var grid = GridStack.init(options);
-      
+        // $(this).prev()[0].innerHTML = $(this).val()
+    })    
 
-    //   var count = 0;
+    $(document).on("input",'.rangeHeight:input', function(e)   
+    {
+        console.log('rangeHeight: ' + $(this).val())
 
-    //   var items = [
-    //     {x: 0, y: 0, w: 2, h: 6, content: 'my first widget'}, // will default to location (0,0) and 1x1
-    //     {x: 2, y: 20, w: 2, h: 0, content: 'another longer widget!'} // will be placed next at (1,0) and 2x1
-    //   ];
-    // //   var items = [
-    // //         {x: 0, y: 0, w: 1, h: 75 },
-    // //         {x: 2, y: 2, w: 2, h: 2},
-    // //     ];
+        // $(this).prev()[0].innerHTML = $(this).val()
+    })    
 
-    // //grid.load(items);
+    $(document).on("input",'.rangeRadius:input', function(e)   
+    {
+        console.log('rangeRadius: ' + $(this).val())
 
+        $(this).prev()[0].innerHTML = $(this).val()
+    })
+    
+    
 
 
 
@@ -661,25 +760,41 @@ jQuery(document).ready(function($)
 
     $(document).on("focusout",'.edit_offert_zuschnitt_laenge:input', function(e)   
     {
+        var f = $('input[name=masstab]:checked').val()
         var l = parseInt($(this).val())
         l1 = l + 1
         l10 = l + 10
 
         console.log('laenge focus out: ' + $(this).val())
-        $('.board-item').css('height',l10+'px')
-        $('.offertMaterialflaeche').css('height',l1+'px')
+        // $('.board-item').css('height',l10+'px')
+        if (l == 1)
+        {
+            $('.offertMaterialflaeche').css('height',l+'px')
+        }
+        else
+        {
+            $('.offertMaterialflaeche').css('height',(l*2)+'px')
+        }
     })
     
     $(document).on("focusout",'.edit_offert_zuschnitt_breite:input', function(e)   
     {
+        var f = $('input[name=masstab]:checked').val()
         var b = parseInt($(this).val())
         b1 = b + 1
         b10 = b + 10        
 
         console.log('breite focus out:  ' + $(this).val())
-        $('.board-item').css('width',b10+'px')
-        $('.board-item').css('max-width',b10+'px')
-        $('.offertMaterialflaeche').css('width',b1+'px')     
+        //$('.board-item').css('width',b+'px')
+        // $('.board-item').css('max-width',(b10-400)+'px')
+        if (f == 11)
+        {
+            $('.offertMaterialflaeche').css('width',b+'px')     
+        }
+        else
+        {
+            $('.offertMaterialflaeche').css('width',(b*2)+'px')     
+        }
     })
 
     // $(document).on("focusout",'.edit_offert_zuschnitt_laenge:input', function(e)   
@@ -759,6 +874,7 @@ jQuery(document).ready(function($)
         $('.posTableEntry').each(function() 
         {           
             $(this).css('border','unset')
+            $(this).css('box-shadow','4px 4px 4px 0px rgba(1,1,1,0.5)')
             $(this).css('background-color','rgba(1,1,1,0.2)')
         
         })
@@ -770,10 +886,10 @@ jQuery(document).ready(function($)
 
         var num = $(this)[0].children[0].innerText
 
-        $('.zuschnittPos'+num).css('background-color','rgba(193, 27, 27, 0.7)')
-
-        $(this).css('background-color','rgba(193, 27, 27, 0.5)')        
-        $(this).css('border','1px solid orange')
+        $('.zuschnittPos'+num).css('background-color','rgba(193, 162, 27, 0.51)')
+        
+        $(this).css('box-shadow','4px 4px 4px 0px rgba(255, 255, 255, 0.5)')        
+        $(this).css('background-color','rgba(1,1,1,0.6)')
         
     })
 

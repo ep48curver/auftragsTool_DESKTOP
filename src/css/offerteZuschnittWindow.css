@@ -94,7 +94,7 @@
     overflow-y: auto;
     overflow-x: auto;    
 
-    width: 390px;
+    width: 100%;
 
     transition: width 3s, height 3s;
     box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
@@ -139,15 +139,15 @@
 
 .offertMaterialflaeche
 {
-    height: 701px;
-    width: 391px;
+    height: 700px;
+    width: 390px;
     background-size: 10px 10px;
     background-image: linear-gradient(to right, grey 1px, #18578e0d 1px), linear-gradient(to bottom, grey 1px, transparent 1px);
     position: relative;
     transition: width 3s, height 3s, background-size 3s;
     z-index: 0;
     background-image: radial-gradient(circle, #e9df668c 1px, rgba(0, 0, 0, 0) 1px);
-    border: 3px solid #00182b;
+    border: 2px outset #00182b;
     border-radius: 4px;
 }
 
@@ -157,29 +157,31 @@
 
     cursor: pointer;
     border-radius: 1px;
-    border: 1px inset orange;
+    /* border: 1px inset orange; */
     background: rgba(1,1,1,0.7);
     display: flex;
     flex-direction: column;
     position: absolute;
     bottom: 0px;    
     left: 0px;    
-    transition: transform .2s, box-shadow .2s, background-color .5s ease-out;
-    /* z-index: 999; */
+    transition: transform 3s, box-shadow .2s, background-color .5s ease-out, width 3s, height 3s;
+    z-index: 999;
 }
 
 #zuschnittPos:hover
 {
     cursor: grab;
-    transition: transform .2s, box-shadow .2s;
-    /* background-color: rgba(255, 153, 0, 0.61) !important; */
+    transition: transform .2s, box-shadow .2s, background-color .5s ease-out;
+    /* border: 1px solid orange; */
+    background-color: rgba(193, 162, 27, 0.51) !important; 
     /* z-index: 999; */
 }
 
 #zuschnittPos:active
 {
     cursor: grabbing;
-    border: 3px solid rgba(193, 27, 27, 0.5);
+    border: 1px solid orange;
+
 }
 
 .zuschnittNum
@@ -194,7 +196,7 @@
     top: 50%;
     transform: translateY(-50%);
     font-size: 30px;
-    color: orange;
+    color: #ffa5008a;
     z-index: -1;
 }
 
@@ -262,7 +264,7 @@
     box-shadow: unset !important;
     background-color: transparent !important;
     border: 1px solid #00182b !important;
-    box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    /* box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important; */
 }
 
 #breite
@@ -277,7 +279,7 @@
     box-shadow: unset !important;
     background-color: transparent !important;
     border: 1px solid #00182b !important;
-    box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    /* box-shadow: 3px 1px 3px 0px rgba(0,0,0,0.5) !important; */
 }    
 
 .hoehe
@@ -344,18 +346,25 @@
 {
     margin-left: 20px;
     margin-bottom: 5px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
 }
 
 #ms12
 {
     margin-left: 20px;
     margin-bottom: 5px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
 }
 
 #lbl_ms
 {
     font-size: 16px;
     text-transform: none;
+    margin-left: 10px !important;
 }
 
 .mg_top
@@ -365,9 +374,9 @@
 
 .posTable
 {
-    min-height: 800px;
+    /* min-height: 800px; */
 
-    background-color: rgba(1,1,1,0.2);
+    /* background-color: rgba(1,1,1,0.2); */
     border-radius: 3px;
     margin: 10px 10px 10px 10px;
     padding: 10px;
@@ -376,22 +385,25 @@
 .posTableEntry
 {
     cursor: pointer;
-    height: 200px;
-
+    height: 150px;
     background-color: rgba(1,1,1,0.2);
     border-radius: 3px;
-    margin: 10px 10px 10px 10px;    
-
+    margin: 10px 10px 10px 10px;
     display: flex;
     align-items: center;
+    border-radius: 10px;
+    box-shadow: 4px 4px 4px 0px rgba(1,1,1,0.5);
+    transition: box-shadow 1.2s, background-color 1.2s;
 }
 
 .posTableEntry:hover
 {
     cursor: pointer;
-    background-color: rgba(193, 27, 27, 0.5) !important;
-    border: 1px solid orange !important;
-    
+    /* background-color: rgba(193, 27, 27, 0.5) !important; */
+    /* border: 1px solid orange !important; */
+    box-shadow: 4px 4px 4px 0px rgba(255, 255, 255, 0.5);
+    border: unset;
+    background-color: rgba(1, 1, 1, 0.6);    
 }
 
 .entryNum
@@ -401,16 +413,20 @@
     font-size: 20px;
     /* position: relative; */
     /* top: 82%; */
-    align-items: center;
+    /* align-items: center; */
     /* transform: translateY(-50%); */
-    font-size: 30px;
-    padding-left: 10px;
+    font-size: 22px;
+    /* padding-left: 10px; */
     background-color: rgba(1,1,1,0.5);
     height: 100%;
     /* vertical-align: bottom; */
     /* position: relative; */
     /* top: 50%; */
     display: flex;
+    border-top-left-radius: 10px;
+    box-shadow: 5px 0px 8px 1px rgba(1,1,1,0.5);
+    border-bottom-left-radius: 10px;
+    text-align: right;
 }
 
 .entryNumTxt
@@ -438,29 +454,68 @@
 
 .block
 {
-    margin: 5px;
+    margin: 2px;
+}
+
+.blockHeader 
+{
+    margin-bottom: 15px;
+    margin-top: 0;
 }
 
 .coordDim
 {
     display: inline-block;
     vertical-align: top;
-    font-size: 20px;
-    color: orange;
+    font-size: 18px;
+    color: #a94442;
     margin-left: 10px;
-    width: 80px;
+    width: 70px;
     text-align: right;
     /* margin-right: 30px; */
+    line-height: 28px;
+}
+
+.coordDimR
+{
+    display: inline-block;
+    vertical-align: top;
+    font-size: 18px;
+    color: #a94442;
+    width: 80px;    
+    /* margin-right: 30px; */
+    line-height: 28px;
+    text-align: left;
+    margin-left: 30px;    
+}
+
+.quarter-circle-bottom-right
+{
+    width: 20px;
+    height: 20px;    
+    border-radius: 20px 0 0 0;
+    -moz-border-radius: 20px 0 0 0;
+    -webkit-border-radius: 20px 0 0 0;
+    display: inline-block;
+    margin-right: 10px;
+    border: 1px solid #a94442;
+}
+
+.quarter-circle-bottom-right-text
+{
+    width: 40px;
+    text-align: right;
+    display: inline-block; 
 }
 
 .coordL
 {
     display: inline-block;
     vertical-align: top;
-    font-size: 16px;
+    font-size: 14px;
     color: orange;
     margin-left: 10px;
-    width: 80px;
+    width: 50px;
     text-align: right;
     /* margin-right: 30px; */
 }
@@ -480,7 +535,24 @@
     display: inline-block;
     width: 35px;
     text-align: center;
+    color: #a94442;
 }
+
+
+input[type=range]::-webkit-slider-thumb 
+{
+    /* -webkit-appearance: none;
+    border: 1px solid #000000;
+    height: 36px;
+    width: 16px;
+    border-radius: 3px;
+    background: #ffffff;
+    cursor: pointer;
+    margin-top: -14px;
+    box-shadow: 1px 1px 1px #000000, 0px 0px 1px #0d0d0d; Add cool effects to your sliders! */
+  }
+
+
 
 .grid-stack { background: transparent; }
 

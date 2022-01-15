@@ -6,6 +6,7 @@ var OffertZuschnittPos = {
     "offertzuschnitt_pos": { "value": "", "type": "number", "label": "offertzuschnitt_pos"},
     "laenge": { "value": "", "type": "number", "label": "Länge"},
     "breite": { "value": "", "type": "number", "label": "Breite"},
+    "radius": { "value": "", "type": "number", "label": "Radius"},
     "x_pos": { "value": 0, "type": "number", "label": "X Pos"}, 
     "y_pos": { "value": 0, "type": "number", "label": "Y Pos"}
 

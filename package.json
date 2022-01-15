@@ -1,7 +1,7 @@
 {
   "name": "auftrags-tool",
   "productName": "AuftragsTool",
-  "version": "2.6.5",
+  "version": "2.6.7",
   "description": "",
   "main": "main.js",
   "scripts": {

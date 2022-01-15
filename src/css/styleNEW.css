@@ -2245,6 +2245,19 @@ input::-webkit-inner-spin-button
     margin-right: 10px;
 }
 
+.row_50_label
+{    
+    color: orange;
+    background-color: #00182b;
+    height: 33px;
+    /* width: 70px; */
+    margin-top: 2px !important;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    display: inline-flex;
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5) !important;
+}
+
 .row_30
 {
     flex: 30%;
