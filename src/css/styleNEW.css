@@ -2256,6 +2256,7 @@ input::-webkit-inner-spin-button
     border-bottom-right-radius: 3px;
     display: inline-flex;
     box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5) !important;
+    text-transform: unset;
 }
 
 .row_30
