@@ -20,16 +20,18 @@ var filePaths;
 
 const csv = require('csv-parser');
 
-require('./src/components/objects/kunde');
-require('./src/components/objects/kunde_email');
-require('./src/components/objects/lieferant');
-require('./src/components/objects/dokument');
-require('./src/components/objects/offert');
-require('./src/components/windows/offertePreview');
+require('./src/components/objects/kunde')
+require('./src/components/objects/kunde_email')
+require('./src/components/objects/lieferant')
+require('./src/components/objects/dokument')
+require('./src/components/objects/offert')
+require('./src/components/windows/offertePreview')
+require('./src/components/objects/buchung')
 
 var tempTable_importData = []
 var importData = initKunde()
 
+var objBuchung = initBuchung()
 
 var material_csv_fields = {
 
@@ -358,7 +360,7 @@ jQuery(document).ready(function($)
 
     $(".navigation #buchhaltung").css("border-left","6px solid orange")    
     $(".navigation #buchhaltung").css("background-color","#003c6c")
-    refreshDataTableBelegkreise('belegkreisTable')
+    refreshDataTableBelegkreise('belegkreisTable',1)
 
     $(".topbar_title").html('Buchhaltung')
     $("#wrapperMenu").show();
@@ -634,6 +636,86 @@ jQuery(document).ready(function($)
   });  
   
 
+
+  $(document).on('click','#import_buchung', function (event)     
+  { 
+    $('.importOverlay').css('display','flex')
+    $('.importHeaderLabel')[0].innerText = 'CSV Import - ' + $('.imp_header')[0].innerText
+
+    $('.importHeaderSummaryColumn')[0].innerText = '100 Buchungen importiert'
+    $('.importHeaderSummaryColumn')[1].innerText = 'Letztes Buchungsdatum: 11.03.2022'
+
+  })
+
+  $(document).on('click','#close-me-button-importBank', function (event)     
+  { 
+    $('.importOverlay').css('display','none')
+    //alert('selRow: ' + $('#selectedRow').val())
+    refreshDataTableBelegkreise('belegkreisTable',$('#selectedRow').val())
+
+  })
+
+  var buchungsArray = new Array()
+
+  $(document).on('click','#open-file-dialog-importBank', function (event)     
+  { 
+    var k = 0
+    buchungsArray = []
+
+    $('.csvName')[0].innerText = ''
+    $('.csvCount')[0].innerText = ''
+    $('.csvTable')[0].innerText = ''
+
+    dialog.showOpenDialog().then((data) => 
+    {
+      csvpath = data.filePaths[0];
+
+      if (data === undefined || csvpath == null)
+        return;
+
+        fs.createReadStream(csvpath)
+          .on('error', function(data)
+          {
+            console.log('onerror createReadStream')
+          })
+
+          .pipe(csv({ separator: ';' }))
+          //.pipe(csv())
+          .on('data', function(data)
+          { 
+              k = 0
+
+              // objBuchung.kontonummer = data[0]
+              // objBuchung.verwendungszweck = data[1]
+              // objBuchung.buchungsdatum = data[2]
+              // objBuchung.valutadatum = data[3]
+              // objBuchung.betrag = data[4]
+              // objBuchung.waehrung = data[5]             
+            
+              console.log('push Buchung')
+              buchungsArray.push(data)
+
+          })
+
+          .on('end', () => 
+          {
+            console.log('on end')
+            $('.csvName')[0].innerText = 'Dateiname: ' + csvpath
+            $('.csvCount')[0].innerText = 'Buchungszeilen: ' + buchungsArray.length
+
+            belegkreisUID = $('#belegkreisUID').val()
+
+            async_DBMODULE.saveBuchungen(buchungsArray, belegkreisUID)
+
+            console.log('saveBuchungenfinsihed')
+            $('.csvTable')[0].innerText = 'Erfolgreich importiert'
+          })
+    })
+
+
+
+  })
+  
   /**************************** CONTENTPAGE DOKBIBLIOTHEK ******************************/
 
 
@@ -2079,6 +2161,17 @@ function readKundenCSV()
   }) // promise
 }
 
+
+function importBankCSV()
+{
+   
+  dialog.showOpenDialog().then((data) => {
+
+  })
+}
+
+
+
 function showContacts()
 {
   console.log('ipcsend contact window');
@@ -2192,16 +2285,7 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
                 }                
 
                 refreshDetailTableDoc('detailsTable', table.row(this).data())
-                refreshDataTableDocPosition('positionTable',table.row(this).data().UID)
-                // $(".dokumentetableContainer").show()
-            
-                // var p = $(this).position()
-                // var top = p.top+92
-                // $(".dokumentetableContainer .containerRight").css("top",top)
-
-                // var el = document.getElementsByClassName('selected_document_row')                
-                // // $(this).offset.top += 350
-                // el[0].scrollIntoView(true)                
+                refreshDataTableDocPosition('positionTable',table.row(this).data().UID)             
                 
                 $('.dokumentetableContainer').show()
                 $('#loaderAnimation').hide()
@@ -2247,7 +2331,7 @@ function refreshDataTableDocPosition(p_datatable_id, p_dokument_uid)
       {                    
             fillDataTableDocPosition(p_datatable_id,json_data).then(function(rc_fillDataTable)
             {                                                                      
-              $(".containerRight").css("display","inline-block")
+              $(".containerRight").css("display","block")
                                 
 
             },
@@ -2419,7 +2503,7 @@ function getDatarowDocHTML(p_label, p_value, p_specialClass='')
           '</div>' 
 }
 
-function refreshDataTableBelegkreise(p_datatable_id)
+function refreshDataTableBelegkreise(p_datatable_id, p_select)
 {
   var t = $("#"+p_datatable_id).DataTable();
   t.destroy();    
@@ -2445,8 +2529,24 @@ function refreshDataTableBelegkreise(p_datatable_id)
                 var table = $('#belegkreisTable').DataTable();
                 console.log('API row values : ', table.row(this).data());
 
+                var detailsTable = $(".buchhaltungtableContainer .containerRight .detailsTable div.dataTable")
+                detailsTable.empty()
+                
+                if (table.row(this).data() == undefined)
+                {                  
+                  return
+                }  
+
+                $('.imp_header')[0].innerText = table.row(this).data().Name + ' - ' + table.row(this).data().Beschreibung
+                $('#belegkreisUID').val(table.row(this).data().UID)
+                $('#selectedRow').val(table.row(this).index())
+          
+                refreshDataTableBuchungenBelegkreis('buchungTable', table.row(this).data().UID)
+                //$('.buchhaltungtableContainer').show()
+
               })  
 
+              $("#belegkreisTable tr:nth-child("+p_select+")").trigger('click')
             },
             function (err){
       
@@ -2467,6 +2567,50 @@ function refreshDataTableBelegkreise(p_datatable_id)
   })
 
 }
+
+function refreshDataTableBuchungenBelegkreis(p_datatable_id, p_belegkreis_uid)
+{
+  var t = $("#"+p_datatable_id).DataTable();
+  t.destroy();   
+
+  getDBObject().then(function(db)
+  {
+      getAllBuchungenBelegkreis(db, p_belegkreis_uid).then(function(obj_data)
+      {
+         getJSONFromObject(obj_data).then(function(json_data)
+         { 
+            fillDataTableBuchungenBelegkreis(p_datatable_id,json_data).then(function(rc_fillDataTable)
+            {   
+
+
+            },
+            function(err)  
+            {
+              console.err('refreshDataTableBuchungenBelegkreis - fillDataTableBuchungenBelegkreis: ' + err);
+            })
+         },
+         function(err)  
+         {
+           console.err('refreshDataTableBuchungenBelegkreis - getJSONFromObject: ' + err);
+         })  
+      },
+      function(err)  
+      {
+        console.err('refreshDataTableBuchungenBelegkreis - getAllBuchungenBelegkreis: ' + err);
+      })
+  },
+  function(err)  
+  {
+    console.err('refreshDataTableBuchungenBelegkreis - getDBObject: ' + err);
+  })
+
+}
+
+
+
+
+
+
 
 
 
@@ -2925,6 +3069,49 @@ function fillDataTableBelegkreis(datatable_id, json_data)
       resolve(1);
     })
 };
+
+function fillDataTableBuchungenBelegkreis(datatable_id, json_data)
+{
+  console.log('fillDataTableBuchungenBelegkreis: ' + datatable_id);
+  //console.log('json_data: ' + json_data);
+
+  return new Promise(function (resolve, reject)
+  {
+      var t = $('#'+datatable_id).DataTable({});    
+      console.log('T: ' + t);
+      t.destroy();    
+    
+      t = $('#'+datatable_id).DataTable( {
+
+        data: JSON.parse(json_data),
+
+        "columns" : [
+          { "data" : "_dynamicContent_","visible": true },
+          { "data" : "UID","visible": false },
+          { "data" : "FK_BELEGKREIS_UID","visible": false },
+          { "data" : "BUCHUNGSDATUM","visible": false },    
+          { "data" : "BETRAG","visible": false },  
+          { "data" : "VERWENDUNGSZWECK","visible": false },  
+          { "data" : "BELEGKREIS_JAHR","visible": false },    
+          { "data" : "BELEGKREIS_FORTLNR","visible": false },                 
+
+      ], 
+
+      "lengthMenu": [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, "Alle"]],
+      "order": [[ 2, "asc" ]],
+      "bPaginate": true,
+      //"sDom": '<"top"pi>rt<"bottom"fl><"clear">',
+      "sDom": '<"top"flp>rt<"bottom"i><"clear">',
+      "info": false,
+      "searching": true,
+      "language": { "search": "", "lengthMenu": "_MENU_" },
+      "stripeClasses": []
+
+    });
+
+    resolve(1);
+  })
+}
 
 function fillDataTable(datatable_id, json_data)
 {  
@@ -3764,10 +3951,10 @@ function getAllDokumente(db, p_dokument_art)
           mR.Dateiname = '<div class="dokEntry">' +
                             '<div class="dokEntry_typecolumn">'+mR._actions_+'</div>' +
                             getDatarowDocHTML(row.BELEGKREIS_NAME + ' ' + row.BELEGKREISNUMMER,icon_dokart,'titel') +              
-                            getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
-                            getDatarowDocHTML('Kostenstelle',row.KOSTENSTELLE_NAME) +
-                            getDatarowDocHTML('Konto',row.KONTO_NAME) +
-                            getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
+                            //getDatarowDocHTML('Belegkreis',row.BELEGKREIS_NAME) +
+                            //getDatarowDocHTML('Kostenstelle',row.KOSTENSTELLE_NAME) +
+                            //getDatarowDocHTML('Konto',row.KONTO_NAME) +
+                            //getDatarowDocHTML(icon_anzahlPos,icon_summePos,'rechnungsbetrag') +
                             getDatarowDocHTML('',icon_rechnungsbetrag,'rechnungsbetrag') +
                             // getDatarowDocHTML(icon_anzahlPos,row.ANZAHL_POSITIONEN) +
                             // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
@@ -3916,7 +4103,7 @@ function getAllDokumentePositionen(db, p_dokument_uid)
   }
 
 
-  function getAllBelegkreise(db)
+function getAllBelegkreise(db)
   {
     console.log('Inside getAllBelegkreise');
   
@@ -3938,9 +4125,9 @@ function getAllDokumentePositionen(db, p_dokument_uid)
             mR = {};
   
             mR._dynamicContent_ = '<div class="belegkreisEntry">' +                                  
-                                      getDatarowDocHTML(row.NAME+' - '+row.BESCHREIBUNG,'','titel') +              
-                                      getDatarowDocHTML('Saldo','€ '+ (Math.round(row.SUMME_POSITIONEN * 100) / 100).toFixed(2),'rechnungsbetrag') +
-                                      getDatarowDocHTML('Positionen',row.ANZAHL_POSITIONEN) +
+                                      getDatarowDocHTML(row.NAME+' - '+row.BESCHREIBUNG + '(' + row.ANZAHL_BUCHUNGEN + ')','','titel') +              
+                                      getDatarowDocHTML('Saldo € '+ (Math.round(row.SUMME_BUCHUNGEN * 100) / 100).toFixed(2),'','rechnungsbetragBK') +
+                                      //getDatarowDocHTML('Positionen',row.ANZAHL_POSITIONEN) +
                                       // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
                                 '</div>'
             mR.UID = row.UID;
@@ -3962,7 +4149,67 @@ function getAllDokumentePositionen(db, p_dokument_uid)
         });  
       })        
   
-    }  
+  }  
+
+function getAllBuchungenBelegkreis(db, p_belegkreis_uid)
+{
+  console.log('Inside getAllBuchungenBelegkreis');
+  
+  return new Promise(function(resolve, reject)
+  {            
+    var mR = {};      
+    var data_mR = [];
+  
+    let sql = 'SELECT * FROM v_belegkreis_buchungen WHERE FK_BELEGKREIS_UID = ' + p_belegkreis_uid
+              
+    db.all(sql, [], (err, rows) => {
+  
+      if (err) {
+        console.log('db error: ' + err)
+      }
+  
+      rows.forEach((row) => 
+      {                                    
+          mR = {};
+
+          if (parseInt(row.BETRAG) > 0)
+          {
+            betrag_class = 'pos'
+          }
+          else
+          {
+            betrag_class = 'neg'
+          }
+
+          mR._dynamicContent_ = '<div class="belegkreisBuchungEntry">' +       
+                                    getDatarowDocHTML(row.KONTONUMMER,'','titel_buchung') +                              
+                                    //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
+                                    getDatarowDocHTML(row.BUCHUNGSDATUM,'','titel_buchung') +   
+                                    getDatarowDocHTML(row.VERWENDUNGSZWECK,'','titel_buchung_verwendungszweck') +        
+                                    getDatarowDocHTML('€ '+ row.BETRAG,'','titel_buchung_betrag_'+betrag_class) +
+                                    //getDatarowDocHTML('€ '+ (Math.round(row.BETRAG * 100) / 100).toFixed(2),'','titel_buchung_betrag_'+betrag_class) +
+                                    //getDatarowDocHTML('Positionen',row.ANZAHL_POSITIONEN) +
+                                    // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
+                              '</div>'
+          mR.UID = row.UID;
+          mR.FK_BELEGKREIS_UID = row.FK_BELEGKREIS_UID;
+          mR.BUCHUNGSDATUM = row.BUCHUNGSDATUM;   
+          mR.BETRAG = row.BETRAG;  
+          mR.VERWENDUNGSZWECK = row.VERWENDUNGSZWECK;      
+          mR.BELEGKREIS_JAHR = row.BELEGKREIS_JAHR;  
+          mR.BELEGKREIS_FORTLNR = row.BELEGKREIS_FORTLNR;  
+              
+          console.log(mR);
+          data_mR.push(mR);
+
+        });
+      
+        console.log('anzahl: ' + data_mR.length);
+      
+        resolve(data_mR);  
+      });  
+    })  
+}
         
 
 

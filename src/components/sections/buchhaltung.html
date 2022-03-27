@@ -1,5 +1,5 @@
 <template class="section-template">
-    <section id="buchhaltung" class="wrapper style3" style="display:none">
+    <section id="buchhaltung" class="wrapper style3 sectionBuchhaltung" style="display:none">
 
       <div id="wrapperMenu">
         <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="alle">Belegkreise</div>
@@ -8,7 +8,7 @@
         <div class="wrapperMenu_entry" id="menu4">Buchhaltung 4</div>        
       </div>
 
-      <div class="inner">
+      <div class="inner sectionBuchhaltung">
 
           <div class="buchhaltungtableContainer">
 
@@ -23,7 +23,10 @@
                     </svg>
                    <span class="button_label">Neuen Belegkreis erstellen</span>
                   </button>            
-                </div>                 
+                </div>   
+                
+
+
                 <!-- <header>Alle Dokumente</header> -->
                 <table id="belegkreisTable" data-stripe-classes="[]" class="table table-responsive table-striped">
                   <thead>
@@ -39,6 +42,41 @@
   
               <div class="containerRight">
     
+                <div class="detailsTable">
+
+                  <div class="import_button">   
+                    <input id="belegkreisUID" type="hidden" value="-1"/>
+                    <input id="selectedRow" type="hidden" value="-1"/>                    
+                    <div class="imp_header">
+                      Testheader
+                    </div>
+                    <div class="imp_button">   
+                      <button id="import_buchung" type="button" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor" class="bi bi-file-arrow-up-fill" viewBox="0 0 16 16">
+                          <path d="M12 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM7.5 6.707 6.354 7.854a.5.5 0 1 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707z"/>
+                        </svg>
+                      </button>    
+                    </div>      
+
+                  </div>                  
+                  
+                  <table id="buchungTable" data-stripe-classes="[]" >
+                      <thead>
+                        <tr>
+                          <th></th>
+                          <th>UID</th>
+                          <th>FK_BELEGKREIS_UID</th>
+                          <th>BUCHUNGSDATUM</th>
+                          <th>BETRAG</th>
+                          <th>VERWENDUNGSZWECK</th>
+                          <th>BELEGKREIS_JAHR</th>
+                          <th>BELEGKREIS_FORTLNR</th>
+                        </tr>
+                     </thead>
+                  </table>
+
+                </div>
+
               </div>
   
             
@@ -46,6 +84,8 @@
           </div>
 
       </div>
+
+
 
       </section>
 </template>

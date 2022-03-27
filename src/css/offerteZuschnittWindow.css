@@ -181,7 +181,7 @@
 #zuschnittPos:active
 {
     cursor: grabbing;
-    border: 1px solid orange;
+    border: 1px inset orange;
 
 }
 
@@ -379,8 +379,8 @@
 
     /* background-color: rgba(1,1,1,0.2); */
     border-radius: 3px;
-    margin: 10px 10px 10px 10px;
-    padding: 10px;
+    margin: 70px 10px 10px 10px;
+    padding: 10px;    
 }
 
 .posTableEntry
@@ -394,7 +394,13 @@
     align-items: center;
     border-radius: 10px;
     box-shadow: 4px 4px 4px 0px rgba(1,1,1,0.5);
-    transition: box-shadow 1.2s, background-color 1.2s;
+    transition: box-shadow 1.2s, background-color 1.2s, transform 1.2s, top 2s ease 1.2s;
+    position: relative;
+}
+
+.posTableEntryHidden
+{
+    transform: translateY(-1500px);
 }
 
 .posTableEntry:hover
@@ -411,18 +417,10 @@
 {
     width: 50px;
     order: 5;
-    font-size: 20px;
-    /* position: relative; */
-    /* top: 82%; */
-    /* align-items: center; */
-    /* transform: translateY(-50%); */
     font-size: 22px;
-    /* padding-left: 10px; */
+    flex-direction: column;
     background-color: rgba(1,1,1,0.5);
     height: 100%;
-    /* vertical-align: bottom; */
-    /* position: relative; */
-    /* top: 50%; */
     display: flex;
     border-top-left-radius: 10px;
     box-shadow: 5px 0px 8px 1px rgba(1,1,1,0.5);
@@ -432,7 +430,7 @@
 
 .entryNumTxt
 {
-    color: orangered;
+    color: orange;
     width: 100%;
     text-align: right;
     padding-right: 8px;
@@ -584,11 +582,16 @@ input[type=range]::-webkit-slider-thumb
 {
     width: 0px;
     height: 100%;
-    border-right: 1px solid #ffff0094;
-    border-bottom: 1px solid #ffff0094;
+    border-right: 1px dashed orange;
+    border-bottom: 1px dashed orange;
     z-index: -10;
 }
 
+
+.del_zuschnittPos
+{
+    color: #a94442;
+}
 
 
 
@@ -605,6 +608,26 @@ input[type=range]::-webkit-slider-thumb
     margin-left: 10px;
 }
 
+#addZuschnittPos
+{
+    margin: 15px 10px 5px 0px;
+    font-size: 20px;
+    /* margin-bottom: 0px; */
+    background-color: #1a584c;
+    box-shadow: 10px 10px 10px 0px rgba(1,1,1,0.8);
+    border: unset;
+    transition: background-color .5s;
+    outline: unset !important;
+    outline-offset: unset !important;
+    position: fixed;
+    width: 450px;
+    z-index: 99999;
+}
+
+#addZuschnittPos:hover
+{
+    background-color: #0e9455;
+}
 
 
 .grid-stack { background: transparent; }

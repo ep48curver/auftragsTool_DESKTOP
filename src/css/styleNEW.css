@@ -387,6 +387,7 @@ table.dataTable.no-footer
 .add_button
 {
     font-size:11px !important;
+    margin: 10px;
 }
 
 .minimizeMainWindow
@@ -521,13 +522,9 @@ table.dataTable.no-footer
 
 .dokumentetableContainer
 {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    bottom: 0px;
-    right: 0px;
-
-
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 table.dataTable
@@ -571,18 +568,29 @@ table.dataTable
     box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
 }
 
+.flexContainerD
+{
+    display: flex;
+    flex-direction: row;
+}
+
 .dokEntry
 {
-    /* border: 1px solid #003c6c; */
     border-radius: 3px;
-    height: 185px;
+    height: 90px;
+    max-width: 250px;
+    display: flex;
+    flex-direction: column;
 }
 
 .belegkreisEntry
 {
-    /* border: 1px solid #003c6c; */
+    border: 1px solid #306931; 
     border-radius: 3px;
     height: 110px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
 }
 
 .dokEntry_Row
@@ -590,7 +598,40 @@ table.dataTable
     display: inline-block;
     vertical-align: top;
     padding-left: 2px;
-    width: 285px;  
+    /* width: 285px;   */
+}
+
+.dokEntry_Row_titel_buchung
+{
+    margin: 5px;
+    /* border-bottom: 1px solid #0b4b80; */
+    font-size: 18px;
+}
+
+.dokEntry_Row_titel_buchung_verwendungszweck
+{
+    width: 100%;
+    font-size: 18px;
+    margin-left: 20px;
+    line-height: 36px;
+}
+
+.dokEntry_Row_titel_buchung_betrag_pos
+{
+    width: 230px;
+    font-size: 22px;
+    text-align: right;
+    margin-right: 10px;
+    color: greenyellow;
+}
+
+.dokEntry_Row_titel_buchung_betrag_neg
+{
+    width: 230px;
+    font-size: 22px;
+    text-align: right;
+    margin-right: 10px;
+    color: rgb(245, 39, 90);
 }
 
 .dokEntry_Row_titel
@@ -600,24 +641,20 @@ table.dataTable
     /* margin-left: 32px; */
     margin-top: 3px;
     margin-bottom: 3px;
-    width: 285px;
     border-bottom: 1px solid #0b4b80;
 }
 
 .dokEntry_Row_rechnungsbetrag
 {
-    display: inline-block;
-    vertical-align: top;
-    /* margin-left: 32px; */
-    /* margin-top: 3px; */
-    width: 285px; 
+    display: flex;
+    flex-direction: row;
 }
 
 .dokEntry_Row_Label
 {
     display: inline-block;
     text-align: left;
-    width: 125px;
+    /* width: 125px; */
     height: 25px;
     line-height: 25px;
     padding-left: 12px;
@@ -628,7 +665,7 @@ table.dataTable
 .dokEntry_Row_Value
 {
     display: inline-block;
-    width: 140px;
+    /* width: 140px; */
     /* text-align: right; */
     /* height: 40px; */
     line-height: 25px;
@@ -642,7 +679,7 @@ table.dataTable
     font-size: 15px !important;
     display: inline-block;
     text-align: left;
-    width: 240px;
+    /* width: 240px; */
     height: 30px;
     line-height: 35px;
     padding-left: 10px;
@@ -664,12 +701,18 @@ table.dataTable
     margin-bottom: 5px;
 }
 
+.dokEntry_Row_Label_rechnungsbetragBK
+{
+    margin: 10px;
+    font-size: 16px;
+}
+
 .dokEntry_Row_Label_rechnungsbetrag
 {
     font-size: 16px !important;
     display: inline-block;
     text-align: left;
-    width: 153px;
+    /* width: 153px; */
     /* padding-left: 10px; */
     position: relative;
     top: 7px;
@@ -681,7 +724,7 @@ table.dataTable
 {
     font-size: 18px !important;
     display: inline-block;
-    width: 120px;
+    /* width: 120px; */
     text-align: right;
     position: relative;
     top: 7px;
@@ -739,6 +782,7 @@ table.dataTable
 
 .fileTable
 {
+    display: none;
     position: absolute;
     top: 65px;
     right: 20px;
@@ -807,7 +851,7 @@ table.dataTable
     position: relative;
     left: 2px;
     top: -4px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     text-shadow: 1px 1px 3px black;
 }
@@ -1074,9 +1118,6 @@ table.dataTable
 
 .doc_labels label
 {
-    position: relative;
-    top: -5px;
-    left: -5px;
     color: rgba(255,255,255,0.6);
 }
 
@@ -1237,6 +1278,22 @@ table.dataTable
 
 #close-me-button-material
 {
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
+#close-me-button-importBank
+{
+    width: 300px;
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
+#open-file-dialog-importBank
+{
+    width: 300px;
     float: left;
     font-size: 20px;
     margin: 15px 30px;
@@ -2443,4 +2500,196 @@ fieldset > legend + *
 {
     margin-top: 3px;
     margin-bottom: 0px;
+}
+
+.sectionDokumente
+{
+    height: 100%;
+    overflow: hidden;
+}
+
+.sectionBuchhaltung
+{
+    height: 100%;
+    overflow: hidden;
+}
+
+.imp_header
+{
+    width: 100%;
+    font-size: 26px;
+    margin: 10px;
+}
+
+.belegkreisBuchungEntry
+{
+    display: flex;
+    flex-direction: row;
+}
+
+.detailsTable input
+{
+    background-color: rgba(255,255,255,.15);
+    width: 500px !important;
+    border: none;
+    margin-right: 20px;
+    line-height: 23px;
+    border-radius: 3px;
+    font-size: 22px;
+    padding: 5px;
+    color: orange;
+}
+
+.detailsTable input:focus
+{
+    border: none !important;
+}
+
+#buchungTable
+{
+    padding-top: 30px;
+    font-size: 20px;
+    width: 100% !important;
+}
+
+.importOverlay
+{
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    background: rgba(0,0,0,0.6);
+    z-index: 9;
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+}
+
+.importHeader
+{
+    height: 200px;
+    margin: 10px;
+}
+
+.importHeaderLabel
+{
+    font-size: 30px;
+}
+
+.importHeaderSummary
+{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.importHeaderSummaryColumn
+{
+    font-size: 16px;
+}
+
+
+.importContainer
+{
+    width: 90%;
+    height: 100%;
+    font-size: 30px;
+    margin-top: 40px;
+    border: 1px solid black;
+    background: #1c1b40;
+    border-radius: 5px;
+}
+
+.importBody
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.csvSummary
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.csvName
+{
+    font-size: 20px;
+    margin: 5px;
+}
+
+.csvCount
+{
+    font-size: 20px;
+    margin: 5px;
+}
+
+table.dataTable thead th
+{
+    border: 0 !important;
+}
+
+#buchungTable_wrapper
+{
+    overflow-y: scroll;
+    margin-bottom: 10px;
+    order: 2;
+    height: 100% !important;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+}
+
+#buchungTable_length select
+{
+    background-color: #176db1;
+    font-size: 20px;
+    margin: 10px;
+    padding: 3px;
+    border: 0;
+}
+
+#buchungTable_length select:focus
+{
+    border: 0px;
+}
+
+#buchungTable_length label
+{
+    margin: 10px;
+}
+
+.top
+{
+    display: flex;
+    flex-direction: column;
+}
+
+#buchungTable_previous
+{
+    display: none;
+}
+
+#buchungTable_next
+{
+    display: none;
+}
+
+#buchungTable_paginate
+{
+    font-size: 18px;
+    padding-right: 10px;
+}
+
+#buchungTable_paginate .paginate_button 
+{
+    color: white !important;
+    background: #176db1;
+}
+
+#buchungTable_paginate .paginate_button.current
+{
+    background-color: #00182b !important;
 }

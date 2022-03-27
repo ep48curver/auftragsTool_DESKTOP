@@ -1,5 +1,5 @@
 <template class="section-template">
-    <section id="dokumente" class="wrapper style3" style="display:none">
+    <section id="dokumente" class="wrapper style3 sectionDokumente" style="display:none">
 
       <div id="wrapperMenu">
         <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="alle">Alle Dokumente</div>
@@ -9,178 +9,209 @@
         <div class="wrapperMenu_entry" id="versicherung">Versicherung</div>
       </div>
 
-      <div class="inner">
+      <div class="inner sectionDokumente">
 
-        <div class="add_button">        
-          <button id="add_document" type="button" class="btn btn-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-            </svg>
-           <span class="button_label">Neues Dokument erstellen</span>
-          </button>            
-        </div>   
+          <div class="add_button">        
+            <button id="add_document" type="button" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+              </svg>
+            <span class="button_label">Neues Dokument erstellen</span>
+            </button>            
+          </div>   
 
           <div class="dokumentetableContainer">
 
+            <div class="flexContainerD">
+          
+              <div class="containerLeft">
 
-            <div class="containerLeft">
-
-              <!-- <div class="add_button">        
-                <button id="add_document" type="button" class="btn btn-primary btn-sm">Dokument hinzufügen</button>            
-              </div>  -->
-              
-              <!-- <header>Alle Dokumente</header> -->
-              <table id="dokumentTable" data-stripe-classes="[]" class="table table-responsive table-striped">
-                <thead>
-                    <tr>
-                        <th style='min-width: 110px'></th>
-                        <th>UID</th>
-                        <th>Dateipfad</th>
-                        <th>Dateityp</th>
-                        <th>Dateiname</th>                      
-                        <th>Dateigroesse (KB)</th>
-                        <th style='max-width: 70px'>Art</th>
-                        <th>Kontakt</th>
-                        <!--<th>Name</th>-->
-                        <th>Ort</th>
-                        <th>Anlass</th>
-                        <th>Anlass Detail</th>
-                        <th>Fotograf</th>
-                        <!--<th>Video vorhanden</th>-->
-                        <th>Rechnungsdatum</th>
-                        <th>Rechnungsbetrag</th>
-                        <th>Zahlungsdatum</th>
-                        <th>Belegkreis</th>           
-                        <th>IBAN</th>
-                        <th>Kostenstelle</th>
-                        <th>Kostenstelle Name</th>
-                        <th>Konto Name</th>
-                        <th>Konto Name2</th>
-                        <th>Offertnummer</th>
-                        <th>Offertnummer2</th>
-                        <th>Sonstiges</th>
-                        <!--<th>Art</th>-->
-                        <th>Rechnungsnummer</th>      
-                        <th style='max-width: 80px'>Anzahl Positionen</th>
-                    </tr>
-                </thead>            
-              </table>
-            </div>
-
-            <div class="containerRight">
-              <!-- <header id="headerDetails">Details</header> -->
-              <!-- <header id="headerPositionen">Positionen</header> -->
-
-             
-
-              <div class="detailsTable">
-
-                <div class="fileTable">
- 
-                </div>
-            
-                <div class="actionTable">       
-                  <div class="edit_button">        
-                    <button id="edit_document" type="button" class="btn btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
-                          <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456l-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                          <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
-                        </svg>
-                     <span class="button_label">Dokument bearbeiten</span>
-                    </button>            
-                  </div>       
-                  <div class="download_button">        
-                    <button id="download_document" type="button" class="btn btn-primary">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
-                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-                      </svg>
-                     <span class="button_label">Datei runterladen</span>
-                    </button>            
-                  </div>                        
-                  <div class="delete_button">        
-                    <button id="delete_document" type="button" class="btn btn-danger">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-                          <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
-                          <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
-                        </svg>
-                        <span class="button_label">Dokument löschen</span>                        
-                    </button>            
-                  </div>   
-                </div>
-                <div class="dataTable">                  
-                </div>
+                <!-- <div class="add_button">        
+                  <button id="add_document" type="button" class="btn btn-primary btn-sm">Dokument hinzufügen</button>            
+                </div>  -->
                 
-                <div class="positionTable">
-
-                  <!-- <header id="headerPositionen">Positionen</header> -->
-
-                  <div class="addPos_button">        
-                    <button id="add_position" type="button" class="btn btn-primary">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-node-plus-fill" viewBox="0 0 16 16">
-                        <path d="M11 13a5 5 0 1 0-4.975-5.5H4A1.5 1.5 0 0 0 2.5 6h-1A1.5 1.5 0 0 0 0 7.5v1A1.5 1.5 0 0 0 1.5 10h1A1.5 1.5 0 0 0 4 8.5h2.025A5 5 0 0 0 11 13zm.5-7.5v2h2a.5.5 0 0 1 0 1h-2v2a.5.5 0 0 1-1 0v-2h-2a.5.5 0 0 1 0-1h2v-2a.5.5 0 0 1 1 0z"/>
-                      </svg>
-                      <span class="button_label">Neue Position erstellen</span>                                                
-                    </button>            
-                  </div>                   
-
-                  <table id="positionTable" class="table table-responsive table-striped" >
-                    <thead>
-                        <tr>
-                            <th style='min-width: 40px'></th>
-                            <th>UID</th>
-                            <th>fortl. Nummer</th>
-                            <th>FK_Status_UID</th>
-                            <th>Status</th>                                                
-                            <th>FK_Kontakt_Pruefer_UID</th>                        
-                            <th>Prüfer</th>    
-                            <th>Geprüft am</th>                                            
-                            <th>Bezeichnung</th>
-                            <th>Standort</th>
-                            <th>FK_Dokument_UID</th>
-                            <th>Komission</th>                                                   
-                            <th>Betrag</th>
-                            <th>Kostenstelle</th>                           
-                            <th>Lebensdauer</th>       
-                            <th>FK_Material_UID</th>                    
-                            <th>Material</th>                           
-                            <th>Material Menge</th>  
-                            <th>Sonstiges</th>                                             
-                        </tr>
-                    </thead>     
-                    <tfoot align="right">
-                      <tr>                    
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>                 
-                        <th></th>
-                        <th></th>
-                        <th></th>
+                <!-- <header>Alle Dokumente</header> -->
+                <table id="dokumentTable" data-stripe-classes="[]" class="table table-responsive table-striped">
+                  <thead>
+                      <tr>
+                          <th style='min-width: 110px'></th>
+                          <th>UID</th>
+                          <th>Dateipfad</th>
+                          <th>Dateityp</th>
+                          <th>Dateiname</th>                      
+                          <th>Dateigroesse (KB)</th>
+                          <th style='max-width: 70px'>Art</th>
+                          <th>Kontakt</th>
+                          <!--<th>Name</th>-->
+                          <th>Ort</th>
+                          <th>Anlass</th>
+                          <th>Anlass Detail</th>
+                          <th>Fotograf</th>
+                          <!--<th>Video vorhanden</th>-->
+                          <th>Rechnungsdatum</th>
+                          <th>Rechnungsbetrag</th>
+                          <th>Zahlungsdatum</th>
+                          <th>Belegkreis</th>           
+                          <th>IBAN</th>
+                          <th>Kostenstelle</th>
+                          <th>Kostenstelle Name</th>
+                          <th>Konto Name</th>
+                          <th>Konto Name2</th>
+                          <th>Offertnummer</th>
+                          <th>Offertnummer2</th>
+                          <th>Sonstiges</th>
+                          <!--<th>Art</th>-->
+                          <th>Rechnungsnummer</th>      
+                          <th style='max-width: 80px'>Anzahl Positionen</th>
                       </tr>
-                    </tfoot>                              
-                  </table>
-
-                </div>                
+                  </thead>            
+                </table>
               </div>
 
+              <div class="containerRight">
+                <!-- <header id="headerDetails">Details</header> -->
+                <!-- <header id="headerPositionen">Positionen</header> -->
 
               
 
+                <div class="detailsTable">
 
+                  <div class="fileTable">
+  
+                  </div>
+              
+                  <div class="actionTable">       
+                    <div class="edit_button">        
+                      <button id="edit_document" type="button" class="btn btn-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456l-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                            <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+                          </svg>
+                      <span class="button_label">Dokument bearbeiten</span>
+                      </button>            
+                    </div>       
+                    <div class="download_button">        
+                      <button id="download_document" type="button" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                          <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                          <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                      <span class="button_label">Datei runterladen</span>
+                      </button>            
+                    </div>                        
+                    <div class="delete_button">        
+                      <button id="delete_document" type="button" class="btn btn-danger">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                            <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                          </svg>
+                          <span class="button_label">Dokument löschen</span>                        
+                      </button>            
+                    </div>   
+                  </div>
+                  <div class="dataTable">                  
+                  </div>
+                  
+                  <div class="positionTable">
+
+                    <!-- <header id="headerPositionen">Positionen</header> -->
+
+                    <div class="addPos_button">        
+                      <button id="add_position" type="button" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-node-plus-fill" viewBox="0 0 16 16">
+                          <path d="M11 13a5 5 0 1 0-4.975-5.5H4A1.5 1.5 0 0 0 2.5 6h-1A1.5 1.5 0 0 0 0 7.5v1A1.5 1.5 0 0 0 1.5 10h1A1.5 1.5 0 0 0 4 8.5h2.025A5 5 0 0 0 11 13zm.5-7.5v2h2a.5.5 0 0 1 0 1h-2v2a.5.5 0 0 1-1 0v-2h-2a.5.5 0 0 1 0-1h2v-2a.5.5 0 0 1 1 0z"/>
+                        </svg>
+                        <span class="button_label">Neue Position erstellen</span>                                                
+                      </button>            
+                    </div>                   
+
+                    <table id="positionTable" class="table table-responsive table-striped" >
+                      <thead>
+                          <tr>
+                              <th style='min-width: 40px'></th>
+                              <th>UID</th>
+                              <th>fortl. Nummer</th>
+                              <th>FK_Status_UID</th>
+                              <th>Status</th>                                                
+                              <th>FK_Kontakt_Pruefer_UID</th>                        
+                              <th>Prüfer</th>    
+                              <th>Geprüft am</th>                                            
+                              <th>Bezeichnung</th>
+                              <th>Standort</th>
+                              <th>FK_Dokument_UID</th>
+                              <th>Komission</th>                                                   
+                              <th>Betrag</th>
+                              <th>Kostenstelle</th>                           
+                              <th>Lebensdauer</th>       
+                              <th>FK_Material_UID</th>                    
+                              <th>Material</th>                           
+                              <th>Material Menge</th>  
+                              <th>Sonstiges</th>                                             
+                          </tr>
+                      </thead>     
+                      <tfoot align="right">
+                        <tr>                    
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th></th>                 
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                        </tr>
+                      </tfoot>                              
+                    </table>
+
+                  </div>                
+                </div>
+
+
+                
+
+
+              </div>
+
+              <div class="containerRightBlob">
+
+                <div class="containerBlobheader">
+                  Dateien
+                </div>
+
+                <div class="containerBlobEntry">
+
+                </div>
+                <div class="containerBlobEntry">
+
+                </div>        
+                <div class="containerBlobEntry">
+
+                </div>   
+                <div class="containerBlobEntry">
+
+                </div>   
+                <div class="containerBlobEntry">
+
+                </div>   
+                <div class="containerBlobEntry">
+
+                </div>   
+                <div class="containerBlobEntry">
+
+                </div>                                  
+              </div>
             </div>
 
           </div>

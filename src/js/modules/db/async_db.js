@@ -35,7 +35,7 @@ db.runOwnQuery = async function(p_query,p_data)
     return this.lastID
 }
 
-
+/**********************  KONTAKTE  ****************************************************************************/
 db.findContactByGOOGLEGUID = async function(google_guid)
 {
     const myContact = await db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?", [google_guid])
@@ -54,6 +54,19 @@ db.delete_ALL = async function()
     console.log('ASYNC_DB delete_ALL()')
 }
 
+db.delete_kontaktzuordnungen = async function(kontakt_uid) 
+{
+    var query = "DELETE FROM zuord_kontakt_kontaktart WHERE kontakt_uid = " + kontakt_uid
+    console.log('Q: ' + query)
+    const rc = await db.run(query);
+
+    return rc
+}
+
+/**********************  KONTAKTE  ****************************************************************************/
+
+
+/**********************  OFFERTE  ****************************************************************************/
 db.addOffertPosition = async function(sql)
 {
     return new Promise (async function(resolve,reject)
@@ -113,16 +126,87 @@ db.deleteOffert = async function(offert_uid)
 
     ipcRenderer.send('offertWindow-drawTable','');
 }
+/**********************  OFFERTE  ****************************************************************************/
 
-// empty all data from db
-db.delete_kontaktzuordnungen = async function(kontakt_uid) 
-{
-    var query = "DELETE FROM zuord_kontakt_kontaktart WHERE kontakt_uid = " + kontakt_uid
-    console.log('Q: ' + query)
-    const rc = await db.run(query);
 
-    return rc
+/**********************  OFFERTE ZUSCHNITT  ****************************************************************************/
+db.addOffertzuschnittPos = async function(offertUID, zuschnittPosNum, pos)
+{    
+    var sql = "INSERT INTO offert_zuschnitt_POS (FK_OFFERTZUSCHNITT_UID, OFFERTZUSCHNITT_POS, LAENGE, BREITE, RADIUS, X_POS, Y_POS) " +
+                                        " VALUES (" + offertUID + "," + zuschnittPosNum + "," + pos.laenge.value + "," + pos.breite.value + "," + pos.radius.value + "," + pos.x_pos.value + "," + pos.y_pos.value + ")"
+
+    await db.run(sql)
+    console.log('insert zuschnittPos offert ' + offertUID + ' pos: ' + zuschnittPosNum)
+
+    return 1
 }
+
+db.updateOffertzuschnittPos = async function(offertUID, zuschnittPosNum, pos)
+{    
+    var sql = "UPDATE offert_zuschnitt_POS SET laenge = " + pos.laenge.value + "," + " breite = " + pos.breite.value + "," + " radius = " + pos.radius.value + "," + " x_pos = " + pos.x_pos.value + ", y_pos = " + pos.y_pos.value + " " +
+              "WHERE FK_OFFERTZUSCHNITT_UID = " + offertUID + " AND OFFERTZUSCHNITT_POS = " + zuschnittPosNum
+    
+    await db.run(sql)
+    console.log('update zuschnittPos offert ' + offertUID + ' pos: ' + zuschnittPosNum)
+
+    return 1
+}
+
+db.deleteOffertzuschnittPos = async function(offertUID, zuschnittPosNum)
+{    
+
+    await db.run("DELETE FROM offert_zuschnitt_pos WHERE FK_OFFERTZUSCHNITT_UID = " + offertUID +" AND OFFERTZUSCHNITT_POS = " + zuschnittPosNum)
+    console.log('delete zuschnittPos offert ' + offertUID + ' pos: ' + zuschnittPosNum)
+
+    return 1
+}
+/**********************  OFFERTE ZUSCHNITT  ****************************************************************************/
+
+
+db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
+{
+    var sql = 'INSERT INTO belegkreis_import (FK_BELEGKREIS_UID, KONTONUMMER, VERWENDUNGSZWECK, BUCHUNGSDATUM, VALUTADATUM, BETRAG, WAEHRUNG) VALUES ' 
+    // INSERT INTO belegkreis_import (KONTONUMMER, VERWENDUNGSZWECK, BUCHUNGSDATUM, VALUTADATUM, BETRAG, WAEHRUNG) 
+    //     VALUES
+    //     ('AT1','aaslkfjdsf','22.03.2022','24.02.2022','213,95','EUR'),
+    //     ('AT2','aaslkfjdsf','22.03.2022','24.02.2022','213,95','EUR')
+
+    sql_row = ""
+
+    for(i=0;i<arrBuchungen.length;i++)
+    {
+        sql_row = sql_row + '(' + belegkreisUID + ',' +
+                                '"' + arrBuchungen[i][0] + '",' + 
+                                '"' + arrBuchungen[i][1] + '",' +
+                                '"' + arrBuchungen[i][2] + '",' + 
+                                '"' + arrBuchungen[i][3] + '",' + 
+                                '"' + arrBuchungen[i][4] + '",' + 
+                                '"' + arrBuchungen[i][5] + '")' 
+                 
+        if ((i+1) != arrBuchungen.length)   
+        {
+            sql_row = sql_row + ','
+        }       
+
+        
+    }
+
+    sql = sql + sql_row
+
+    console.log('SQL: ', sql)
+    await db.run(sql)
+
+    return 1
+   
+}
+
+
+
+
+
+
+
+
 
 db.getMaxKVJahr = async function(kvJahr)
 {

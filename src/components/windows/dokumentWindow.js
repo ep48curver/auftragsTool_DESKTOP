@@ -57,6 +57,7 @@ $(document).on("dragover", ".drop_document", function(event) {
       // open attachment window if possible
       if (filetype == 'image/jpeg'|| filetype == 'image/gif' || filetype == 'image/png' || filetype == 'application/pdf')
       {
+
         ipcRenderer.send('open-attachment-window',[0]);
 
         p_row = new Array()
@@ -65,6 +66,18 @@ $(document).on("dragover", ".drop_document", function(event) {
         p_row.BLOB_DOC = fs.readFileSync(file.path)
         p_row.BLOB_TYPE = file.type
         p_row.BLOB_NAME = file.name
+
+        var blob_html = '<div class="doc_labels">' + 
+                           '<div class="blob_path">' + 
+                              p_row.BLOB_NAME + 
+                           '</div>' + 
+                           '<div class="blob_type">' + 
+                              p_row.BLOB_TYPE + 
+                           '</div>' +                            
+                        '</div>'
+
+
+        $('.drop_blobs').append(blob_html)        
 
         ipcRenderer.send('send-data-to-attachment-window',[p_row])
       }           
@@ -511,6 +524,8 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
     var formDiv = $('#edit_dokument .edit_form')
     var formDiv_collabsible_content_datei = formDiv.find(".wrap-collabsible.datei .collapsible-content .content-inner")
 
+    var formDiv_collabsible_content_datei_blobs = formDiv.find(".wrap-collabsible.datei .collapsible-content .content-inner .drop_blobs")
+
     var formDiv_left = $('#edit_dokument .edit_form .edit_form_left');
     var formDiv_collabsible_content_info = $('#edit_dokument .edit_form').find(".wrap-collabsible.info .collapsible-content .content-inner")
 
@@ -525,11 +540,20 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
                             '<path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>' +
                         '</svg>' +
                             '<input type="file" style="display:none" />' +          
+                  '</div>' +
+                  '<div class="drop_blobs">' + 
                   '</div>'
+
     formDiv_collabsible_content_datei.append(v_filedrop);     
 
+
+    // Aufbau vom BlobTable
+
+
     v_filelables = '<div class="doc_labels"></div>'
-    formDiv_collabsible_content_datei.append(v_filelables);
+    //formDiv_collabsible_content_datei.append(v_filelables);   
+    $('.wrap-collabsible.datei .collapsible-content .content-inner .drop_blobs').append(v_filelables);
+    console.log('Appending BLOB')
 
     $.each(p_obj, function(i,v) {
 
@@ -563,7 +587,7 @@ function createForm(p_obj, p_dokumentarten, p_kontakte, p_belegkreise, p_kostens
                 case "checkbox":
                         
                     v_field = '<div class="form-group field">' +
-                                 '<label for="'+i+'">'+v.label+'</label>' +
+                                '<label for="'+i+'">'+v.label+'</label>' +
                                  str_input + 
                                '</div>'              
                   break;
