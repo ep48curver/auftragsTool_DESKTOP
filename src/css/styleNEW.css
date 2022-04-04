@@ -126,7 +126,9 @@ a:active
 
 table.dataTable tbody tr
 {
-    background-color: #002f54  !important;
+    background-color: transparent !important;
+    box-shadow: 0px 0px 3px 0px rgba(0,0,0,0.5);
+    cursor: pointer; 
 }
 
 .table>tbody>tr>td
@@ -605,21 +607,31 @@ table.dataTable
 {
     margin: 5px;
     /* border-bottom: 1px solid #0b4b80; */
-    font-size: 18px;
+    font-size: 14px;
+}
+
+.dokEntry_Row_titel_buchung_datum
+{
+    margin: 5px;
+    /* border-bottom: 1px solid #0b4b80; */
+    font-size: 16px;
+    color: orange;
 }
 
 .dokEntry_Row_titel_buchung_verwendungszweck
 {
     width: 100%;
-    font-size: 18px;
+    font-size: 14px;
     margin-left: 20px;
-    line-height: 36px;
+    line-height: 24px;
+    font-style: italic;
+    margin-right: 25px;
 }
 
 .dokEntry_Row_titel_buchung_betrag_pos
 {
     width: 230px;
-    font-size: 22px;
+    font-size: 18px;
     text-align: right;
     margin-right: 10px;
     color: greenyellow;
@@ -628,10 +640,26 @@ table.dataTable
 .dokEntry_Row_titel_buchung_betrag_neg
 {
     width: 230px;
-    font-size: 22px;
+    font-size: 18px;
     text-align: right;
     margin-right: 10px;
     color: rgb(245, 39, 90);
+}
+
+.dokEntry_Row_titel_buchung_saldo
+{
+    margin: 0px;
+    /* border-bottom: 1px solid #0b4b80; */
+    font-size: 18px;
+    /* color: rgb(232, 215, 0); */
+    width: 320px;
+    text-align: right;
+    border: 1px solid rgba(1,1,1,0.3);
+    border-radius: 5px;
+    padding: 5px;
+    padding-right: 20px;
+    margin-left: 50px;
+    box-shadow: 6px 6px 10px hsla(204, 46%, 37%, 0.75) inset;
 }
 
 .dokEntry_Row_titel
@@ -2519,12 +2547,20 @@ fieldset > legend + *
     width: 100%;
     font-size: 26px;
     margin: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.imp_header_summary
+{
+    font-size: 18px;
 }
 
 .belegkreisBuchungEntry
 {
     display: flex;
     flex-direction: row;
+    align-items: center;
 }
 
 .detailsTable input
@@ -2692,4 +2728,10 @@ table.dataTable thead th
 #buchungTable_paginate .paginate_button.current
 {
     background-color: #00182b !important;
+}
+
+.buchung_icon
+{
+    display: inline-block;
+    margin-left: 8px; 
 }

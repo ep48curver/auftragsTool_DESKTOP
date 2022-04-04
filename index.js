@@ -2537,7 +2537,8 @@ function refreshDataTableBelegkreise(p_datatable_id, p_select)
                   return
                 }  
 
-                $('.imp_header')[0].innerText = table.row(this).data().Name + ' - ' + table.row(this).data().Beschreibung
+                $('.imp_header_title')[0].innerText = table.row(this).data().Name + ' - ' + table.row(this).data().Beschreibung
+                $('.imp_header_summary')[0].innerText = table.row(this).data().Anzahl_Buchungen + ' Buchungen ( + ' + table.row(this).data().Summe_Einnahmen + '  / ' + table.row(this).data().Summe_Ausgaben + ' )'
                 $('#belegkreisUID').val(table.row(this).data().UID)
                 $('#selectedRow').val(table.row(this).index())
           
@@ -3052,7 +3053,11 @@ function fillDataTableBelegkreis(datatable_id, json_data)
             { "data" : "_dynamicContent_","visible": true },
             { "data" : "UID","visible": false },
             { "data" : "Name","visible": false },
-            { "data" : "Beschreibung","visible": false },                     
+            { "data" : "Beschreibung","visible": false },   
+            { "data" : "Anzahl_Buchungen","visible": false },    
+            { "data" : "Summe_Buchungen","visible": false },
+            { "data" : "Summe_Einnahmen","visible": false },
+            { "data" : "Summe_Ausgaben","visible": false }               
 
         ], 
 
@@ -3097,7 +3102,7 @@ function fillDataTableBuchungenBelegkreis(datatable_id, json_data)
 
       ], 
 
-      "lengthMenu": [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, "Alle"]],
+      "lengthMenu": [[25, 50, 100, -1], [25, 50, 100, "Alle"]],
       "order": [[ 2, "asc" ]],
       "bPaginate": true,
       //"sDom": '<"top"pi>rt<"bottom"fl><"clear">',
@@ -4132,7 +4137,11 @@ function getAllBelegkreise(db)
                                 '</div>'
             mR.UID = row.UID;
             mR.Name = row.NAME;
-            mR.Beschreibung = row.BESCHREIBUNG;       
+            mR.Beschreibung = row.BESCHREIBUNG;      
+            mR.Anzahl_Buchungen = row.ANZAHL_BUCHUNGEN;
+            mR.Summe_Buchungen = row.SUMME_BUCHUNGEN; 
+            mR.Summe_Einnahmen = parseFloat(row.SUMME_EINNAHMEN).toFixed(2);
+            mR.Summe_Ausgaben = parseFloat(row.SUMME_AUSGABEN).toFixed(2);
                 
             console.log(mR);
             data_mR.push(mR);
@@ -4168,6 +4177,7 @@ function getAllBuchungenBelegkreis(db, p_belegkreis_uid)
         console.log('db error: ' + err)
       }
   
+      saldo = 0 
       rows.forEach((row) => 
       {                                    
           mR = {};
@@ -4175,18 +4185,31 @@ function getAllBuchungenBelegkreis(db, p_belegkreis_uid)
           if (parseInt(row.BETRAG) > 0)
           {
             betrag_class = 'pos'
+            icon_div = '<div class="buchung_icon">' +
+                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-up-right-circle" viewBox="0 0 16 16">' +
+                              '<path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.854 10.803a.5.5 0 1 1-.708-.707L9.243 6H6.475a.5.5 0 1 1 0-1h3.975a.5.5 0 0 1 .5.5v3.975a.5.5 0 1 1-1 0V6.707l-4.096 4.096z"/>' +
+                            '</svg>' +
+                        '</div>'
           }
           else
           {
             betrag_class = 'neg'
+            icon_div = '<div class="buchung_icon">' +
+                          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-down-right-circle" viewBox="0 0 16 16">' +
+                              '<path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.854 5.146a.5.5 0 1 0-.708.708L9.243 9.95H6.475a.5.5 0 1 0 0 1h3.975a.5.5 0 0 0 .5-.5V6.475a.5.5 0 1 0-1 0v2.768L5.854 5.146z"/>' +
+                           '</svg>' +
+                        '</div>'            
           }
+
+          saldo = parseFloat(saldo) + parseFloat(String(row.BETRAG).replace(',','.'))
 
           mR._dynamicContent_ = '<div class="belegkreisBuchungEntry">' +       
                                     getDatarowDocHTML(row.KONTONUMMER,'','titel_buchung') +                              
                                     //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
-                                    getDatarowDocHTML(row.BUCHUNGSDATUM,'','titel_buchung') +   
+                                    getDatarowDocHTML(row.BUCHUNGSDATUM,'','titel_buchung_datum') +   
                                     getDatarowDocHTML(row.VERWENDUNGSZWECK,'','titel_buchung_verwendungszweck') +        
-                                    getDatarowDocHTML('€ '+ row.BETRAG,'','titel_buchung_betrag_'+betrag_class) +
+                                    getDatarowDocHTML('€ '+ row.BETRAG + icon_div,'','titel_buchung_betrag_'+betrag_class) +
+                                    getDatarowDocHTML('€ '+ parseFloat(saldo).toFixed(2),'','titel_buchung_saldo') + 
                                     //getDatarowDocHTML('€ '+ (Math.round(row.BETRAG * 100) / 100).toFixed(2),'','titel_buchung_betrag_'+betrag_class) +
                                     //getDatarowDocHTML('Positionen',row.ANZAHL_POSITIONEN) +
                                     // getDatarowDocHTML(icon_rechnungsbetrag,'€ ' + (Math.round(row.RECHNUNGSBETRAG * 100) / 100).toFixed(2),'rechnungsbetrag') +                              
