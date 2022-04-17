@@ -26,6 +26,11 @@ function(n) {
         ipcRenderer.send('close-offert-zuschnitt-window', '')
       },      
 
+      sendCloseKollektionWindowEvent: function() {
+        console.log('ipc send close-kollektion-window');
+        ipcRenderer.send('close-kollektion-window', '')
+      },
+
       sendCloseMaterialWindowEvent: function() {
         console.log('ipc send close-material-window');
         ipcRenderer.send('close-material-window', '')
@@ -85,6 +90,11 @@ function(n) {
           console.log('close kundeWindow...');
           ipc.messaging.sendCloseKundeWindowEvent();
         })     
+
+        $('#close-me-button-kollektion').click( function () {
+          console.log('close kollektionwindow...');
+          ipc.messaging.sendCloseMaterialWindowEvent();
+        })    
 
         $('#close-me-button-material').click( function () {
           console.log('close materialWindow...');

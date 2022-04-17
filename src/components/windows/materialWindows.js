@@ -601,7 +601,7 @@ jQuery(document).ready(function($)
 
             console.log('--materiajwindows INSERT ipcMain.send draw')
             ipcRenderer.send('materielWindow-drawTable','');
-            alert('Material erfolgreich hinzugefügt!');
+            //alert('Material erfolgreich hinzugefügt!');
 
         });
 

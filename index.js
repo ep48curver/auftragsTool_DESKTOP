@@ -172,6 +172,18 @@ ipcRenderer.on('draw-table', (event, arg) =>
 {
   //console.log('DRAWING MATERIALTABLE!!!!!!!');
   drawDataTable(1,0,0);
+
+  $(".notificationbar").show()
+  $(".notificationbar").fadeOut(6000)  
+});
+
+ipcRenderer.on('draw-table-kollektion', (event, arg) => 
+{
+  console.log('DRAWING KOLLEKTIONTABLE!!!!!!!');
+  drawDataTableKollektionen(1)
+
+  $(".notificationbar").show()
+  $(".notificationbar").fadeOut(6000)
 });
 
 ipcRenderer.on('draw-table-dokumente', (event, arg) => 
@@ -305,7 +317,21 @@ jQuery(document).ready(function($)
     $("#wrapperMenu").show()
   });
 
-  
+  $(".navEntry_kollektionen").click(function(evt) 
+  { 
+    hideAllSections()    
+    $("#wrapper #kollektion").show()       
+
+    displayActiveMenuEntry()
+    $(".navigation #kollektionen").css("border-left","6px solid orange") 
+    $(".navigation #kollektionen").css("background-color","#003c6c")
+
+    drawDataTableKollektionen(1)
+
+    $(".topbar_title").html('Kollektionen')
+    $("#wrapperMenu").show()
+  });
+
   $(".navEntry_materialliste").click(function(evt) 
   { 
     hideAllSections()    
@@ -453,6 +479,14 @@ jQuery(document).ready(function($)
     ipcRenderer.send('empty-fields-offert-window','');      
   });  
   /**************************** CONTENTPAGE OFFERT ******************************/
+
+  /**************************** CONTENTPAGE KOLLKEKTIONEN ******************************/
+  $(document).on( "click",'#add_kollektion', function(e)   
+  {     
+    ipcRenderer.send('open-kollektion-window','');
+    ipcRenderer.send('empty-fields-kollektion-window','');      
+  });  
+  /**************************** CONTENTPAGE KOLLKEKTIONEN ******************************/
 
   /**************************** CONTENTPAGE MATERIALLISTE ******************************/
   $(document).on( "click",'#add_material', function(e)   
@@ -844,6 +878,7 @@ jQuery(document).ready(function($)
 
 function hideAllSections()
 {
+    $("#wrapper #kollektion").hide()  
     $("#wrapper #material").hide()    
     $("#wrapper #kunden").hide()
     $("#wrapper #dokumente").hide()
@@ -866,6 +901,9 @@ function displayActiveMenuEntry()
 
   $(".navigation #offerte").css("border-left","6px solid #004881")
   $(".navigation #offerte").css("background-color","#004881")  
+
+  $(".navigation #kollektionen").css("border-left","6px solid #004881")
+  $(".navigation #kollektionen").css("background-color","#004881")
 
   $(".navigation #materialliste").css("border-left","6px solid #004881")
   $(".navigation #materialliste").css("background-color","#004881")
@@ -2537,7 +2575,13 @@ function refreshDataTableBelegkreise(p_datatable_id, p_select)
                   return
                 }  
 
-                $('.imp_header_title')[0].innerText = table.row(this).data().Name + ' - ' + table.row(this).data().Beschreibung
+                //saldo = parseFloat(saldo) + parseFloat(String(row.BETRAG).replace('.','').replace(',','.'))
+                ein = parseFloat(String(table.row(this).data().Summe_Einnahmen)) 
+                aus = parseFloat(String(table.row(this).data().Summe_Ausgaben))
+
+                saldo = ein + aus
+              
+                $('.imp_header_title')[0].innerText = table.row(this).data().Name + ' - ' + table.row(this).data().Beschreibung + ' Saldo: ' + parseFloat(saldo).toFixed(2)
                 $('.imp_header_summary')[0].innerText = table.row(this).data().Anzahl_Buchungen + ' Buchungen ( + ' + table.row(this).data().Summe_Einnahmen + '  / ' + table.row(this).data().Summe_Ausgaben + ' )'
                 $('#belegkreisUID').val(table.row(this).data().UID)
                 $('#selectedRow').val(table.row(this).index())
@@ -2614,6 +2658,67 @@ function refreshDataTableBuchungenBelegkreis(p_datatable_id, p_belegkreis_uid)
 
 
 
+// derzeit noch für Materialen verwendet
+function drawDataTableKollektionen(p_kz_alle)
+{
+  console.log('____DRAW KOLLEKTIONENTABLE');
+  $('#materialTable').hide();
+
+  var t = $("#kollektionTable").DataTable();
+  $("#kollektionTable").off()
+  $("#kollektionTable").empty()
+  t.destroy();
+  
+  $('#loaderAnimation').show()
+
+  getDBObject().then(function(db)
+  {
+        console.log('getdbobject..' + db);
+        //alert('p_kz_aktuell2: ' + p_kz_aktuell)
+
+        getAllKollektionen(db, p_kz_alle).then(function(rc2)
+        {
+
+              getJSONFromObject(rc2).then(function(rc3)
+              {                    
+                    //fillMaterialTable(rc3).then(function(rc4)
+                    fillKollektionTable(rc3).then(function(rc4)
+                    {                                          
+
+                      $(".toggleButton [type='checkbox']").each(function() {
+
+                        $(this).prop('checked', true).change();
+
+                      })                      
+                      
+                      $('#loaderAnimation').hide()
+                      $('#kollektionTable').show();
+                    },
+                    function (err){
+              
+                    });                
+              },
+              function (err){
+
+              });
+        },
+        function (err){
+
+        });
+
+        
+        //db.close();
+        //console.log('----------------------------------- DB - DISCONNECTED')
+  },
+
+  function(err) { 
+    console.log('error: ' + err);
+  });
+
+}
+
+
+
 
 // derzeit noch für Materialen verwendet
 function drawDataTable(p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
@@ -2627,14 +2732,6 @@ function drawDataTable(p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
   t.destroy();
   
   $('#loaderAnimation').show()
-
-  // if (p_kz_alle === undefined)
-  //   p_kz_alle = 1
-
-  // if (p_kz_aktuell === undefined)
-  //   p_kz_aktuell = 1  
-
-  //alert('p_kz_aktuell1: ' + p_kz_aktuell)
 
   getDBObject().then(function(db)
   {
@@ -3216,6 +3313,64 @@ function fillDataTableOfferte(datatable_id, json_data)
 };
 
 
+function fillKollektionTable(json_data)
+{
+    console.log('fillKollektionTable')
+
+    return new Promise(function (resolve, reject)
+    {
+        var t = $('#kollektionTable').DataTable({});    
+        t.destroy();    
+      
+        t = $('#kollektionTable').DataTable( {
+
+          data: JSON.parse(json_data),
+        
+          "columns" : [
+            { "data" : "_actions_", "width": "50px" },
+            { "data" : "Aktuell", "visible": true },
+            { "data" : "KZ_Moebelstoff", "visible": true },
+            { "data" : "letzterEinkauf", "visible": true },
+            { "data" : "Artikelname" },
+            { "data" : "Artikelnummer", "visible": false },
+            { "data" : "fk_kontakt_uid", "visible": false },
+            { "data" : "Lieferant", "visible": true },            
+            { "data" : "MaterialEinheit", "visible": false },
+            { "data" : "NameEinheit"},            
+            { "data" : "fortlNummer", "visible": false },
+            //{ "data" : "Verkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ) },            
+            { "data" : "Verkaufspreis" },            
+            //{ "data" : "Freundschaftspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
+            { "data" : "Freundschaftspreis", "visible": false },
+            //{ "data" : "Einstandspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' ), "visible": false },
+            { "data" : "Einstandspreis", "visible": false },
+            //{ "data" : "Einkaufspreis", "render": $.fn.dataTable.render.number( ',', '.', 2, '', ' €' )  },
+            { "data" : "Einkaufspreis" },
+        ],    
+
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "iDisplayLength": "1",
+        "order": [[ 4, "asc" ]],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
+        "stripeClasses": [],
+
+        "columnDefs": [ 
+
+          { "className": "dt-action-column", "targets": [0] },
+          { "className": "dt-right", "targets": [10, 11, 12, 13, 14] },
+          { "orderable": false, "targets": [0] }
+        ]
+      });
+
+
+      resolve(1);
+    })
+
+}
+
 function fillMaterialTable(json_data)
 {
   
@@ -3332,6 +3487,108 @@ function getDBObject()
    })
 };
 
+function getAllKollektionen(db, p_kz_alle)
+{
+  console.log('Inside getAllKollektionen');
+
+  return new Promise(function(resolve, reject)
+  {
+      var mR = {};
+      var data_mR = [];
+
+      sql = 'SELECT * FROM v_kollektionen'
+
+      db.all(sql, [], (err, rows) => {
+  
+        if (err) 
+        {
+          console.log('getAllKollektionen db error: ' + err)
+        }      
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+            mR._actions_ = '<a id="a_action_icon_edit" class="navEntry_edit_kollektion_' + row.UID +'" id="open-kollektionwindow-button" href="#">' +
+                            '<div class="action_icon_edit">' +
+                              '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                              '</svg>' +
+                            '</div>' +
+                          '</a>' +
+                          '<a class="navEntry_delete_kollektion_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.ARTIKELNAME +' id="delete-kollektion-button" href="#">' +
+                            '<div class="action_icon_delete">' +
+                              '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                  '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                                  '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+                              '</svg>' +                       
+                            '</div>' +
+                          '</a>';
+
+          if (row.KZ_AKTUELL == 1)
+          {
+            mR.Aktuell = 'ja'
+          }
+          else
+          {
+            mR.Aktuell = 'nein'
+          }
+
+          if (row.KZ_MOEBELSTOFF == 1)
+          {
+            mR.KZ_Moebelstoff = 'ja'
+          }
+          else
+          {
+            mR.KZ_Moebelstoff = 'nein'
+          }          
+
+          //mR.Aktuell = row.KZ_AKTUELL;
+          mR.letzterEinkauf = row.LETZTER_EINKAUF;
+          mR.Artikelname = row.ARTIKELNAME;
+          mR.Artikelnummer = row.ARTIKELNUMMER;
+          mR.fk_kontakt_uid = row.FK_KONTAKT_UID;
+          mR.Lieferant = row.NAME_KONTAKT;
+          mR.fk_einheit_uid = row.FK_EINHEIT_UID;
+          mR.NameEinheit = row.NAME_EINHEIT;
+          mR.MaterialEinheit = row.MATERIAL_EINHEIT;                            
+          mR.fortlNummer = row.FORTLAUFENDE_NUMMER;      
+
+          str_i = row.VERKAUFSPREIS_OFFIZIEL          
+          mR.Verkaufspreis = str_i.replace('.',',')
+
+          str_i = row.VERKAUFSPREIS_FREUND;
+          mR.Freundschaftspreis = str_i.replace('.',',')
+
+          str_i = row.EINSTANDSPREIS;
+          mR.Einstandspreis = str_i.replace('.',',')
+
+          str_i = row.EINSTANDSPREIS;
+          mR.Einkaufspreis = str_i.replace('.',',')
+                    
+          //console.log('rows.foreach: ' + row.ARTIKELNUMMER + ' adding mr object...');
+          data_mR.push(mR);
+
+
+            $(document).on( "click",'.navEntry_edit_kollektion_' + row.UID, function(evt) {
+              //console.log( $( this ).text() );
+              ipcRenderer.send('open-kollektion-window','');
+              ipcRenderer.send('send-data-to-kollektion-window', [row.UID,row.ARTIKELNUMMER,row.ARTIKELNAME]);
+              evt.stopImmediatePropagation();
+            });
+
+
+        })
+
+        console.log('anzahl kollektionen: ' + data_mR.length);
+        resolve(data_mR);       
+
+      })
+  })
+
+}
+
+
 function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
 {
   console.log('Inside getAllMaterials');
@@ -3370,20 +3627,20 @@ function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
       {
           mR = {}
           mR._actions_ = '<a id="a_action_icon_edit" class="navEntry_edit_material_' + row.UID +'" id="open-materialwindow-button" href="#">' +
-                        '<div class="action_icon_edit">' +
-                          '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                            '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
-                            '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
-                          '</svg>' +
-                         '</div>' +
+                          '<div class="action_icon_edit">' +
+                            '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                              '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                              '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                            '</svg>' +
+                          '</div>' +
                          '</a>' +
                          '<a class="navEntry_delete_material_' + row.UID +'" data-uid='+ row.UID +'  data-name='+ row.ARTIKELNAME +' id="delete-material-button" href="#">' +
-                         '<div class="action_icon_delete">' +
-                         '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                            '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
-                            '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
-                         '</svg>' +                       
-                         '</div>' +
+                          '<div class="action_icon_delete">' +
+                            '<svg class="bi bi-trash" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                '<path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>' +
+                                '<path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>' +
+                            '</svg>' +                       
+                          '</div>' +
                          '</a>';
 
 
@@ -4201,7 +4458,7 @@ function getAllBuchungenBelegkreis(db, p_belegkreis_uid)
                         '</div>'            
           }
 
-          saldo = parseFloat(saldo) + parseFloat(String(row.BETRAG).replace(',','.'))
+          saldo = parseFloat(saldo) + parseFloat(String(row.BETRAG).replace('.','').replace(',','.'))
 
           mR._dynamicContent_ = '<div class="belegkreisBuchungEntry">' +       
                                     getDatarowDocHTML(row.KONTONUMMER,'','titel_buchung') +                              

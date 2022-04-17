@@ -1077,6 +1077,14 @@ label
     float: left;
 }
 
+#add_kollektion
+{
+    font-size: 16px;
+    width: 300px;
+    background-color: #d69827;
+    color: #ffffff;
+}
+
 #add_material
 {
     font-size: 16px;
@@ -1487,16 +1495,28 @@ label
     height: 100%;
 }
 
+#kollektionTable
+{
+    width: 100% !important;
+    border-spacing: 0px !important;
+    background-color: #002f54;
+
+    /* border-radius: 3px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5); */
+}
+
 #materialTable  
 {
     width: 100% !important;
     border-spacing: 0px !important;
     background-color: #002f54;
-    border-radius: 3px;
+
+    /* border-radius: 3px;
     -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
-    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
-
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5); */
 }
 
 
@@ -1536,6 +1556,49 @@ label
     bottom: 0.7em !important;
 }
 
+#kollektionTable th 
+{
+    color: white;
+    font-size: 13px;
+    border-top: 0;
+    text-transform: uppercase;
+    padding: 15px;
+    padding-right: 40px;
+    position: sticky;
+    top: 0px;
+    background-color: #002f54;
+    border-top: 1px solid #176db1 !important;
+    border-bottom: 1px solid #176db1 !important;    
+}
+
+#kollektionTable th.dt-right
+{
+    padding-right: 50px !important;
+
+}
+
+#kollektionTable td.dt-action-column
+{
+    /* width: 60px;
+    max-width: 60px; */
+    min-width: 70px;
+}
+
+#kollektionTable td.dt-right 
+{
+    padding-right: 50px !important;
+}
+
+
+#kollektionTable td
+{    
+    font-size: 15px;
+    background-color: #003c6c !important;
+    vertical-align: middle;
+    padding-left: 15px !important;
+    
+}
+
 #materialTable th 
 {
     color: white;
@@ -1547,6 +1610,8 @@ label
     position: sticky;
     top: 0px;
     background-color: #002f54;
+    border-top: 1px solid #176db1 !important;
+    border-bottom: 1px solid #176db1 !important;   
 }
 
 #materialTable th.dt-right

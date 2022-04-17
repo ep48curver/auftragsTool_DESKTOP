@@ -10,6 +10,7 @@ const window = require('electron').BrowserWindow;
 const C_SHOW_DEV_TOOLS = true;
 
 let mainWindow
+let kollektionWindow
 let materialWindow
 let contactWindow
 let kundenWindow
@@ -178,7 +179,39 @@ function createWindow ()
   /*BearbeiteKunde Window *********************************************************************/
 
 
+  /*BearbeitenKollektion Window *********************************************************************/
+  kollektionWindow = new BrowserWindow({frame: false,
+    width: 1600,
+    height: 950,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
 
+  kollektionWindow.loadFile('./src/components/windows/kollektionWindow.html');
+  kollektionWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    kollektionWindow.webContents.openDevTools();
+
+  // for closing with default Windows UI (when its shown)
+  kollektionWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    kollektionWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeitenKollektion Window *********************************************************************/
 
 
 
@@ -388,6 +421,15 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('draw-table-offerte', arg);       
   });
 
+  ipcMain.on('kollektionWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- draw-table Kollektion');
+
+    kollektionWindow.hide();
+    mainWindow.webContents.send('draw-table-kollektion',arg);
+    event.sender.send('draw-table-kollektion', arg);       
+  });
+
   ipcMain.on('materielWindow-drawTable',  (event, arg) => 
   {
     console.log('main-js -- ipcMain.on -- draw-table Material');
@@ -424,6 +466,13 @@ document_addPosWindow.on('close', function(e)
     console.log('main.js -- ipcMain.on --- open-kunden-window [arg]: ' + arg);
     
     kundenWindow.show();    
+  });
+
+  ipcMain.on('open-kollektion-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-kollektion-window [arg]: ' + arg);
+    
+    kollektionWindow.show();    
   });
 
   ipcMain.on('open-material-window', (event, arg) => 
@@ -481,6 +530,14 @@ document_addPosWindow.on('close', function(e)
     
     document_addPosWindow.show();    
   });    
+
+  ipcMain.on('empty-fields-kollektion-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-kollektion-window');
+    
+    kollektionWindow.webContents.send('empty-input-fields-kollektion', '');
+    event.sender.send('empty-input-fields-kollektion', '');    
+  });     
 
   ipcMain.on('empty-fields-material-window', (event, arg) => 
   {    
@@ -554,7 +611,13 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('empty-input-fields-dokument-position', arg);    
   });    
 
-
+  ipcMain.on('send-data-to-kollektion-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request send-data-to-kollektion-window');
+    
+    kollektionWindow.webContents.send('fill-input-fields-kollektion', arg);
+    event.sender.send('fill-input-fields-kollektion', arg);    
+  });   
 
   ipcMain.on('send-data-to-material-window', (event, arg) => 
   {    
@@ -622,6 +685,17 @@ document_addPosWindow.on('close', function(e)
     mainWindow.webContents.focus();    
   });
   
+  ipcMain.on('close-kollektion-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
+
 
   // for closing with user defined button
   ipcMain.on('close-material-window', (event, arg) => 

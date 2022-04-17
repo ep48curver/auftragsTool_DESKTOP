@@ -312,6 +312,24 @@ table.dataTable.no-footer
     margin-bottom: 10px;
 }
 
+.tableContainer #kollektionTable_filter
+{
+    float: left;    
+    width: 100%;
+    text-align: left;
+}
+
+.tableContainer #kollektionTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 25px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
 .tableContainer #materialTable_filter
 {
     float: left;    
@@ -549,7 +567,7 @@ table.dataTable
 .wrapperMenu_entry
 {
     display: inline-block;
-    width: 125px;
+    width: 150px;
     height: 30px;
     line-height: 30px;    
     text-align: center;
@@ -630,7 +648,7 @@ table.dataTable
 
 .dokEntry_Row_titel_buchung_betrag_pos
 {
-    width: 230px;
+    width: 300px;
     font-size: 18px;
     text-align: right;
     margin-right: 10px;
@@ -639,7 +657,7 @@ table.dataTable
 
 .dokEntry_Row_titel_buchung_betrag_neg
 {
-    width: 230px;
+    width: 300px;
     font-size: 18px;
     text-align: right;
     margin-right: 10px;
@@ -1304,6 +1322,13 @@ table.dataTable
     margin: 15px 30px;
 }
 
+#close-me-button-kollektion
+{
+    float: left;
+    font-size: 20px;
+    margin: 15px 30px;
+}
+
 #close-me-button-material
 {
     float: left;
@@ -1327,7 +1352,21 @@ table.dataTable
     margin: 15px 30px;
 }
 
+#addKollektion
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
 #addMaterial
+{
+    float: right;
+    font-size: 22px !important;
+    margin: 15px 30px;
+}
+
+#saveKollektion
 {
     float: right;
     font-size: 22px !important;
