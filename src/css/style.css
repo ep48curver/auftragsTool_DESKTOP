@@ -1032,7 +1032,7 @@ label
 
 .offertetableContainer
 {
-    margin: 20px;
+    /* margin: 20px; */
 }
 
 .offertetableContainer label
@@ -1340,6 +1340,28 @@ label
     background-color: #00182b !important;
 }
 
+#offertTable tr.selected_offert_row td
+{
+    background-color: #00182b !important;
+}
+
+#offertTableV0 tr.selected_offert_row td
+{
+    background-color: #00182b !important;
+}
+
+#offertTableV1 tr.selected_offert_row td
+{
+    background-color: #00182b !important;
+}
+
+#offertTableV2 tr.selected_offert_row td
+{
+    background-color: #00182b !important;
+}
+
+
+
 #belegkreisTable tr.selected_belegkreis_row td
 {
     background-color: #00182b !important;
@@ -1381,6 +1403,179 @@ label
 
 
 
+
+.offertetableContainer .containerLeft header
+{
+    font-size: 18px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #00213c;
+}
+
+.offertetableContainer .containerLeft
+{
+
+    max-width: 300px;
+    margin: 10px;
+
+}
+
+.offertetableContainer .containerMiddle
+{
+
+    min-width: 300px;
+    margin: 20px;
+
+}
+
+.variant
+{
+    display: flex;
+    height: 250px;
+    flex-direction: column;
+}
+
+.vheader
+{
+    display: flex;
+    width: 100%;
+    height: 40px;
+    font-size: 18px;
+    background-color: #a94442;
+    line-height: 40px;
+    border-radius: 3px;
+    padding-left: 5px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);    
+}
+
+.vheadernum
+{
+    width: 20px;
+}
+
+.vheadericon
+{
+    width: 40px;
+    text-align: right;
+    padding-top: 5px;
+    padding-right: 5px;
+}
+
+.vheaderlabel
+{
+    width: 100%;
+}
+
+.vbody
+{
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.vtable
+{
+    width: 100%;
+    padding: 5px;
+}
+
+.vtableentry
+{
+    display: flex;
+    width: 100%;
+    height: 32px;
+    flex-direction: row;
+    border-radius: 3px;
+    /* border: 1px solid lightseagreen; */
+    margin: 5px;
+    font-size: 18px;
+    line-height: 30px;
+}
+
+.vtableentryColumn
+{
+
+}
+
+
+  .offertetableContainer .containerRight header
+{
+    font-size: 18px;
+    margin-bottom: 10px;
+    /* border-bottom: 1px solid #00213c; */
+}
+
+.offertetableContainer .containerRight .detailsTable
+{
+    display: flex;
+    flex-direction: column;
+    /* width: 100%; */
+    padding-bottom: 20px;
+    border-radius: 5px;
+    padding-top: 10px;
+    height: 100%;
+    margin: 10px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow
+{
+    width: 100%;
+    height: 30px;
+    /* line-height: 35px; */
+    margin-bottom: 5px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow .columnLeft
+{
+    float: left;
+    height: 30px;
+}
+
+
+
+.offertetableContainer .containerRight .detailsTable .dataRow .columnLeft .row
+{
+    height: 30px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow .columnRight
+{
+    /* float: right; 
+    width: 50%; */
+    height: 30px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow .columnRight .row
+{
+    width: 100%;
+    height: 30px;
+    line-height: 30px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow .label
+{ 
+    width: 200px;
+    height: 30px;    
+    line-height: 30px;
+    display: inline-block;
+    text-align: left;
+    font-size: 15px;
+        border-right: 2px dotted #005ea9;
+    border-radius: 0;
+    margin-left: 15px;
+}
+
+.offertetableContainer .containerRight .detailsTable .dataRow .value
+{
+    display: inline;
+    height: 30px;
+    text-align: left;
+    width: 200px;
+    margin-left: 20px;
+    font-size: 17px;
+    
+}
 
 
 
@@ -1493,6 +1688,19 @@ label
 {
     display: flex;
     height: 100%;
+}
+
+.offertetableContainer 
+{
+    display: flex;
+    height: 100%;
+}
+
+.offertetableContainer .containerRight
+{
+    height: 100%;
+    width: 100%;
+
 }
 
 #kollektionTable

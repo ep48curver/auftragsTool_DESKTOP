@@ -1,44 +1,182 @@
 <template class="section-template">
-    <section id="offerte" class="wrapper style3" style="display:none">
+    <section id="offerte" class="wrapper style3 sectionOfferte" style="display:none">
       
-      <div class="inner">
+      <div id="wrapperMenu">
+        <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="alle">Alle Offerte</div>
+        <div class="wrapperMenu_entry" id="uv">Unverbindliche Richtofferte</div>
+        <div class="wrapperMenu_entry" id="kv">Kostenvoranschläge</div>
+      </div>      
+
+
+      <div class="inner sectionOfferte">
 
           <div class="offertetableContainer">
 
-            <div class="add_button">
-              <button id="add_offert" type="button" class="btn btn-primary btn-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
-                  <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
-                </svg>
-                <span class="button_label">Neues Offert erstellen</span></button>                            
-            </div>            
+            <div class="containerLeft">
 
-            <table id="offertTable" class="table table-responsive table-striped">
-              <thead>
-                  <tr>
-                      <th style='min-width: 105px'></th>
-                      <th>UID</th>
-                      <th>KV Nummer</th>
-                      <th>Kontakt</th>
-                      <th>Austellungsdatum</th>
-                      <th>Betreff</th>
-                      <th>Anfrage Datum</th>
-                      <th>Anfrage Art</th>
-                      <th>mögl. Umsetzung</th>
-                      <th>gepl. Umsetzung</th>
-                      <th>gepl. Fertigstellung</th>                      
-                      <!-- <th>Summe Arbeitsaufwand</th>        
-                      <th>Summe Materialaufwand</th>                       -->
-                      <th>Arbeitspositionen</th>
-                      <th>Summe Arbeit (h)</th>
-                      <th>Summe Arbeit (€)</th>
-                      <th>Materialpositionen</th>
-                      <th>Summe Material (€)</th>
-                      <th>Gesamtsumme (€)</th>
-                  </tr>
-              </thead>            
-            </table>
+                <div class="add_button">
+                  <button id="add_offert" type="button" class="btn btn-primary btn-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                      <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                      <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                    </svg>
+                    <span class="button_label">Neues Offert erstellen</span></button>                            
+                </div>            
+
+                <table id="offertTable" class="table table-responsive table-striped">
+                  <thead>
+                      <tr>
+                          <th>_dynamicContent_</th>
+                          <th>UID</th>
+                          <th>KV Nummer</th>
+                          <th>Kontakt</th>
+                          <th>Austellungsdatum</th>
+                          <th>Betreff</th>
+                          <th>Anfrage Datum</th>
+                          <th>Anfrage Art</th>
+                          <th>mögl. Umsetzung</th>
+                          <th>gepl. Umsetzung</th>
+                          <th>gepl. Fertigstellung</th>                      
+                          <!-- <th>Summe Arbeitsaufwand</th>        
+                          <th>Summe Materialaufwand</th>                       -->
+                          <th>Arbeitspositionen</th>
+                          <th>Summe Arbeit (h)</th>
+                          <th>Summe Arbeit (€)</th>
+                          <th>Materialpositionen</th>
+                          <th>Summe Material (€)</th>
+                          <th>Gesamtsumme (€)</th>
+                      </tr>
+                  </thead>            
+                </table>
+             </div>
+
+             <div class="containerMiddle">
+
+                <div class="variant" id="v1">
+                    <div class="vheader">
+                      <div class="vheadernum">
+                        0
+                      </div>
+                      <div class="vheaderlabel">
+                        Unverbindliche Richtofferte
+                      </div>
+                      <div class="vheadericon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-file-plus" viewBox="0 0 16 16">
+                          <path d="M8.5 6a.5.5 0 0 0-1 0v1.5H6a.5.5 0 0 0 0 1h1.5V10a.5.5 0 0 0 1 0V8.5H10a.5.5 0 0 0 0-1H8.5V6z"></path>
+                          <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="vbody">
+                      <table id="offertTableV0" class="table table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th style="display:none">_dynamicContent_</th>
+                                <th>UID</th>
+                                <th>KV Nummer</th>
+                                <th>Kontakt</th>
+                                <th>Austellungsdatum</th>
+                                <th>Betreff</th>
+                                <th>Anfrage Datum</th>
+                                <th>Anfrage Art</th>
+                                <th>mögl. Umsetzung</th>
+                                <th>gepl. Umsetzung</th>
+                                <th>gepl. Fertigstellung</th>                      
+                                <!-- <th>Summe Arbeitsaufwand</th>        
+                                <th>Summe Materialaufwand</th>                       -->
+                                <th>Arbeitspositionen</th>
+                                <th>Summe Arbeit (h)</th>
+                                <th>Summe Arbeit (€)</th>
+                                <th>Materialpositionen</th>
+                                <th>Summe Material (€)</th>
+                                <th>Gesamtsumme (€)</th>
+                            </tr>
+                        </thead>            
+                      </table>
+                    </div>
+                </div>
+
+                <div class="variant" id="v2">
+                  <div class="vheader">Kostenvoranschläge</div>
+                  <div class="vbody">
+                    <table id="offertTableV1" class="table table-responsive table-striped">
+                      <thead>
+                          <tr>
+                              <th style="display:none">_dynamicContent_</th>
+                              <th>UID</th>
+                              <th>KV Nummer</th>
+                              <th>Kontakt</th>
+                              <th>Austellungsdatum</th>
+                              <th>Betreff</th>
+                              <th>Anfrage Datum</th>
+                              <th>Anfrage Art</th>
+                              <th>mögl. Umsetzung</th>
+                              <th>gepl. Umsetzung</th>
+                              <th>gepl. Fertigstellung</th>                      
+                              <!-- <th>Summe Arbeitsaufwand</th>        
+                              <th>Summe Materialaufwand</th>                       -->
+                              <th>Arbeitspositionen</th>
+                              <th>Summe Arbeit (h)</th>
+                              <th>Summe Arbeit (€)</th>
+                              <th>Materialpositionen</th>
+                              <th>Summe Material (€)</th>
+                              <th>Gesamtsumme (€)</th>
+                          </tr>
+                      </thead>            
+                    </table>
+                  </div>
+                </div>
+
+                <div class="variant" id="v3">
+                  <div class="vheader">Rechnungen</div>
+                  <div class="vbody">
+                    <table id="offertTableV2" class="table table-responsive table-striped">
+                      <thead>
+                          <tr>
+                              <th style="display:none">_dynamicContent_</th>
+                              <th>UID</th>
+                              <th>KV Nummer</th>
+                              <th>Kontakt</th>
+                              <th>Austellungsdatum</th>
+                              <th>Betreff</th>
+                              <th>Anfrage Datum</th>
+                              <th>Anfrage Art</th>
+                              <th>mögl. Umsetzung</th>
+                              <th>gepl. Umsetzung</th>
+                              <th>gepl. Fertigstellung</th>                      
+                              <!-- <th>Summe Arbeitsaufwand</th>        
+                              <th>Summe Materialaufwand</th>                       -->
+                              <th>Arbeitspositionen</th>
+                              <th>Summe Arbeit (h)</th>
+                              <th>Summe Arbeit (€)</th>
+                              <th>Materialpositionen</th>
+                              <th>Summe Material (€)</th>
+                              <th>Gesamtsumme (€)</th>
+                          </tr>
+                      </thead>            
+                    </table>
+                  </div>
+                </div>
+
+
+             </div>
+
+
+             <div class="containerRight">
+
+              <div class="detailsTable">
+
+                  <div class="offertHeader">
+
+                  </div>
+
+                  <div class="offertBody">
+                    
+                  </div>
+
+              </div>
+
+             </div>
 
           </div> 
   

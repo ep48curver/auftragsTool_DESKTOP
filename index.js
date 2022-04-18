@@ -203,7 +203,7 @@ ipcRenderer.on('draw-table-dokument-positionen', (event, arg) =>
 
 ipcRenderer.on('draw-table-offerte', (event, arg) => 
 {
-  refreshDataTableOffert('offertTable')
+  refreshDataTableOffert('offertTable',1)
 
   $(".notificationbar").show()
   $(".notificationbar").fadeOut(6000)
@@ -356,7 +356,7 @@ jQuery(document).ready(function($)
     $(".navigation #offerte").css("border-left","6px solid orange") 
     $(".navigation #offerte").css("background-color","#003c6c")
 
-    refreshDataTableOffert('offertTable') 
+    refreshDataTableOffert('offertTable',1) 
 
     $(".topbar_title").html('Offerte')
     $("#wrapperMenu").hide()
@@ -2447,7 +2447,7 @@ function refreshDetailTableDoc(selector, data)
 
 }
 
-function refreshDataTableOffert(p_datatable_id)
+function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1, p_variant_id=0)
 {
   $("#"+p_datatable_id).hide();
 
@@ -2458,16 +2458,66 @@ function refreshDataTableOffert(p_datatable_id)
 
   getDBObject().then(function(db)
   {
-    getAllOfferte(db).then(function(obj_offerte)
+    getAllOfferte(db, p_kz_all, p_kv_jahr, p_kv_num, p_variant_id).then(function(obj_offerte)
     {
       getJSONFromObject(obj_offerte).then(function(json_offerte)
       {                    
             fillDataTableOfferte(p_datatable_id,json_offerte).then(function(rc_fillDataTableOfferte)
-            {                                          
-
+            {                                     
+                   
               $('#loaderAnimation').hide()
-              $("#"+p_datatable_id).show();                                    
+                                           
+              $("#"+p_datatable_id).unbind('click')
+              $("#"+p_datatable_id).on('click', 'tbody tr', function() 
+              {
+                var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
+                var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
+                var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")                
+                table = $('#'+p_datatable_id).DataTable();
 
+                // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
+                if (p_datatable_id.indexOf("V") >= 0)
+                {
+                  $("#offertTableV0 tbody tr").removeClass('selected_offert_row')
+                  $("#offertTableV1 tbody tr").removeClass('selected_offert_row')
+                  $("#offertTableV2 tbody tr").removeClass('selected_offert_row')
+
+                  text_header = table.row(this).data().KV_Nummer + ' Positionen Arbeit: ' + table.row(this).data().Anzahl_Arbeit_Pos + ' Positionen Material: ' + table.row(this).data().Anzahl_Material_Pos 
+                  detailsTableHeader.html('KV: ' + text_header)                  
+                }
+                else
+                {
+                  $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
+                }
+                
+                $(this).addClass("selected_offert_row")                
+                
+               
+                console.log('API row values : ', table.row(this).data());
+                //detailsTable.empty()
+                
+                if (table.row(this).data() == undefined)
+                {                  
+                  return
+                }  
+          
+                // rekursiver Aufruf für die Untertabellen nach Variante
+                if (p_kz_all == 1)
+                {
+                  refreshDataTableOffert('offertTableV0',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,0)
+                  refreshDataTableOffert('offertTableV1',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,1)
+                  refreshDataTableOffert('offertTableV2',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,2)
+                }
+
+
+              })  
+
+              // Merken der letzten ausgewählten Offert
+              //
+              //
+              // $("#offertTable tr:nth-child("+p_select+")").trigger('click')
+
+              $("#"+p_datatable_id).show() 
             },
             function (err){
       
@@ -2486,6 +2536,20 @@ function refreshDataTableOffert(p_datatable_id)
   {
     console.err('refreshDataTable - getDBObject: ' + err);
   })  
+}
+
+function refreshDataTableOffertVariants(p_variant_id)
+{
+  $("#"+p_datatable_id).hide();
+
+  var t = $("#"+p_datatable_id).DataTable();
+  t.destroy();
+
+  getDBObject().then(function(db)
+  {
+    
+  })
+  
 }
 
 function getDatarowHTML(p_label, p_value)
@@ -3275,13 +3339,14 @@ function fillDataTableOfferte(datatable_id, json_data)
           data: JSON.parse(json_data),
                           
           "columns" : [
-            { "data" : "_actions_" },
-            { "data" : "UID" },
-            { "data" : "KV_Nummer" },
-            { "data" : "Kontakt" },  
+            //{ "data" : "_actions_" },
+            { "data" : "_dynamicContent_","visible": true },
+            { "data" : "UID", "visible":  false },
+            { "data" : "KV_Nummer", "visible":  false },
+            { "data" : "Kontakt", "visible":  false },  
             { "data" : "AustellungsDatum", "visible":  false },
             { "data" : "Betreff", "visible":  false },
-            { "data" : "Anfrage_Datum" },
+            { "data" : "Anfrage_Datum", "visible":  false  },
             { "data" : "Anfrage_Art", "visible":  false },
             { "data" : "fruehest_moegliche_Umsetzung", "visible":  false },
             { "data" : "geplante_Umsetzung", "visible":  false },
@@ -3290,21 +3355,22 @@ function fillDataTableOfferte(datatable_id, json_data)
             // { "data" : "Summe_Arbeitsaufwand" },
             { "data" : "Anzahl_Arbeit_Pos", "visible":  false },
             { "data" : "Summe_Arbeit_Stunden", "visible":  false },
-            { "data" : "Summe_Arbeit_Betrag" },
+            { "data" : "Summe_Arbeit_Betrag", "visible":  false  },
             { "data" : "Anzahl_Material_Pos", "visible":  false },
-            { "data" : "Summe_Material_Betrag"},
-            { "data" : "Summe" }
+            { "data" : "Summe_Material_Betrag", "visible":  false },
+            { "data" : "Summe", "visible":  false  }
 
         ],    
 
         "bDestroy": true,
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "asc" ]],        
-        "stripeClasses": [],
-        "bPaginate": true,
-        "info": true,
+        "bPaginate": false,
+        "info": false,
         "searching": true,
         "language": { "search": "" },
+        "stripeClasses": []
+
         //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
       });
 
@@ -3920,17 +3986,46 @@ function getDokument(db, p_dok_uid)
   });  
 }
 
-
-function getAllOfferte(db)
+function getAllOfferteByVariant(db, p_variant_id)
 {
-  console.log('Inside getAllOfferte');
+  console.log('Inside getAllOfferteVariants');
+
+  return new Promise(function(resolve, reject)
+  { 
+      var mR = {}
+      var data_mR = [];
+
+      let sql = 'SELECT * FROM v_offerte WHERE KV_3_VARIANTE = ' + p_variant_id
+      
+
+
+  })
+
+}
+
+function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=0)
+{
+  console.log('Inside getAllOfferte variant_Id: ' + p_variant_id);
 
   return new Promise(function(resolve, reject)
   { 
     var mR = {}
     var data_mR = [];
 
-      let sql = 'SELECT * FROM v_offerte'
+    let sql
+
+      if (p_kz_all == 1)
+      {
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 0 AND KV_3_VARIANTE = ' + p_variant_id 
+      }
+      else
+      {
+        sql = 'SELECT * FROM v_offerte WHERE KV_3_VARIANTE = ' + p_variant_id +
+                                          ' AND KV_0_JAHR = ' + p_kv_jahr + 
+                                          ' AND KV_1_NUMMER = ' + p_kv_num
+      }
+
+
 
       db.all(sql, [], (err, rows) => 
       {  
@@ -3976,8 +4071,63 @@ function getAllOfferte(db)
                               '</div>' +
                             '</a>';
             
+
+            if (p_kz_all == 1)
+            { 
+              mR._dynamicContent_ = '<div class="offertEntry">' +    
+                                        // '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                        //   '<div class="action_icon_preview">' +
+                                        //     '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                        //       '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                        //       '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                                        //     '</svg>' +
+                                        //   '</div>' +
+                                        // '</a>' +
+                                        // '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                        //   '<div class="action_icon_edit">' +
+                                        //     '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                        //       '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                        //       '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                                        //     '</svg>' +
+                                        //   '</div>' +
+                                        // '</a>' +    
+                                        getDatarowDocHTML(row.KV_0_JAHR + ' ' + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                              
+                                        //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
+                                        //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
+                    
+                                  '</div>'
+            }
+            else
+            {
+              mR._dynamicContent_ = '<div class="offertVariantEntry">' +    
+                                        '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                          '<div class="action_icon_preview">' +
+                                            '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                              '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                              '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                                            '</svg>' +
+                                          '</div>' +
+                                        '</a>' +
+                                        '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                          '<div class="action_icon_edit">' +
+                                            '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                              '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                              '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                                            '</svg>' +
+                                          '</div>' +
+                                        '</a>' +    
+                                        getDatarowDocHTML(row.KV_0_JAHR + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' Teil: ' + row.KV_2_TEIL + ' / ' + row.KV_3_VARIANTE,'','offert_titel') +                              
+                                        //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
+                                        //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
+                    
+                                  '</div>'
+            }
+
+
             mR.UID = row.UID;
             mR.KV_Nummer = row.KV_NUMMER;
+            mR.KV_0_Jahr = row.KV_0_JAHR;
+            mR.KV_1_Nummer = row.KV_1_NUMMER;
             mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
             mR.Kontakt = row.FK_KONTAKT_UID;
             mR.Betreff = row.BETREFF;

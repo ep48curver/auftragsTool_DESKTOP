@@ -567,7 +567,7 @@ table.dataTable
 .wrapperMenu_entry
 {
     display: inline-block;
-    width: 150px;
+    width: 220px;
     height: 30px;
     line-height: 30px;    
     text-align: center;
@@ -619,6 +619,12 @@ table.dataTable
     vertical-align: top;
     padding-left: 2px;
     /* width: 285px;   */
+}
+
+.dokEntry_Row_offert_titel
+{
+    margin: 5px;
+    font-size: 20px;
 }
 
 .dokEntry_Row_titel_buchung
@@ -1079,6 +1085,20 @@ table.dataTable
 	transition: transform .2s ease-out;
 } */
 
+#offertTableV0_filter
+{
+    display: none;
+}
+
+#offertTableV1_filter
+{
+    display: none;
+}
+
+#offertTableV2_filter
+{
+    display: none;
+}
 
 .edit_form .fixed-content {
     text-align: center;
@@ -2575,6 +2595,12 @@ fieldset > legend + *
     overflow: hidden;
 }
 
+.sectionOfferte
+{
+    height: 100%;
+    overflow: hidden;
+}
+
 .sectionBuchhaltung
 {
     height: 100%;
@@ -2594,6 +2620,34 @@ fieldset > legend + *
 {
     font-size: 18px;
 }
+
+.offertEntry
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.offertVariantEntry
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.offertHeader
+{
+    font-size: 20px;
+    /* margin: 5px; */
+    background-color: #00182b;
+    line-height: 40px;
+    border-radius: 3px;
+    padding-left: 10px;
+    -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+}
+
 
 .belegkreisBuchungEntry
 {
