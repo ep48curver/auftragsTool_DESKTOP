@@ -2447,8 +2447,57 @@ function refreshDetailTableDoc(selector, data)
 
 }
 
-function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1, p_variant_id=0)
+function createOffertVariantTable(itemVariant)
 {
+    return  '<div class="variant" id="' +itemVariant.UID+ '">' +
+                '<div class="vheader">' +
+                  '<div class="vheadernum" id="vheadernum' + itemVariant.UID + '">' + itemVariant.Kuerzel + '</div>' +
+                  '<div class="vheaderlabel">' + itemVariant.Bezeichnung + '</div>' +
+                  '<div class="vheadericon" id="vheadericon' + itemVariant.UID + '">' +
+                      '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-file-plus" viewBox="0 0 16 16">' +
+                        '<path d="M8.5 6a.5.5 0 0 0-1 0v1.5H6a.5.5 0 0 0 0 1h1.5V10a.5.5 0 0 0 1 0V8.5H10a.5.5 0 0 0 0-1H8.5V6z"></path>' +
+                        '<path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>' +
+                      '</svg>' +
+                   '</div>' +
+                '</div>' +
+                '<div class="vbody">' +
+                    '<table id="offertTableV'+itemVariant.UID+'" class="table table-responsive table-striped offertTableV">' +
+                      '<thead>' +
+                        '<tr>' +
+                          '<th>_dynamicContent_</th>' +
+                          '<th>UID</th>' +
+                          '<th>KV Nummer</th>' +
+                          '<th>Kontakt</th>' +
+                          '<th>Austellungsdatum</th>' +
+                          '<th>Betreff</th>' +
+                          '<th>Anfrage Datum</th>' +
+                          '<th>Anfrage Art</th>' +
+                          '<th>mögl. Umsetzung</th>' +
+                          '<th>gepl. Umsetzung</th>' +
+                          '<th>gepl. Fertigstellung</th>' +                    
+                          '<th>Arbeitspositionen</th>' +
+                          '<th>Summe Arbeit (h)</th>' +
+                          '<th>Summe Arbeit (€)</th>' +
+                          '<th>Materialpositionen</th>' +
+                          '<th>Summe Material (€)</th>' +
+                          '<th>Gesamtsumme (€)</th>' +
+                        '</tr>' +
+                      '</thead>' +           
+                    '</table>' +
+                '</div>' +
+             '</div>'    
+}
+
+function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1, p_variant_id=1)
+{
+  console.log('-----inside refreshDataTableOffert')
+  console.log('--p_datatable_id: ' + p_datatable_id)
+  console.log('--p_kz_all: ' + p_kz_all)
+  console.log('--p_kv_jahr: ' + p_kv_jahr)
+  console.log('--p_kv_num: ' + p_kv_num)
+  console.log('--p_variant_id: ' + p_variant_id)
+
+
   $("#"+p_datatable_id).hide();
 
   var t = $("#"+p_datatable_id).DataTable();
@@ -2466,21 +2515,37 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
             {                                     
                    
               $('#loaderAnimation').hide()
-                                           
+
+              $('.vbody th').css('display','none')        
+              $('.vbody .dataTables_filter').css('display','none')      
+              $('.vbody .dataTables_wrapper').css('width','100%')
+              $('.vbody .dataTables_wrapper .dataTable').css('width','100%')
+              
               $("#"+p_datatable_id).unbind('click')
               $("#"+p_datatable_id).on('click', 'tbody tr', function() 
               {
                 var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
                 var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
-                var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")                
+                var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
+            
+                var containerRight  = $(".offertetableContainer .containerRight")
+                var containerMiddle = $(".offertetableContainer .containerMiddle")
+
                 table = $('#'+p_datatable_id).DataTable();
 
                 // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
                 if (p_datatable_id.indexOf("V") >= 0)
                 {
-                  $("#offertTableV0 tbody tr").removeClass('selected_offert_row')
-                  $("#offertTableV1 tbody tr").removeClass('selected_offert_row')
-                  $("#offertTableV2 tbody tr").removeClass('selected_offert_row')
+                  $('.variant').each(function()
+                  {
+                      $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
+                      //$("#offertTableV"+$(this)[0].id+" tbody tr").css('background-color','#00182b !important')
+
+                  })
+
+                  //$("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
+                  // $("#offertTableV1 tbody tr").removeClass('selected_offert_row')
+                  // $("#offertTableV2 tbody tr").removeClass('selected_offert_row')
 
                   text_header = table.row(this).data().KV_Nummer + ' Positionen Arbeit: ' + table.row(this).data().Anzahl_Arbeit_Pos + ' Positionen Material: ' + table.row(this).data().Anzahl_Material_Pos 
                   detailsTableHeader.html('KV: ' + text_header)                  
@@ -2488,32 +2553,77 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                 else
                 {
                   $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
+                  //$("#"+p_datatable_id+" tbody tr").css('background-color','transparent !important')
                 }
                 
                 $(this).addClass("selected_offert_row")                
-                
+                //$(this).css('background-color','transparent !important')
                
                 console.log('API row values : ', table.row(this).data());
-                //detailsTable.empty()
-                
-                if (table.row(this).data() == undefined)
-                {                  
-                  return
-                }  
           
+                
+
                 // rekursiver Aufruf für die Untertabellen nach Variante
                 if (p_kz_all == 1)
                 {
-                  refreshDataTableOffert('offertTableV0',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,0)
-                  refreshDataTableOffert('offertTableV1',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,1)
-                  refreshDataTableOffert('offertTableV2',0,table.row(this).data().KV_0_Jahr,table.row(this).data().KV_1_Nummer,2)
+                    
+                    tableUID = table.row(this).data().UID
+                    tableJahr = table.row(this).data().KV_0_Jahr
+                    tableKVNummer = table.row(this).data().KV_1_Nummer           
+
+                    getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
+                    {
+                      containerMiddle.empty()
+
+                      rc_OffertVarianten.forEach(function(item,index) 
+                      {
+                        // item.UID
+                        // item.Bezeichnung
+                        // item.Kuerzel
+                        console.log(item, index)
+
+                        containerMiddle.append(createOffertVariantTable(item))
+
+                        variantUID = item.UID
+                        variantKuerzel = item.Kuerzel
+
+                        console.log('tableUID: ' + tableUID)
+                        console.log('tableJahr: ' + tableJahr)
+                        console.log('tableKVNummer: ' + tableKVNummer)
+                        console.log('variantUID: ' + variantUID)
+
+                        $("#vheadericon"+variantUID).on('click', function(e) 
+                        {                     
+                            //vheadericonX
+                            variantidname = String($(this)[0].id).substring(11,String($(this)[0].id).length)
+                            console.log(variantidname)
+
+                            variantKuerzel = $('#vheadernum'+variantidname).html()
+                            console.log('variantKuerzel: ' + variantKuerzel)
+
+                            // open Offert Window and pre fill KV
+                            ipcRenderer.send('open-offert-window','')
+                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel ]) 
+                            e.stopImmediatePropagation();
+
+                        })
+
+                        refreshDataTableOffert('offertTableV'+variantUID,0,tableJahr,tableKVNummer,variantUID)
+
+                      })
+
+                    })
+
+                    console.log('child click')
+                    
                 }
 
 
               })  
 
+              //$("#offertTable tr:nth-child(1)").trigger('click')
+
               // Merken der letzten ausgewählten Offert
-              //
               //
               // $("#offertTable tr:nth-child("+p_select+")").trigger('click')
 
@@ -4003,9 +4113,49 @@ function getAllOfferteByVariant(db, p_variant_id)
 
 }
 
-function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=0)
+function getAllOffertVarianten(db)
 {
-  console.log('Inside getAllOfferte variant_Id: ' + p_variant_id);
+  console.log('Inside getAllOffertVarianten')
+
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+    let sql = 'SELECT * FROM _stamm_offertvarianten ORDER BY uid ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {  
+        if (err) 
+        {
+          console.log('db error: ' + err)
+        }
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+
+            mR.UID = row.uid;
+            mR.Bezeichnung = row.bezeichnung;
+            mR.Kuerzel = row.kuerzel;          
+
+            console.log(mR);
+            data_mR.push(mR);           
+        })
+
+        console.log('anzahl: ' + data_mR.length);
+        resolve(data_mR);     
+    })
+
+  })
+
+
+}
+
+
+function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1)
+{
+  console.log('Inside getAllOfferte variant_Id: ' + p_variant_id)
 
   return new Promise(function(resolve, reject)
   { 
@@ -4016,7 +4166,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 0 AND KV_3_VARIANTE = ' + p_variant_id 
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 GROUP BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
       }
       else
       {
@@ -4025,7 +4175,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                           ' AND KV_1_NUMMER = ' + p_kv_num
       }
 
-
+      console.log(sql)
 
       db.all(sql, [], (err, rows) => 
       {  
@@ -4091,7 +4241,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                         //     '</svg>' +
                                         //   '</div>' +
                                         // '</a>' +    
-                                        getDatarowDocHTML(row.KV_0_JAHR + ' ' + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                              
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                              
                                         //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
                                         //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
                     
@@ -4116,7 +4266,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                             '</svg>' +
                                           '</div>' +
                                         '</a>' +    
-                                        getDatarowDocHTML(row.KV_0_JAHR + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' Teil: ' + row.KV_2_TEIL + ' / ' + row.KV_3_VARIANTE,'','offert_titel') +                              
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.KV_2_TEIL + ' / ' + row.VARIANTE_KUERZEL,'','offert_titel') +                              
                                         //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
                                         //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
                     

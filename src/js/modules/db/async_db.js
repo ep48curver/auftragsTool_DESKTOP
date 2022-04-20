@@ -67,6 +67,23 @@ db.delete_kontaktzuordnungen = async function(kontakt_uid)
 
 
 /**********************  OFFERTE  ****************************************************************************/
+
+
+db.getCountOffertVarianten = async function()
+{
+    var sql = 'select count(*) as anzahl from _stamm_offertvarianten'
+    return new Promise (async function(resolve,reject)
+    {    
+        offert = await db.get(sql)
+
+        if (!offert)
+            resolve (-1)
+        else
+            resolve (offert.anzahl)
+    })
+}
+
+
 db.addOffertPosition = async function(sql)
 {
     return new Promise (async function(resolve,reject)
@@ -208,7 +225,7 @@ db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
 
 
 
-db.getMaxKVJahr = async function(kvJahr)
+db.getMaxKVNummerJahr = async function(kvJahr)
 {
     var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
 

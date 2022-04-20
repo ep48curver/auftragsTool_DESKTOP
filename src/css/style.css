@@ -1345,7 +1345,12 @@ label
     background-color: #00182b !important;
 }
 
-#offertTableV0 tr.selected_offert_row td
+.offertTableV tr.selected_offert_row td
+{
+    background-color: #00182b !important;
+}
+
+/* #offertTableV0 tr.selected_offert_row td
 {
     background-color: #00182b !important;
 }
@@ -1358,8 +1363,7 @@ label
 #offertTableV2 tr.selected_offert_row td
 {
     background-color: #00182b !important;
-}
-
+} */
 
 
 #belegkreisTable tr.selected_belegkreis_row td
@@ -1422,15 +1426,17 @@ label
 .offertetableContainer .containerMiddle
 {
 
-    min-width: 300px;
+    min-width: 360px;
     margin: 20px;
+    overflow-y: scroll;
+    padding-right: 10px;
 
 }
 
 .variant
 {
     display: flex;
-    height: 250px;
+    /* height: 250px; */
     flex-direction: column;
 }
 
@@ -1440,7 +1446,7 @@ label
     width: 100%;
     height: 40px;
     font-size: 18px;
-    background-color: #a94442;
+    background-color: #821c1aba;
     line-height: 40px;
     border-radius: 3px;
     padding-left: 5px;
@@ -1460,6 +1466,7 @@ label
     text-align: right;
     padding-top: 5px;
     padding-right: 5px;
+    cursor: pointer;
 }
 
 .vheaderlabel

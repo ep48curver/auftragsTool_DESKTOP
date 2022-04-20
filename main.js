@@ -555,6 +555,14 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('empty-input-fields-offert', '');    
   });
 
+  ipcMain.on('empty-fields-offert-window-variant', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-offert-window-variant');
+    
+    offertWindow.webContents.send('empty-input-fields-offert-variant', arg);
+    event.sender.send('empty-input-fields-offert-variant', arg);    
+  });
+
   ipcMain.on('fill-preview-offert-window', (event, arg) => 
   {    
     console.log('main.js -- ipcMain.on -- request fill-preview-offert-window', arg);

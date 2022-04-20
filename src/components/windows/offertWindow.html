@@ -24,9 +24,9 @@
 
 				<div class="edit_form">
 										
+
+
 					<div class="edit_form_kontakt">
-
-
 
 						<div class="wrap-collabsible kontakt">						
 							<label for="collapsible" class="lbl-toggle">Kontaktdaten</label>
@@ -165,11 +165,18 @@
 					<div class="edit_form_basis">
 
 						<div class="wrap-collabsible basis">	
-		
-							<label for="collapsible" class="col-form-label-header lbl-toggle lbl_offert_kvNummer">Unverbindliches Richtoffert</label>
+
+							<label for="collapsible" class="col-form-label-header lbl-toggle lbl_offert_kvNummer">
+								Unverbindliches Richtoffert</label>
 
 							<div class="collapsible-content">
 								<div class="content-inner">
+
+									<div class="form-group row">
+										<div class="row_50">
+											<select class="form-control edit_offertvariante_select" id="offertvariante" name="offertvariante"></select>																						
+										</div>	
+									</div>
 
 									<fieldset id="fs_anfrage">
 
@@ -185,10 +192,10 @@
 										<div class="form-group row edit_fixed_datum_offert_row">																		
 											<div class="col-sm-12 edit_fixed_datum_offert_field">
 												<div class="kvHeader"> KV
-													<input type="number" class="form-control edit_offert_fieldKV edit_kvJahr" name="kvJahr" id="kvJahr">
-													<input type="number" class="form-control edit_offert_fieldKV edit_kvNummer" name="kvNummer" id="kvNummer">
+													<input type="number" class="form-control edit_offert_fieldKV edit_kvJahr" name="kvJahr" id="kvJahr" disabled>
+													<input type="number" class="form-control edit_offert_fieldKV edit_kvNummer" name="kvNummer" id="kvNummer" disabled>
 													<input type="number" class="form-control edit_offert_fieldKV edit_kvTeil" name="kvTeil" id="kvTeil">
-													<input type="number" class="form-control edit_offert_fieldKV edit_kvVariante" name="kvVariante" id="kvVariante">
+													<input type="text" class="form-control edit_offert_fieldKV edit_kvVariante" name="kvVariante" id="kvVariante">
 													<input type="number" class="form-control edit_offert_fieldKV edit_kvAufstellung" name="kvAufstellung" id="kvAufstellung">
 												</div>
 											</div>

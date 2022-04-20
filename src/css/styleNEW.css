@@ -131,6 +131,11 @@ table.dataTable tbody tr
     cursor: pointer; 
 }
 
+table.dataTable tbody tr.selected_offert_row td
+{
+    background-color:rgb(0, 72, 129);
+}
+
 .table>tbody>tr>td
 {
     border: 0 !important;
@@ -1053,10 +1058,10 @@ table.dataTable
 .edit_form .lbl-toggle {
     display: block;
     font-weight: bold;
-    font-size: 15px;
+    font-size: 25px;
     text-transform: uppercase;
     text-align: center;
-    padding: 1rem;
+    padding: 5px;
     color: #DDD;
     background: #00335d;
     border-bottom: 1px solid #016ac1;
@@ -1069,6 +1074,10 @@ table.dataTable
     border-top-right-radius: 5px;
 }
 
+.select2-offertvariante-container
+{
+    font-size: 20px !important;
+}
 /* .edit_form .lbl-toggle:hover {
 	color: #FFF;
 }

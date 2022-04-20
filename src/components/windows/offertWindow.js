@@ -75,10 +75,13 @@ function emptyFields()
     $(".edit_kontakt_select").select2()
     $(".edit_kontakt2_select").select2()
     $(".edit_anfrageart_select").select2()
+    $(".edit_offertvariante_select").select2()
 
     $(".edit_kontakt_select").val(-1).trigger('change')
     $(".edit_kontakt2_select").val(-1).trigger('change')
     $(".edit_anfrageart_select").val(-1).trigger('change')
+    $(".edit_offertvariante_select").val(-1).trigger('change')
+    $(".edit_offertvariante_select").prop('disabled', false)
     
     $(".edit_kontakt_firma_field").val("")
     if ($(".edit_kontakt_firma_field").hasClass("overwrite"))
@@ -144,19 +147,22 @@ function emptyFields()
 
     // get max number from year
     //
-    async_DBMODULE.getMaxKVJahr(d.getFullYear().toString()).then(function(result_kvJahr) 
+    async_DBMODULE.getMaxKVNummerJahr(d.getFullYear().toString()).then(function(result_kvNummer) 
     {
-        $(".edit_kvNummer").val(result_kvJahr)
+        $(".edit_kvNummer").val(result_kvNummer)
         num = $(".edit_kvNummer").val()
 
         async_DBMODULE.getMaxKVTeil(d.getFullYear().toString(), num).then(function(result_kvTeil) 
         {
-            $(".edit_kvTeil").val(result_kvTeil)
+            if (parseInt(result_kvTeil) <= 0)
+                result_kvTeil = 1
 
-            $(".edit_kvVariante").val('0')
+            $(".edit_kvTeil").val(result_kvTeil)
+            $(".edit_kvVariante").val('1')
             $(".edit_kvAufstellung").val('1')
 
-            $(".lbl_offert_kvNummer").html('Unverbindliches Richtoffert '+y+num+'/'+result_kvTeil+'/0/1')
+            //$(".lbl_offert_kvNummer").html(y+' / '+num+' / '+result_kvTeil)
+            $(".lbl_offert_kvNummer").html(y + ' ' + String(num).padStart(3,'0') + ' / ? ' + ' / 1')
         })        
     })
     
@@ -180,11 +186,74 @@ function emptyFields()
 
 }
 
+function emptyFieldsVariant(p_args)
+{
+    // 0 variantid
+    // 1 kvjahr
+    // 2 kvnummer
+    // 3 variantKuerzel
+
+    $(".edit_kontakt_select").select2()
+    $(".edit_kontakt2_select").select2()
+    $(".edit_anfrageart_select").select2()
+    $(".edit_offertvariante_select").select2()
+
+    $(".edit_kontakt_select").val(-1).trigger('change')
+    $(".edit_kontakt2_select").val(-1).trigger('change')
+    $(".edit_anfrageart_select").val(-1).trigger('change')
+    $(".edit_offertvariante_select").val(p_args[0]).trigger('change')
+    $(".edit_offertvariante_select").prop('disabled', 'disabled')
+
+    var d = new Date();
+
+    var month = d.getMonth()+1;
+    var day = d.getDate();
+    
+    var output = d.getFullYear() + '-' +
+        (month<10 ? '0' : '') + month + '-' +
+        (day<10 ? '0' : '') + day;
+    
+    $(".datumOffert").val(output)
+    $(".datumOffertText").val(output)
+    formatDateDDMMYYYY("datumOffert")
+
+    //alert('kvnummer: ' + p_args[2])
+
+    
+    async_DBMODULE.getMaxKVTeil(p_args[1], p_args[2]).then(function(result_kvTeil) 
+    {
+        if (parseInt(result_kvTeil) <= 0) 
+            result_kvTeil = 1
+
+        $(".lbl_offert_kvNummer").html(p_args[1] +' / ' + String(p_args[2]).padStart(3,'0') +' / '+ p_args[3] + ' / ' + result_kvTeil)
+
+        $(".edit_kvJahr").val(String(p_args[1]).substring(2,4))
+        $(".edit_kvNummer").val(String(p_args[2]).padStart(3,'0'))
+        $(".edit_kvTeil").val(result_kvTeil)
+        $(".edit_kvVariante").val(p_args[3])
+        $(".edit_kvAufstellung").val('1')
+    })        
+
+}
+
+ipcRenderer.on('empty-input-fields-offert-variant', (event, arg) => 
+{
+    console.log('empty variante: ' + arg)
+
+    emptyFieldsVariant(arg)
+
+    $('#saveOffert').hide()
+    $('#addOffert').show()
+    
+    console.log('tablesvariant emptied.. haha')
+})
+
 ipcRenderer.on('fill-edit-offert-window', (event, arg) => 
 {        
     emptyFields()
     offertUID = arg
-    //alert('fill-edit ARG | ' + arg)
+
+    $(".edit_offertvariante_select").prop('disabled', 'disabled')
 
     $('#addOffert').hide()
     $('#saveOffert').show()
@@ -204,6 +273,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $(".edit_kontakt_select").val(row.FK_KONTAKT_UID).trigger('change')
             $(".edit_kontakt2_select").val(row.FK_KONTAKT2_UID).trigger('change')
             $(".edit_anfrageart_select").val(row.FK_ANFRAGEART_UID).trigger('change')
+            $(".edit_offertvariante_select").val(row.KV_3_VARIANTE).trigger('change')
 
             $(".edit_kontakt_firma_field").val(row.KONTAKT_FIRMA)
             $(".edit_kontakt_vorname_field").val(row.KONTAKT_VORNAME)
@@ -233,7 +303,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $(".edit_kvVariante").val(row.KV_3_VARIANTE)
             $(".edit_kvAufstellung").val(row.KV_4_AUFSTELLUNG)
 
-            $(".lbl_offert_kvNummer").html('Unverbindliches Richtoffert '+jahr+pad(row.KV_1_NUMMER,3)+'/'+row.KV_2_TEIL+'/'+row.KV_3_VARIANTE+'/'+row.KV_4_AUFSTELLUNG)
+            $(".lbl_offert_kvNummer").html(jahr+pad(row.KV_1_NUMMER,3)+' / '+row.KV_2_TEIL+' / '+row.VARIANTE_KUERZEL+' / '+row.KV_4_AUFSTELLUNG)
     
             if (row.ANFRAGE_DATUM != "")
             {
@@ -546,7 +616,7 @@ function fillSelect(targetSelect, targetTable, firstRowText)
 {
     var t_sel = $(targetSelect);
 
-    let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT * FROM ' + targetTable;
+    let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT uid, bezeichnung FROM ' + targetTable;
     
     db.all(sql, [], (err, rows) => 
     {
@@ -1173,6 +1243,8 @@ jQuery(document).ready(function($)
 {
 
     console.log('ready offertWindow')
+
+
     
     $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
     { 
@@ -1224,16 +1296,36 @@ jQuery(document).ready(function($)
     fillSelect('.edit_kontakt_select','v_ddl_kontakte','Kontakt auswählen...')
     fillSelect('.edit_kontakt2_select','v_ddl_kontakte','Zusatzkontakt auswählen...')
     fillSelect('.edit_anfrageart_select','_stamm_anfrageart','Anfrageart auswählen...')
+    fillSelect('.edit_offertvariante_select','_stamm_offertvarianten','Offertvariante auswählen...')
     fillSelect('.edit_material_select','v_ddl_materialliste','Materialposition hinzufügen...')
     
     $('.edit_kontakt_select').select2()
     $('.edit_kontakt2_select').select2()
     $('.edit_anfrageart_select').select2()
+    $('.edit_offertvariante_select').select2()
     $('.edit_kontakt_adresse_select').select2()
     $('.edit_kontakt_tel_select').select2()
     $('.edit_kontakt_email_select').select2()
     $('.edit_material_select').select2()
     
+    $('.edit_offertvariante_select').on('change', function (e) 
+    {
+        k_uid = $('.edit_offertvariante_select').val()
+        oldtext = $(".lbl_offert_kvNummer").html()
+
+        // variante
+        // rest
+
+        kvJahr = $('.edit_kvJahr').val()
+        kvNum = $('.edit_kvNummer').val()
+        
+        if (k_uid != null)
+        {
+            $(".lbl_offert_kvNummer").html(kvJahr + ' ' + String(kvNum).padStart(3,'0') + ' / ' + k_uid + ' / 1')
+        }
+    });
+
+
     $('.edit_kontakt_select').on('change', function (e) 
     {
         k_uid = $('.edit_kontakt_select').val()
@@ -1272,6 +1364,8 @@ jQuery(document).ready(function($)
     $('.edit_kontakt_tel_select').val(-1).trigger('change')
     $('.edit_kontakt_email_select').val(-1).trigger('change')
     $('.edit_material_select').val(-1).trigger('change')
+    $('.edit_anfrageart_select').val(-1).trigger('change')
+    $('.edit_offertvariante_select').val(-1).trigger('change')
 
 
 
@@ -1541,7 +1635,7 @@ jQuery(document).ready(function($)
         p_offert.kv_0_jahr.value = "20"+$('#kvJahr').val()
         p_offert.kv_1_nummer.value = $('#kvNummer').val()
         p_offert.kv_2_teil.value = $('#kvTeil').val()
-        p_offert.kv_3_variante.value = $('#kvVariante').val()
+        p_offert.kv_3_variante.value = $('.edit_offertvariante_select').val()
         p_offert.kv_4_aufstellung.value = $('#kvAufstellung').val()
         p_offert.kv_nummer.value = $('#kvJahr').val() + p_offert.kv_1_nummer.value + '/' + p_offert.kv_2_teil.value + '/' + p_offert.kv_3_variante.value + '/' + p_offert.kv_4_aufstellung.value
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
@@ -1787,7 +1881,7 @@ jQuery(document).ready(function($)
         p_offert.kv_0_jahr.value = "20"+$('#kvJahr').val()
         p_offert.kv_1_nummer.value = $('#kvNummer').val()
         p_offert.kv_2_teil.value = $('#kvTeil').val()
-        p_offert.kv_3_variante.value = $('#kvVariante').val()
+        p_offert.kv_3_variante.value = $('.edit_offertvariante_select').val()
         p_offert.kv_4_aufstellung.value = $('#kvAufstellung').val()
         p_offert.kv_nummer.value = $('#kvJahr').val() + p_offert.kv_1_nummer.value + '/' + p_offert.kv_2_teil.value + '/' + p_offert.kv_3_variante.value + '/' + p_offert.kv_4_aufstellung.value
         p_offert.fk_kontakt_uid.value = $(".edit_kontakt_select").val()
