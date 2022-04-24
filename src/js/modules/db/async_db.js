@@ -225,9 +225,16 @@ db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
 
 
 
-db.getMaxKVNummerJahr = async function(kvJahr)
+db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
 {
-    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
+    if (kvVariantUID == 3 || kvVariantUID == 4)
+    {
+        var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+    }
+    else
+    {
+        var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
+    }
 
     const kvNummer = await db.get(query_max_kvNummer)
 
@@ -236,6 +243,19 @@ db.getMaxKVNummerJahr = async function(kvJahr)
     else
       return kvNummer.max_kvNummer    
 }
+
+db.getMaxKVNummerRECHNUNGJahr = async function(kvJahr)
+{
+    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+
+    const kvNummer = await db.get(query_max_kvNummer)
+
+    if (!kvNummer)
+      return -1
+    else
+      return kvNummer.max_kvNummer    
+}
+
 
 db.getMaxKVTeil = async function(kvJahr, kvNummer)
 {

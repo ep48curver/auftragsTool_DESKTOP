@@ -127,7 +127,7 @@ a:active
 table.dataTable tbody tr
 {
     background-color: transparent !important;
-    box-shadow: 0px 0px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5);
     cursor: pointer; 
 }
 
@@ -135,6 +135,13 @@ table.dataTable tbody tr.selected_offert_row td
 {
     background-color:rgb(0, 72, 129);
 }
+
+.variant table.dataTable tr.selected_offert_row td
+{
+    background-color:#00182b !important
+    
+}
+
 
 .table>tbody>tr>td
 {
@@ -2655,6 +2662,17 @@ fieldset > legend + *
     -webkit-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     -moz-box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
     box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.5);
+    margin-bottom: 20px;
+}
+
+.offertBody
+{
+    overflow-y: scroll;
+}
+
+.pageRenderContainer
+{
+    overflow-y: scroll;
 }
 
 

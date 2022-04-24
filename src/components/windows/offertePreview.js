@@ -147,7 +147,7 @@ function fillOffertPreviewByUID(offert_uid)
 
             try
             {
-                $('.pageContainer').find('.print_offert_details_header_title')[0].innerText = 'Unverbindliches Richtoffert ' + row.KV_NUMMER        
+                $('.pageContainer').find('.print_offert_details_header_title')[0].innerText = row.VARIANTE_TEXT + ' ' + row.KV_NUMMER        
             }
             catch (err) { console.log('Abgefanen undefined') }
 

@@ -219,20 +219,39 @@ function emptyFieldsVariant(p_args)
 
     //alert('kvnummer: ' + p_args[2])
 
-    
-    async_DBMODULE.getMaxKVTeil(p_args[1], p_args[2]).then(function(result_kvTeil) 
+
+    async_DBMODULE.getMaxKVNummerJahr(p_args[1],p_args[0]).then(function(result_kvNummer) 
     {
-        if (parseInt(result_kvTeil) <= 0) 
-            result_kvTeil = 1
+        if (p_args[0] == 3 || p_args[0] == 4)
+        { 
+            num = result_kvNummer
+        }
+        else
+        {
+            num = p_args[2]
+        }
 
-        $(".lbl_offert_kvNummer").html(p_args[1] +' / ' + String(p_args[2]).padStart(3,'0') +' / '+ p_args[3] + ' / ' + result_kvTeil)
+        $(".edit_kvNummer").val(result_kvNummer)
+        //num = $(".edit_kvNummer").val()
 
-        $(".edit_kvJahr").val(String(p_args[1]).substring(2,4))
-        $(".edit_kvNummer").val(String(p_args[2]).padStart(3,'0'))
-        $(".edit_kvTeil").val(result_kvTeil)
-        $(".edit_kvVariante").val(p_args[3])
-        $(".edit_kvAufstellung").val('1')
-    })        
+        // num mit p_args[2] ersetzen
+        num = p_args[2]
+
+        async_DBMODULE.getMaxKVTeil(p_args[1], num).then(function(result_kvTeil) 
+        {
+            if (parseInt(result_kvTeil) <= 0) 
+                result_kvTeil = 1
+    
+            $(".lbl_offert_kvNummer").html(p_args[1] +' / ' + String(num).padStart(3,'0') +' / '+ p_args[3] + ' / ' + result_kvTeil)
+    
+            $(".edit_kvJahr").val(String(p_args[1]).substring(2,4))
+            $(".edit_kvNummer").val(String(num).padStart(3,'0'))
+            $(".edit_kvTeil").val(result_kvTeil)
+            $(".edit_kvVariante").val(p_args[3])
+            $(".edit_kvAufstellung").val('1')
+        })      
+
+    })
 
 }
 
@@ -1319,10 +1338,29 @@ jQuery(document).ready(function($)
         kvJahr = $('.edit_kvJahr').val()
         kvNum = $('.edit_kvNummer').val()
         
-        if (k_uid != null)
-        {
-            $(".lbl_offert_kvNummer").html(kvJahr + ' ' + String(kvNum).padStart(3,'0') + ' / ' + k_uid + ' / 1')
-        }
+
+
+        // async_DBMODULE.getMaxKVNummerJahr(kvJahr, k_uid).then(function(result_kvNummer) 
+        // {
+
+        //     if (k_uid != null)
+        //     {
+        //         if (k_uid == 3 || k_uid == 4)
+        //         {   
+        //             // mit Rechnungsnummer Hinweis
+
+        //             $(".lbl_offert_kvNummer").html(kvJahr + ' ' + String(kvNum).padStart(3,'0') + ' (Rnr: ' + kvJahr + result_kvNummer + ') / ' + k_uid + ' / 1')
+        //         }
+        //         else
+        //         {
+        //             $(".lbl_offert_kvNummer").html(kvJahr + ' ' + String(kvNum).padStart(3,'0') + ' / ' + k_uid + ' / 1')
+        //         }
+                
+        //     }
+        // })
+
+
+        $(".lbl_offert_kvNummer").html(kvJahr + ' ' + String(kvNum).padStart(3,'0') + ' / ' + k_uid + ' / 1')
     });
 
 

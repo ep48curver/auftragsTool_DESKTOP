@@ -2517,7 +2517,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
               $('#loaderAnimation').hide()
 
               $('.vbody th').css('display','none')        
-              $('.vbody .dataTables_filter').css('display','none')      
+              $('.vbody .dataTables_filter').css('display','none')   
+              $('.vbody .dataTables_empty').css('display','none')     
               $('.vbody .dataTables_wrapper').css('width','100%')
               $('.vbody .dataTables_wrapper .dataTable').css('width','100%')
               
@@ -2528,6 +2529,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                 var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
                 var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
             
+                $(".offertetableContainer .containerRight .detailsTable").css('display','flex')
+
                 var containerRight  = $(".offertetableContainer .containerRight")
                 var containerMiddle = $(".offertetableContainer .containerMiddle")
 
@@ -2539,7 +2542,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                   $('.variant').each(function()
                   {
                       $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
-                      //$("#offertTableV"+$(this)[0].id+" tbody tr").css('background-color','#00182b !important')
+                      //$("#offertTableV"+$(this)[0].id+" tbody tr td").css('background-color','#00182b !important')
 
                   })
 
@@ -2566,13 +2569,15 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                 // rekursiver Aufruf für die Untertabellen nach Variante
                 if (p_kz_all == 1)
                 {
-                    
+                    containerRight.hide()
                     tableUID = table.row(this).data().UID
                     tableJahr = table.row(this).data().KV_0_Jahr
                     tableKVNummer = table.row(this).data().KV_1_Nummer           
 
                     getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
                     {
+                      
+                      //containerMiddle.hide()
                       containerMiddle.empty()
 
                       rc_OffertVarianten.forEach(function(item,index) 
@@ -2580,6 +2585,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                         // item.UID
                         // item.Bezeichnung
                         // item.Kuerzel
+                        // item.Rechnungskreis = 1 (eigener Nummernkreis)
                         console.log(item, index)
 
                         containerMiddle.append(createOffertVariantTable(item))
@@ -2616,6 +2622,14 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
 
                     console.log('child click')
                     
+                }
+                else
+                {
+                  containerRight.show()
+
+                  offertUID = table.row(this).data().UID
+                  // fill preview edit window
+                  ipcRenderer.send('fill-preview-offert-window', [offertUID])
                 }
 
 
@@ -4137,7 +4151,8 @@ function getAllOffertVarianten(db)
 
             mR.UID = row.uid;
             mR.Bezeichnung = row.bezeichnung;
-            mR.Kuerzel = row.kuerzel;          
+            mR.Kuerzel = row.kuerzel;    
+            mR.Rechnungskreis = row.rechnungskreis      
 
             console.log(mR);
             data_mR.push(mR);           
