@@ -478,6 +478,21 @@ jQuery(document).ready(function($)
     ipcRenderer.send('open-offert-window','');
     ipcRenderer.send('empty-fields-offert-window','');      
   });  
+
+  
+  $(document).on('click','.hidepageRenderContainer', function (event)     
+  { 
+      if ($('.pageRenderContainer').css('display') == 'block')
+      {
+          $('.pageRenderContainer').css('display', 'none')
+      }
+      else
+      {
+         $('.pageRenderContainer').css('display', 'block')
+      }
+
+  })
+
   /**************************** CONTENTPAGE OFFERT ******************************/
 
   /**************************** CONTENTPAGE KOLLKEKTIONEN ******************************/
@@ -688,6 +703,8 @@ jQuery(document).ready(function($)
     refreshDataTableBelegkreise('belegkreisTable',$('#selectedRow').val())
 
   })
+
+
 
   var buchungsArray = new Array()
 
@@ -2488,6 +2505,16 @@ function createOffertVariantTable(itemVariant)
              '</div>'    
 }
 
+function getinfoContainerHTML(p_label, p_value)
+{
+
+  htmlEntry = "<div class='infoEntry'>"
+  htmlEntry += p_label + ": " + p_value
+  htmlEntry += "</div>"
+
+  return htmlEntry
+}
+
 function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1, p_variant_id=1)
 {
   console.log('-----inside refreshDataTableOffert')
@@ -2534,6 +2561,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                 var containerRight  = $(".offertetableContainer .containerRight")
                 var containerMiddle = $(".offertetableContainer .containerMiddle")
 
+                var infoContainer = $('.infoContainer')
+
                 table = $('#'+p_datatable_id).DataTable();
 
                 // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
@@ -2542,30 +2571,30 @@ function refreshDataTableOffert(p_datatable_id, p_kz_all=1, p_kv_jahr=2022, p_kv
                   $('.variant').each(function()
                   {
                       $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
-                      //$("#offertTableV"+$(this)[0].id+" tbody tr td").css('background-color','#00182b !important')
-
                   })
 
-                  //$("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
-                  // $("#offertTableV1 tbody tr").removeClass('selected_offert_row')
-                  // $("#offertTableV2 tbody tr").removeClass('selected_offert_row')
 
-                  text_header = table.row(this).data().KV_Nummer + ' Positionen Arbeit: ' + table.row(this).data().Anzahl_Arbeit_Pos + ' Positionen Material: ' + table.row(this).data().Anzahl_Material_Pos 
-                  detailsTableHeader.html('KV: ' + text_header)                  
+                  detailsTableHeader.html(table.row(this).data().KV_Nummer)    
+
+                  infoContainer.empty()
+
+                  infoContainer.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
+                  infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+
+                  infoContainer.append(getinfoContainerHTML('Positionen Arbeit',table.row(this).data().Anzahl_Arbeit_Pos))
+                  infoContainer.append(getinfoContainerHTML('Summe Arbeit Stunden',table.row(this).data().Summe_Arbeit_Stunden))
+                  infoContainer.append(getinfoContainerHTML('Summe Arbeit Betrag',table.row(this).data().Summe_Arbeit_Betrag))
                 }
                 else
                 {
                   $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
-                  //$("#"+p_datatable_id+" tbody tr").css('background-color','transparent !important')
                 }
                 
                 $(this).addClass("selected_offert_row")                
-                //$(this).css('background-color','transparent !important')
+
                
                 console.log('API row values : ', table.row(this).data());
           
-                
-
                 // rekursiver Aufruf für die Untertabellen nach Variante
                 if (p_kz_all == 1)
                 {
@@ -3482,7 +3511,10 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "Summe_Arbeit_Betrag", "visible":  false  },
             { "data" : "Anzahl_Material_Pos", "visible":  false },
             { "data" : "Summe_Material_Betrag", "visible":  false },
-            { "data" : "Summe", "visible":  false  }
+            { "data" : "Summe", "visible":  false  },
+
+            { "data" : "Erstellt_Am", "visible":  false  },
+            { "data" : "Geaendert_Am", "visible":  false  }
 
         ],    
 
@@ -4280,8 +4312,18 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                               '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
                                             '</svg>' +
                                           '</div>' +
+                                        '</a>' + 
+                                        '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                          '<div class="action_icon_copy">' +
+                                              '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
+                                                '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
+                                              '</svg>' +
+                                          '</div>' +
                                         '</a>' +    
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.KV_2_TEIL + ' / ' + row.VARIANTE_KUERZEL,'','offert_titel') +                              
+//offertVariantEntry
+
+
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL,'','offert_titel') +                              
                                         //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
                                         //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
                     
@@ -4309,6 +4351,9 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
             mR.Summe_Material_Betrag = row.SUMME_MATERIAL_VERKAUFSPREIS;
             mR.Summe = row.SUMME;
+
+            mR.Erstellt_Am = row.ERSTELLT_AM
+            mR.Geaendert_Am = row.GEAENDERT_AM
   
             console.log(mR);
             data_mR.push(mR);    
@@ -4327,6 +4372,25 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                                      
             });      
 
+            $(document).on("click",'.navEntry_copy_offert_'+row.UID, function(e) 
+            {                          
+              var offertUID = row.UID
+          
+              console.log('index.js -- ipcRenderer.send -- copy-offert ' + offertUID)              
+                            
+              ipcRenderer.send('open-offert-window','')
+              ipcRenderer.send('fill-edit-offert-window', [offertUID, 1])
+
+              setTimeout(function () 
+              {
+                console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
+                ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
+              }, 1500);
+
+              e.stopImmediatePropagation();
+                                                     
+            });                    
+
             $(document).on("click",'.navEntry_add_offert_pos_'+row.UID, function(e) 
             {                          
               var offertUID = row.UID
@@ -4340,6 +4404,8 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                                      
             });                
 
+       
+
             $(document).on("click",'.navEntry_edit_offert_'+row.UID, function(e) 
             {                          
               var offertUID = row.UID
@@ -4348,7 +4414,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               console.log('index.js -- ipcRenderer.send -- fill-edit-offert-window ' + offertUID)              
               
               ipcRenderer.send('open-offert-window','') 
-              ipcRenderer.send('fill-edit-offert-window', [offertUID])
+              ipcRenderer.send('fill-edit-offert-window', [offertUID, 0])
 
               setTimeout(function () 
               {

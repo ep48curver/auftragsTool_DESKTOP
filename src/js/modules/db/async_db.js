@@ -69,6 +69,21 @@ db.delete_kontaktzuordnungen = async function(kontakt_uid)
 /**********************  OFFERTE  ****************************************************************************/
 
 
+db.getOffertVarianteKuerzel = async function(p_uid)
+{
+    var sql = 'select kuerzel from _stamm_offertvarianten WHERE uid = ' + p_uid
+
+    return new Promise (async function(resolve,reject)
+    {    
+        offertVariante = await db.get(sql)
+
+        if (!offertVariante)
+            resolve (-1)
+        else
+            resolve (offertVariante.kuerzel)
+    })
+}
+
 db.getCountOffertVarianten = async function()
 {
     var sql = 'select count(*) as anzahl from _stamm_offertvarianten'
@@ -221,7 +236,18 @@ db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
 
 
 
+db.getKVNummerByOffertUID = async function(offertUID)
+{
+    var query = "SELECT KV_NUMMER FROM v_offerte WHERE UID = " + offertUID
 
+    const kvNummer = await db.get(query)
+
+    if (!kvNummer)
+      return -1
+    else
+      return kvNummer.KV_NUMMER   
+
+}
 
 
 
