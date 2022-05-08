@@ -63,6 +63,7 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
 
     emptyFields()
 
+    $('.offertFormOverlay').css('display','none')
     $('#saveOffert').hide()
     $('#addOffert').show()
     
@@ -305,7 +306,22 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $('.offertFormOverlay').css('display','flex')
             $('.dialogLabel').html(result_kvNummer + ' kopieren')
             $('.dialogBody').html('')         
+
+            $('.dialogLabelDivide').html(result_kvNummer + ' aufteilen')
+            $('.dialogBodyDivideL').html(result_kvNummer + ' / 1')         
+            $('.dialogBodyDivideR').html(result_kvNummer + ' / 2')   
         })
+
+
+        // get material and time positions
+
+        // async_DBMODULE.getOffertPositionenArbeit(offertUID).then(function(result_posArbeit)
+        // {
+
+
+
+        // })
+
 
     }
     else
@@ -440,9 +456,35 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                   console.log('DB query_arbeitsaufwand: ' + err);
                   throw err;
                 }
-        
+                
+                var ms = $('select#multiselect')
+                var msOptions = $('select#multiselect option')
+
+                var msTo = $('select#multiselect_to')
+                var msOptionsTo = $('select#multiselect_to option')
+
+                msOptions.remove()
+                msOptionsTo.remove()
+
+                headerSumArbeitPart1 = 0
+                headerSumArbeitPart1Container = $('.dividePosArbeit > .container > div.row')[0].children[0].children[0]
+
+                headerSumArbeitPart2 = 0
+                headerSumArbeitPart2Container = $('.dividePosArbeit > .container > div.row')[0].children[2].children[0]
+
+                headerSumArbeitPart2Container.innerText = '€ 0,00'
+
                 rowsA.forEach((rowA) => 
                 {  
+                    //
+                    // multiselect - TEILEN
+                    //
+
+                    var o = new Option(String(rowA.UID) + ' - ' + rowA.BESCHREIBUNG + ' / ' + rowA.GESAMTBETRAG, rowA.UID)
+                    ms.append(o)
+
+                    headerSumArbeitPart1 += parseFloat(String(rowA.GESAMTBETRAG).replace('€','').replace(',','.').replace(' ',''))
+
                     if (rowA.KZ_PAUSCHALE == 0)
                     {
                         var html = '<div class="form-group row aufwandTable-row std" data-uid="'+rowA.UID+'" >' +                                                  
@@ -521,6 +563,8 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                     i = i + 1
                 })
 
+                headerSumArbeitPart1Container.innerText = '€ ' + String(parseFloat(headerSumArbeitPart1).toFixed(2)).replace('.',',')
+
             })
 
 
@@ -538,9 +582,36 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                   throw err;
                 }
         
+                var msMat = $('select#multiselectmat')
+                var msMatOptions = $('select#multiselectmat option')
+
+                var msMatTo = $('select#multiselectmat_to')
+                var msMatOptionsTo = $('select#multiselectmat_to option')
+
+                msMatOptions.remove()
+                msMatOptionsTo.remove()
+
+                headerSumMaterialPart1 = 0
+                headerSumMaterialPart1Container = $('.dividePosMaterial > .container > div.row')[0].children[0].children[0]
+
+                headerSumMaterialPart2 = 0
+                headerSumMaterialPart2Container = $('.dividePosMaterial > .container > div.row')[0].children[2].children[0]
+
+                headerSumMaterialPart2Container.innerText = '€ 0,00'
+
                 rowsB.forEach((rowB) => 
                 {  
-                    var html = '<div class="form-group row materialaufwandTable-row" data-uid="'+rowB.UID+'" >' +                        
+                    //
+                    // multiselect - TEILEN
+                    //
+
+                    var o = new Option(String(rowB.UID) + ' - ' + rowB.ARTIKELNAME + ' / ' + rowB.GESAMTBETRAG, rowB.UID)
+                    msMat.append(o)
+
+                    headerSumMaterialPart1 += parseFloat(String(rowB.GESAMTBETRAG).replace('€','').replace(',','.').replace(' ',''))
+                    
+
+                    var html = '<div class="form-group row materialaufwandTable-row" data-uid="'+rowB.FK_MATERIAL_UID+'" >' +                        
                                     '<div class="col-sm-1 remove_materialaufwand" id="remove_materialaufwand">' + 
                                         '<div class="row-pos-del">' +
                                             '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
@@ -577,6 +648,8 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
 
                     j = j + 1
                 });        
+
+                headerSumMaterialPart1Container.innerText = '€ ' + String(parseFloat(headerSumMaterialPart1).toFixed(2)).replace('.',',')
         
             });    
 
@@ -1332,30 +1405,463 @@ function addMaterialPosition(matUID)
 
 }
 
-jQuery(document).ready(function($)
+function refreshHeaderSumArbeit(p_offert_uid)
 {
 
+}
+
+jQuery(document).ready(function($)
+{
     console.log('ready offertWindow')
+
+
+    headerSumArbeitPart1Container = $('.dividePosArbeit > .container > div.row')[0].children[0].children[0]
+    headerSumArbeitPart2Container = $('.dividePosArbeit > .container > div.row')[0].children[2].children[0]
+
+    headerSumMaterialPart1Container = $('.dividePosMaterial > .container > div.row')[0].children[0].children[0]
+    headerSumMaterialPart2Container = $('.dividePosMaterial > .container > div.row')[0].children[2].children[0]
+
+
+
+    $('button#multiselect_rightAll').on('click', function(e)
+    {
+        console.log('refresh')
+
+        headerSumArbeitPart1Container.innerText = '€ 0,00'
+
+        setTimeout(function() 
+        {
+            $('#multiselect_to').trigger('change')
+
+        },40)
+    })
+
+    $('button#multiselect_leftAll').on('click', function(e)
+    {
+        console.log('refresh left')
+
+        headerSumArbeitPart2Container.innerText = '€ 0,00'
+
+        setTimeout(function() 
+        {
+            $('#multiselect').trigger('change')
+            
+        },40)
+    })
+
+    $('button#multiselectmat_rightAll').on('click', function(e)
+    {
+        console.log('refresh mat')
+
+        headerSumMaterialPart1Container.innerText = '€ 0,00'
+
+        setTimeout(function() 
+        {
+            $('#multiselectmat_to').trigger('change')
+
+        },40)
+    })
+
+    $('button#multiselectmat_leftAll').on('click', function(e)
+    {
+        console.log('refresh left')
+
+        headerSumMaterialPart2Container.innerText = '€ 0,00'
+
+        setTimeout(function() 
+        {
+            $('#multiselectmat').trigger('change')
+            
+        },40)
+    })
+
+
+
+    $("#multiselect").on('DOMNodeInserted', "option", function(e)
+    {
+        console.log('DOMNodeInserted fired ------------')
+        sum = 0
+
+        //if ($('select#multiselect_to option').length > 0)
+        {
+            collUID = []
+            queryWhere = '('
+            $('select#multiselect option').each(function(i,v)
+            {
+                console.log('I: ' + i + ' V: ' + v.value)
+                if (i > 0) 
+                    queryWhere += ', '
+
+                queryWhere += String(v.value)
+                collUID.push(v.value)
+            })
+            queryWhere += ')'
+
+            var query = "SELECT SUM(GESAMTBETRAG_FORMATIERT) SUMME_GESAMTBETRAG FROM v_offert_arbeit WHERE UID in " + queryWhere
+
+            db.all(query, [], (err, rows) => 
+            {
+                if (err) 
+                {
+                    console.log('DB Fehler: ' + err);
+                    throw err;
+                }
+        
+                rows.forEach((row) => 
+                {     
+                    sum = parseFloat(String(row.SUMME_GESAMTBETRAG).replace(' ',''))
+
+                    headerSumArbeitPart1Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+                })
+            })
+
+        }
+
+    })
+
+    $('#multiselect').on('change', function (e) 
+    {
+        changedOption = $(this).val()
+        console.log('change multiselect: ' + changedOption)
+
+        sum = 0
+        headerSumArbeitPart1Container.innerText = '€ 0,00'
+
+        // split_text = String($('select#multiselect option:selected').text()).split('/')
+        // negBetrag = split_text[1].replace(' ','')
+
+        $('select#multiselect option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v)
+
+            if (v.value != changedOption)
+            {
+                var query = "SELECT GESAMTBETRAG_FORMATIERT FROM v_offert_arbeit WHERE UID = " + v.value
+
+                db.all(query, [], (err, rows) => 
+                {
+                    if (err) 
+                    {
+                      console.log('DB Fehler: ' + err);
+                      throw err;
+                    }
+            
+                    rows.forEach((row) => 
+                    {     
+                        sum += parseFloat(String(row.GESAMTBETRAG_FORMATIERT).replace(' ',''))
+                        console.log('new sum multiselect: ' + sum)
+                        
+                    })
+
+                    //headerSumArbeitPart1Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',') + ' ( - ' + negBetrag + ' )'
+                    headerSumArbeitPart1Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+                })
+
+            }
+
+        })
+
+
+
+
+    })
+
+    $("#multiselect_to").on('DOMNodeInserted', "option", function(e)
+    {
+        console.log('DOMNodeInserted fired ------------')
+        sum = 0
+
+        collUID = []
+        queryWhere = '('
+        $('select#multiselect_to option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v.value)
+            if (i > 0) 
+                queryWhere += ', '
+
+            queryWhere += String(v.value)
+            collUID.push(v.value)
+        })
+        queryWhere += ')'
+
+        var query = "SELECT SUM(GESAMTBETRAG_FORMATIERT) SUMME_GESAMTBETRAG FROM v_offert_arbeit WHERE UID in " + queryWhere
+
+        db.all(query, [], (err, rows) => 
+        {
+            if (err) 
+            {
+                console.log('DB Fehler: ' + err);
+                throw err;
+            }
+    
+            rows.forEach((row) => 
+            {     
+                sum = parseFloat(String(row.SUMME_GESAMTBETRAG).replace(' ',''))
+
+                console.log('setting: ' + '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',','))
+                headerSumArbeitPart2Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+            })
+        })
+
+    })
+
+    $('#multiselect_to').on('change', function (e) 
+    {
+        changedOption = $(this).val()
+        console.log('change multiselect_to: ' + changedOption)
+
+        sum = 0
+        headerSumArbeitPart2Container.innerText = '€ 0,00'
+
+        $('select#multiselect_to option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v)
+
+            if (v.value != changedOption)
+            {
+                var query = "SELECT GESAMTBETRAG_FORMATIERT FROM v_offert_arbeit WHERE UID = " + v.value
+
+                db.all(query, [], (err, rows) => 
+                {
+                    if (err) 
+                    {
+                      console.log('DB Fehler: ' + err);
+                      throw err;
+                    }
+            
+                    rows.forEach((row) => 
+                    {     
+                        sum += parseFloat(String(row.GESAMTBETRAG_FORMATIERT).replace(' ',''))
+                        console.log('new sum multiselect_to: ' + sum)
+                    })
+
+                    headerSumArbeitPart2Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+                })
+
+            }
+
+        })
+    })
+
+
+    $("#multiselectmat").on('DOMNodeInserted', "option", function(e)
+    {
+        console.log('DOMNodeInserted fired ------------')
+        sum = 0
+
+        collUID = []
+        queryWhere = '('
+        $('select#multiselectmat option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v.value)
+            if (i > 0) 
+                queryWhere += ', '
+
+            queryWhere += String(v.value)
+            collUID.push(v.value)
+        })
+        queryWhere += ')'
+
+        var query = "SELECT SUM(SUMME_VERKAUFSPREIS) SUMME_GESAMTBETRAG FROM v_offert_material WHERE UID in " + queryWhere
+
+        db.all(query, [], (err, rows) => 
+        {
+            if (err) 
+            {
+                console.log('DB Fehler: ' + err);
+                throw err;
+            }
+    
+            rows.forEach((row) => 
+            {     
+                sum = parseFloat(String(row.SUMME_GESAMTBETRAG).replace(' ',''))
+
+                console.log('setting: ' + '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',','))
+                headerSumMaterialPart1Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+            })
+        })
+
+    })
+
+    $('#multiselectmat').on('change', function (e) 
+    {
+        changedOption = $(this).val()
+        console.log('change multiselectmat: ' + changedOption)
+
+        sum_mat = 0
+        headerSumMaterialPart1Container.innerText = '€ 0,00'
+
+        $('select#multiselectmat option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v)
+
+            if (v.value != changedOption)
+            {
+                var query = "SELECT SUMME_VERKAUFSPREIS FROM v_offert_material WHERE UID = " + v.value
+
+                db.all(query, [], (err, rows) => 
+                {
+                    if (err) 
+                    {
+                      console.log('DB Fehler: ' + err);
+                      throw err;
+                    }
+            
+                    rows.forEach((row) => 
+                    {     
+                        sum_mat += parseFloat(String(row.SUMME_VERKAUFSPREIS).replace(' ',''))
+                        console.log('new sum_mat: ' + sum_mat)
+
+                        headerSumMaterialPart1Container.innerText = '€ ' + String(parseFloat(sum_mat).toFixed(2)).replace('.',',')
+                    })
+                })
+
+            }
+
+        })
+    })
+
+
+    $("#multiselectmat_to").on('DOMNodeInserted', "option", function(e)
+    {
+        console.log('DOMNodeInserted fired ------------')
+        sum = 0
+
+        collUID = []
+        queryWhere = '('
+        $('select#multiselectmat_to option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v.value)
+            if (i > 0) 
+                queryWhere += ', '
+
+            queryWhere += String(v.value)
+            collUID.push(v.value)
+        })
+        queryWhere += ')'
+
+        var query = "SELECT SUM(SUMME_VERKAUFSPREIS) SUMME_GESAMTBETRAG FROM v_offert_material WHERE UID in " + queryWhere
+
+        db.all(query, [], (err, rows) => 
+        {
+            if (err) 
+            {
+                console.log('DB Fehler: ' + err);
+                throw err;
+            }
+    
+            rows.forEach((row) => 
+            {     
+                sum = parseFloat(String(row.SUMME_GESAMTBETRAG).replace(' ',''))
+
+                console.log('setting: ' + '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',','))
+                headerSumMaterialPart2Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+            })
+        })
+
+    })
+
+    $('#multiselectmat_to').on('change', function (e) 
+    {
+        changedOption = $(this).val()
+        console.log('change multiselectmat_to: ' + changedOption)
+
+        sum = 0
+        headerSumMaterialPart2Container.innerText = '€ 0,00'
+
+        $('select#multiselectmat_to option').each(function(i,v)
+        {
+            console.log('I: ' + i + ' V: ' + v)
+
+            if (v.value != changedOption)
+            {
+                var query = "SELECT SUMME_VERKAUFSPREIS FROM v_offert_material WHERE UID = " + v.value
+
+                db.all(query, [], (err, rows) => 
+                {
+                    if (err) 
+                    {
+                      console.log('DB Fehler: ' + err);
+                      throw err;
+                    }
+            
+                    rows.forEach((row) => 
+                    {     
+                        sum += parseFloat(String(row.SUMME_VERKAUFSPREIS).replace(' ',''))
+                        console.log('new sum: ' + sum)
+
+                        headerSumMaterialPart2Container.innerText = '€ ' + String(parseFloat(sum).toFixed(2)).replace('.',',')
+                    })
+                })
+
+            }
+
+        })
+    })
+
 
     $(document).on('click','.dSwitchCopy', function (event)     
     { 
         $(this).css('background-color', '#ff000069')
+
+        $('.dialogCopy').css('border','1px solid orange')
         $('.dSwitchDivide').css('background-color', 'transparent')
+
+        $('.dialogContainerCopy').css('display','flex')
+        $('.dialogContainerDivide').css('display','none')
+
+        $('#save-action-editDialog').html('Kopieren')
     })
 
     $(document).on('click','.dSwitchDivide', function (event)     
     { 
         $(this).css('background-color', '#ff000069')
+
+        $('.dialogCopy').css('border','1px solid #5cb85c')
         $('.dSwitchCopy').css('background-color', 'transparent')
+
+        $('.dialogContainerCopy').css('display','none')
+        $('.dialogContainerDivide').css('display','flex')
+
+        $('#save-action-editDialog').html('Teilen')
+
+      //  setTimeout(function() 
+     //   {
+            $('#multiselect').trigger('change')
+            $('#multiselectmat').trigger('change')
+
+       // },500)
+
     })
 
-    
+    //$('select#multiselect option').on('click', function(e)
+    // $(document).on('click','select#multiselect option', function (event)    
+    // {
+    //     console.log('click')
+
+    //     event.stopImmediatePropagation()
+    // })
 
 
 
-    $(document).on('click','#close-me-button-editDialog', function (event)     
+    $(document).on('click','#save-action-editDialog', function (event)     
     { 
-      $('.offertFormOverlay').css('display','none')
+        if ($('select#c_offertvariante').val() != -1)
+        {
+            if ($('#editChkbox')[0].checked)
+            {
+                    $('.offertFormOverlay').css('display','none')
+            }
+            else
+            {
+                    $('#addOffert').trigger('click')
+            }
+        }
+        else
+        {
+            alert('Bitte OffertVariante auswählen!')
+        }
+
     })
     
     $(".edit_form .wrap-collabsible .lbl-toggle").on('click',function(e) 
@@ -1421,6 +1927,9 @@ jQuery(document).ready(function($)
     $('.edit_kontakt_tel_select').select2()
     $('.edit_kontakt_email_select').select2()
     $('.edit_material_select').select2()
+
+    $('#multiselect').multiselect()
+    $('#multiselectmat').multiselect()
     
     $('.editCopy_offertvariante_select').on('change', function (e) 
     {
@@ -2384,3 +2893,11 @@ jQuery(document).ready(function($)
         })
     })
 })
+
+
+
+
+
+// https://crlcu.github.io/multiselect/
+
+

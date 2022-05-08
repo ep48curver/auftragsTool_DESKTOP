@@ -81,6 +81,11 @@ function(n) {
           ipc.messaging.sendCloseOffertWindowEvent();
         })    
 
+        $('#close-me-button-editDialog').click( function () {
+          console.log('close offertWindow...');
+          ipc.messaging.sendCloseOffertWindowEvent();
+        })    
+
         $('#close-me-button-offert-zuschnitt').click( function () {
           console.log('close offertZuschnittWindow...');
           ipc.messaging.sendCloseOffertZuschnittWindowEvent();

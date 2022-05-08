@@ -24,37 +24,201 @@
 				<div class="dSwitchCopy">Kopieren</div>
 				<div class="dSwitchDivide">Teilen</div>
 			</div>	
-			<div class="dialogLabel">
-				Bitte Variante für die Kopie auswählen: 
-			</div>
-			<div class="arrowIcon">
-				<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
-					<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>
-				</svg>
-			</div>
-			<div class="dialogSelect">
-				<div class="form-group row">
-					<div class="row_50">
-						<select class="form-control editCopy_offertvariante_select" id="c_offertvariante" name="c_offertvariante"></select>																						
-					</div>	
+
+
+			<div class="dialogContainerCopy">
+				<div class="dialogLabel">
+					Bitte Variante für die Kopie auswählen: 
+				</div>
+				<div class="arrowIcon">
+					<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
+						<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>
+					</svg>
+				</div>
+				<div class="dialogSelect">
+					<div class="form-group row">
+						<div class="row_50">
+							<select class="form-control editCopy_offertvariante_select" id="c_offertvariante" name="c_offertvariante"></select>																						
+						</div>	
+					</div>
+				</div>
+				<div class="arrowIcon">
+					<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
+						<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>
+					</svg>
+				</div>
+				<div class="dialogBody">
+					dialogBody
+				</div>
+				<div class="dialogEditCheckbox">
+					<div class="form-check">
+						<input class="form-check-input" type="checkbox" value="" id="editChkbox">
+						<label class="form-check-label" for="editChkbox">
+						vor dem Speichern bearbeiten
+						</label>
+					</div>
 				</div>
 			</div>
-			<div class="arrowIcon">
-				<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
-					<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>
-				</svg>
+
+
+			<div class="dialogContainerDivide">
+
+				<div class="dialogLabelDivide">
+					Offert aufteilen
+				</div>
+
+				<div class="arrowIconDivide">
+					<div class="arrowIconDivideIconL">
+						  <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-left-circle-fill" viewBox="0 0 16 16">
+							<path d="M16 8A8 8 0 1 0 0 8a8 8 0 0 0 16 0zm-5.904-2.803a.5.5 0 1 1 .707.707L6.707 10h2.768a.5.5 0 0 1 0 1H5.5a.5.5 0 0 1-.5-.5V6.525a.5.5 0 0 1 1 0v2.768l4.096-4.096z"/>
+						  </svg>
+					</div>
+
+					<div class="arrowIconDivideIconR">
+						<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-right-circle-fill" viewBox="0 0 16 16">
+							<path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm5.904-2.803a.5.5 0 1 0-.707.707L9.293 10H6.525a.5.5 0 0 0 0 1H10.5a.5.5 0 0 0 .5-.5V6.525a.5.5 0 0 0-1 0v2.768L5.904 5.197z"/>
+						  </svg>
+				  	</div>
+				</div>
+
+				<div class="dialogBodyDivide">
+					<div class="dialogBodyDivideL">Offert Teil 1</div>
+					<div class="dialogBodyDivideR">Offert Teil 2</div>
+				</div>
+
+				<div class="dialogBodyDividePositionenArbeit">
+					<div class="dividePosArbeit">
+
+						<div class="multiselectHeader">
+							Positionen Arbeit
+						</div>
+
+						<div class="container">
+
+							<div class="row">
+							  <div class="col-xs-5">
+								<div class="multiselect_from_header">€ 523,90</div>
+								<select name="from[]" id="multiselect" class="form-control" size="6" multiple="multiple">
+								  <option value="1">Item 1</option>
+								  <option value="2">Item 5</option>
+								  <option value="2">Item 2</option>
+								  <option value="2">Item 4</option>
+								  <option value="3">Item 3</option>
+								</select>
+							  </div>
+						  
+							  <div class="col-xs-2">
+								  <div class="colButtonContainer">
+									<button type="button" id="multiselect_rightAll" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-right" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708z"/>
+											<path fill-rule="evenodd" d="M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselect_rightSelected" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselect_leftSelected" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselect_leftAll" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-left" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+											<path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+										</svg>
+									</button>
+								</div>
+							  </div>
+						  
+							  <div class="col-xs-5">
+								<div class="multiselect_to_header">€ 983,90</div>
+								<select name="to[]" id="multiselect_to" class="form-control" size="6" multiple="multiple"></select>
+							  </div>
+							</div>
+						  
+						</div>
+
+					</div>
+
+					<div class="dividePosMaterial">
+
+						<div class="multiselectHeader">
+							Positionen Material
+						</div>
+
+						<div class="container">
+
+							<div class="row">
+							  <div class="col-xs-5">
+								
+								<div class="multiselect_from_header">€ 523,90</div>
+								<select name="from[]" id="multiselectmat" class="form-control" size="6" multiple="multiple">
+								  <option value="1">Item 1</option>
+								  <option value="2">Item 5</option>
+								  <option value="2">Item 2</option>
+								  <option value="2">Item 4</option>
+								  <option value="3">Item 3</option>
+								</select>
+								
+							  </div>
+						  
+							  <div class="col-xs-2">
+								<div class="colButtonContainer">
+									<button type="button" id="multiselectmat_rightAll" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-right" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708z"/>
+											<path fill-rule="evenodd" d="M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselectmat_rightSelected" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselectmat_leftSelected" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+										</svg>
+									</button>
+									<button type="button" id="multiselectmat_leftAll" class="btn btn-block">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-left" viewBox="0 0 16 16">
+											<path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+											<path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+										</svg>
+									</button>
+								</div>
+							  </div>
+						  
+							  <div class="col-xs-5">		
+								  
+								<div class="multiselect_to_header">€ 1893,90</div>			
+								<select name="to[]" id="multiselectmat_to" class="form-control" size="6" multiple="multiple"></select>
+								
+							  </div>
+							</div>
+						  
+						</div>
+
+					</div>
+
+
+				</div>
+
+				<div class="dialogBodyDividePositionenMaterial">
+					<div class="dividePosMaterial">
+						
+
+					</div>
+				</div>
+
 			</div>
-			<div class="dialogBody">
-				dialogBody
-			</div>
-			<div class="dialogEditCheckbox">
-				<div class="form-check">
-					<input class="form-check-input" type="checkbox" value="" id="editChkbox">
-					<label class="form-check-label" for="editChkbox">
-					  Gleich bearbeiten
-					</label>
-				  </div>
-			</div>
+
+
+
 			<div class="closeOffertFormOverlay">
 				<button id="close-me-button-editDialog" type="button" class="btn btn-warning">Abbrechen</button>
 				<button id="save-action-editDialog" type="button" class="btn btn-primary">Speichern</button>
@@ -540,6 +704,7 @@
         <script src="../../components/objects/offert_aufwand_pos.js"></script>
         <script src="../../components/objects/offert_material_pos.js"></script>
         <script src="../../js/modules/dateFunctions.js"></script>    
+		<script src="../../js/modules/multiSelect.js"></script>    
             		     
 	</body>
 </html>

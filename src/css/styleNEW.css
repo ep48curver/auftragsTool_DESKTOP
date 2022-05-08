@@ -1382,9 +1382,10 @@ table.dataTable
 
 #close-me-button-editDialog
 {
-    width: 300px;
+    width: 160px;
     float: left;
     font-size: 20px;
+    margin-right: 20px;
 }
 
 #save-action-editDialog
@@ -1392,6 +1393,7 @@ table.dataTable
     width: 300px;
     float: right;
     font-size: 20px;
+    margin-left: 20px;
 }
 
 #open-file-dialog-importBank
@@ -1861,13 +1863,15 @@ table.dataTable
 
 #editChkbox
 {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
 }
 
 .form-check-label
 {
     font-size: 18px;
+    font-weight: normal;
+    text-transform: none;
 }
 
 .edit_sum_materialaufwand
@@ -2877,6 +2881,32 @@ fieldset > legend + *
     justify-content: center;
 }
 
+.arrowIconDivide
+{
+    /* margin-top: 20px; */
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.arrowIconDivideIconL
+{
+    margin-top: 20px;
+    flex-basis: 50%;
+    text-align: right;
+    padding-right: 40px;
+}
+
+.arrowIconDivideIconR
+{
+    margin-top: 20px;
+    flex-basis: 50%;
+    text-align: left;
+    padding-left: 40px;
+}
+
+
+
 .dialogSelect
 {
     width: 350px;
@@ -2888,16 +2918,36 @@ fieldset > legend + *
 {
     display: flex;
     flex-direction: column;
-    width: 700px;
-    height: 500px;
+    /* width: 700px;
+    height: 500px; */
     font-size: 30px;
     margin-top: 40px;
     border: 1px solid black;
     background: rgba(1,1,1,0.8);
     border-radius: 5px;
-    padding: 20px;
-    box-shadow: 3px 3px 5px 3px rgba(1,1,1,0.5);
+    padding: 30px;
+
+    margin-top: auto;
+    margin-bottom: auto;
+
+    border: 1px solid orange;
 }
+
+.dialogContainerCopy
+{
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+.dialogContainerDivide
+{
+    display: none;
+    flex-direction: column;
+    margin-top: 20px;
+
+}
+
 
 .dialogLabel
 {
@@ -2905,13 +2955,104 @@ fieldset > legend + *
     display: flex;
     justify-content: center;
     font-size: 24px;
+    border-radius: 5px;
+    background-color: rgb(0, 72, 129);
+    margin-bottom: 20px;
 }
+
+.dialogLabelDivide
+{
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    font-size: 22px;
+    border-radius: 5px;
+    background-color: rgb(0, 72, 129);
+}
+
+
 
 .dialogBody
 {
     display: flex;
     justify-content: center;
     font-size: 24px;
+    border-radius: 5px;
+    background-color: rgb(0, 72, 129);
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.dialogEditCheckbox
+{
+    text-align: right;
+}
+
+.dividePosArbeit
+{
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.dividePosMaterial
+{
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.multiselectHeader
+{
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.dialogBodyDividePositionenArbeit
+{
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    margin-bottom: 30px;
+    margin-top: 10px;
+}
+
+.dialogBodyDividePositionenMaterial
+{
+    display: flex;
+    justify-content: center;
+}
+
+.dialogBodyDivide
+{
+    display: flex;
+    justify-content: center;
+    font-size: 24px;
+    /* margin-top: 20px; */
+}
+
+.dialogBodyDivideL
+{
+    display: flex;
+    justify-content: center;
+    font-size: 22px;
+    margin-right: 90px;
+    flex-basis: 50%;
+    border-radius: 5px;
+    background-color: rgb(0, 72, 129);
+}
+
+.dialogBodyDivideR
+{
+    display: flex;
+    justify-content: center;
+    font-size: 22px;
+    margin-left: 90px;
+    flex-basis: 50%;
+    border-radius: 5px;
+    background-color: rgb(0, 72, 129);
 }
 
 .importHeader
@@ -3046,3 +3187,224 @@ table.dataTable thead th
     display: inline-block;
     margin-left: 8px; 
 }
+
+.container 
+{
+    margin-bottom: 40px;
+}
+
+#multiselect
+{
+    background-color: transparent;
+    border: 0;
+}
+
+#multiselect:focus
+{
+    box-shadow: unset;
+}
+
+#multiselect option 
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #00182b !important;
+
+    cursor: pointer;
+}
+
+#multiselect:-internal-list-box option:checked
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #1a374e !important;
+
+    cursor: pointer;
+}
+
+#multiselect_to
+{
+    background-color: transparent;
+    border: 0;
+}
+
+#multiselect_to:focus
+{
+    box-shadow: unset;
+}
+
+#multiselect_to option 
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #00182b !important;
+
+    cursor: pointer;
+}
+
+#multiselect_to option:checked
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #1a374e !important;
+
+    cursor: pointer;
+}
+
+#multiselect_rightAll
+{
+    background-color: #3c763db3;
+    height: 30px;
+    width: 70px;
+    /* margin-left: 45px;
+    margin-top: 10px; */
+}
+
+#multiselect_rightSelected
+{
+    background-color: #3c763d;
+    height: 30px;
+    width: 70px;
+    margin-left: 45px;
+    display: none;
+}
+
+#multiselect_leftSelected
+{
+    background-color: #3c763d;
+    height: 30px;
+    width: 70px;
+    margin-left: 45px;
+    display: none;
+}
+
+#multiselect_leftAll
+{
+    background-color: #3c763db3;
+    height: 30px;
+    width: 70px;
+    margin-left: 10px;
+    margin-top: 0px;
+}
+
+
+.multiselect_to_header
+{
+    text-align: right;
+    font-size: 20px;
+    margin-bottom: 5px;
+    margin-right: 35px;
+}
+
+.multiselect_from_header
+{
+    text-align: right;
+    font-size: 20px;
+    margin-bottom: 5px;
+    margin-bottom: 5px;
+    margin-right: 35px;
+}
+/**********************/
+
+#multiselectmat
+{
+    background-color: transparent;
+    border: 0;
+}
+
+#multiselectmat:focus
+{
+    box-shadow: unset;
+}
+
+#multiselectmat option 
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #00182b !important;
+
+    cursor: pointer;
+}
+
+#multiselectmat_to
+{
+    background-color: transparent;
+    border: 0;
+}
+
+#multiselectmat_to:focus
+{
+    box-shadow: unset;
+}
+
+#multiselectmat_to option 
+{
+    margin: 5px;
+    padding: 5px;
+    border: 1px solid #003c6c;
+    border-radius: 5px;
+    background-color: #00182b !important;
+
+    cursor: pointer;
+}
+
+
+#multiselectmat_rightAll
+{
+    background-color: #ffa50099;
+    height: 30px;
+    width: 70px;
+    /* margin-left: 45px;
+    margin-top: 10px; */
+
+}
+
+#multiselectmat_rightSelected
+{
+    background-color: orange;
+    height: 30px;
+    width: 70px;
+    margin-left: 45px;
+    display: none;
+}
+
+#multiselectmat_leftSelected
+{
+    background-color: orange;
+    height: 30px;
+    width: 70px;
+    margin-left: 45px;
+    display: none;
+}
+
+#multiselectmat_leftAll
+{
+    background-color: #ffa50099;
+    height: 30px;
+    width: 70px;
+    margin-left: 10px;
+    margin-top: 0px;
+}
+
+
+.colButtonContainer
+{
+    display: flex;
+    justify-content: center;
+}
+
+
+
+
+
+

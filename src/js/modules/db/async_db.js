@@ -295,6 +295,31 @@ db.getMaxKVTeil = async function(kvJahr, kvNummer)
       return kvTeil.max_kvTeil    
 }
 
+db.getOffertPositionenArbeit = async function(p_offert_uid)
+{
+    var query = "SELECT * FROM v_offert_arbeit WHERE fk_offert_uid =  " +  p_offert_uid 
+
+    const addPosArbeit = await db.get(query)
+
+    if (!addPosArbeit)
+      return -1
+    else
+      return addPosArbeit   
+}
+
+db.getBetragPositionArbeit = async function(posArbeit_uid)
+{
+    var query = "SELECT GESAMTBETRAG_FORMATIERT betrag FROM v_offert_arbeit WHERE fk_offert_uid =  " +  posArbeit_uid 
+
+    const posArbeit = await db.get(query)
+
+    if (!posArbeit)
+      return -1
+    else
+      return posArbeit.betrag    
+}
+
+
 module.exports = db;
 
 
