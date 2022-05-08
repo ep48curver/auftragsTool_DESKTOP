@@ -296,6 +296,8 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
 
     $(".edit_offertvariante_select").prop('disabled', 'disabled')
 
+    $('#inp_offertUID').val(offertUID)
+
     if (kzCopy == 1)
     {
         $('#addOffert').show()
@@ -311,16 +313,6 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $('.dialogBodyDivideL').html(result_kvNummer + ' / 1')         
             $('.dialogBodyDivideR').html(result_kvNummer + ' / 2')   
         })
-
-
-        // get material and time positions
-
-        // async_DBMODULE.getOffertPositionenArbeit(offertUID).then(function(result_posArbeit)
-        // {
-
-
-
-        // })
 
 
     }
@@ -1825,42 +1817,221 @@ jQuery(document).ready(function($)
 
         $('#save-action-editDialog').html('Teilen')
 
-      //  setTimeout(function() 
-     //   {
-            $('#multiselect').trigger('change')
-            $('#multiselectmat').trigger('change')
-
-       // },500)
+        $('#multiselect').trigger('change')
+        $('#multiselectmat').trigger('change')
 
     })
-
-    //$('select#multiselect option').on('click', function(e)
-    // $(document).on('click','select#multiselect option', function (event)    
-    // {
-    //     console.log('click')
-
-    //     event.stopImmediatePropagation()
-    // })
 
 
 
     $(document).on('click','#save-action-editDialog', function (event)     
     { 
-        if ($('select#c_offertvariante').val() != -1)
+
+        bgColor_Copy = $('.dSwitchCopy').css('background-color')
+        bgColor_Divide = $('.dSwitchDivide').css('background-color')
+
+        console.log('copy: ' + bgColor_Copy)
+        console.log('divide: ' + bgColor_Divide)
+
+        if (bgColor_Copy != 'rgba(0, 0, 0, 0)')
         {
-            if ($('#editChkbox')[0].checked)
+            if ($('select#c_offertvariante').val() != -1)
             {
-                    $('.offertFormOverlay').css('display','none')
+                if ($('#editChkbox')[0].checked)
+                {
+                        $('.offertFormOverlay').css('display','none')
+                }
+                else
+                {
+                        $('#addOffert').trigger('click')
+                }
             }
             else
             {
-                    $('#addOffert').trigger('click')
+       
+                alert('Bitte OffertVariante auswählen!')
             }
         }
-        else
+        else 
         {
-            alert('Bitte OffertVariante auswählen!')
+
+            //
+            // 1. Teil 1 updaten - KV Nummer
+            //
+
+            v_offertUID = $('#inp_offertUID').val()
+
+            part1_KVNummer = $('.dialogBodyDivideL').html()
+            part2_KVNummer = $('.dialogBodyDivideR').html()
+
+            updateQuery = "UPDATE offert SET KV_NUMMER = '" + part1_KVNummer + "' WHERE uid = " + v_offertUID
+
+            db.run(updateQuery, [], async function(err)
+            {
+                if (err)
+                {
+                    console.log('error in updateOffertPart1: ' + err.message);
+                    return;
+                }
+
+                console.log('Offert Teil1 aktualisiert')
+
+
+            })
+
+            //
+            // 2. Teil 2 Offert erstellen
+            //
+
+            // KV_NUMMER, KV_4_AUFSTELLUNG updaten
+
+            insertQuery = "INSERT INTO offert(KV_NUMMER," + 
+                                             "KV_0_JAHR," +
+                                             "KV_1_NUMMER," +
+                                             "KV_2_TEIL," +
+                                             "KV_3_VARIANTE," +
+                                             "KV_4_AUFSTELLUNG," +
+                                             "FK_KONTAKT_UID," +
+                                             "KONTAKT_FIRMA," +
+                                             "KONTAKT_VORNAME," +
+                                             "KONTAKT_NACHNAME," +
+                                             "KONTAKT_STRASSE," +
+                                             "KONTAKT_ORT," +
+                                             "KONTAKT_EMAIL," +
+                                             "KONTAKT_KUNDENNUMMER," +
+                                             "KONTAKT_TEL," +
+                                             "FK_KONTAKT2_UID," +
+                                             "REFERENZ," +
+                                             "AUSTELLUNGSDATUM," +
+                                             "BETREFF," +
+                                             "ANFRAGE_DATUM," +
+                                             "FK_ANFRAGEART_UID," +
+                                             "ANFRAGE_ART," +
+                                             "FRUEHEST_MOEGLICHE_UMSETZUNG," +
+                                             "FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT," +
+                                             "GEPLANTE_UMSETZUNG," +
+                                             "GEPLANTE_FERTIGSTELLUNG) " +
+                                            ' SELECT "' + part2_KVNummer + '", ' +
+                                                     "KV_0_JAHR, " + 
+                                                     "KV_1_NUMMER, " + 
+                                                     "KV_2_TEIL, " + 
+                                                     "KV_3_VARIANTE, " + 
+                                                     "2, " + 
+                                                     "FK_KONTAKT_UID, " + 
+                                                     "KONTAKT_FIRMA, " + 
+                                                     "KONTAKT_VORNAME, " + 
+                                                     "KONTAKT_NACHNAME, " + 
+                                                     "KONTAKT_STRASSE, " + 
+                                                     "KONTAKT_ORT, " + 
+                                                     "KONTAKT_EMAIL, " + 
+                                                     "KONTAKT_KUNDENNUMMER, " + 
+                                                     "KONTAKT_TEL, " + 
+                                                     "FK_KONTAKT2_UID, " + 
+                                                     "REFERENZ, " + 
+                                                     "AUSTELLUNGSDATUM, " + 
+                                                     "BETREFF, " + 
+                                                     "ANFRAGE_DATUM, " + 
+                                                     "FK_ANFRAGEART_UID, " + 
+                                                     "ANFRAGE_ART, " + 
+                                                     "FRUEHEST_MOEGLICHE_UMSETZUNG, " + 
+                                                     "FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT, " + 
+                                                     "GEPLANTE_UMSETZUNG, " + 
+                                                     "GEPLANTE_FERTIGSTELLUNG " + 
+                                               "FROM offert WHERE uid = " + v_offertUID
+
+            console.log(insertQuery)
+
+            db.run(insertQuery, [], async function(err)
+            {
+                if (err)
+                {
+                    console.log('error in addOffertPart2: ' + err.message);
+                    return;
+                }
+    
+                insertUID = this.lastID
+
+                console.log('Offert Teil2 erstellt: ' + insertUID)
+
+                //
+                // 3. Postionen anpassen von Teil1 auf Teil2 umhängen
+                //
+
+                countArbeitPart1 = $('select#multiselect option').length
+                countArbeitPart2 = $('select#multiselect_to option').length
+
+                countMaterialPart1 = $('select#multiselectmat option').length
+                countMaterialPart2 = $('select#multiselectmat_to option').length
+
+                if (countArbeitPart2 > 0)
+                {
+                    posUpdateQuery = "UPDATE offert_arbeit SET FK_OFFERT_UID = " + insertUID + " WHERE uid in "
+
+                    inQuery = "("
+                    $('select#multiselect_to option').each(function(i,v)
+                    {
+                        // v.value
+                        // v.text
+                        if (i > 0)
+                            inQuery += ','
+
+                        inQuery += v.value
+                    })
+                    inQuery += ")"
+
+                    posUpdateQuery += inQuery
+
+                    db.run(posUpdateQuery, [], async function(err)
+                    {
+                        if (err)
+                        {
+                            console.log('error in posUpdateQuery: ' + err.message);
+                            return;
+                        }
+
+                        console.log('Arbeitspositionen erfolgreich zu Teil2 verschoben')
+                    })
+                }
+
+                if (countMaterialPart2 > 0)
+                {
+                    posMatUpdateQuery = "UPDATE offert_material SET FK_OFFERT_UID = " + insertUID + " WHERE uid in "
+
+                    inQuery = "("
+                    $('select#multiselectmat_to option').each(function(i,v)
+                    {
+                        // v.value
+                        // v.text
+                        if (i > 0)
+                            inQuery += ','
+
+                        inQuery += v.value
+                    })
+                    inQuery += ")"
+
+                    posMatUpdateQuery += inQuery
+
+                    db.run(posMatUpdateQuery, [], async function(err)
+                    {
+                        if (err)
+                        {
+                            console.log('error in posMatUpdateQuery: ' + err.message);
+                            return;
+                        }
+
+                        console.log('Materialpositionen erfolgreich zu Teil2 verschoben')
+                    })
+                }
+
+                ipcRenderer.send('offertWindow-drawTable','');
+                
+
+            })
+
+
         }
+
+
 
     })
     

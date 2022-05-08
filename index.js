@@ -4296,6 +4296,27 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             }
             else
             {
+              kvNummer = String(row.KV_NUMMER).split('/')
+
+              if (kvNummer.length > 3)
+              {
+                  copyIconHtml = ''
+                  aufstellung = ' / ' + String(row.KV_4_AUFSTELLUNG)
+              }
+              else
+              {
+                   copyIconHtml = '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                    '<div class="action_icon_copy">' +
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
+                                          '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
+                                        '</svg>' +
+                                    '</div>' +
+                                  '</a>' 
+
+                  aufstellung = ''
+              }
+
+
               mR._dynamicContent_ = '<div class="offertVariantEntry">' +    
                                         '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
                                           '<div class="action_icon_preview">' +
@@ -4312,18 +4333,8 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                               '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
                                             '</svg>' +
                                           '</div>' +
-                                        '</a>' + 
-                                        '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
-                                          '<div class="action_icon_copy">' +
-                                              '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
-                                                '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
-                                              '</svg>' +
-                                          '</div>' +
-                                        '</a>' +    
-//offertVariantEntry
-
-
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL,'','offert_titel') +                              
+                                        '</a>' + copyIconHtml + 
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                              
                                         //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
                                         //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
                     
