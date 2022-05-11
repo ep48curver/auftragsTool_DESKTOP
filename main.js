@@ -414,11 +414,12 @@ document_addPosWindow.on('close', function(e)
 
   ipcMain.on('offertWindow-drawTable',  (event, arg) => 
   {
-    console.log('main-js -- ipcMain.on -- draw-table Offerte');
+    console.log('main-js -- ipcMain.on -- draw-table Offerte - arg: UID: ' + arg);
 
     offertWindow.hide();
     mainWindow.webContents.send('draw-table-offerte',arg);
     event.sender.send('draw-table-offerte', arg);       
+    
   });
 
   ipcMain.on('kollektionWindow-drawTable',  (event, arg) => 

@@ -195,6 +195,7 @@ function emptyFieldsVariant(p_args)
     // 1 kvjahr
     // 2 kvnummer
     // 3 variantKuerzel
+    $('.offertFormOverlay').css('display','none')
 
     $(".edit_kontakt_select").select2()
     $(".edit_kontakt2_select").select2()
@@ -294,10 +295,14 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
     offertUID = arg[0]
     kzCopy = arg[1]
 
+
     $(".edit_offertvariante_select").prop('disabled', 'disabled')
 
     $('#inp_offertUID').val(offertUID)
 
+    $('#newPartChkbox').prop('checked', false)
+    $('#newKVChkbox').prop('checked', false)
+    
     if (kzCopy == 1)
     {
         $('#addOffert').show()
@@ -305,13 +310,32 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
 
         async_DBMODULE.getKVNummerByOffertUID(offertUID).then(function(result_kvNummer)
         {
+            $('.dSwitchCopy').trigger('click')
             $('.offertFormOverlay').css('display','flex')
+
             $('.dialogLabel').html(result_kvNummer + ' kopieren')
-            $('.dialogBody').html('')         
+            $('.dialogBody').html('')  
+
+            dialogLabel = $('.dialogLabel').html()
+            split_dialogLabel = String(dialogLabel).split('/')
+        
+            if (split_dialogLabel.length > 3)
+            {
+                $('.dSwitchDivide').hide()
+                $('.dialogNewPartCheckbox').show()
+            }
+            else
+            {
+                $('.dSwitchDivide').show()
+                $('.dialogNewPartCheckbox').hide()
+            }
 
             $('.dialogLabelDivide').html(result_kvNummer + ' aufteilen')
             $('.dialogBodyDivideL').html(result_kvNummer + ' / 1')         
             $('.dialogBodyDivideR').html(result_kvNummer + ' / 2')   
+
+            $('.arrowicon').show()
+            $('.dialogSelect').show()
         })
 
 
@@ -1820,6 +1844,7 @@ jQuery(document).ready(function($)
         $('#multiselect').trigger('change')
         $('#multiselectmat').trigger('change')
 
+
     })
 
 
@@ -1835,8 +1860,33 @@ jQuery(document).ready(function($)
 
         if (bgColor_Copy != 'rgba(0, 0, 0, 0)')
         {
+
+
             if ($('select#c_offertvariante').val() != -1)
             {
+                if (($('#newKVChkbox')[0].checked))
+                {
+                    $('.edit_offertvariante_select').val($('select#c_offertvariante').val()).trigger('change')  
+                    $('#kvAufstellung').val(1)
+                }
+                else
+                {
+                    if (($('#newPartChkbox')[0].checked))
+                    {
+
+                    }
+                    else
+                    {
+                        $('#kvAufstellung').val(1)
+                    }
+                }
+
+
+
+
+
+
+
                 if ($('#editChkbox')[0].checked)
                 {
                         $('.offertFormOverlay').css('display','none')
@@ -1848,8 +1898,23 @@ jQuery(document).ready(function($)
             }
             else
             {
-       
-                alert('Bitte OffertVariante auswählen!')
+                if ($('#newPartChkbox')[0].checked)
+                {
+                    if ($('#editChkbox')[0].checked)
+                    {
+                            $('.offertFormOverlay').css('display','none')
+                    }
+                    else
+                    {
+                            $('#addOffert').trigger('click')
+                    }
+                }
+                else
+                {
+                    alert('Bitte OffertVariante auswählen!')
+                    //$('.edit_offertvariante_select').val(1).trigger('change')  
+                }
+                
             }
         }
         else 
@@ -1885,6 +1950,27 @@ jQuery(document).ready(function($)
 
             // KV_NUMMER, KV_4_AUFSTELLUNG updaten
 
+            // wenn neuer KV aufstellung = 1
+            // wenn neue Aufstellung setzen 
+            // oder einfach Kopie
+
+            if (($('#newKVChkbox')[0].checked))
+            {
+                val_KV_4_AUFSTELLUNG = 1
+            }
+            else
+            {
+                if (($('#newPartChkbox')[0].checked))
+                {
+                    val_KV_4_AUFSTELLUNG = $('#kvAufstellung').val()
+                }
+                else
+                {
+                    val_KV_4_AUFSTELLUNG = 2
+                }
+            }
+              
+
             insertQuery = "INSERT INTO offert(KV_NUMMER," + 
                                              "KV_0_JAHR," +
                                              "KV_1_NUMMER," +
@@ -1916,7 +2002,7 @@ jQuery(document).ready(function($)
                                                      "KV_1_NUMMER, " + 
                                                      "KV_2_TEIL, " + 
                                                      "KV_3_VARIANTE, " + 
-                                                     "2, " + 
+                                                     val_KV_4_AUFSTELLUNG + ", " + 
                                                      "FK_KONTAKT_UID, " + 
                                                      "KONTAKT_FIRMA, " + 
                                                      "KONTAKT_VORNAME, " + 
@@ -2023,7 +2109,7 @@ jQuery(document).ready(function($)
                     })
                 }
 
-                ipcRenderer.send('offertWindow-drawTable','');
+                ipcRenderer.send('offertWindow-drawTable',[ insertUID ]);
                 
 
             })
@@ -2101,11 +2187,136 @@ jQuery(document).ready(function($)
 
     $('#multiselect').multiselect()
     $('#multiselectmat').multiselect()
+
+    $('#newPartChkbox').on('change', function(e) 
+    {
+        offertVar = $('.editCopy_offertvariante_select').val()
+        createNewPart = $('#newPartChkbox')[0].checked
+
+        if(createNewPart)
+        {
+            $('.arrowIcon').hide()
+            $('.dialogSelect').hide()
+
+            $('#newKVChkbox').prop('checked', false)
+
+            copyLabel = $('.dialogLabel').html()
+            split_copyLabel = String(copyLabel).split('/')
+
+            p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
+            p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+
+            p_variantKuerzel = String(split_copyLabel[1])
+            p_teil = String(split_copyLabel[2])
+
+            async_DBMODULE.getMaxKVAufstellung(p_jahr, p_num, p_teil).then(function(result_kvAufstellung) 
+            {
+                async_DBMODULE.getOffertVarianteUIDbyKuerzel(p_variantKuerzel).then(function(result_variantUID)
+                {
+                    kv_num = String(split_copyLabel[0])
+                    kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+    
+                    pLabel = kv_num + ' / ' + p_variantKuerzel + ' / ' + p_teil + ' / ' + result_kvAufstellung
+                    $('.dialogBody').html(pLabel)
+                    $(".lbl_offert_kvNummer").html(pLabel)
+    
+                    $('#kvJahr').val(String(kv_num).substring(0,2))
+                    $('#kvNummer').val(String(kv_num).substring(2,5))
+                    $('#kvTeil').val(parseInt(p_teil))              
+                    $('#kvVariante').val(p_variantKuerzel)
+                    $('#kvAufstellung').val(result_kvAufstellung)
+    
+                    $('.edit_offertvariante_select').val(result_variantUID).trigger('change')
+
+                })
+
+            })
+
+
+        }
+        else
+        {
+            $('.arrowIcon').show()
+            $('.dialogSelect').show()
+        }
+    })
+
+    $('#newKVChkbox').on('change', function(e)
+    {
+        offertVar = $('.editCopy_offertvariante_select').val()
+
+        $('.arrowIcon').show()
+        $('.dialogSelect').show()
+
+        createNewKV = $('#newKVChkbox')[0].checked
+        var actDate = new Date()
+
+        $('#newPartChkbox').prop('checked', false)
+
+        if (offertVar != -1)
+        {
+            if(createNewKV)
+            {
+            
+                async_DBMODULE.getMaxKVNummerJahr(actDate.getFullYear()).then(function(result_kvNummer) 
+                {
+                    async_DBMODULE.getOffertVarianteKuerzel(offertVar).then(function(result_kvKuerzel) 
+                    {
+                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1'
+                        $('.dialogBody').html(pLabel)
+                        $(".lbl_offert_kvNummer").html(pLabel)
+
+                        $('#kvJahr').val(String(actDate.getFullYear()).substring(2,4))
+                        $('#kvNummer').val(result_kvNummer)
+                        $('#kvTeil').val(1)              
+                        $('#kvVariante').val(result_kvKuerzel)
+    
+                        $('.edit_offertvariante_select').val(offertVar).trigger('change')                       
+                    })
+                })
+            }
+            else
+            {
+                async_DBMODULE.getOffertVarianteKuerzel(offertVar).then(function(result_kvKuerzel) 
+                {
+                    copyLabel = $('.dialogLabel').html()
+                    split_copyLabel = String(copyLabel).split('/')
+    
+                    p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
+                    p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+    
+                    async_DBMODULE.getMaxKVTeil(p_jahr, p_num).then(function(result_kvTeil) 
+                    {
+                        kv_num = String(split_copyLabel[0])
+                        kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+        
+                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil
+                        $('.dialogBody').html(pLabel)
+                        $(".lbl_offert_kvNummer").html(pLabel)
+        
+                        $('#kvJahr').val(String(kv_num).substring(0,2))
+                        $('#kvNummer').val(String(kv_num).substring(2,5))
+                        $('#kvTeil').val(result_kvTeil)              
+                        $('#kvVariante').val(result_kvKuerzel)
+    
+                        $('.edit_offertvariante_select').val(offertVar).trigger('change')
+                    })
+                })
+            }
+
+        }
+        else
+        {
+            $('.dialogBody').html('')
+        }     
+    })
     
     $('.editCopy_offertvariante_select').on('change', function (e) 
     {
         l_uid = $(this).val()
         console.log('setz id: ' + l_uid)
+
+        createNewKV = $('#newKVChkbox')[0].checked
 
         oldLabel = $(".lbl_offert_kvNummer").html()
         console.log('oldlabel: ' + oldLabel)
@@ -2121,37 +2332,58 @@ jQuery(document).ready(function($)
         kv_teil = String(split_oldLabel[1])
 
         // 0, 2, 1
+        var actDate = new Date()
 
         if (l_uid != -1)
         {
-            async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
+            if(createNewKV)
             {
-                copyLabel = $('.dialogLabel').html()
-                split_copyLabel = String(copyLabel).split('/')
-
-                p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
-                p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
-
-                async_DBMODULE.getMaxKVTeil(p_jahr, p_num).then(function(result_kvTeil) 
+                async_DBMODULE.getMaxKVNummerJahr(actDate.getFullYear()).then(function(result_kvNummer) 
                 {
-                    kv_num = String(split_copyLabel[0])
-                    kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
-    
-                    pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil
-                    $('.dialogBody').html(pLabel)
-                    $(".lbl_offert_kvNummer").html(pLabel)
-    
-                    $('#kvJahr').val(String(kv_num).substring(0,2))
-                    $('#kvNummer').val(String(kv_num).substring(2,5))
-                    $('#kvTeil').val(result_kvTeil)              
-                    $('#kvVariante').val(result_kvKuerzel)
+                    async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
+                    {
+                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1'
+                        $('.dialogBody').html(pLabel)
+                        $(".lbl_offert_kvNummer").html(pLabel)
 
-                    $('.edit_offertvariante_select').val(l_uid).trigger('change')
+                        $('#kvJahr').val(String(actDate.getFullYear()).substring(2,4))
+                        $('#kvNummer').val(result_kvNummer)
+                        $('#kvTeil').val(1)              
+                        $('#kvVariante').val(result_kvKuerzel)
+    
+                        $('.edit_offertvariante_select').val(l_uid).trigger('change')                       
+                    })
                 })
-
-
+            }
+            else
+            {
+                async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
+                {
+                    copyLabel = $('.dialogLabel').html()
+                    split_copyLabel = String(copyLabel).split('/')
     
-            })
+                    p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
+                    p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+    
+                    async_DBMODULE.getMaxKVTeil(p_jahr, p_num).then(function(result_kvTeil) 
+                    {
+                        kv_num = String(split_copyLabel[0])
+                        kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+        
+                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil
+                        $('.dialogBody').html(pLabel)
+                        $(".lbl_offert_kvNummer").html(pLabel)
+        
+                        $('#kvJahr').val(String(kv_num).substring(0,2))
+                        $('#kvNummer').val(String(kv_num).substring(2,5))
+                        $('#kvTeil').val(result_kvTeil)              
+                        $('#kvVariante').val(result_kvKuerzel)
+    
+                        $('.edit_offertvariante_select').val(l_uid).trigger('change')
+                    })
+                })
+            }
+
         }
         else
         {
@@ -2763,7 +2995,7 @@ jQuery(document).ready(function($)
                 //alert('matPosCreated: ' + matPosCreated)
             }
                                
-            ipcRenderer.send('offertWindow-drawTable','');
+            ipcRenderer.send('offertWindow-drawTable',[ insertUID ]);
 
         });        
  
@@ -3059,7 +3291,7 @@ jQuery(document).ready(function($)
 
             })
             
-            ipcRenderer.send('offertWindow-drawTable','')
+            ipcRenderer.send('offertWindow-drawTable',[ p_offert.uid.value ])
 
         })
     })

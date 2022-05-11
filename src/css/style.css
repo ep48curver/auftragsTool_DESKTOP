@@ -917,6 +917,21 @@ label
     line-height: 32px;
 }
 
+.action_icon_copy_aufstellung
+{
+    border: 1px solid #a94442;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: #a94442;
+    color: white;
+    border-radius: 3px;
+    font-size: 28px;
+    margin-right: 10px;
+    float: left;
+    line-height: 32px;
+}
+
 .action_icon_delete
 {
     border: 1px solid orangered;

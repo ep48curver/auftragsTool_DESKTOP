@@ -1844,7 +1844,7 @@ table.dataTable
 
 .kvHeader
 {
-    /* display: none; */
+    display: none;
     color: orange !important;
     /* width: 180px; */
     font-size: 20px;
@@ -1858,13 +1858,30 @@ table.dataTable
 
 .dialogEditCheckbox
 {
-    margin: 10px;
+    /* margin: 10px; */
+}
+
+.dialogNewKVCheckbox
+{
+    /* margin: 10px; */
 }
 
 #editChkbox
 {
     width: 18px;
     height: 18px;
+}
+
+#newKVChkbox
+{
+    width: 18px;
+    height: 18px;
+}
+
+#newPartChkbox
+{
+    width: 18px;
+    height: 18px;  
 }
 
 .form-check-label
@@ -2677,6 +2694,7 @@ fieldset > legend + *
     display: flex;
     flex-direction: row;
     align-items: center;
+    width: 75px;
 }
 
 .offertVariantEntry

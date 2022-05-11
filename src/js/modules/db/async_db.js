@@ -84,6 +84,21 @@ db.getOffertVarianteKuerzel = async function(p_uid)
     })
 }
 
+db.getOffertVarianteUIDbyKuerzel = async function(p_kuerzel)
+{
+    var sql = 'select uid from _stamm_offertvarianten WHERE kuerzel = trim("' + p_kuerzel + '")'
+
+    return new Promise (async function(resolve,reject)
+    {    
+        offertVariante = await db.get(sql)
+
+        if (!offertVariante)
+            resolve (-1)
+        else
+            resolve (offertVariante.uid)
+    })
+}
+
 db.getCountOffertVarianten = async function()
 {
     var sql = 'select count(*) as anzahl from _stamm_offertvarianten'
@@ -293,6 +308,18 @@ db.getMaxKVTeil = async function(kvJahr, kvNummer)
       return -1
     else
       return kvTeil.max_kvTeil    
+}
+
+db.getMaxKVAufstellung = async function(kvJahr, kvNummer, kvTeil)
+{
+    var query_max_kvAufstellung = "SELECT IFNULL(MAX(KV_4_AUFSTELLUNG),-1)+1 max_kvAufstellung FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND kv_1_nummer = " + kvNummer + " AND kv_2_teil = " + kvTeil
+
+    const kvAufstellung = await db.get(query_max_kvAufstellung)
+
+    if (!kvAufstellung)
+      return -1
+    else
+      return kvAufstellung.max_kvAufstellung    
 }
 
 db.getOffertPositionenArbeit = async function(p_offert_uid)
