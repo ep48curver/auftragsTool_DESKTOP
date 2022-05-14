@@ -141,19 +141,19 @@ function fillOffertPreviewByUID(offert_uid)
 
             try
             {            
-                $('.pageContainer').find('.print_offert_details_header_date')[0].innerText = getWeekday(row.AUSTELLUNGSDATUM) + '. ' + row.AUSTELLUNGSDATUM
+                $('.page').find('.print_offert_details_header_date')[0].innerText = getWeekday(row.AUSTELLUNGSDATUM) + '. ' + row.AUSTELLUNGSDATUM
             }
             catch (err) { console.log('Abgefanen undefined') }            
 
             try
             {
-                $('.pageContainer').find('.print_offert_details_header_title')[0].innerText = row.VARIANTE_TEXT + ' ' + row.KV_NUMMER        
+                $('.page').find('.print_offert_details_header_title')[0].innerText = row.VARIANTE_TEXT + ' ' + row.KV_NUMMER        
             }
             catch (err) { console.log('Abgefanen undefined') }
 
             try
             {
-                $('.pageContainer').find('.print_offert_details_header_kv')[0].innerText = row.KV_NUMMER
+                $('.page').find('.print_offert_details_header_kv')[0].innerText = row.KV_NUMMER
             }
             catch (err) { console.log('Abgefanen undefined') }
             
@@ -262,7 +262,7 @@ function fillOffertPreviewByUID(offert_uid)
 
             try
             {
-                $('.pageContainer').find('.print_offert_betreff_value')[0].innerText = row.BETREFF
+                $('.page').find('.print_offert_betreff_value')[0].innerText = row.BETREFF
             }
             catch (err) { console.log('Abgefanen undefined') }
             
@@ -279,8 +279,8 @@ function fillOffertPreviewByUID(offert_uid)
                     p1 = parseFloat(row.SUMME_ARBEIT_STUNDEN).toFixed(2).replace('.',',')
                 }
 
-                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = p1 + ' Std'
-                $('.pageContainer').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd')[0].innerText = p1 + ' Std'                
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = p1 + ' Std'
+                $('.page').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd')[0].innerText = p1 + ' Std'                
             }  
             catch (err) { console.log('Abgefanen undefined') }
 
@@ -297,8 +297,8 @@ function fillOffertPreviewByUID(offert_uid)
                     p2 = parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2).replace('.',',')
                 }
                 
-                $('.pageContainer').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + p2
-                $('.pageContainer').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumPreis')[0].innerText = '€ ' + p2                
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + p2
+                $('.page').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumPreis')[0].innerText = '€ ' + p2                
             }
             catch (err) { console.log('Abgefanen undefined') }
 
@@ -315,8 +315,8 @@ function fillOffertPreviewByUID(offert_uid)
                     p3 = parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS).toFixed(2).replace('.',',')
                 }    
 
-                $('.pageContainer').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + p3
-                $('.pageContainer').find('.print_offert_aufwand_zusammenstellung_materialaufwand_sumPreis')[0].innerText = '€ ' + p3                
+                $('.page').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + p3
+                $('.page').find('.print_offert_aufwand_zusammenstellung_materialaufwand_sumPreis')[0].innerText = '€ ' + p3                
             }
             catch (err) { console.log('Abgefanen undefined') }        
 
@@ -333,7 +333,7 @@ function fillOffertPreviewByUID(offert_uid)
                     p4 = parseFloat(row.SUMME).toFixed(2).replace('.',',')
                 }    
                                 
-                $('.pageContainer').find('.print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis')[0].innerText = '€ ' + p4              
+                $('.page').find('.print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis')[0].innerText = '€ ' + p4              
             }
             catch (err) { console.log('Abgefanen undefined') }                                
 
@@ -342,7 +342,7 @@ function fillOffertPreviewByUID(offert_uid)
     });    
 
 
-    $('.print_offert_arbeitsaufwand_positionen').empty()
+    $('.offert_arbeitsaufwand_pos_row').remove()
 
     let sql_pos_aufwand = 'SELECT * FROM offert_arbeit WHERE FK_OFFERT_UID = '+offert_uid+' ORDER BY OFFERT_POS'
     let html = ""
@@ -390,8 +390,7 @@ function fillOffertPreviewByUID(offert_uid)
     });    
 
 
-
-    $('.print_offert_materialaufwand_positionen').empty()
+    $('.offert_materialaufwand_pos_row').remove()
 
     let sql_pos_material = 'SELECT * FROM offert_material WHERE FK_OFFERT_UID = '+offert_uid+' ORDER BY OFFERT_POS'
 
@@ -429,18 +428,90 @@ jQuery(document).ready(function($)
     console.log('-- offertePreview ready')
     //fillOffertPreviewByUID(24)
 
-    // let win = BrowserWindow.getFocusedWindow();
-    
-    // win.webContents.printToPDF(pdf_options).then(data => {
-    //     fs.writeFile(pdf_filepath, data, function (err) {
-    //         if (err) {
-    //             console.log(err);
-    //         } else {
-    //             console.log('PDF Generated Successfully');
-    //            // alert('pdf')
-    //         }
-    //     });
-    // }).catch(error => {
-    //     console.log(error)
-    // });
+     $(document).on('click','.buttonPrintContainer',function (event)     
+     { 
+        //window.print()
+
+        var options = {
+            silent: false,
+            printBackground: true,
+            margins: [ { marginType: "none" } ]
+           
+        }
+
+          let win = BrowserWindow.getFocusedWindow();
+
+          win.webContents.print(options, (success, failureReason) => {
+            if (!success) console.log(failureReason);
+      
+            console.log('Print Initiated');
+        });
+     })
+
+     $(document).on('click','.buttonPDFPrintContainer',function (event)     
+     { 
+        let win = BrowserWindow.getFocusedWindow();
+
+        let dialogOptions = 
+        {
+            //Placeholder 1
+            title: "Save file",
+            
+            //Placeholder 2
+            defaultPath : "C:\\temp\\KV.pdf",
+            
+            //Placeholder 4
+            buttonLabel : "Save Offert",
+            
+            //Placeholder 3
+            filters :[
+            //  {name: 'Images', extensions: ['jpg', 'png', 'gif']},
+            //  {name: 'Movies', extensions: ['mkv', 'avi', 'mp4']},
+             {name: 'PDF', extensions: ['pdf']},
+             {name: 'All Files', extensions: ['*']}
+            ]
+        }
+
+        dialog.showSaveDialog(win, dialogOptions).then((filename) =>
+        {
+            console.log(filename)
+
+            var pdf_options = {
+                marginsType: 1,
+                pageSize: 'A4',
+                printBackground: true,
+                printSelectionOnly: false,
+                landscape: false
+            }
+            
+            win.webContents.printToPDF(pdf_options).then(pdfData => 
+            {
+                pdfBlob = new Blob([new Uint8Array(pdfData, 0, pdfData.length)])
+
+
+                fs.writeFile(filename.filePath, pdfData, function (err) {
+                    if (err) {
+                        console.log(err);
+                    } else {
+                        console.log('PDF Generated Successfully');
+
+
+
+                        alert('PDF Generated Successfully')
+                    }
+                })
+            }).catch(error =>
+            {
+                console.log(error)
+            })
+        })
+
+
+
+        
+
+     })
+
+
+
 })

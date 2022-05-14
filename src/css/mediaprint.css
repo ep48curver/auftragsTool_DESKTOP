@@ -1,0 +1,51 @@
+/* Styles go here */
+
+body
+{
+    background: white !important;
+}
+
+.page-header, .page-header-space {
+    height: 160px;
+  }
+  
+  .page-footer, .page-footer-space {
+    height: 150px;
+  
+  }
+  
+  .page-footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    /* border-top: 1px solid black;  */
+    background: white; 
+    max-width: 800px;
+  }
+  
+  .page-header {
+    position: fixed;
+    top: 0mm;
+    width: 100%;
+    /* border-bottom: 1px solid black;  */
+    background: white; 
+    z-index: 2;
+    max-width: 800px;
+  }
+  
+  .page {
+    page-break-after: always;
+  }
+  
+  @page {
+    margin: 20mm
+  }
+  
+  @media print {
+     thead {display: table-header-group;} 
+     tfoot {display: table-footer-group;}
+     
+     button {display: none;}
+     
+     body {margin: 0;}
+  }

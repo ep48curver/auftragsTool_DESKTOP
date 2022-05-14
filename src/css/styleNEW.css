@@ -120,25 +120,31 @@ a:active
 
 .table-striped>tbody>tr:nth-child(odd)>td, .table-striped>tbody>tr:nth-child(odd)>th
 {
-    background-color: #003c6c  !important;
+    background-color: #003c6c  !important; 
     
 }
 
 table.dataTable tbody tr
 {
     background-color: transparent !important;
-    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
     cursor: pointer; 
+}
+
+table.dataTable tbody tr:hover
+{
+    color: darkgoldenrod;
 }
 
 table.dataTable tbody tr.selected_offert_row td
 {
-    background-color:rgb(0, 72, 129);
+    /* background-color:rgb(0, 72, 129); */
+    color: orange;
 }
 
 .variant table.dataTable tr.selected_offert_row td
 {
-    background-color:#00182b !important
+    background-color: transparent !important;
     
 }
 
@@ -636,7 +642,8 @@ table.dataTable
 .dokEntry_Row_offert_titel
 {
     margin: 5px;
-    font-size: 20px;
+    font-size: 18px;
+    flex-grow: 1;
 }
 
 .dokEntry_Row_titel_buchung
@@ -2693,8 +2700,25 @@ fieldset > legend + *
 {
     display: flex;
     flex-direction: row;
-    align-items: center;
-    width: 75px;
+    align-items: flex-start;
+}
+
+.offertCount
+{
+    display: flex;
+    margin-left: 5px;
+    margin-top: 5px;
+}
+
+.labelOffertIcon
+{
+
+}
+
+.labelOffertCount
+{
+    margin-right: 5px;
+    font-size: 18px;
 }
 
 .offertVariantEntry
@@ -2772,6 +2796,7 @@ fieldset > legend + *
 {
     cursor: pointer;
     background-color:#3c763d99;
+    display: none;
 }
 
 
@@ -2780,6 +2805,7 @@ fieldset > legend + *
     display: flex;
     overflow-y: scroll;
     margin-top: 10px;
+    display: none;
 }
 
 

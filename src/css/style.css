@@ -1372,7 +1372,7 @@ label
 
 #offertTable tr.selected_offert_row td
 {
-    background-color: #00182b !important;
+    /* background-color: #00182b !important; */
 }
 
 .offertTableV tr.selected_offert_row td
@@ -1447,7 +1447,6 @@ label
 
 .offertetableContainer .containerLeft
 {
-
     max-width: 300px;
     margin: 10px;
 

@@ -264,6 +264,21 @@ db.getKVNummerByOffertUID = async function(offertUID)
 
 }
 
+db.getFirstTeilOffertFromKV = async function(offertUID)
+{
+    var query = "SELECT uid FROM offert WHERE kv_0_jahr = (select kv_0_jahr from offert where uid = " + offertUID + ") " +
+                                         "AND kv_1_nummer = (select kv_1_nummer from offert where uid = " + offertUID + ") " +
+                                         "AND kv_2_teil = 1 " +
+                                         "AND kv_4_aufstellung = 1"
+
+    const kvNummer = await db.get(query)
+
+    if (!kvNummer)
+      return -1
+    else
+      return kvNummer.UID   
+
+}
 
 
 db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)

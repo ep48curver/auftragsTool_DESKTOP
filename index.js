@@ -157,6 +157,18 @@ var connectToDB = require('./src/js/modules/db/db.js');
 var async_DBMODULE = require('./src/js/modules/db/async_db.js');
 const { SSL_OP_EPHEMERAL_RSA } = require('constants');
 
+const BrowserWindow = app.BrowserWindow;
+var pdf_filepath = path.join(__dirname, '../print1.pdf'); 
+  
+var pdf_options = {
+    marginsType: 1,
+    pageSize: 'A4',
+    printBackground: true,
+    printSelectionOnly: false,
+    landscape: false,
+    headerFooter: { title: 'header', url: 'url' }
+}
+
 ipcRenderer.on('read-file', (event, arg) => 
 {
   console.log('ipcRenderer.on -- read-file');
@@ -225,7 +237,7 @@ jQuery(document).ready(function($)
      e.preventDefault()
      e.stopPropagation()  
 
-     //alert('offerte preview')
+     alert('offerte preview')
   });  
 
 
@@ -2533,6 +2545,16 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   var t = $("#"+p_datatable_id).DataTable();
   t.destroy();
 
+  if (p_kz_all == 1)
+  {
+      $('.containerMiddle').hide()
+      $('.containerRight').hide()
+  }
+  else
+  {
+      $('.containerMiddle').show()
+  }
+
   $('#loaderAnimation').show()
 
   getDBObject().then(function(db)
@@ -2662,7 +2684,38 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                   offertUID = table.row(this).data().UID
                   // fill preview edit window
-                  ipcRenderer.send('fill-preview-offert-window', [offertUID])
+            
+                  //ipcRenderer.send('fill-preview-offert-window', [offertUID])
+
+                  //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
+
+
+                  // width 794px (21cm)
+                  // height 1123px (29,7cm)
+
+                  // sumHeightHeaderFooter = parseInt($('.print_offert_header').height()) +
+                  //                         parseInt($('.pageFooter').height()) 
+
+                  // sumHeightKVDetails = parseInt($('.print_offert_contact_details').height()) +
+                  //                      parseInt($('.print_offert_details_header').height()) +
+                  //                      parseInt($('.print_offert_details').height()) +
+                  //                      parseInt($('.print_offert_betreff').height()) 
+
+                  // availHeight = 1123 - sumHeightHeaderFooter - sumHeightKVDetails
+
+                  // console.log('availHeight: ' + availHeight)
+
+                  // sumHeightArbeitsaufwand = parseInt($('.print_offert_arbeitsaufwand_header').height()) +
+                  //                     parseInt($('.print_offert_arbeitsaufwand_positionen').height()) +
+                  //                     parseInt($('.print_offert_arbeitsaufwand_footer').height()) 
+
+                  // sumHeightMaterialaufwand = parseInt($('.print_offert_materialaufwand_header').height()) +          
+                  //                     parseInt($('.print_offert_materialaufwand_positionen').height()) +
+                  //                     parseInt($('.print_offert_materialaufwand_footer').height()) 
+
+                  // heightZusammenstellung = parseInt($('.print_offert_aufwand_zusammenstellung').height())
+
+                  // console.log('neededHeight: ' + parseInt(sumHeightArbeitsaufwand + sumHeightMaterialaufwand + heightZusammenstellung))
                 }
 
 
@@ -2683,20 +2736,50 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         selected = true
 
                         $(this).parent().trigger('click')
-                      }
-                      else
-                      {
-                      
+
+                        async_DBMODULE.getFirstTeilOffertFromKV(p_kz_selectUID).then(function(result_UID)
+                        {
+                            if (p_kz_selectUID == result_UID)
+                            {
+                                setTimeout(function() {
+                                  console.log('set')
+                                  $('.navEntry_edit_offert_' + p_kz_selectUID).parent().parent().parent().trigger('click')
+                              },100)
+                            }
+                        })
                       }
                         
                   })
 
                   if (!selected)
                   {
-                    
+
+                      console.log('getfirstTeil: ' + p_kz_selectUID)
+
+                      async_DBMODULE.getFirstTeilOffertFromKV(p_kz_selectUID).then(function(result_UID)
+                      {
+                        console.log('result_UID: ' + result_UID)
+
+                        $('#offertTable tbody tr #hiddenOffertUID').each(function(i,v)
+                        {
+                            if (v.value == result_UID)
+                            {
+                              selected = true
+      
+                              $(this).parent().trigger('click')
+                            }
+                         })
+
+                         setTimeout(function() {
+                            console.log('set')
+                            $('.navEntry_edit_offert_' + p_kz_selectUID).parent().parent().parent().trigger('click')
+                         },300)
+                        
+
+                      })
+
+
                   }
-                // hier müssen die childrenTabellen V0 durchsucht werden und dann der Parent KV angeklickt werden
-                 // $('#offertTable tbody tr:contains('+ p_kz_selectUID +')').trigger('click')
 
               
               }
@@ -3551,7 +3634,7 @@ function fillDataTableOfferte(datatable_id, json_data)
 
         "bDestroy": true,
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "order": [[ 2, "asc" ]],        
+        // "order": [[ 2, "asc" ]],        
         "bPaginate": false,
         "info": false,
         "searching": true,
@@ -4244,7 +4327,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 GROUP BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
       }
       else
       {
@@ -4306,10 +4389,18 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             { 
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                              
-                                        //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
-                                        //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
-                    
+                                        getDatarowDocHTML(String(row.KV_NUMMER),'','offert_titel') +  
+                                        //getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                                  
+                                        '<div class="offertCount">' +
+                                            '<div class="labelOffertCount">' +
+                                               row.ANZAHL_TEILE + 
+                                            '</div>' +
+                                            '<div class="labelOffertIcon">' +
+                                                '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-files" viewBox="0 0 16 16">' +
+                                                  '<path d="M13 0H6a2 2 0 0 0-2 2 2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2 2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm0 13V4a2 2 0 0 0-2-2H5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1zM3 4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4z"/>' +
+                                                  '</svg>' +
+                                            '</div>' +     
+                                        '</div>' +
                                   '</div>'
             }
             else
@@ -4404,6 +4495,69 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               
               ipcRenderer.send('fill-preview-offert-window', [offertUID])
               ipcRenderer.send('open-preview-offert-window','');      
+          
+              // sumHeightHeaderFooter = parseInt($('.print_offert_header').height()) +
+              //                         parseInt($('.pageFooter').height()) 
+
+                                     
+              // sumHeightKVDetails = parseInt($('.print_offert_contact_details').height()) +
+              //                      parseInt($('.print_offert_details_header').height()) +
+              //                      parseInt($('.print_offert_details').height()) +
+              //                      parseInt($('.print_offert_betreff').height()) 
+
+              // sumHeightArbeitsaufwand = parseInt($('.print_offert_arbeitsaufwand_header').height()) +
+              //                           parseInt($('.print_offert_arbeitsaufwand_positionen').height()) +
+              //                           parseInt($('.print_offert_arbeitsaufwand_footer').height()) 
+              
+              // sumHeightMaterialaufwand = parseInt($('.print_offert_materialaufwand_header').height()) +          
+              //                            parseInt($('.print_offert_materialaufwand_positionen').height()) +
+              //                            parseInt($('.print_offert_materialaufwand_footer').height()) 
+
+              // alert(sumHeightArbeitsaufwand)
+              // alert(sumHeightMaterialaufwand)
+
+              var options = {
+                silent: false,
+                printBackground: false,
+                color: false,
+                margin: {
+                    marginType: 'printableArea'
+                },
+                landscape: false,
+                pagesPerSheet: 1,
+                collate: false,
+                copies: 1,
+                header: 'Header of the Page',
+                footer: 'Footer of the Page'
+            }
+
+              let win = BrowserWindow.getFocusedWindow();
+
+            //   win.webContents.print(options, (success, failureReason) => {
+            //     if (!success) console.log(failureReason);
+          
+            //     console.log('Print Initiated');
+            // });
+        
+
+              // win.webContents.printToPDF(pdf_options).then(data => {
+              //     fs.writeFile(pdf_filepath, data, function (err) {
+              //         if (err) {
+              //             console.log(err);
+              //         } else {
+              //             console.log('PDF Generated Successfully');
+
+              //             // load pdf file into window
+
+
+              //             alert('pdf')
+              //         }
+              //     });
+              // }).catch(error => {
+              //     console.log(error)
+              // });
+
+              
 
               e.stopImmediatePropagation();
                                                      

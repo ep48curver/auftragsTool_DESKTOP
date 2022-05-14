@@ -30,7 +30,7 @@ var o_offert = initOffert()
 var pdf_filepath = path.join(__dirname, '../print1.pdf'); 
   
 var pdf_options = {
-    marginsType: 0,
+    marginsType: 1,
     pageSize: 'A4',
     printBackground: true,
     printSelectionOnly: false,
@@ -165,7 +165,9 @@ function emptyFields()
             $(".edit_kvVariante").val('1')
             $(".edit_kvAufstellung").val('1')
 
-            $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / ? ' + ' / 1')
+            $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / U ' + ' / 1')
+
+            $('.edit_offertvariante_select').val(1).trigger('change')
         })        
     })       
 
@@ -627,7 +629,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
                     headerSumMaterialPart1 += parseFloat(String(rowB.GESAMTBETRAG).replace('€','').replace(',','.').replace(' ',''))
                     
 
-                    var html = '<div class="form-group row materialaufwandTable-row" data-uid="'+rowB.FK_MATERIAL_UID+'" >' +                        
+                    var html = '<div class="form-group row materialaufwandTable-row" data-uid="'+rowB.UID+'" >' +                        
                                     '<div class="col-sm-1 remove_materialaufwand" id="remove_materialaufwand">' + 
                                         '<div class="row-pos-del">' +
                                             '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16">' +
@@ -1826,6 +1828,11 @@ jQuery(document).ready(function($)
         $('.dialogContainerCopy').css('display','flex')
         $('.dialogContainerDivide').css('display','none')
 
+        setTimeout(function() {
+            $('.editCopy_offertvariante_select').val(1).trigger('change')
+            $('.edit_offertvariante_select').val(1).trigger('change')
+        },550)
+
         $('#save-action-editDialog').html('Kopieren')
     })
 
@@ -1844,7 +1851,6 @@ jQuery(document).ready(function($)
         $('#multiselect').trigger('change')
         $('#multiselectmat').trigger('change')
 
-
     })
 
 
@@ -1858,12 +1864,19 @@ jQuery(document).ready(function($)
         console.log('copy: ' + bgColor_Copy)
         console.log('divide: ' + bgColor_Divide)
 
+
+        //
+        // KOPIEREN
+        //
+
         if (bgColor_Copy != 'rgba(0, 0, 0, 0)')
         {
 
-
             if ($('select#c_offertvariante').val() != -1)
             {
+                //
+                // Kopieren als neuer KV
+
                 if (($('#newKVChkbox')[0].checked))
                 {
                     $('.edit_offertvariante_select').val($('select#c_offertvariante').val()).trigger('change')  
@@ -1873,18 +1886,18 @@ jQuery(document).ready(function($)
                 {
                     if (($('#newPartChkbox')[0].checked))
                     {
+                        //
+                        // Kopieren als neue Aufstellung vom Teil
 
                     }
                     else
                     {
+                        //
+                        // Kopieren als neuer Teil mit Aufstellung 1
+
                         $('#kvAufstellung').val(1)
                     }
                 }
-
-
-
-
-
 
 
                 if ($('#editChkbox')[0].checked)
@@ -1919,6 +1932,11 @@ jQuery(document).ready(function($)
         }
         else 
         {
+            //
+            // TEILEN
+            //
+
+
 
             //
             // 1. Teil 1 updaten - KV Nummer
@@ -2151,20 +2169,20 @@ jQuery(document).ready(function($)
     {
         ipcRenderer.send('open-preview-offert-window','');
 
-        // let win = BrowserWindow.getFocusedWindow();
+        let win = BrowserWindow.getFocusedWindow();
         
-        // win.webContents.printToPDF(pdf_options).then(data => {
-        //     fs.writeFile(pdf_filepath, data, function (err) {
-        //         if (err) {
-        //             console.log(err);
-        //         } else {
-        //             console.log('PDF Generated Successfully');
-        //             alert('pdf')
-        //         }
-        //     });
-        // }).catch(error => {
-        //     console.log(error)
-        // });
+        win.webContents.printToPDF(pdf_options).then(data => {
+            fs.writeFile(pdf_filepath, data, function (err) {
+                if (err) {
+                    console.log(err);
+                } else {
+                    console.log('PDF Generated Successfully');
+                    alert('pdf')
+                }
+            });
+        }).catch(error => {
+            console.log(error)
+        });
     })
 
 
@@ -2399,7 +2417,7 @@ jQuery(document).ready(function($)
 
         split_oldText = String(oldtext).split('/')
 
-        if ((String(oldtext).indexOf("?") >= 0))
+        if (split_oldText.length <= 3)
         {
             if (k_uid != -1)
             {
@@ -2407,16 +2425,15 @@ jQuery(document).ready(function($)
                 {
                     if (!(String($(".lbl_offert_kvNummer").html()).indexOf("BEARBEITEN") >= 0))
                     {
-                        pLabel = String(oldtext).replace('?',result_kvKuerzel)
+                        //pLabel = String(oldtext).replace('?',result_kvKuerzel)
+                        pLabel = split_oldText[0] + ' / ' + result_kvKuerzel + ' / ' + split_oldText[2]
                         $(".lbl_offert_kvNummer").html(pLabel)
                     }
 
                 })
             }
         }
-        else
-        {
-        }
+
 
         if ((String(oldtext).indexOf("BEARBEITEN") >= 0))
         {

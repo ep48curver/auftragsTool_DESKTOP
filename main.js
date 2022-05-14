@@ -95,7 +95,8 @@ function createWindow ()
     }
   })
 
-  offertPreviewWindow.loadFile('./src/components/windows/offertePreview.html');
+  offertPreviewWindow.loadFile('./src/components/windows/offertePreview2.html');
+  //offertPreviewWindow.loadFile('./src/components/windows/print1.pdf');
   offertPreviewWindow.removeMenu();
 
   if (C_SHOW_DEV_TOOLS)
