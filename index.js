@@ -2522,7 +2522,8 @@ function getinfoContainerHTML(p_label, p_value)
 {
 
   htmlEntry = "<div class='infoEntry'>"
-  htmlEntry += p_label + ": " + p_value
+  htmlEntry += "<div class='infoEntryLabel'>" + p_label + "</div>" 
+  htmlEntry += "<div class='infoEntryValue'>" + p_value + "</div>"  
   htmlEntry += "</div>"
 
   return htmlEntry
@@ -2590,6 +2591,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                 table = $('#'+p_datatable_id).DataTable();
 
+                k_offertUID = table.row(this).data().UID
+
                 // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
                 if (p_datatable_id.indexOf("V") >= 0)
                 {
@@ -2599,16 +2602,157 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   })
 
 
+                  offertGallery = $('.offertGallery')
+                  $('.galEntry').remove()
+                  $('.galEntryArrow').remove()
+
+                  getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
+                  {
+                    rc_offertHistory.forEach(function(historydata, historyindex)
+                    {
+                        // 0 - Date
+                        // 1 - Time
+                        str = String(historydata.ERSTELLT_AM).split(' ')
+
+                        kvdate = str[0]
+                        split_kvdate = String(str[0]).split('-')
+                        new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+
+                        kvtime = str[1]
+                        split_kvtime = String(str[1]).split(':')
+                        new_time = split_kvtime[0] + ':' + split_kvtime[1]
+
+                        new_datetime = new_date + '<br>' + new_time
+
+                        html = '<div class="galEntry" id='+ historydata.UID +'>' 
+                        // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                        html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                        html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
+                        html += '</div>'
+
+                        html += '<div class="galEntryArrow">'
+                        html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                    '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                 '</svg>'
+                        html += '</div>'
+                                   
+                        offertGallery.append(html)
+                    })
+
+                    $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                    $('.galEntry#' + k_offertUID).css('color','orange')
+                    //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
+                    
+                    $('.galEntry').on('click',function(event)
+                    {
+                        $('.galEntry').each(function(e)
+                        {
+                            $(this).css('background-color','rgba(255, 0, 0, 0.22)')
+                            $(this).css('color','grey')
+                        })
+
+                        $(this).css('background-color','rgba(255, 0, 0, 0.41)')
+                        $(this).css('color','orange')
+
+                        console.log($(this).attr('id'))
+                        id = $(this).attr('id')
+
+                        $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
+                    })
+  
+                  })
+
+
                   detailsTableHeader.html(table.row(this).data().KV_Nummer)    
 
                   infoContainer.empty()
 
                   infoContainer.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
-                  infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+                  infoContainer.append(getinfoContainerHTML('Kopie von',table.row(this).data().Kopie_KVNummer))
 
-                  infoContainer.append(getinfoContainerHTML('Positionen Arbeit',table.row(this).data().Anzahl_Arbeit_Pos))
-                  infoContainer.append(getinfoContainerHTML('Summe Arbeit Stunden',table.row(this).data().Summe_Arbeit_Stunden))
-                  infoContainer.append(getinfoContainerHTML('Summe Arbeit Betrag',table.row(this).data().Summe_Arbeit_Betrag))
+                  if (table.row(this).data().Erstellt_Am != table.row(this).data().Geaendert_Am)
+                  {
+                    infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+                  }
+                  else
+                  {
+                    infoContainer.append(getinfoContainerHTML('Geändert am',''))
+                  }
+
+                  infoContainer.append(getinfoContainerHTML('','<br>'))
+                  infoContainer.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
+                  infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
+                  infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
+                  infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
+
+                  infoContainer.append(getinfoContainerHTML('','<br>'))
+                  infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
+                  infoContainer.append(getinfoContainerHTML('Anfrageart',table.row(this).data().Anfrage_Art))
+                  infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row(this).data().fruehest_moegliche_Umsetzung))
+                  infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row(this).data().geplante_Umsetzung))
+                  infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
+
+                  infoContainer.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))
+
+
+                  posHeader = $('.posHeader')
+                  posHeader.html('Arbeitspositionen - ' + parseFloat(table.row(this).data().Summe_Arbeit_Betrag).toFixed(2))
+
+                  posHeaderMaterial = $('.posHeaderMaterial')
+                  posHeaderMaterial.html('Materialpositionen - ' + table.row(this).data().Summe_Material_Betrag)
+
+                 
+
+                  getAllOffertPosArbeit(db, k_offertUID).then(function(rc_PosArbeit) 
+                  {
+                      console.log(rc_PosArbeit)
+
+                      posContainerArbeit = $('.posContainer')
+
+                      $('.posRow').remove()
+
+                      rc_PosArbeit.forEach(function(itemdata, itemindex)
+                      {
+                          pahtml = '<div class="posRow">' 
+
+                          pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
+                          pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
+                          pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
+                          pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
+                          pahtml += '<div class="posRowColumn_Gesamtbetrag">' + itemdata.GESAMTBETRAG + '</div>' 
+                        
+                          pahtml += '</div>'
+                                     
+                          posContainerArbeit.append(pahtml)
+                      })
+                  })
+
+                  getAllOffertPosMaterial(db, k_offertUID).then(function(rc_PosMaterial) 
+                  {
+                      console.log(rc_PosMaterial)
+
+                      posContainerMaterial = $('.posContainerMaterial')
+
+                      $('.posRowMaterial').remove()
+
+                      rc_PosMaterial.forEach(function(itemdata, itemindex)
+                      {
+                          pahtmlMaterial = '<div class="posRowMaterial">'
+
+                          pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
+                          pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
+                          pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
+                          pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
+
+                          pahtmlMaterial += '</div>'
+                                     
+                          posContainerMaterial.append(pahtmlMaterial)
+                      })
+                  })
+
+
+
+
                 }
                 else
                 {
@@ -4273,6 +4417,156 @@ function getAllOfferteByVariant(db, p_variant_id)
 
 }
 
+
+function getAllOffertPosArbeit(db, p_offert_UID)
+{
+  console.log('Inside getAllOffertPosArbeit')
+
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+    let sql = 'SELECT * FROM v_offert_arbeit WHERE FK_OFFERT_UID = ' + p_offert_UID + ' ORDER BY offert_pos ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {  
+        if (err) 
+        {
+          console.log('db error: ' + err)
+        }
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+
+            mR.UID = row.UID;
+            mR.FK_OFFERT_UID = row.FK_OFFERT_UID;
+            mR.OFFERT_POS = row.OFFERT_POS;    
+            mR.KZ_PAUSCHALE = row.KZ_PAUSCHALE      
+            mR.KZ_WORKSHOP = row.KZ_WORKSHOP   
+            mR.BESCHREIBUNG = row.BESCHREIBUNG   
+            mR.AUFWAND = row.AUFWAND   
+            mR.STUNDENSATZ = row.STUNDENSATZ   
+            mR.GESAMTBETRAG = row.GESAMTBETRAG   
+            mR.STUNDENSATZ_NETTO = row.STUNDENSATZ_NETTO   
+            mR.GESAMTBETRAG_NETTO = row.GESAMTBETRAG_NETTO   
+            mR.GESAMTBETRAG_FORMATIERT = row.GESAMTBETRAG_FORMATIERT   
+
+            console.log(mR);
+            data_mR.push(mR);           
+        })
+
+        console.log('anzahl: ' + data_mR.length);
+        resolve(data_mR);     
+    })
+
+  })
+}
+
+
+
+
+function getAllOffertPosMaterial(db, p_offert_UID)
+{
+  console.log('Inside getAllOffertPosMaterial')
+
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+    let sql = 'SELECT * FROM v_offert_material WHERE FK_OFFERT_UID = ' + p_offert_UID + ' ORDER BY offert_pos ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {  
+        if (err) 
+        {
+          console.log('db error: ' + err)
+        }
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+
+            mR.UID = row.UID;
+            mR.FK_OFFERT_UID = row.FK_OFFERT_UID;
+            mR.OFFERT_POS_MATERIAL = row.OFFERT_POS_MATERIAL;    
+            mR.FK_MATERIAL_UID = row.FK_MATERIAL_UID      
+            mR.ANZAHL_VERKAUFSEINHEITEN = row.ANZAHL_VERKAUFSEINHEITEN   
+            mR.ARTIKELNAME = row.ARTIKELNAME   
+            mR.VERKAUFSEINHEIT = row.VERKAUFSEINHEIT   
+            mR.VERKAUFSPREIS = row.VERKAUFSPREIS   
+            mR.GESAMTBETRAG = row.GESAMTBETRAG   
+            mR.VERKAUFSPREIS_PRO_EINHEIT = row.VERKAUFSPREIS_PRO_EINHEIT   
+            mR.SUMME_VERKAUFSPREIS = row.SUMME_VERKAUFSPREIS   
+            mR.EINKAUFSPREIS_PRO_EINHEIT = row.EINKAUFSPREIS_PRO_EINHEIT   
+            mR.SUMME_EINKAUFSPREIS = row.SUMME_EINKAUFSPREIS   
+
+            console.log(mR);
+            data_mR.push(mR);           
+        })
+
+        console.log('anzahl: ' + data_mR.length);
+        resolve(data_mR);     
+    })
+
+  })
+}
+
+
+function getOffertHistory(db, p_offert_UID)
+{
+  console.log('Inside getOffertHistory')
+
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+    let sql = 'SELECT  UID, KV_NUMMER, VARIANTE_TEXT, ERSTELLT_AM, FK_OFFERTKOPIE_UID ' + 
+                 'FROM v_offerte ' +
+                 ' WHERE KV_0_JAHR = (SELECT KV_0_JAHR FRom offert WHERE UID = '+p_offert_UID+') ' + 
+                    'AND KV_1_NUMMER = (SELECT KV_1_NUMMER FRom offert WHERE UID = '+p_offert_UID+') ' + 
+                    // 'AND KV_4_AUFSTELLUNG = 1 ' +
+                'ORDER BY ERSTELLT_AM ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {  
+        if (err) 
+        {
+          console.log('db error: ' + err)
+        }
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+
+            mR.UID = row.UID;
+            mR.KV_NUMMER = row.KV_NUMMER;
+            mR.VARIANTE_TEXT = row.VARIANTE_TEXT;
+            mR.ERSTELLT_AM = row.ERSTELLT_AM;    
+            mR.FK_OFFERTKOPIE_UID = row.FK_OFFERTKOPIE_UID      
+ 
+            console.log(mR);
+            data_mR.push(mR);           
+        })
+
+        console.log('anzahl: ' + data_mR.length);
+        resolve(data_mR);     
+    })
+
+  })
+}
+
+
+
+
+
+
+
+
+
 function getAllOffertVarianten(db)
 {
   console.log('Inside getAllOffertVarianten')
@@ -4309,8 +4603,6 @@ function getAllOffertVarianten(db)
     })
 
   })
-
-
 }
 
 
@@ -4479,6 +4771,19 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
             mR.Summe_Material_Betrag = row.SUMME_MATERIAL_VERKAUFSPREIS;
             mR.Summe = row.SUMME;
+
+            mR.Kontakt_Vorname = row.KONTAKT_VORNAME
+            mR.Kontakt_Nachname = row.KONTAKT_NACHNAME
+            //mR.FK_Kontakt_Name = row.KONTAKT_NAME
+            mR.Kontakt_Kundennummer = row.KONTAKT_KUNDENNUMMER
+            mR.Kontakt_GoogleGUID = row.KONTAKT_GOOGLEGUID
+            mR.Referenz = row.REFERENZ
+            mR.Kontakt_Strasse = row.KONTAKT_STRASSE
+            mR.Kontakt_Ort = row.KONTAKT_ORT
+            mR.Kontakt_Email = row.KONTAKT_EMAIL
+
+            mR.FK_OFFERTKOPIE_UID = row.FK_OFFERTKOPIE_UID
+            mR.Kopie_KVNummer = row.KOPIE_KVNUMMER
 
             mR.Erstellt_Am = row.ERSTELLT_AM
             mR.Geaendert_Am = row.GEAENDERT_AM

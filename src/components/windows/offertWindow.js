@@ -1871,6 +1871,7 @@ jQuery(document).ready(function($)
 
         if (bgColor_Copy != 'rgba(0, 0, 0, 0)')
         {
+            $('#copyKV').val(1)
 
             if ($('select#c_offertvariante').val() != -1)
             {
@@ -2835,7 +2836,19 @@ jQuery(document).ready(function($)
         p_offert.fruehest_moegliche_umsetzung_text.value = $(".fruehUmsetzungInfo").val()
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
-        
+  
+        // wenn aus Kopier erstellt Referenz mitspeichern
+        if ($('#copyKV').val() == 1)
+        {
+            copy_offertUID = parseInt($('#inp_offertUID').val())
+            $('#copyKV').val(0)
+        }
+        else
+        {
+            copy_offertUID = null
+        }      
+
+    
         var sql_insert_fields = 'KV_0_JAHR, ' +
                                 'KV_1_NUMMER, ' +
                                 'KV_2_TEIL, ' +
@@ -2861,7 +2874,8 @@ jQuery(document).ready(function($)
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG, ' +
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT, ' +                                
                                 'GEPLANTE_UMSETZUNG, ' +
-                                'GEPLANTE_FERTIGSTELLUNG '                                                       
+                                'GEPLANTE_FERTIGSTELLUNG, ' +
+                                'FK_OFFERTKOPIE_UID '                                                    
 
         var sql_data = '"' + p_offert.kv_0_jahr.value + '",' +
                             p_offert.kv_1_nummer.value + ',' +
@@ -2888,7 +2902,11 @@ jQuery(document).ready(function($)
                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
                        '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
                        '"' + p_offert.geplante_umsetzung.value + '",' +
-                       '"' + p_offert.geplante_fertigstellung.value + '"'
+                       '"' + p_offert.geplante_fertigstellung.value + '",' +
+                       '"' + copy_offertUID + '"'
+
+
+
 
 
         sql_query = 'INSERT INTO offert (' + sql_insert_fields + ') VALUES (' + sql_data +')';

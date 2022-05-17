@@ -2753,7 +2753,7 @@ fieldset > legend + *
 
 .hidepageRenderContainer
 {
-    display: flex;
+    display: none;
     border-radius: 5px;
     cursor: pointer;
     /* margin-right: 10px; */
@@ -2777,7 +2777,7 @@ fieldset > legend + *
 .infoContainer
 {
     width: 100%;
-    min-height: 300px;
+    /* min-height: 300px; */
     background-color: rgba(1,1,1,0.4);
     border-radius: 5px;
     margin-bottom: 10px;
@@ -2788,8 +2788,22 @@ fieldset > legend + *
 
 .infoEntry
 {
+    display: flex;
     padding: 3px;
-    font-size: 17px;
+}
+
+.infoEntryLabel
+{
+    font-size: 15px;
+    /* max-width: 140px; */
+    /* min-width: 131px; */
+    min-width: 210px;
+}
+
+.infoEntryValue
+{
+    flex-grow: 1;
+    font-size: 15px;
 }
 
 .hidepageRenderContainer:hover
@@ -3449,6 +3463,220 @@ table.dataTable thead th
 
 
 
+.offertBodyPositionenArbeit
+{
+    display: flex;
+    padding: 10px;
+    background-color: #02233e;
+    border-radius: 5px;
+}
+
+.oBdividePosArbeit
+{
+    flex-grow: 1;
+}
+
+.posHeader
+{
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.posHeaderColumns
+{
+    display: flex;
+}
+
+.posHeaderMaterialColumns
+{
+    display: flex;
+}
+
+.pH_Column
+{
+    margin: 5px;
+    padding: 5px;
+    flex-grow: 1;
+}
+
+.posContainer
+{
+    margin: 10px;
+}
+
+.posRow
+{
+    display: flex;
+    /* height: 25px; */
+    border-radius: 5px;
+    background-color: #003c6c;
+    padding: 5px;
+    margin: 5px;
+    line-height: 15px;
+}
+
+.posRowColumn_KZPauschale
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 50px;
+}
+
+.posRowColumn_Beschreibung
+{
+    flex: 40%;
+}
+
+.posRowColumn_Aufwand
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px; 
+    text-align: right;
+}
+
+.posRowColumn_Stundensatz
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px; 
+    text-align: right;
+}
+
+.posRowColumn_Gesamtbetrag
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px; 
+    text-align: right;
+}
 
 
+.offertBodyPositionenMaterial
+{
+    display: flex;
+    padding: 10px;
+    background-color: #02233e;
+    border-radius: 5px;
+    margin-top: 10px;
+}
 
+.oBdividePosMaterial
+{
+    flex-grow: 1;
+}
+
+.posHeaderMaterial
+{
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.posContainerMaterial
+{
+    margin: 10px;
+}
+
+.posRowMaterial
+{
+    display: flex;
+    /* height: 25px; */
+    border-radius: 5px;
+    background-color: #003c6c;
+    padding: 5px;
+    margin: 5px;
+    line-height: 15px;
+}
+
+.posRowMaterialColumn
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex-grow: 1;
+}
+
+.posRowMaterialColumn_Artikelname
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 50%;
+}
+
+.posRowMaterialColumn_AnzahlVerkaufseinheiten
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px;
+    text-align: center;
+}
+
+.posRowMaterialColumn_Verkaufspreis
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px;
+    text-align: right;
+}
+
+.posRowMaterialColumn_SummeVerkaufspreis
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 100px;
+    text-align: right;
+}
+
+
+.galEntry
+{
+    border-radius: 5px;
+    background-color: rgba(255, 0, 0, 0.22);
+    min-width: 150px;
+    /* max-width: 150px; */
+    margin: 5px;
+    margin-bottom: 15px;
+    margin-top: 0px;
+    padding: 10px;
+    box-shadow: rgba(0, 0, 0, 0.19) 0px 6px 6px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+    cursor: pointer;
+    color: grey;
+    transition: transform 1s;
+    transform-style: preserve-3d;
+}
+
+.galEntry:hover
+{
+    background-color: rgba(255, 0, 0, 0.41);
+    color: orange;
+}
+
+.galEntryRow
+{
+    font-size: 14px;
+    text-align: right;
+}
+
+.galEntryRowCenter
+{
+    text-align: center;
+    margin-top: 5px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.offertGallery
+{
+    display: flex;
+    min-height: 120px;
+    margin-bottom: 10px;
+    overflow-x: scroll;
+    overflow-y: hidden;
+}
+
+.galEntryArrow
+{
+    min-width: 30px;
+    /* height: 30px; */
+    margin-top: auto;
+    margin-bottom: auto;
+}
