@@ -118,6 +118,7 @@ db.addOffertPosition = async function(sql)
 {
     return new Promise (async function(resolve,reject)
     {        
+        console.log(sql)
         await db.run(sql)            
         //alert('Positionen erstellt')
         

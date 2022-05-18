@@ -3680,3 +3680,31 @@ table.dataTable thead th
     margin-top: auto;
     margin-bottom: auto;
 }
+
+.divoffertBody
+{
+    display: flex;
+}
+
+.divoffertBodyL
+{
+    flex-grow: 1;
+}
+
+.divoffertBodyR
+{
+    flex: 0 140px;
+}
+
+.pdfFilesRow
+{
+    height: 100px;
+    /* border: 1px solid grey; */
+    margin-left: 10px;
+    text-align: center;
+}
+
+.pdfFilesRow img 
+{
+    width: 65px;
+}

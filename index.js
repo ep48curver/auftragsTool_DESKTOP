@@ -4528,7 +4528,7 @@ function getOffertHistory(db, p_offert_UID)
                  'FROM v_offerte ' +
                  ' WHERE KV_0_JAHR = (SELECT KV_0_JAHR FRom offert WHERE UID = '+p_offert_UID+') ' + 
                     'AND KV_1_NUMMER = (SELECT KV_1_NUMMER FRom offert WHERE UID = '+p_offert_UID+') ' + 
-                    // 'AND KV_4_AUFSTELLUNG = 1 ' +
+                    'AND KZ_OFFIZIELL = 0 ' +
                 'ORDER BY ERSTELLT_AM ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
 
     db.all(sql, [], (err, rows) => 
@@ -4606,7 +4606,7 @@ function getAllOffertVarianten(db)
 }
 
 
-function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1)
+function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=0)
 {
   console.log('Inside getAllOfferte variant_Id: ' + p_variant_id)
 
@@ -4619,13 +4619,14 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 0 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
       }
       else
       {
         sql = 'SELECT * FROM v_offerte WHERE KV_3_VARIANTE = ' + p_variant_id +
                                           ' AND KV_0_JAHR = ' + p_kv_jahr + 
-                                          ' AND KV_1_NUMMER = ' + p_kv_num
+                                          ' AND KV_1_NUMMER = ' + p_kv_num +
+                                          ' AND KZ_OFFIZIELL = ' + p_kz_offiziell
 
         sql += ' ORDER BY KV_0_JAHR ASC, KV_1_NUMMER ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
       }
