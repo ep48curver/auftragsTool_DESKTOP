@@ -492,16 +492,86 @@ jQuery(document).ready(function($)
     ipcRenderer.send('empty-fields-offert-window','');      
   });  
 
+  $(document).on( "mouseover",'.offertVariantEntry', function(e)   
+  {   
+    console.log('ON MOUSE OVER!!!')
+
+    bCSelector = $('.offertVariantEntryButtonContainer')
+    bC = $(this).find(bCSelector)
+
+    bC.css('display','flex')
+  })
+
+  $(document).on( "mouseleave",'.offertVariantEntry', function(e)   
+  {   
+    console.log('ON MOUSE LEAVE!!!')
+
+    bCSelector = $('.offertVariantEntryButtonContainer')
+    bC = $(this).find(bCSelector)
+
+    bC.css('display','none')
+  })
+
+  $(document).on( "change",'#erwSucheChkbox', function(e)   
+  {     
+     table = $('#offertTable').DataTable()
+
+     if ($(this)[0].checked)
+     {
+        table.columns().every(function(i) 
+        { 
+          console.log(table.column(i).data())
+          if (i < 11 || i > 19)
+             table.column(i).visible(true)
+        })
+
+        // table.column(0).visible(false)
+        // // table.column(1).visible(false)
+        // table.column(3).visible(false)
+     }
+     else
+     {
+        table.columns().every(function(i) 
+        { 
+          console.log(table.column(i).data())
+          table.column(i).visible(false)
+        })
+
+        table.column(1).visible(true)
+        //table.column(2).visible(true)
+     }
+
+     
+  });  
+
   
-  $(document).on('click','.hidepageRenderContainer', function (event)     
+  $(document).on('click','.hideContainerLeft', function (event)     
   { 
-      if ($('.pageRenderContainer').css('display') == 'block')
+      
+      icon_show = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-bar-right" viewBox="0 0 16 16">' +
+                      '<path fill-rule="evenodd" d="M6 8a.5.5 0 0 0 .5.5h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L12.293 7.5H6.5A.5.5 0 0 0 6 8zm-2.5 7a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 1 0v13a.5.5 0 0 1-.5.5z"/>' +
+                   '</svg>'
+
+
+      // if ($('.offertetableContainer .containerLeft').css('display') == 'flex')
+      if ($('.offertetableContainer .containerLeft').css('left') == '30px')
       {
-          $('.pageRenderContainer').css('display', 'none')
+        // $('.offertetableContainer .containerLeft').css('display', 'none')
+        $('.offertetableContainer .hideContainerLabel').html('Suche einblenden')
+        $('.offertetableContainer .hideContainerIcon svg').css('transform','rotate(180deg)')
+        $('.offertetableContainer .containerLeft').css('left','-2000px')
+
+        $('.offertetableContainer .containerMiddle').css('margin-left','20px')
+
       }
       else
       {
-         $('.pageRenderContainer').css('display', 'block')
+        // $('.offertetableContainer .containerLeft').css('display', 'flex')
+        $('.offertetableContainer .hideContainerLabel').html('Suche ausblenden')
+        $('.offertetableContainer .hideContainerIcon svg').css('transform','rotate(0deg)')
+        $('.offertetableContainer .containerLeft').css('left','30px')
+
+        $('.offertetableContainer .containerMiddle').css('margin-left','320px')
       }
 
   })
@@ -2481,12 +2551,18 @@ function createOffertVariantTable(itemVariant)
 {
     return  '<div class="variant" id="' +itemVariant.UID+ '">' +
                 '<div class="vheader">' +
+                '<div class="vheadericonL" id="_vheadericon' + itemVariant.UID + '">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">' +
+                    '<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>' +
+                    '<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>' +
+                  '</svg>' +
+                '</div>' +
                   '<div class="vheadernum" id="vheadernum' + itemVariant.UID + '">' + itemVariant.Kuerzel + '</div>' +
                   '<div class="vheaderlabel">' + itemVariant.Bezeichnung + '</div>' +
                   '<div class="vheadericon" id="vheadericon' + itemVariant.UID + '">' +
-                      '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-file-plus" viewBox="0 0 16 16">' +
-                        '<path d="M8.5 6a.5.5 0 0 0-1 0v1.5H6a.5.5 0 0 0 0 1h1.5V10a.5.5 0 0 0 1 0V8.5H10a.5.5 0 0 0 0-1H8.5V6z"></path>' +
-                        '<path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>' +
+                      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">' +
+                        '<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>' +
+                        '<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>' +
                       '</svg>' +
                    '</div>' +
                 '</div>' +
@@ -2548,12 +2624,14 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
   if (p_kz_all == 1)
   {
+      $('.containerLeft').css('left','30px')
       $('.containerMiddle').hide()
       $('.containerRight').hide()
   }
   else
   {
       $('.containerMiddle').show()
+      $('.containerMiddle').css('margin-left','320px')
   }
 
   $('#loaderAnimation').show()
@@ -2599,6 +2677,9 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   $('.variant').each(function()
                   {
                       $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
+
+                      // cTable = $("#offertTableV"+$(this)[0].id).DataTable()
+                      // cTable.column(2).visible(true)
                   })
 
 
@@ -2768,6 +2849,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                 if (p_kz_all == 1)
                 {
                     containerRight.hide()
+
                     tableUID = table.row(this).data().UID
                     tableJahr = table.row(this).data().KV_0_Jahr
                     tableKVNummer = table.row(this).data().KV_1_Nummer           
@@ -3754,7 +3836,11 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "UID", "visible":  false },
             { "data" : "_dynamicContent_","visible": true },
             { "data" : "KV_Nummer", "visible":  false },
+            { "data" : "KV_Nummer_B", "visible":  true },
             { "data" : "Kontakt", "visible":  false },  
+            { "data" : "Kontakt_Firma", "visible":  false },  
+            { "data" : "Kontakt_Nachname", "visible":  false },  
+            { "data" : "Kontakt_Vorname", "visible":  false },  
             { "data" : "AustellungsDatum", "visible":  false },
             { "data" : "Betreff", "visible":  false },
             { "data" : "Anfrage_Datum", "visible":  false  },
@@ -4682,7 +4768,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             { 
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
-                                        getDatarowDocHTML(String(row.KV_NUMMER),'','offert_titel') +  
+                                        getDatarowDocHTML(String(row.KV_NUMMER) + ' - ' + row.KONTAKT_NACHNAME,'','offert_titel') +  
                                         //getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                                  
                                         '<div class="offertCount">' +
                                             '<div class="labelOffertCount">' +
@@ -4695,6 +4781,8 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                             '</div>' +     
                                         '</div>' +
                                   '</div>'
+
+               mR.KV_Nummer_B = ''
             }
             else
             {
@@ -4727,14 +4815,17 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               }
 
 
-              mR._dynamicContent_ = '<div class="offertVariantEntry">' +    
+              mR._dynamicContent_ = '<div class="offertVariantEntry">' +   
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
+
+                                        '<div class="offertVariantEntryButtonContainer">' + 
                                         '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
                                           '<div class="action_icon_preview">' +
                                             '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                               '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
                                               '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
                                             '</svg>' +
-                                          '</div>' +
+                                          '</div> ' +
                                         '</a>' +
                                         '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
                                           '<div class="action_icon_edit">' +
@@ -4744,16 +4835,39 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                             '</svg>' +
                                           '</div>' +
                                         '</a>' + copyIconHtml + 
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                              
-                                        //getDatarowDocHTML(row.BELEGKREIS_JAHR +' - '+row.BELEGKREIS_FORTLNR,'','titel_buchung') +    
-                                        //getDatarowDocHTML(row.ANFRAGE_DATUM,'','titel_buchung_datum') +         
-                    
-                                  '</div>'
+                                      '</div>' +
+                                    '</div>'
+
+              mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
+                                  getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
+
+                                  '<div class="offertVariantEntryButtonContainer">' + 
+                                  '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                    '<div class="action_icon_preview">' +
+                                      '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                        '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                        '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                                      '</svg>' +
+                                    '</div> ' +
+                                  '</a>' +
+                                  '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                    '<div class="action_icon_edit">' +
+                                      '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                        '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                        '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                                      '</svg>' +
+                                    '</div>' +
+                                  '</a>' + copyIconHtml + 
+                                '</div>' +
+                              '</div>'
+
             }
 
 
             mR.UID = row.UID;
             mR.KV_Nummer = row.KV_NUMMER;
+
+            //mR.KV_Nummer_B = row.KV_NUMMER;
             mR.KV_0_Jahr = row.KV_0_JAHR;
             mR.KV_1_Nummer = row.KV_1_NUMMER;
             mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
@@ -4773,6 +4887,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             mR.Summe_Material_Betrag = row.SUMME_MATERIAL_VERKAUFSPREIS;
             mR.Summe = row.SUMME;
 
+            mR.Kontakt_Firma = row.KONTAKT_FIRMA
             mR.Kontakt_Vorname = row.KONTAKT_VORNAME
             mR.Kontakt_Nachname = row.KONTAKT_NACHNAME
             //mR.FK_Kontakt_Name = row.KONTAKT_NAME

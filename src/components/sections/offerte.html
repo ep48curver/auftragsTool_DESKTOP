@@ -12,6 +12,18 @@
 
           <div class="offertetableContainer">
 
+            <div class="hideContainerLeft">
+              <div class="hideContainerIcon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-bar-left svgClass" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M12.5 15a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 1 0v13a.5.5 0 0 1-.5.5zM10 8a.5.5 0 0 1-.5.5H3.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L3.707 7.5H9.5a.5.5 0 0 1 .5.5z"/>
+                  </svg>
+                  <div class="hideContainerLabel">
+                    Suche ausblenden
+                </div>
+              </div>
+            </div>
+
+
             <div class="containerLeft">
 
                 <div class="add_button">
@@ -21,15 +33,25 @@
                       <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
                     </svg>
                     <span class="button_label">Neues Offert erstellen</span></button>                            
-                </div>            
+                </div>   
 
+                <div class="erwSuche">
+                    <input type="checkbox" name="erwSucheChkbox" id="erwSucheChkbox">
+                    Erweiterte Suche
+                </div>
+
+         
                 <table id="offertTable" class="table table-responsive table-striped">
                   <thead>
                       <tr>
                         <th style="width:40px">UID</th>
-                          <th>KV</th>
-                          <th>KV Nummer</th>
+                          <th>KV</th> <!--dynamicContent-->
+                          <th>KV Nummer (A)</th>
+                          <th>KV Nummer (B)</th>
                           <th>Kontakt</th>
+                          <th>Kontakt Firma</th>
+                          <th>Kontakt Nachname</th>
+                          <th>Kontakt Vorname</th>
                           <th>Austellungsdatum</th>
                           <th>Betreff</th>
                           <th>Anfrage Datum</th>
@@ -139,6 +161,68 @@
 
                           </div>
 
+                          <div class="offertBodyPositionenArbeit">
+
+                            <div class="oBdividePosArbeit">
+      
+                              <div class="posHeader">
+                                Positionen Arbeit
+                              </div>
+      
+                              <div class="posHeaderColumns">
+                                
+                                  <div class="posRowColumn_KZPauschale">Pauschale</div>
+                                  <div class="posRowColumn_Beschreibung">Beschreibung</div>
+                                  <div class="posRowColumn_Aufwand">Aufwand</div>
+                                  <div class="posRowColumn_Stundensatz">Stundensatz</div>
+                                  <div class="posRowColumn_Gesamtbetrag">Gesamtbetrag</div>
+                                
+                              </div>
+      
+                              <div class="posContainer">
+      
+                                <div class="posRow">Hier derHier der positionstext</div>
+                                <div class="posRow">Hier der positionstext</div>
+                                <div class="posRow">Hier der positionstext</div>
+      
+                              </div>
+      
+      
+                            </div>
+      
+                          </div>
+      
+      
+                          <div class="offertBodyPositionenMaterial">
+      
+                            <div class="oBdividePosMaterial">
+      
+                              <div class="posHeaderMaterial">
+                                Positionen Material
+                              </div>
+      
+                              <div class="posHeaderMaterialColumns">
+                                
+                                <div class="posRowMaterialColumn_Artikelname">Artikelname</div>
+                                <div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">Verkaufte Menge</div>
+                                <div class="posRowMaterialColumn_Verkaufspreis">Mengenpreis</div>
+                                <div class="posRowMaterialColumn_SummeVerkaufspreis">Gesamtbetrag</div>
+                              
+                            </div>
+      
+                              <div class="posContainerMaterial">
+      
+                                <div class="posRowMaterial">Hier derHier der positionstext</div>
+                                <div class="posRowMaterial">Hier der positionstext</div>
+                                <div class="posRowMaterial">Hier der positionstext</div>
+      
+                              </div>
+      
+      
+                            </div>
+      
+                          </div>
+
                         </div>
 
                         <div class="divoffertBodyR">
@@ -160,67 +244,7 @@
 
 
 
-                    <div class="offertBodyPositionenArbeit">
 
-                      <div class="oBdividePosArbeit">
-
-                        <div class="posHeader">
-                          Positionen Arbeit
-                        </div>
-
-                        <div class="posHeaderColumns">
-                          
-                            <div class="posRowColumn_KZPauschale">Pauschale</div>
-                            <div class="posRowColumn_Beschreibung">Beschreibung</div>
-                            <div class="posRowColumn_Aufwand">Aufwand</div>
-                            <div class="posRowColumn_Stundensatz">Stundensatz</div>
-                            <div class="posRowColumn_Gesamtbetrag">Gesamtbetrag</div>
-                          
-                        </div>
-
-                        <div class="posContainer">
-
-                          <div class="posRow">Hier derHier der positionstext</div>
-                          <div class="posRow">Hier der positionstext</div>
-                          <div class="posRow">Hier der positionstext</div>
-
-                        </div>
-
-
-                      </div>
-
-                    </div>
-
-
-                    <div class="offertBodyPositionenMaterial">
-
-                      <div class="oBdividePosMaterial">
-
-                        <div class="posHeaderMaterial">
-                          Positionen Material
-                        </div>
-
-                        <div class="posHeaderMaterialColumns">
-                          
-                          <div class="posRowMaterialColumn_Artikelname">Artikelname</div>
-                          <div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">Verkaufte Menge</div>
-                          <div class="posRowMaterialColumn_Verkaufspreis">Mengenpreis</div>
-                          <div class="posRowMaterialColumn_SummeVerkaufspreis">Gesamtbetrag</div>
-                        
-                      </div>
-
-                        <div class="posContainerMaterial">
-
-                          <div class="posRowMaterial">Hier derHier der positionstext</div>
-                          <div class="posRowMaterial">Hier der positionstext</div>
-                          <div class="posRowMaterial">Hier der positionstext</div>
-
-                        </div>
-
-
-                      </div>
-
-                    </div>
 
 
                     <div class="hidepageRenderContainer">
