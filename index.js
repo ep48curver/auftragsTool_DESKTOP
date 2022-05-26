@@ -2642,7 +2642,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
     {
       getJSONFromObject(obj_offerte).then(function(json_offerte)
       {                    
-            fillDataTableOfferte(p_datatable_id,json_offerte).then(function(rc_fillDataTableOfferte)
+            fillDataTableOfferte(p_datatable_id,json_offerte, p_kz_all).then(function(rc_fillDataTableOfferte)
             {                                     
                    
               $('#loaderAnimation').hide()
@@ -2654,7 +2654,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
               $('.vbody .dataTables_wrapper .dataTable').css('width','100%')
               
               $("#"+p_datatable_id).unbind('click')
-              $("#"+p_datatable_id).on('click', 'tbody tr', function() 
+              $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
               {
                 var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
                 var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
@@ -2878,9 +2878,30 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         console.log('tableKVNummer: ' + tableKVNummer)
                         console.log('variantUID: ' + variantUID)
 
-                        $("#vheadericon"+variantUID).on('click', function(e) 
+                        //
+                        // A Variante
+                        $("#_vheadericon"+variantUID).on('click', function(e) 
                         {                     
-                            //vheadericonX
+                            kz_offiziell = 1
+                            $('.offertFormOverlay').css('display','none')
+                            variantidname = String($(this)[0].id).substring(12,String($(this)[0].id).length)
+                            console.log(variantidname)
+
+                            variantKuerzel = $('#vheadernum'+variantidname).html()
+                            console.log('variantKuerzel: ' + variantKuerzel)
+
+                            // open Offert Window and pre fill KV
+                            ipcRenderer.send('open-offert-window','')
+                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell ]) 
+                            e.stopImmediatePropagation();
+
+                        })
+
+                        //
+                        // B Variante
+                        $("#vheadericon"+variantUID).on('click', function(e) 
+                        {              
+                            kz_offiziell = 0       
                             $('.offertFormOverlay').css('display','none')
                             variantidname = String($(this)[0].id).substring(11,String($(this)[0].id).length)
                             console.log(variantidname)
@@ -2890,7 +2911,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             // open Offert Window and pre fill KV
                             ipcRenderer.send('open-offert-window','')
-                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel ]) 
+                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell]) 
                             e.stopImmediatePropagation();
 
                         })
@@ -2945,7 +2966,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                 }
 
 
-              })  
+              })  // tbody tr click
 
 
               // hier noch checken ob auftellung 1 oder höher
@@ -3818,12 +3839,16 @@ function fillDataTable(datatable_id, json_data)
     })
 };
 
-function fillDataTableOfferte(datatable_id, json_data)
+function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
 {  
     console.log('fillDataTableOfferte');
 
     return new Promise(function (resolve, reject)
     {
+        if (p_kz_all == 1)
+          showColumnB = false
+        else
+          showColumnB = true
 
         var t = $('#'+datatable_id).DataTable({});    
         t.destroy();    
@@ -3836,7 +3861,7 @@ function fillDataTableOfferte(datatable_id, json_data)
             { "data" : "UID", "visible":  false },
             { "data" : "_dynamicContent_","visible": true },
             { "data" : "KV_Nummer", "visible":  false },
-            { "data" : "KV_Nummer_B", "visible":  true },
+            { "data" : "KV_Nummer_B", "visible":  showColumnB },
             { "data" : "Kontakt", "visible":  false },  
             { "data" : "Kontakt_Firma", "visible":  false },  
             { "data" : "Kontakt_Nachname", "visible":  false },  
@@ -4692,7 +4717,7 @@ function getAllOffertVarianten(db)
 }
 
 
-function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=0)
+function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=1)
 {
   console.log('Inside getAllOfferte variant_Id: ' + p_variant_id)
 
@@ -4705,14 +4730,14 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 0 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
       }
       else
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_3_VARIANTE = ' + p_variant_id +
+        sql = 'SELECT * FROM v_offerte_ab WHERE KV_3_VARIANTE = ' + p_variant_id +
                                           ' AND KV_0_JAHR = ' + p_kv_jahr + 
-                                          ' AND KV_1_NUMMER = ' + p_kv_num +
-                                          ' AND KZ_OFFIZIELL = ' + p_kz_offiziell
+                                          ' AND KV_1_NUMMER = ' + p_kv_num 
+                                         // ' AND KZ_OFFIZIELL = ' + p_kz_offiziell
 
         sql += ' ORDER BY KV_0_JAHR ASC, KV_1_NUMMER ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
       }
@@ -4814,12 +4839,65 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                   aufstellung = ''
               }
 
+              // wenn offiziell 0 und uid_b leer dann ist nur inoffiziell vorhanden 
+              if (row.KZ_OFFIZIELL == 0 && row.UID_B == null)
+              {
+                  mR._dynamicContent_ = '<div class="offertVariantEntryEmpty"></div>'
+                  mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
+                                      getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
 
-              mR._dynamicContent_ = '<div class="offertVariantEntry">' +   
+                                          '<div class="offertVariantEntryButtonContainer">' + 
+                                          '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                            '<div class="action_icon_preview">' +
+                                              '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                                '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                                '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                                              '</svg>' +
+                                            '</div> ' +
+                                          '</a>' +
+                                          '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                            '<div class="action_icon_edit">' +
+                                              '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                                '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                                '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                                              '</svg>' +
+                                            '</div>' +
+                                          '</a>' + copyIconHtml + 
+                                        '</div>' +
+                                      '</div>'
+              }
+              else
+              {
+                  mR._dynamicContent_ = '<div class="offertVariantEntry">' +   
+                                          getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
+
+                                              '<div class="offertVariantEntryButtonContainer">' + 
+                                              '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                                '<div class="action_icon_preview">' +
+                                                  '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                                    '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                                                    '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                                                  '</svg>' +
+                                                '</div> ' +
+                                              '</a>' +
+                                              '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                                '<div class="action_icon_edit">' +
+                                                  '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                                                    '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
+                                                    '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
+                                                  '</svg>' +
+                                                '</div>' +
+                                              '</a>' + copyIconHtml + 
+                                            '</div>' +
+                                          '</div>'
+
+                  if (row.UID_B != null)
+                  {
+                    mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
                                         getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
-
+    
                                         '<div class="offertVariantEntryButtonContainer">' + 
-                                        '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
+                                        '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID_B +'" data-uid="'+row.UID_B+'" id="open-offertPreviewWindow-button" href="#">' +
                                           '<div class="action_icon_preview">' +
                                             '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                               '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
@@ -4827,7 +4905,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                             '</svg>' +
                                           '</div> ' +
                                         '</a>' +
-                                        '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                        '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID_B +'" id="open-offertindow-button" href="#">' +
                                           '<div class="action_icon_edit">' +
                                             '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                                               '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
@@ -4837,29 +4915,13 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                         '</a>' + copyIconHtml + 
                                       '</div>' +
                                     '</div>'
-
-              mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
-                                  getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
-
-                                  '<div class="offertVariantEntryButtonContainer">' + 
-                                  '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
-                                    '<div class="action_icon_preview">' +
-                                      '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                        '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
-                                        '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
-                                      '</svg>' +
-                                    '</div> ' +
-                                  '</a>' +
-                                  '<a id="a_action_icon_edit" class="navEntry_edit_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
-                                    '<div class="action_icon_edit">' +
-                                      '<svg class="bi bi-pencil" width="0.7em" height="0.7em" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                                        '<path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"/>' +
-                                        '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
-                                      '</svg>' +
-                                    '</div>' +
-                                  '</a>' + copyIconHtml + 
-                                '</div>' +
-                              '</div>'
+                  }
+                  else
+                  {
+                    mR.KV_Nummer_B = '<div class="offertVariantEntryEmpty"></div>'
+                  }
+            
+              }
 
             }
 

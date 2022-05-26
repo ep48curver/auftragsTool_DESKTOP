@@ -197,6 +197,8 @@ function emptyFieldsVariant(p_args)
     // 1 kvjahr
     // 2 kvnummer
     // 3 variantKuerzel
+    // 4 kz_offiziell
+
     $('.offertFormOverlay').css('display','none')
 
     $(".edit_kontakt_select").select2()
@@ -248,8 +250,14 @@ function emptyFieldsVariant(p_args)
         {
             if (parseInt(result_kvTeil) <= 0) 
                 result_kvTeil = 1
+
+            if (parseInt(p_args[4]) == 1)
+                char_offiziell = 'A'
+            else
+                char_offiziell = 'B'
     
-            $(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') +' / '+ p_args[3] + ' / ' + result_kvTeil)
+            $(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') + ' / '+ p_args[3] + ' / ' + result_kvTeil)    
+            //$(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') + ' / '+ char_offiziell + ' / '+ p_args[3] + ' / ' + result_kvTeil)
     
             $(".edit_kvJahr").val(String(p_args[1]).substring(2,4))
             $(".edit_kvNummer").val(String(num).padStart(3,'0'))
