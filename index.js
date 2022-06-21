@@ -2653,320 +2653,576 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
               $('.vbody .dataTables_wrapper').css('width','100%')
               $('.vbody .dataTables_wrapper .dataTable').css('width','100%')
               
-              $("#"+p_datatable_id).unbind('click')
-              $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
+              if (p_kz_all == 1)
               {
-                var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
-                var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
-                var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
-            
-                $(".offertetableContainer .containerRight .detailsTable").css('display','flex')
-
-                var containerRight  = $(".offertetableContainer .containerRight")
-                var containerMiddle = $(".offertetableContainer .containerMiddle")
-
-                var infoContainer = $('.infoContainer')
-
-                table = $('#'+p_datatable_id).DataTable();
-
-                k_offertUID = table.row(this).data().UID
-
-                // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
-                if (p_datatable_id.indexOf("V") >= 0)
+                $("#"+p_datatable_id).unbind('click')
+                $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
                 {
-                  $('.variant').each(function()
+                  var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
+                  var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
+                  var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
+              
+                  $(".offertetableContainer .containerRight .detailsTable").css('display','flex')
+  
+                  var containerRight  = $(".offertetableContainer .containerRight")
+                  var containerMiddle = $(".offertetableContainer .containerMiddle")
+  
+                  var infoContainer = $('.infoContainer')
+  
+                  table = $('#'+p_datatable_id).DataTable();
+  
+                  k_offertUID = table.row(this).data().UID
+  
+                  // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
+                  if (p_datatable_id.indexOf("V") >= 0)
                   {
-                      $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
-
-                      // cTable = $("#offertTableV"+$(this)[0].id).DataTable()
-                      // cTable.column(2).visible(true)
-                  })
-
-
-                  offertGallery = $('.offertGallery')
-                  $('.galEntry').remove()
-                  $('.galEntryArrow').remove()
-
-                  getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
-                  {
-                    rc_offertHistory.forEach(function(historydata, historyindex)
+                    $('.variant').each(function()
                     {
-                        // 0 - Date
-                        // 1 - Time
-                        str = String(historydata.ERSTELLT_AM).split(' ')
-
-                        kvdate = str[0]
-                        split_kvdate = String(str[0]).split('-')
-                        new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
-
-                        kvtime = str[1]
-                        split_kvtime = String(str[1]).split(':')
-                        new_time = split_kvtime[0] + ':' + split_kvtime[1]
-
-                        new_datetime = new_date + '<br>' + new_time
-
-                        html = '<div class="galEntry" id='+ historydata.UID +'>' 
-                        // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
-                        html += '<div class="galEntryRow">' + new_datetime + '</div>'
-                        html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
-                        html += '</div>'
-
-                        html += '<div class="galEntryArrow">'
-                        html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
-                                    '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
-                                 '</svg>'
-                        html += '</div>'
-                                   
-                        offertGallery.append(html)
-                    })
-
-                    $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
-                    $('.galEntry#' + k_offertUID).css('color','orange')
-                    //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
-                    
-                    $('.galEntry').on('click',function(event)
-                    {
-                        $('.galEntry').each(function(e)
-                        {
-                            $(this).css('background-color','rgba(255, 0, 0, 0.22)')
-                            $(this).css('color','grey')
-                        })
-
-                        $(this).css('background-color','rgba(255, 0, 0, 0.41)')
-                        $(this).css('color','orange')
-
-                        console.log($(this).attr('id'))
-                        id = $(this).attr('id')
-
-                        $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
+                        $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
+  
+                        // cTable = $("#offertTableV"+$(this)[0].id).DataTable()
+                        // cTable.column(2).visible(true)
                     })
   
-                  })
-
-
-                  detailsTableHeader.html(table.row(this).data().KV_Nummer)    
-
-                  infoContainer.empty()
-
-                  infoContainer.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
-                  infoContainer.append(getinfoContainerHTML('Kopie von',table.row(this).data().Kopie_KVNummer))
-
-                  if (table.row(this).data().Erstellt_Am != table.row(this).data().Geaendert_Am)
-                  {
-                    infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+  
+                    offertGallery = $('.offertGallery')
+                    $('.galEntry').remove()
+                    $('.galEntryArrow').remove()
+  
+                    getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
+                    {
+                      rc_offertHistory.forEach(function(historydata, historyindex)
+                      {
+                          // 0 - Date
+                          // 1 - Time
+                          str = String(historydata.ERSTELLT_AM).split(' ')
+  
+                          kvdate = str[0]
+                          split_kvdate = String(str[0]).split('-')
+                          new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+  
+                          kvtime = str[1]
+                          split_kvtime = String(str[1]).split(':')
+                          new_time = split_kvtime[0] + ':' + split_kvtime[1]
+  
+                          new_datetime = new_date + '<br>' + new_time
+  
+                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
+                          // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                          html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                          html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
+                          html += '</div>'
+  
+                          html += '<div class="galEntryArrow">'
+                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                   '</svg>'
+                          html += '</div>'
+                                     
+                          offertGallery.append(html)
+                      })
+  
+                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                      $('.galEntry#' + k_offertUID).css('color','orange')
+                      //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
+                      
+                      $('.galEntry').on('click',function(event)
+                      {
+                          $('.galEntry').each(function(e)
+                          {
+                              $(this).css('background-color','rgba(255, 0, 0, 0.22)')
+                              $(this).css('color','grey')
+                          })
+  
+                          $(this).css('background-color','rgba(255, 0, 0, 0.41)')
+                          $(this).css('color','orange')
+  
+                          console.log($(this).attr('id'))
+                          id = $(this).attr('id')
+  
+                          $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
+                      })
+    
+                    })
+  
+  
+                    detailsTableHeader.html(table.row(this).data().KV_Nummer)    
+  
+                    infoContainer.empty()
+  
+                    infoContainer.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
+                    infoContainer.append(getinfoContainerHTML('Kopie von',table.row(this).data().Kopie_KVNummer))
+  
+                    if (table.row(this).data().Erstellt_Am != table.row(this).data().Geaendert_Am)
+                    {
+                      infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+                    }
+                    else
+                    {
+                      infoContainer.append(getinfoContainerHTML('Geändert am',''))
+                    }
+  
+                    infoContainer.append(getinfoContainerHTML('','<br>'))
+                    infoContainer.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
+                    infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
+                    infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
+                    infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
+  
+                    infoContainer.append(getinfoContainerHTML('','<br>'))
+                    infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
+                    infoContainer.append(getinfoContainerHTML('Anfrageart',table.row(this).data().Anfrage_Art))
+                    infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row(this).data().fruehest_moegliche_Umsetzung))
+                    infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row(this).data().geplante_Umsetzung))
+                    infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
+  
+                    infoContainer.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))
+  
+  
+                    posHeader = $('.posHeader')
+                    posHeader.html('Arbeitspositionen - ' + parseFloat(table.row(this).data().Summe_Arbeit_Betrag).toFixed(2))
+  
+                    posHeaderMaterial = $('.posHeaderMaterial')
+                    posHeaderMaterial.html('Materialpositionen - ' + table.row(this).data().Summe_Material_Betrag)
+  
+                   
+  
+                    getAllOffertPosArbeit(db, k_offertUID).then(function(rc_PosArbeit) 
+                    {
+                        console.log(rc_PosArbeit)
+  
+                        posContainerArbeit = $('.posContainer')
+  
+                        $('.posRow').remove()
+  
+                        rc_PosArbeit.forEach(function(itemdata, itemindex)
+                        {
+                            pahtml = '<div class="posRow">' 
+  
+                            pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
+                            pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
+                            pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
+                            pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
+                            pahtml += '<div class="posRowColumn_Gesamtbetrag">' + itemdata.GESAMTBETRAG + '</div>' 
+                          
+                            pahtml += '</div>'
+                                       
+                            posContainerArbeit.append(pahtml)
+                        })
+                    })
+  
+                    getAllOffertPosMaterial(db, k_offertUID).then(function(rc_PosMaterial) 
+                    {
+                        console.log(rc_PosMaterial)
+  
+                        posContainerMaterial = $('.posContainerMaterial')
+  
+                        $('.posRowMaterial').remove()
+  
+                        rc_PosMaterial.forEach(function(itemdata, itemindex)
+                        {
+                            pahtmlMaterial = '<div class="posRowMaterial">'
+  
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
+  
+                            pahtmlMaterial += '</div>'
+                                       
+                            posContainerMaterial.append(pahtmlMaterial)
+                        })
+                    })
+  
                   }
                   else
                   {
-                    infoContainer.append(getinfoContainerHTML('Geändert am',''))
+                    $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
                   }
-
-                  infoContainer.append(getinfoContainerHTML('','<br>'))
-                  infoContainer.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
-                  infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
-                  infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
-                  infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
-
-                  infoContainer.append(getinfoContainerHTML('','<br>'))
-                  infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
-                  infoContainer.append(getinfoContainerHTML('Anfrageart',table.row(this).data().Anfrage_Art))
-                  infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row(this).data().fruehest_moegliche_Umsetzung))
-                  infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row(this).data().geplante_Umsetzung))
-                  infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
-
-                  infoContainer.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))
-
-
-                  posHeader = $('.posHeader')
-                  posHeader.html('Arbeitspositionen - ' + parseFloat(table.row(this).data().Summe_Arbeit_Betrag).toFixed(2))
-
-                  posHeaderMaterial = $('.posHeaderMaterial')
-                  posHeaderMaterial.html('Materialpositionen - ' + table.row(this).data().Summe_Material_Betrag)
-
+                  
+                  $(this).addClass("selected_offert_row")                
+  
                  
-
-                  getAllOffertPosArbeit(db, k_offertUID).then(function(rc_PosArbeit) 
-                  {
-                      console.log(rc_PosArbeit)
-
-                      posContainerArbeit = $('.posContainer')
-
-                      $('.posRow').remove()
-
-                      rc_PosArbeit.forEach(function(itemdata, itemindex)
-                      {
-                          pahtml = '<div class="posRow">' 
-
-                          pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
-                          pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
-                          pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
-                          pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
-                          pahtml += '<div class="posRowColumn_Gesamtbetrag">' + itemdata.GESAMTBETRAG + '</div>' 
-                        
-                          pahtml += '</div>'
-                                     
-                          posContainerArbeit.append(pahtml)
-                      })
-                  })
-
-                  getAllOffertPosMaterial(db, k_offertUID).then(function(rc_PosMaterial) 
-                  {
-                      console.log(rc_PosMaterial)
-
-                      posContainerMaterial = $('.posContainerMaterial')
-
-                      $('.posRowMaterial').remove()
-
-                      rc_PosMaterial.forEach(function(itemdata, itemindex)
-                      {
-                          pahtmlMaterial = '<div class="posRowMaterial">'
-
-                          pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
-                          pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
-                          pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
-                          pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
-
-                          pahtmlMaterial += '</div>'
-                                     
-                          posContainerMaterial.append(pahtmlMaterial)
-                      })
-                  })
-
-
-
-
-                }
-                else
-                {
-                  $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
-                }
-                
-                $(this).addClass("selected_offert_row")                
-
-               
-                console.log('API row values : ', table.row(this).data());
-          
-                // rekursiver Aufruf für die Untertabellen nach Variante
-                if (p_kz_all == 1)
-                {
-                    containerRight.hide()
-
-                    tableUID = table.row(this).data().UID
-                    tableJahr = table.row(this).data().KV_0_Jahr
-                    tableKVNummer = table.row(this).data().KV_1_Nummer           
-
-                    getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
-                    {
-                      
-                      //containerMiddle.hide()
-                      containerMiddle.empty()
-
-                      rc_OffertVarianten.forEach(function(item,index) 
-                      {
-                        // item.UID
-                        // item.Bezeichnung
-                        // item.Kuerzel
-                        // item.Rechnungskreis = 1 (eigener Nummernkreis)
-                        console.log(item, index)
-
-                        containerMiddle.append(createOffertVariantTable(item))
-
-                        variantUID = item.UID
-                        variantKuerzel = item.Kuerzel
-
-                        console.log('tableUID: ' + tableUID)
-                        console.log('tableJahr: ' + tableJahr)
-                        console.log('tableKVNummer: ' + tableKVNummer)
-                        console.log('variantUID: ' + variantUID)
-
-                        //
-                        // A Variante
-                        $("#_vheadericon"+variantUID).on('click', function(e) 
-                        {                     
-                            kz_offiziell = 1
-                            $('.offertFormOverlay').css('display','none')
-                            variantidname = String($(this)[0].id).substring(12,String($(this)[0].id).length)
-                            console.log(variantidname)
-
-                            variantKuerzel = $('#vheadernum'+variantidname).html()
-                            console.log('variantKuerzel: ' + variantKuerzel)
-
-                            // open Offert Window and pre fill KV
-                            ipcRenderer.send('open-offert-window','')
-                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell ]) 
-                            e.stopImmediatePropagation();
-
-                        })
-
-                        //
-                        // B Variante
-                        $("#vheadericon"+variantUID).on('click', function(e) 
-                        {              
-                            kz_offiziell = 0       
-                            $('.offertFormOverlay').css('display','none')
-                            variantidname = String($(this)[0].id).substring(11,String($(this)[0].id).length)
-                            console.log(variantidname)
-
-                            variantKuerzel = $('#vheadernum'+variantidname).html()
-                            console.log('variantKuerzel: ' + variantKuerzel)
-
-                            // open Offert Window and pre fill KV
-                            ipcRenderer.send('open-offert-window','')
-                            ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell]) 
-                            e.stopImmediatePropagation();
-
-                        })
-
-                        refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
-
-                      })
-
-                    })
-
-                    console.log('child click')
-                    
-                }
-                else
-                {
-                  containerRight.show()
-
-                  offertUID = table.row(this).data().UID
-                  // fill preview edit window
+                  console.log('API row values : ', table.row(this).data());
             
-                  //ipcRenderer.send('fill-preview-offert-window', [offertUID])
-
-                  //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
-
-
-                  // width 794px (21cm)
-                  // height 1123px (29,7cm)
-
-                  // sumHeightHeaderFooter = parseInt($('.print_offert_header').height()) +
-                  //                         parseInt($('.pageFooter').height()) 
-
-                  // sumHeightKVDetails = parseInt($('.print_offert_contact_details').height()) +
-                  //                      parseInt($('.print_offert_details_header').height()) +
-                  //                      parseInt($('.print_offert_details').height()) +
-                  //                      parseInt($('.print_offert_betreff').height()) 
-
-                  // availHeight = 1123 - sumHeightHeaderFooter - sumHeightKVDetails
-
-                  // console.log('availHeight: ' + availHeight)
-
-                  // sumHeightArbeitsaufwand = parseInt($('.print_offert_arbeitsaufwand_header').height()) +
-                  //                     parseInt($('.print_offert_arbeitsaufwand_positionen').height()) +
-                  //                     parseInt($('.print_offert_arbeitsaufwand_footer').height()) 
-
-                  // sumHeightMaterialaufwand = parseInt($('.print_offert_materialaufwand_header').height()) +          
-                  //                     parseInt($('.print_offert_materialaufwand_positionen').height()) +
-                  //                     parseInt($('.print_offert_materialaufwand_footer').height()) 
-
-                  // heightZusammenstellung = parseInt($('.print_offert_aufwand_zusammenstellung').height())
-
-                  // console.log('neededHeight: ' + parseInt(sumHeightArbeitsaufwand + sumHeightMaterialaufwand + heightZusammenstellung))
-                }
-
-
-              })  // tbody tr click
+                  // rekursiver Aufruf für die Untertabellen nach Variante
+                  if (p_kz_all == 1)
+                  {
+                      containerRight.hide()
+  
+                      tableUID = table.row(this).data().UID
+                      tableJahr = table.row(this).data().KV_0_Jahr
+                      tableKVNummer = table.row(this).data().KV_1_Nummer           
+  
+                      getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
+                      {
+                        
+                        //containerMiddle.hide()
+                        containerMiddle.empty()
+  
+                        rc_OffertVarianten.forEach(function(item,index) 
+                        {
+                          // item.UID
+                          // item.Bezeichnung
+                          // item.Kuerzel
+                          // item.Rechnungskreis = 1 (eigener Nummernkreis)
+                          console.log(item, index)
+  
+                          containerMiddle.append(createOffertVariantTable(item))
+  
+                          variantUID = item.UID
+                          variantKuerzel = item.Kuerzel
+  
+                          console.log('tableUID: ' + tableUID)
+                          console.log('tableJahr: ' + tableJahr)
+                          console.log('tableKVNummer: ' + tableKVNummer)
+                          console.log('variantUID: ' + variantUID)
+  
+                          //
+                          // A Variante
+                          $("#_vheadericon"+variantUID).on('click', function(e) 
+                          {                     
+                              kz_offiziell = 1
+                              $('.offertFormOverlay').css('display','none')
+                              variantidname = String($(this)[0].id).substring(12,String($(this)[0].id).length)
+                              console.log(variantidname)
+  
+                              variantKuerzel = $('#vheadernum'+variantidname).html()
+                              console.log('variantKuerzel: ' + variantKuerzel)
+  
+                              // open Offert Window and pre fill KV
+                              ipcRenderer.send('open-offert-window','')
+                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell ]) 
+                              e.stopImmediatePropagation();
+  
+                          })
+  
+                          //
+                          // B Variante
+                          $("#vheadericon"+variantUID).on('click', function(e) 
+                          {              
+                              kz_offiziell = 0       
+                              $('.offertFormOverlay').css('display','none')
+                              variantidname = String($(this)[0].id).substring(11,String($(this)[0].id).length)
+                              console.log(variantidname)
+  
+                              variantKuerzel = $('#vheadernum'+variantidname).html()
+                              console.log('variantKuerzel: ' + variantKuerzel)
+  
+                              // open Offert Window and pre fill KV
+                              ipcRenderer.send('open-offert-window','')
+                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell]) 
+                              e.stopImmediatePropagation();
+  
+                          })
+  
+                          refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
+  
+                        })
+  
+                      })
+  
+                      console.log('child click')
+                      
+                  }
+                  else
+                  {
+                    containerRight.show()
+  
+                    offertUID = table.row(this).data().UID
+                    // fill preview edit window
+                    //ipcRenderer.send('fill-preview-offert-window', [offertUID])
+  
+                    //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
+  
+                  }
+  
+  
+                })  // tbody tr click
+              }
+              else // p_kz_all = 0
+              {
+                $("#"+p_datatable_id).unbind('click')
+                $("#"+p_datatable_id).on('click', 'tbody tr .offertVariantEntry', function(tr_ev) 
+                {
+                  var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
+                  var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
+                  var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
+              
+                  $(".offertetableContainer .containerRight .detailsTable").css('display','flex')
+  
+                  var containerRight  = $(".offertetableContainer .containerRight")
+                  var containerMiddle = $(".offertetableContainer .containerMiddle")
+  
+                  var infoContainer = $('.infoContainer')
+  
+                  table = $('#'+p_datatable_id).DataTable();
+  
+                  k_offertUID = table.row($(this).parent()).data().UID
+  
+                  // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
+                  if (p_datatable_id.indexOf("V") >= 0)
+                  {
+                    $('.variant').each(function()
+                    {
+                        $("#offertTableV"+$(this)[0].id+" tbody tr .offertVariantEntry").removeClass('selected_offert_row')
+  
+                        // cTable = $("#offertTableV"+$(this)[0].id).DataTable()
+                        // cTable.column(2).visible(true)
+                    })
+  
+  
+                    offertGallery = $('.offertGallery')
+                    $('.galEntry').remove()
+                    $('.galEntryArrow').remove()
+  
+                    getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
+                    {
+                      rc_offertHistory.forEach(function(historydata, historyindex)
+                      {
+                          // 0 - Date
+                          // 1 - Time
+                          str = String(historydata.ERSTELLT_AM).split(' ')
+  
+                          kvdate = str[0]
+                          split_kvdate = String(str[0]).split('-')
+                          new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+  
+                          kvtime = str[1]
+                          split_kvtime = String(str[1]).split(':')
+                          new_time = split_kvtime[0] + ':' + split_kvtime[1]
+  
+                          new_datetime = new_date + '<br>' + new_time
+  
+                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
+                          // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                          html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                          html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
+                          html += '</div>'
+  
+                          html += '<div class="galEntryArrow">'
+                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                   '</svg>'
+                          html += '</div>'
+                                     
+                          offertGallery.append(html)
+                      })
+  
+                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                      $('.galEntry#' + k_offertUID).css('color','orange')
+                      //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
+                      
+                      $('.galEntry').on('click',function(event)
+                      {
+                          $('.galEntry').each(function(e)
+                          {
+                              $(this).css('background-color','rgba(255, 0, 0, 0.22)')
+                              $(this).css('color','grey')
+                          })
+  
+                          $(this).css('background-color','rgba(255, 0, 0, 0.41)')
+                          $(this).css('color','orange')
+  
+                          console.log($(this).attr('id'))
+                          id = $(this).attr('id')
+  
+                          $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
+                      })
+    
+                    })
+  
+  
+                    detailsTableHeader.html(table.row($(this).parent()).data().KV_Nummer)    
+  
+                    infoContainer.empty()
+  
+                    infoContainer.append(getinfoContainerHTML('Erstellt am',table.row($(this).parent()).data().Erstellt_Am))
+                    infoContainer.append(getinfoContainerHTML('Kopie von',table.row($(this).parent()).data().Kopie_KVNummer))
+  
+                    if (table.row($(this).parent()).data().Erstellt_Am != table.row($(this).parent()).data().Geaendert_Am)
+                    {
+                      infoContainer.append(getinfoContainerHTML('Geändert am',table.row($(this).parent()).data().Geaendert_Am))
+                    }
+                    else
+                    {
+                      infoContainer.append(getinfoContainerHTML('Geändert am',''))
+                    }
+  
+                    infoContainer.append(getinfoContainerHTML('','<br>'))
+                    infoContainer.append(getinfoContainerHTML('Kontakt',table.row($(this).parent()).data().Kontakt_Vorname + ' ' + table.row($(this).parent()).data().Kontakt_Nachname))
+                    infoContainer.append(getinfoContainerHTML('Kundennummer',table.row($(this).parent()).data().Kontakt_Kundennummer))
+                    infoContainer.append(getinfoContainerHTML('Adresse ',table.row($(this).parent()).data().Kontakt_Ort + ' ' + table.row($(this).parent()).data().Kontakt_Strasse))
+                    infoContainer.append(getinfoContainerHTML('Email',table.row($(this).parent()).data().Kontakt_Email))
+  
+                    infoContainer.append(getinfoContainerHTML('','<br>'))
+                    infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row($(this).parent()).data().Anfrage_Datum))
+                    infoContainer.append(getinfoContainerHTML('Anfrageart',table.row($(this).parent()).data().Anfrage_Art))
+                    infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row($(this).parent()).data().fruehest_moegliche_Umsetzung))
+                    infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row($(this).parent()).data().geplante_Umsetzung))
+                    infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row($(this).parent()).data().geplante_Fertigstellung))
+  
+                    infoContainer.append(getinfoContainerHTML('Betreff',table.row($(this).parent()).data().Betreff))
+  
+  
+                    posHeader = $('.posHeader')
+                    posHeader.html('Arbeitspositionen - ' + parseFloat(table.row($(this).parent()).data().Summe_Arbeit_Betrag).toFixed(2))
+  
+                    posHeaderMaterial = $('.posHeaderMaterial')
+                    posHeaderMaterial.html('Materialpositionen - ' + table.row($(this).parent()).data().Summe_Material_Betrag)
+  
+                   
+  
+                    getAllOffertPosArbeit(db, k_offertUID).then(function(rc_PosArbeit) 
+                    {
+                        console.log(rc_PosArbeit)
+  
+                        posContainerArbeit = $('.posContainer')
+  
+                        $('.posRow').remove()
+  
+                        rc_PosArbeit.forEach(function(itemdata, itemindex)
+                        {
+                            pahtml = '<div class="posRow">' 
+  
+                            pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
+                            pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
+                            pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
+                            pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
+                            pahtml += '<div class="posRowColumn_Gesamtbetrag">' + itemdata.GESAMTBETRAG + '</div>' 
+                          
+                            pahtml += '</div>'
+                                       
+                            posContainerArbeit.append(pahtml)
+                        })
+                    })
+  
+                    getAllOffertPosMaterial(db, k_offertUID).then(function(rc_PosMaterial) 
+                    {
+                        console.log(rc_PosMaterial)
+  
+                        posContainerMaterial = $('.posContainerMaterial')
+  
+                        $('.posRowMaterial').remove()
+  
+                        rc_PosMaterial.forEach(function(itemdata, itemindex)
+                        {
+                            pahtmlMaterial = '<div class="posRowMaterial">'
+  
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
+  
+                            pahtmlMaterial += '</div>'
+                                       
+                            posContainerMaterial.append(pahtmlMaterial)
+                        })
+                    })
+  
+                  }
+                  else
+                  {
+                    $("#"+p_datatable_id+" tbody tr .offertVariantEntry").removeClass('selected_offert_row')
+                  }
+                  
+                  $(this).addClass("selected_offert_row")                
+  
+                 
+                  console.log('API row values : ', table.row($(this).parent()).data());
+            
+                  // rekursiver Aufruf für die Untertabellen nach Variante
+                  if (p_kz_all == 1)
+                  {
+                      containerRight.hide()
+  
+                      tableUID = table.row($(this).parent()).data().UID
+                      tableJahr = table.row($(this).parent()).data().KV_0_Jahr
+                      tableKVNummer = table.row($(this).parent()).data().KV_1_Nummer           
+  
+                      getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
+                      {
+                        
+                        //containerMiddle.hide()
+                        containerMiddle.empty()
+  
+                        rc_OffertVarianten.forEach(function(item,index) 
+                        {
+                          // item.UID
+                          // item.Bezeichnung
+                          // item.Kuerzel
+                          // item.Rechnungskreis = 1 (eigener Nummernkreis)
+                          console.log(item, index)
+  
+                          containerMiddle.append(createOffertVariantTable(item))
+  
+                          variantUID = item.UID
+                          variantKuerzel = item.Kuerzel
+  
+                          console.log('tableUID: ' + tableUID)
+                          console.log('tableJahr: ' + tableJahr)
+                          console.log('tableKVNummer: ' + tableKVNummer)
+                          console.log('variantUID: ' + variantUID)
+  
+                          //
+                          // A Variante
+                          $("#_vheadericon"+variantUID).on('click', function(e) 
+                          {                     
+                              kz_offiziell = 1
+                              $('.offertFormOverlay').css('display','none')
+                              variantidname = String($(this)[0].id).substring(12,String($(this)[0].id).length)
+                              console.log(variantidname)
+  
+                              variantKuerzel = $('#vheadernum'+variantidname).html()
+                              console.log('variantKuerzel: ' + variantKuerzel)
+  
+                              // open Offert Window and pre fill KV
+                              ipcRenderer.send('open-offert-window','')
+                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell ]) 
+                              e.stopImmediatePropagation();
+  
+                          })
+  
+                          //
+                          // B Variante
+                          $("#vheadericon"+variantUID).on('click', function(e) 
+                          {              
+                              kz_offiziell = 0       
+                              $('.offertFormOverlay').css('display','none')
+                              variantidname = String($(this)[0].id).substring(11,String($(this)[0].id).length)
+                              console.log(variantidname)
+  
+                              variantKuerzel = $('#vheadernum'+variantidname).html()
+                              console.log('variantKuerzel: ' + variantKuerzel)
+  
+                              // open Offert Window and pre fill KV
+                              ipcRenderer.send('open-offert-window','')
+                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell]) 
+                              e.stopImmediatePropagation();
+  
+                          })
+  
+                          refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
+  
+                        })
+  
+                      })
+  
+                      console.log('child click')
+                      
+                  }
+                  else
+                  {
+                    containerRight.show()
+  
+                    offertUID = table.row($(this).parent()).data().UID
+                    // fill preview edit window
+                    //ipcRenderer.send('fill-preview-offert-window', [offertUID])
+  
+                    //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
+  
+                  }
+                })
+              }
 
 
               // hier noch checken ob auftellung 1 oder höher
@@ -4978,26 +5234,6 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               
               ipcRenderer.send('fill-preview-offert-window', [offertUID])
               ipcRenderer.send('open-preview-offert-window','');      
-          
-              // sumHeightHeaderFooter = parseInt($('.print_offert_header').height()) +
-              //                         parseInt($('.pageFooter').height()) 
-
-                                     
-              // sumHeightKVDetails = parseInt($('.print_offert_contact_details').height()) +
-              //                      parseInt($('.print_offert_details_header').height()) +
-              //                      parseInt($('.print_offert_details').height()) +
-              //                      parseInt($('.print_offert_betreff').height()) 
-
-              // sumHeightArbeitsaufwand = parseInt($('.print_offert_arbeitsaufwand_header').height()) +
-              //                           parseInt($('.print_offert_arbeitsaufwand_positionen').height()) +
-              //                           parseInt($('.print_offert_arbeitsaufwand_footer').height()) 
-              
-              // sumHeightMaterialaufwand = parseInt($('.print_offert_materialaufwand_header').height()) +          
-              //                            parseInt($('.print_offert_materialaufwand_positionen').height()) +
-              //                            parseInt($('.print_offert_materialaufwand_footer').height()) 
-
-              // alert(sumHeightArbeitsaufwand)
-              // alert(sumHeightMaterialaufwand)
 
               var options = {
                 silent: false,
@@ -5040,8 +5276,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               //     console.log(error)
               // });
 
-              
-
+            
               e.stopImmediatePropagation();
                                                      
             });      
@@ -5099,6 +5334,43 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               e.stopImmediatePropagation();
                                                      
             });   
+
+            if (row.UID_B != null)
+            {
+                $(document).on("click",'.navEntry_edit_offert_'+row.UID_B, function(e) 
+                {                          
+                  var offertUID = row.UID_B
+              
+                  //alert(offertUID)
+                  console.log('index.js -- ipcRenderer.send -- fill-edit-offert-window ' + offertUID)              
+                  
+                  ipcRenderer.send('open-offert-window','') 
+                  ipcRenderer.send('fill-edit-offert-window', [offertUID, 0])
+    
+                  setTimeout(function () 
+                  {
+                    console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
+                    ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
+                  }, 1500);
+    
+                  e.stopImmediatePropagation();
+                                                        
+                });   
+
+                $(document).on("click",'.navEntry_preview_offert_'+row.UID_B, function(e) 
+                {                          
+                  var offertUID = row.UID_B
+              
+                  console.log('index.js -- ipcRenderer.send -- fill-preview-offert-window ' + offertUID)              
+                  
+                  ipcRenderer.send('fill-preview-offert-window', [offertUID])
+                  ipcRenderer.send('open-preview-offert-window','');      
+    
+                
+                  e.stopImmediatePropagation();
+                                                         
+                });     
+            }
 
           })
 

@@ -132,6 +132,11 @@ table.offertTableV.dataTable tbody tr
     cursor: default;
 }
 
+table.offertTableV.dataTable tbody tr .offertVariantEntry
+{
+    cursor: pointer;
+}
+
 table.dataTable tbody tr
 {
     background-color: transparent !important;
@@ -139,7 +144,13 @@ table.dataTable tbody tr
     cursor: pointer; 
 }
 
-table.dataTable tbody tr td:hover
+table.dataTable tbody tr.selected_offert_row
+{
+    font-weight: bold;
+    text-shadow: 0 0 4px #00182b, 0 0 10px #00182b, 0 0 4px #00182b, 0 0 20px #ea8013, 0 0 7px #ea8013, 0 0 40px #ea8013, 0 0 6px #ea8013, 0 0 75px #ea8013;
+}
+
+table.offertTableV.dataTable tbody tr td:hover
 {
     color: darkgoldenrod;
 }
@@ -653,8 +664,8 @@ table.dataTable
 {
     margin: 5px;
     font-size: 16px;
-    flex-grow: 1;
-    font-weight: bold;
+    /* flex-grow: 1; */
+    /* font-weight: bold; */
     text-align: center;
 }
 
@@ -2754,6 +2765,22 @@ fieldset > legend + *
     border: 1px solid #3c763d;
     border-radius: 3px;
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+}
+
+.offertVariantEntry.selected_offert_row
+{
+    font-weight: bold;
+    color: orange;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* height: 45px; */
+    max-width: 200px;
+    min-width: 200px;
+    border: 1px solid #3c763d;
+    border-radius: 3px;
+    box-shadow: 0px 0px 2px 1px orange;
+    text-shadow: 0 0 4px #00182b, 0 0 10px #00182b, 0 0 4px #00182b, 0 0 20px #ea8013, 0 0 7px #ea8013, 0 0 40px #ea8013, 0 0 6px #ea8013, 0 0 75px #ea8013;
 }
 
 .offertVariantEntryButtonContainer
