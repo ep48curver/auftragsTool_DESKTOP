@@ -544,7 +544,148 @@ jQuery(document).ready(function($)
      
   });  
 
+  $(document).on( "change",'#vSwitchC', function(e)   
+  {     
+    if (!$(this)[0].checked)
+    {
+      
+      $('.offertGallery').hide()
+
+    }
+    else
+    {
+      $('.offertGallery').show()
+
+    }
+  })
+
+  $(document).on( "change",'#vSwitch', function(e)   
+  {     
+    if (!$(this)[0].checked)
+    {
+      
+      $('.variant').hide()
+
+    }
+    else
+    {
+      $('.variant').show()
+
+    }
+  })
+
+  $(document).on( "change",'#vspalte', function(e)   
+  {     
+    //alert($(this).val())
+
+    v = $(this).val()
+
+    containerA = $('.containerA')
+    containerB = $('.containerB')
+
+    // beide
+    if (v == 1)
+    {
+      containerA.show()
+      containerB.show()
+    }
+    else
+    {
+        if (v == 2)
+        {
+          containerA.show()
+          containerB.hide()
+        }
+        else
+        {
+          containerA.hide()
+          containerB.show()     
+        }
+    }
+
+    // //allEntries = $('.galEntry .galEntryRowHeader')
+    // allEntries = $('.galEntry')
+
+    // allEntries.each(function(index)
+    // {
+    //     //alert($(this)[0].innerHTML)
+    //     h = String($(this)[0].innerHTML)
+
+    //     c = $(this)
+
+    //     // beide Varianten
+    //     if (v == 1)
+    //     {
+    //       c.show()
+    //     }
+    //     else
+    //     {
+    //       if (v == 2)
+    //       {
+    //         if (h.indexOf("- A") >= 0)
+    //         {
+    //            c.show()
+    //         }
+    //         else
+    //         {
+    //           c.hide()
+    //         }
+    //       }
+    //       else
+    //       {
+    //         if (h.indexOf("- A") >= 0)
+    //         {
+    //            c.hide()
+    //         }
+    //         else
+    //         {
+    //           c.show()
+    //         }          
+    //       }
+    //     }
+    // })
+
+
+
+    //$('#offertTable .selected_offert_row').trigger('click')
+  })
   
+  $(document).on( "change",'#spalte', function(e)   
+  {     
+    alert($(this).val())
+    
+  })
+
+  $(document).on( "click",'.vSwitchLabelIconASC', function(e)   
+  {     
+    v = $('#sortDir').val()
+
+    //alert('click sort: ' + v)
+
+    if (v == undefined)
+    {
+      alert('catch undefined')
+    }
+
+    if (v == 0)
+    {
+
+       refreshDataTableOffert('offertTable',k_offertUID,1) 
+
+       $('#sortDir').val(1)
+       $(this).addClass('DESC')
+    }
+    else
+    {
+
+       refreshDataTableOffert('offertTable',k_offertUID,1) 
+
+       $('#sortDir').val(0)
+       $(this).removeClass('DESC')
+    }
+    
+  })
+
   $(document).on('click','.hideContainerLeft', function (event)     
   { 
       
@@ -576,6 +717,24 @@ jQuery(document).ready(function($)
 
   })
 
+  $(document).on('click','.galEntry', function (event)    
+  {
+      //alert('click')
+      $('.galEntry').each(function(e)
+      {
+          $(this).css('background-color','rgba(255, 0, 0, 0.22)')
+          $(this).css('color','grey')
+      })
+
+      $(this).css('background-color','rgba(255, 0, 0, 0.41)')
+      $(this).css('color','orange')
+
+      console.log($(this).attr('id'))
+      id = $(this).attr('id')
+
+      $('.offertVariantEntry[id="' + id + '"]').trigger('click')
+
+  })
   /**************************** CONTENTPAGE OFFERT ******************************/
 
   /**************************** CONTENTPAGE KOLLKEKTIONEN ******************************/
@@ -2652,10 +2811,17 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
               $('.vbody .dataTables_empty').css('display','none')     
               $('.vbody .dataTables_wrapper').css('width','100%')
               $('.vbody .dataTables_wrapper .dataTable').css('width','100%')
+              $('.variant').show()
               
               if (p_kz_all == 1)
               {
+
                 $("#"+p_datatable_id).unbind('click')
+
+                //
+                // Click handler 
+                // 
+
                 $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
                 {
                   var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
@@ -2683,68 +2849,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         // cTable = $("#offertTableV"+$(this)[0].id).DataTable()
                         // cTable.column(2).visible(true)
                     })
-  
-  
-                    offertGallery = $('.offertGallery')
-                    $('.galEntry').remove()
-                    $('.galEntryArrow').remove()
-  
-                    getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
-                    {
-                      rc_offertHistory.forEach(function(historydata, historyindex)
-                      {
-                          // 0 - Date
-                          // 1 - Time
-                          str = String(historydata.ERSTELLT_AM).split(' ')
-  
-                          kvdate = str[0]
-                          split_kvdate = String(str[0]).split('-')
-                          new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
-  
-                          kvtime = str[1]
-                          split_kvtime = String(str[1]).split(':')
-                          new_time = split_kvtime[0] + ':' + split_kvtime[1]
-  
-                          new_datetime = new_date + '<br>' + new_time
-  
-                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
-                          // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
-                          html += '<div class="galEntryRow">' + new_datetime + '</div>'
-                          html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
-                          html += '</div>'
-  
-                          html += '<div class="galEntryArrow">'
-                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
-                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
-                                   '</svg>'
-                          html += '</div>'
-                                     
-                          offertGallery.append(html)
-                      })
-  
-                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
-                      $('.galEntry#' + k_offertUID).css('color','orange')
-                      //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
-                      
-                      $('.galEntry').on('click',function(event)
-                      {
-                          $('.galEntry').each(function(e)
-                          {
-                              $(this).css('background-color','rgba(255, 0, 0, 0.22)')
-                              $(this).css('color','grey')
-                          })
-  
-                          $(this).css('background-color','rgba(255, 0, 0, 0.41)')
-                          $(this).css('color','orange')
-  
-                          console.log($(this).attr('id'))
-                          id = $(this).attr('id')
-  
-                          $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
-                      })
-    
-                    })
-  
+
   
                     detailsTableHeader.html(table.row(this).data().KV_Nummer)    
   
@@ -2835,12 +2940,163 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                   }
                   else
-                  {
+                  {                  
                     $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
-                  }
-                  
-                  $(this).addClass("selected_offert_row")                
+
+                    offertGallery = $('.offertGallery')
+                    containerA = $('.containerA')
+                    containerB = $('.containerB')
+
+                    $('.galEntry').remove()
+                    $('.galEntryArrow').remove()
+
+                    
+                    switchHTML = '<div class="variantSwitch"><div class="vSwitchChkbox"><input type="checkbox" id="vSwitch" name="vSwitch" checked="checked"></div><div class="vSwitchLabel">Gruppiert nach Varianten</div></div>'
+
+                    $('.containerMiddle').prepend(switchHTML)
+
+                    sortdirVal = $('#sortDir').val()
+
+                    getOffertHistory(db, k_offertUID, 2, sortdirVal).then(function(rc_offertHistory) 
+                    {
+                      rc_offertHistory.forEach(function(historydata, historyindex)
+                      {
+                          // 0 - Date
+                          // 1 - Time
+                          str = String(historydata.ERSTELLT_AM).split(' ')
   
+                          new_date = '<div class="galDate">'
+                          kvdate = str[0]
+                          split_kvdate = String(str[0]).split('-')
+                          //new_date += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+                          //new_date += 'Erstellt am'
+                          new_date += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                          new_date += '</div>'
+  
+                          new_time = '<div class="galTime">'
+                          kvtime = str[1]
+                          split_kvtime = String(str[1]).split(':')
+                          new_time += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0] + ' ' + split_kvtime[0] + ':' + split_kvtime[1]
+                          new_time += '</div>'
+  
+                          new_datetime = new_date + new_time
+                          
+                          str_changed = String(historydata.GEAENDERT_AM).split(' ')
+  
+                          new_date_changed = '<div class="galDate">'
+                          kvdate_changed = str_changed[0]
+                          split_kvdate_changed = String(str_changed[0]).split('-')
+                          //new_date_changed = split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0]
+                          new_date_changed += 'Zuletzt bearbeitet am'
+                          new_date_changed += '</div>'
+  
+                          new_time_changed = '<div class="galTime">'
+                          kvtime = str_changed[1]
+                          split_kvtime_changed = String(str_changed[1]).split(':')
+                          new_time_changed += split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0] + ' ' + split_kvtime_changed[0] + ':' + split_kvtime_changed[1]
+                          new_time_changed += '</div>'
+  
+                          new_datetime2 = new_date_changed + new_time_changed
+  
+                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
+
+                            // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                            html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                            //html += '<div class="galEntryRow">' + new_datetime2+ '</div>'   
+                            // html += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Umsetzung: ' + historydata.GEPLANTE_UMSETZUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Fertigstellung: ' + historydata.GEPLANTE_FERTIGSTELLUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Kontakt: ' + historydata.KONTAKT_NACHNAME + '</div>'  
+                                
+                                          
+                          html += '</div>'
+  
+                          html += '<div class="galEntryArrow">'
+                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                   '</svg>'
+                          html += '</div>'
+                                     
+                          containerA.append(html)
+                      })
+
+                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                      $('.galEntry#' + k_offertUID).css('color','orange')
+                      //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
+                      
+                    })
+
+                    getOffertHistory(db, k_offertUID, 3, sortdirVal).then(function(rc_offertHistory) 
+                    {
+                      rc_offertHistory.forEach(function(historydata, historyindex)
+                      {
+                          // 0 - Date
+                          // 1 - Time
+                          str = String(historydata.ERSTELLT_AM).split(' ')
+  
+                          new_date = '<div class="galDate">'
+                          kvdate = str[0]
+                          split_kvdate = String(str[0]).split('-')
+                          //new_date += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+                          //new_date += 'Erstellt am'
+                          new_date += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                          new_date += '</div>'
+  
+                          new_time = '<div class="galTime">'
+                          kvtime = str[1]
+                          split_kvtime = String(str[1]).split(':')
+                          new_time += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0] + ' ' + split_kvtime[0] + ':' + split_kvtime[1]
+                          new_time += '</div>'
+  
+                          new_datetime = new_date + new_time
+                          
+                          str_changed = String(historydata.GEAENDERT_AM).split(' ')
+  
+                          new_date_changed = '<div class="galDate">'
+                          kvdate_changed = str_changed[0]
+                          split_kvdate_changed = String(str_changed[0]).split('-')
+                          //new_date_changed = split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0]
+                          new_date_changed += 'Zuletzt bearbeitet am'
+                          new_date_changed += '</div>'
+  
+                          new_time_changed = '<div class="galTime">'
+                          kvtime = str_changed[1]
+                          split_kvtime_changed = String(str_changed[1]).split(':')
+                          new_time_changed += split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0] + ' ' + split_kvtime_changed[0] + ':' + split_kvtime_changed[1]
+                          new_time_changed += '</div>'
+  
+                          new_datetime2 = new_date_changed + new_time_changed
+  
+                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
+
+                            // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                            html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                            //html += '<div class="galEntryRow">' + new_datetime2+ '</div>'   
+                            // html += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Umsetzung: ' + historydata.GEPLANTE_UMSETZUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Fertigstellung: ' + historydata.GEPLANTE_FERTIGSTELLUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Kontakt: ' + historydata.KONTAKT_NACHNAME + '</div>'  
+                                
+                                          
+                          html += '</div>'
+  
+                          html += '<div class="galEntryArrow">'
+                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                   '</svg>'
+                          html += '</div>'
+                                     
+                          containerB.append(html)
+                      })
+
+                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                      $('.galEntry#' + k_offertUID).css('color','orange')
+
+                    })
+  
+                  }
+
+                  $(this).addClass("selected_offert_row")         
                  
                   console.log('API row values : ', table.row(this).data());
             
@@ -2857,7 +3113,19 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       {
                         
                         //containerMiddle.hide()
-                        containerMiddle.empty()
+                        //containerMiddle.empty()
+                        $('.variant').remove()
+                        $('.variantSwitch').remove()
+
+                        htmlvSwitch = '<div class="variantSwitch">' +
+                                          '<div class="vSwitchChkbox">' +
+                                              '<input type="checkbox" id="vSwitch" name="vSwitch" checked="checked" />' +
+                                          '</div>' + 
+                                          '<div class="vSwitchLabel">Gruppiert nach Varianten</div>' +
+                                        '</div>'
+
+                        //htmlContainerVar = '<div class="conGrouped">'
+                        containerMiddle.append(htmlvSwitch)
   
                         rc_OffertVarianten.forEach(function(item,index) 
                         {
@@ -2910,19 +3178,29 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                               // open Offert Window and pre fill KV
                               ipcRenderer.send('open-offert-window','')
-                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell]) 
+                              ipcRenderer.send('empty-fields-offert-window-variant',[ variantidname, tableJahr, tableKVNummer, variantKuerzel, kz_offiziell ]) 
                               e.stopImmediatePropagation();
   
                           })
   
+                          if (index == 0)
+                          {
+                            console.log('index0: ' + tableUID)                    
+                          }
+
                           refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
+                          
+                         
   
                         })
+
+                        console.log('after last offertVTable')
   
                       })
   
                       console.log('child click')
-                      
+
+                     
                   }
                   else
                   {
@@ -2938,6 +3216,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
   
                 })  // tbody tr click
+
+
               }
               else // p_kz_all = 0
               {
@@ -2957,11 +3237,16 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                   table = $('#'+p_datatable_id).DataTable();
   
-                  k_offertUID = table.row($(this).parent()).data().UID
+                  //k_offertUID = table.row($(this).parent()).data().UID
+                  k_offertUID = $(this)[0].id
+
+                  //alert(k_offertUID)
   
                   // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
                   if (p_datatable_id.indexOf("V") >= 0)
                   {
+                    //alert('jo')
+
                     $('.variant').each(function()
                     {
                         $("#offertTableV"+$(this)[0].id+" tbody tr .offertVariantEntry").removeClass('selected_offert_row')
@@ -2970,12 +3255,91 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         // cTable.column(2).visible(true)
                     })
   
-  
                     offertGallery = $('.offertGallery')
+                    containerA = $('.containerA')
+                    containerB = $('.containerB')
+
+
                     $('.galEntry').remove()
                     $('.galEntryArrow').remove()
+
+                    old_valueV = 1
+                    old_value = 1
+
+                    try
+                    {
+                      if ( $('#vspalte').val() !== undefined)
+                      {
+                        old_valueV = $('#vspalte').val()
+                      }
+                      else
+                      {
+                        old_valueV = 1
+                      }
+
+                      if ( $('#spalte').val() !== undefined)
+                      {
+                        old_value = $('#spalte').val()
+                      }
+                      else
+                      {
+                        old_value = 1
+                      }                      
+                     
+
+                      //alert('old_vlaueV: ' + old_valueV)
+                      //alert('old_vlaue: ' + old_value)
+                    }
+                    catch(err)
+                    {
+                      selectHTMLV = '<div class="vSwitchDropdown"><select name="vspalte" id="vspalte"><option value="1">A und B</option><option value="2">nur A</option><option value="3">nur B</option></select></div>'
+                      selectHTML = '<div class="vSwitchDropdown"><select name="spalte" id="spalte"><option value="1">Erstellung</option><option value="2">letzter Bearbeitung</option></select></div>'
   
-                    getOffertHistory(db, k_offertUID).then(function(rc_offertHistory) 
+                    }
+
+                    oldsortdir = $('#sortDir').val()
+
+                    strDESC = ''
+                    if ($('.vSwitchLabelIconASC').hasClass('DESC'))
+                    {
+                        // alert('DESC')
+                        strDESC = 'DESC'
+                    }
+                    else
+                    {
+                        // alert('DESC3')
+                        strDESC = ''
+                    }
+
+                    if (oldsortdir === undefined)
+                    {
+                      oldsortdir = 1
+                    }
+
+                    $('.variantSwitchV').remove()
+                    $('.variantSwitchC').remove()
+
+                    selectHTMLV = '<div class="vSwitchDropdown"><select name="vspalte" id="vspalte"><option value="1">A und B</option><option value="2">nur A</option><option value="3">nur B</option></select></div>'
+                    selectHTML = '<div class="vSwitchDropdown"><select name="spalte" id="spalte"><option value="1">Erstellung</option><option value="2">letzter Bearbeitung</option></select></div>'          
+
+                    iconHTML = '<div class="vSwitchLabelIconASC ' + strDESC + '">' +
+                                  '<input type="hidden" id="sortDir" name="sortDir" value="' + oldsortdir + '">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-down-up" viewBox="0 0 16 16">' +
+                                    '<path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5zm-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5z"/>' +
+                                  '</svg>' +
+                                '</div>'
+
+                    switchHTML = '<div class="variantSwitchV"><div class="vSwitchLabel">Varianten</div><div class="vSwitchDropdown">' + selectHTMLV + '</div></div>' +
+                                 '<div class="variantSwitchC"><div class="vSwitchChkbox"><input type="checkbox" id="vSwitchC" name="vSwitchC" checked="checked"></div><div class="vSwitchLabel">Sortieren</div>' + selectHTML + iconHTML + '</div>'
+
+                    $('.containerMiddle').prepend(switchHTML)
+
+                    $('#vspalte').val(old_valueV)
+                    $('#spalte').val(old_value)
+  
+                    sortdirVal = $('#sortDir').val()
+
+                    getOffertHistory(db, k_offertUID, 2, sortdirVal).then(function(rc_offertHistory) 
                     {
                       rc_offertHistory.forEach(function(historydata, historyindex)
                       {
@@ -2983,20 +3347,50 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                           // 1 - Time
                           str = String(historydata.ERSTELLT_AM).split(' ')
   
+                          new_date = '<div class="galDate">'
                           kvdate = str[0]
                           split_kvdate = String(str[0]).split('-')
-                          new_date = split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+                          //new_date += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+                          //new_date += 'Erstellt am'
+                          new_date += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                          new_date += '</div>'
   
+                          new_time = '<div class="galTime">'
                           kvtime = str[1]
                           split_kvtime = String(str[1]).split(':')
-                          new_time = split_kvtime[0] + ':' + split_kvtime[1]
+                          new_time += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0] + ' ' + split_kvtime[0] + ':' + split_kvtime[1]
+                          new_time += '</div>'
   
-                          new_datetime = new_date + '<br>' + new_time
+                          new_datetime = new_date + new_time
+                          
+                          str_changed = String(historydata.GEAENDERT_AM).split(' ')
+  
+                          new_date_changed = '<div class="galDate">'
+                          kvdate_changed = str_changed[0]
+                          split_kvdate_changed = String(str_changed[0]).split('-')
+                          //new_date_changed = split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0]
+                          new_date_changed += 'Zuletzt bearbeitet am'
+                          new_date_changed += '</div>'
+  
+                          new_time_changed = '<div class="galTime">'
+                          kvtime = str_changed[1]
+                          split_kvtime_changed = String(str_changed[1]).split(':')
+                          new_time_changed += split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0] + ' ' + split_kvtime_changed[0] + ':' + split_kvtime_changed[1]
+                          new_time_changed += '</div>'
+  
+                          new_datetime2 = new_date_changed + new_time_changed
   
                           html = '<div class="galEntry" id='+ historydata.UID +'>' 
-                          // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
-                          html += '<div class="galEntryRow">' + new_datetime + '</div>'
-                          html += '<div class="galEntryRowCenter">' + historydata.KV_NUMMER + '</div>'                 
+
+                            // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                            html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                            //html += '<div class="galEntryRow">' + new_datetime2+ '</div>'   
+                            // html += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Umsetzung: ' + historydata.GEPLANTE_UMSETZUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Fertigstellung: ' + historydata.GEPLANTE_FERTIGSTELLUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Kontakt: ' + historydata.KONTAKT_NACHNAME + '</div>'  
+                                
+                                          
                           html += '</div>'
   
                           html += '<div class="galEntryArrow">'
@@ -3005,9 +3399,9 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                                    '</svg>'
                           html += '</div>'
                                      
-                          offertGallery.append(html)
+                          containerA.append(html)
                       })
-  
+
                       $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
                       $('.galEntry#' + k_offertUID).css('color','orange')
                       //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
@@ -3030,48 +3424,147 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       })
     
                     })
-  
-  
-                    detailsTableHeader.html(table.row($(this).parent()).data().KV_Nummer)    
-  
-                    infoContainer.empty()
-  
-                    infoContainer.append(getinfoContainerHTML('Erstellt am',table.row($(this).parent()).data().Erstellt_Am))
-                    infoContainer.append(getinfoContainerHTML('Kopie von',table.row($(this).parent()).data().Kopie_KVNummer))
-  
-                    if (table.row($(this).parent()).data().Erstellt_Am != table.row($(this).parent()).data().Geaendert_Am)
+
+                    getOffertHistory(db, k_offertUID, 3, sortdirVal).then(function(rc_offertHistory) 
                     {
-                      infoContainer.append(getinfoContainerHTML('Geändert am',table.row($(this).parent()).data().Geaendert_Am))
-                    }
-                    else
+                      rc_offertHistory.forEach(function(historydata, historyindex)
+                      {
+                          // 0 - Date
+                          // 1 - Time
+                          str = String(historydata.ERSTELLT_AM).split(' ')
+  
+                          new_date = '<div class="galDate">'
+                          kvdate = str[0]
+                          split_kvdate = String(str[0]).split('-')
+                          //new_date += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0]
+                          //new_date += 'Erstellt am'
+                          new_date += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                          new_date += '</div>'
+  
+                          new_time = '<div class="galTime">'
+                          kvtime = str[1]
+                          split_kvtime = String(str[1]).split(':')
+                          new_time += split_kvdate[2] + '.' + split_kvdate[1] + '.' + split_kvdate[0] + ' ' + split_kvtime[0] + ':' + split_kvtime[1]
+                          new_time += '</div>'
+  
+                          new_datetime = new_date + new_time
+                          
+                          str_changed = String(historydata.GEAENDERT_AM).split(' ')
+  
+                          new_date_changed = '<div class="galDate">'
+                          kvdate_changed = str_changed[0]
+                          split_kvdate_changed = String(str_changed[0]).split('-')
+                          //new_date_changed = split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0]
+                          new_date_changed += 'Zuletzt bearbeitet am'
+                          new_date_changed += '</div>'
+  
+                          new_time_changed = '<div class="galTime">'
+                          kvtime = str_changed[1]
+                          split_kvtime_changed = String(str_changed[1]).split(':')
+                          new_time_changed += split_kvdate_changed[2] + '.' + split_kvdate_changed[1] + '.' + split_kvdate_changed[0] + ' ' + split_kvtime_changed[0] + ':' + split_kvtime_changed[1]
+                          new_time_changed += '</div>'
+  
+                          new_datetime2 = new_date_changed + new_time_changed
+  
+                          html = '<div class="galEntry" id='+ historydata.UID +'>' 
+
+                            // html += '<div class="galEntryRowCenter">' + historydata.VARIANTE_TEXT + '</div>'  
+                            html += '<div class="galEntryRow">' + new_datetime + '</div>'
+                            //html += '<div class="galEntryRow">' + new_datetime2+ '</div>'   
+                            // html += '<div class="galEntryRowHeader">' + historydata.KV_NUMMER + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Umsetzung: ' + historydata.GEPLANTE_UMSETZUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Geplante Fertigstellung: ' + historydata.GEPLANTE_FERTIGSTELLUNG + '</div>'  
+                            html += '<div class="galEntryRowContact">Kontakt: ' + historydata.KONTAKT_NACHNAME + '</div>'  
+                                
+                                          
+                          html += '</div>'
+  
+                          html += '<div class="galEntryArrow">'
+                          html += '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">' +
+                                      '<path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"></path>' + 
+                                   '</svg>'
+                          html += '</div>'
+                                     
+                          containerB.append(html)
+                      })
+
+                      $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
+                      $('.galEntry#' + k_offertUID).css('color','orange')
+
+                      $('.galEntry').on('click',function(event)
+                      {
+                          $('.galEntry').each(function(e)
+                          {
+                              $(this).css('background-color','rgba(255, 0, 0, 0.22)')
+                              $(this).css('color','grey')
+                          })
+  
+                          $(this).css('background-color','rgba(255, 0, 0, 0.41)')
+                          $(this).css('color','orange')
+  
+                          console.log($(this).attr('id'))
+                          id = $(this).attr('id')
+  
+                          $('.navEntry_preview_offert_' + id).closest('tr').trigger('click')                      
+                      })
+
+                    })
+  
+                    getOffertDetails(db, k_offertUID).then(function(rc_offertDetails) 
                     {
-                      infoContainer.append(getinfoContainerHTML('Geändert am',''))
-                    }
-  
-                    infoContainer.append(getinfoContainerHTML('','<br>'))
-                    infoContainer.append(getinfoContainerHTML('Kontakt',table.row($(this).parent()).data().Kontakt_Vorname + ' ' + table.row($(this).parent()).data().Kontakt_Nachname))
-                    infoContainer.append(getinfoContainerHTML('Kundennummer',table.row($(this).parent()).data().Kontakt_Kundennummer))
-                    infoContainer.append(getinfoContainerHTML('Adresse ',table.row($(this).parent()).data().Kontakt_Ort + ' ' + table.row($(this).parent()).data().Kontakt_Strasse))
-                    infoContainer.append(getinfoContainerHTML('Email',table.row($(this).parent()).data().Kontakt_Email))
-  
-                    infoContainer.append(getinfoContainerHTML('','<br>'))
-                    infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row($(this).parent()).data().Anfrage_Datum))
-                    infoContainer.append(getinfoContainerHTML('Anfrageart',table.row($(this).parent()).data().Anfrage_Art))
-                    infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row($(this).parent()).data().fruehest_moegliche_Umsetzung))
-                    infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row($(this).parent()).data().geplante_Umsetzung))
-                    infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row($(this).parent()).data().geplante_Fertigstellung))
-  
-                    infoContainer.append(getinfoContainerHTML('Betreff',table.row($(this).parent()).data().Betreff))
-  
-  
-                    posHeader = $('.posHeader')
-                    posHeader.html('Arbeitspositionen - ' + parseFloat(table.row($(this).parent()).data().Summe_Arbeit_Betrag).toFixed(2))
-  
-                    posHeaderMaterial = $('.posHeaderMaterial')
-                    posHeaderMaterial.html('Materialpositionen - ' + table.row($(this).parent()).data().Summe_Material_Betrag)
-  
-                   
-  
+                        rc_offertDetails.forEach(function(itemdata, itemindex)
+                        {
+                            o_str = itemdata.KV_Nummer
+
+                            // if (itemdata.KZ_OFFIZIELL == 1)
+                            // {
+                            //   o_str += ' - A'
+                            // }
+                            // else
+                            // {
+                            //   o_str += ' - B'
+                            // }
+
+                            detailsTableHeader.html(o_str)  
+
+                            infoContainer.empty()
+          
+                            infoContainer.append(getinfoContainerHTML('Erstellt am',itemdata.Erstellt_Am))
+                            infoContainer.append(getinfoContainerHTML('Kopie von',itemdata.Kopie_KVNummer))
+          
+                            if (itemdata.Erstellt_Am != itemdata.Geaendert_Am)
+                            {
+                              infoContainer.append(getinfoContainerHTML('Geändert am',itemdata.Geaendert_Am))
+                            }
+                            else
+                            {
+                              infoContainer.append(getinfoContainerHTML('Geändert am',''))
+                            }
+          
+                            infoContainer.append(getinfoContainerHTML('','<br>'))
+                            infoContainer.append(getinfoContainerHTML('Kontakt',itemdata.Kontakt_Vorname + ' ' + itemdata.Kontakt_Nachname))
+                            infoContainer.append(getinfoContainerHTML('Kundennummer',itemdata.Kontakt_Kundennummer))
+                            infoContainer.append(getinfoContainerHTML('Adresse ',itemdata.Kontakt_Ort + ' ' + itemdata.Kontakt_Strasse))
+                            infoContainer.append(getinfoContainerHTML('Email',itemdata.Kontakt_Email))
+          
+                            infoContainer.append(getinfoContainerHTML('','<br>'))
+                            infoContainer.append(getinfoContainerHTML('Anfragedatum',itemdata.Anfrage_Datum))
+                            infoContainer.append(getinfoContainerHTML('Anfrageart',itemdata.Anfrage_Art))
+                            infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',itemdata.fruehest_moegliche_Umsetzung))
+                            infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',itemdata.geplante_Umsetzung))
+                            infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',itemdata.geplante_Fertigstellung))
+          
+                            infoContainer.append(getinfoContainerHTML('Betreff',itemdata.Betreff))
+          
+          
+                            posHeader = $('.posHeader')
+                            posHeader.html('Arbeitspositionen - ' + parseFloat(itemdata.Summe_Arbeit_Betrag).toFixed(2))
+          
+                            posHeaderMaterial = $('.posHeaderMaterial')
+                            posHeaderMaterial.html('Materialpositionen - ' + itemdata.Summe_Material_Betrag)
+                        })
+                    })
+
                     getAllOffertPosArbeit(db, k_offertUID).then(function(rc_PosArbeit) 
                     {
                         console.log(rc_PosArbeit)
@@ -3125,6 +3618,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     $("#"+p_datatable_id+" tbody tr .offertVariantEntry").removeClass('selected_offert_row')
                   }
                   
+                  //alert('add V')
                   $(this).addClass("selected_offert_row")                
   
                  
@@ -3143,7 +3637,19 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       {
                         
                         //containerMiddle.hide()
-                        containerMiddle.empty()
+                        //containerMiddle.empty()
+                        $('.variant').remove()
+                        $('.variantSwitch').remove()
+
+                        htmlvSwitch = '<div class="variantSwitch">' +
+                                          '<div class="vSwitchChkbox">' +
+                                              '<input type="checkbox" id="vSwitch" name="vSwitch" checked="checked"/>' +
+                                          '</div>' + 
+                                          '<div class="vSwitchLabel">Chronologisch nach</div>' +
+                                          '<div class="vSwitchDropdown"><select name="spalte" id="spalte"><option value="1">Test</option><option value="2">letzter Bearbeitung</option></select></div>' + 
+                                        '</div>'
+
+                        containerMiddle.append(htmlvSwitch)
   
                         rc_OffertVarianten.forEach(function(item,index) 
                         {
@@ -4882,7 +5388,80 @@ function getAllOffertPosMaterial(db, p_offert_UID)
 }
 
 
-function getOffertHistory(db, p_offert_UID)
+function getOffertDetails(db, p_offert_UID)
+{
+  console.log('Inside getOffertDetails')
+
+  return new Promise(function(resolve, reject)
+  { 
+    var mR = {}
+    var data_mR = [];
+
+    let sql = 'SELECT * FROM v_offerte WHERE UID = ' + p_offert_UID
+
+    db.all(sql, [], (err, rows) => 
+    {  
+        if (err) 
+        {
+          console.log('db error: ' + err)
+        }
+
+        rows.forEach((row) => 
+        {
+            mR = {}
+
+            mR.UID = row.UID;
+            mR.KV_Nummer = row.KV_NUMMER;
+
+            mR.KZ_OFFIZIELL= row.KZ_OFFIZIELL;
+            mR.KV_0_Jahr = row.KV_0_JAHR;
+            mR.KV_1_Nummer = row.KV_1_NUMMER;
+            mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
+            mR.Kontakt = row.FK_KONTAKT_UID;
+            mR.Betreff = row.BETREFF;
+            mR.Anfrage_Datum = row.ANFRAGE_DATUM;
+            mR.Anfrage_Art = row.ANFRAGE_ART;
+            mR.fruehest_moegliche_Umsetzung = row.FRUEHEST_MOEGLICHE_UMSETZUNG;
+            mR.geplante_Umsetzung = row.GEPLANTE_UMSETZUNG;
+            mR.geplante_Fertigstellung = row.GEPLANTE_FERTIGSTELLUNG;
+            // mR.Summe_Arbeitsaufwand = row.SUMME_ARBEITSAUFWAND;
+            // mR.Summe_Materialaufwand = row.SUMME_MATERIALAUFWAND;
+            mR.Anzahl_Arbeit_Pos = row.ANZAHL_ARBEIT_POS;
+            mR.Summe_Arbeit_Stunden = row.SUMME_ARBEIT_STUNDEN;
+            mR.Summe_Arbeit_Betrag = row.SUMME_ARBEIT_BETRAG;
+            mR.Anzahl_Material_Pos = row.ANZAHL_MATERIAL_POS;
+            mR.Summe_Material_Betrag = row.SUMME_MATERIAL_VERKAUFSPREIS;
+            mR.Summe = row.SUMME;
+
+            mR.Kontakt_Firma = row.KONTAKT_FIRMA
+            mR.Kontakt_Vorname = row.KONTAKT_VORNAME
+            mR.Kontakt_Nachname = row.KONTAKT_NACHNAME
+            //mR.FK_Kontakt_Name = row.KONTAKT_NAME
+            mR.Kontakt_Kundennummer = row.KONTAKT_KUNDENNUMMER
+            mR.Kontakt_GoogleGUID = row.KONTAKT_GOOGLEGUID
+            mR.Referenz = row.REFERENZ
+            mR.Kontakt_Strasse = row.KONTAKT_STRASSE
+            mR.Kontakt_Ort = row.KONTAKT_ORT
+            mR.Kontakt_Email = row.KONTAKT_EMAIL
+
+            mR.FK_OFFERTKOPIE_UID = row.FK_OFFERTKOPIE_UID
+            mR.Kopie_KVNummer = row.KOPIE_KVNUMMER
+
+            mR.Erstellt_Am = row.ERSTELLT_AM
+            mR.Geaendert_Am = row.GEAENDERT_AM
+ 
+            console.log(mR);
+            data_mR.push(mR);           
+        })
+
+        console.log('anzahl: ' + data_mR.length);
+        resolve(data_mR);     
+    })
+
+  })
+}
+
+function getOffertHistory(db, p_offert_UID, p_kz_offiziell, p_kz_sortdir=1)
 {
   console.log('Inside getOffertHistory')
 
@@ -4891,12 +5470,49 @@ function getOffertHistory(db, p_offert_UID)
     var mR = {}
     var data_mR = [];
 
-    let sql = 'SELECT  UID, KV_NUMMER, VARIANTE_TEXT, ERSTELLT_AM, FK_OFFERTKOPIE_UID ' + 
+    var filter_KZOffiziell = ''
+    var sortdir = ''
+
+    if (p_kz_offiziell == 1)
+    {
+       filter_KZOffiziell += 'IN(0,1) '
+    }
+    else
+    {
+      if (p_kz_offiziell == 2)
+      {
+        filter_KZOffiziell += ' = 1 '
+      }
+      else
+      {
+        filter_KZOffiziell += ' = 0 '
+      }
+    }
+
+    if (p_kz_sortdir == 0)
+    {
+      sortdir = 'ASC'
+    }
+    else
+    {
+      sortdir = 'DESC'
+    }
+
+    //
+    //
+    //  TEST !!!!!!!!!!!
+    //
+
+    //filter_KZOffiziell = ' = 1 '
+
+    let sql = 'SELECT * ' + 
                  'FROM v_offerte ' +
                  ' WHERE KV_0_JAHR = (SELECT KV_0_JAHR FRom offert WHERE UID = '+p_offert_UID+') ' + 
                     'AND KV_1_NUMMER = (SELECT KV_1_NUMMER FRom offert WHERE UID = '+p_offert_UID+') ' + 
-                    'AND KZ_OFFIZIELL = 0 ' +
-                'ORDER BY ERSTELLT_AM ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
+                    'AND KZ_OFFIZIELL ' + filter_KZOffiziell + 
+                'ORDER BY ERSTELLT_AM ' + sortdir + ' , KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
+
+    console.log(sql)
 
     db.all(sql, [], (err, rows) => 
     {  
@@ -4911,9 +5527,14 @@ function getOffertHistory(db, p_offert_UID)
 
             mR.UID = row.UID;
             mR.KV_NUMMER = row.KV_NUMMER;
+            mR.KZ_OFFIZIELL = row.KZ_OFFIZIELL;
             mR.VARIANTE_TEXT = row.VARIANTE_TEXT;
             mR.ERSTELLT_AM = row.ERSTELLT_AM;    
-            mR.FK_OFFERTKOPIE_UID = row.FK_OFFERTKOPIE_UID      
+            mR.GEAENDERT_AM = row.GEAENDERT_AM      
+            mR.GEPLANTE_FERTIGSTELLUNG = row.GEPLANTE_FERTIGSTELLUNG    
+            mR.GEPLANTE_UMSETZUNG = row.GEPLANTE_UMSETZUNG    
+            mR.FK_OFFERTKOPIE_UID = row.FK_OFFERTKOPIE_UID   
+            mR.KONTAKT_NACHNAME = row.KONTAKT_NACHNAME      
  
             console.log(mR);
             data_mR.push(mR);           
@@ -5071,26 +5692,11 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
               if (kvNummer.length > 3)
               {
-                  //copyIconHtml = ''
 
-                  copyIconHtml = '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
-                                    '<div class="action_icon_copy_aufstellung">' +
-                                        '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
-                                          '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
-                                        '</svg>' +
-                                    '</div>' +
-                                  '</a>' 
                   aufstellung = ' / ' + String(row.KV_4_AUFSTELLUNG)
               }
               else
               {
-                   copyIconHtml = '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
-                                    '<div class="action_icon_copy">' +
-                                        '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
-                                          '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
-                                        '</svg>' +
-                                    '</div>' +
-                                  '</a>' 
 
                   aufstellung = ''
               }
@@ -5099,9 +5705,9 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               if (row.KZ_OFFIZIELL == 0 && row.UID_B == null)
               {
                   mR._dynamicContent_ = '<div class="offertVariantEntryEmpty"></div>'
-                  mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
-                                      getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
-
+                  mR.KV_Nummer_B = '<div class="offertVariantEntry" id="' + row.UID + '">' +  
+                                      getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +  
+                                      //getDatarowDocHTML(String(row.KV_NUMMER_B),'','offert_titel') +                    
                                           '<div class="offertVariantEntryButtonContainer">' + 
                                           '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
                                             '<div class="action_icon_preview">' +
@@ -5118,14 +5724,21 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                                 '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
                                               '</svg>' +
                                             '</div>' +
-                                          '</a>' + copyIconHtml + 
+                                          '</a>' + // copyIconHtml + 
+                                          '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                            '<div class="action_icon_copy">' +
+                                                '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
+                                                  '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
+                                                '</svg>' +
+                                            '</div>' +
+                                          '</a>'           
                                         '</div>' +
                                       '</div>'
               }
               else
               {
-                  mR._dynamicContent_ = '<div class="offertVariantEntry">' +   
-                                          getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
+                  mR._dynamicContent_ = '<div class="offertVariantEntry" id="' + row.UID + '">' +   
+                                          getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - A','','offert_titel') +                                               
 
                                               '<div class="offertVariantEntryButtonContainer">' + 
                                               '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
@@ -5143,14 +5756,21 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                                     '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
                                                   '</svg>' +
                                                 '</div>' +
-                                              '</a>' + copyIconHtml + 
+                                                '</a>' + // copyIconHtml + 
+                                                '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID +'" id="open-offertindow-button" href="#">' +
+                                                  '<div class="action_icon_copy">' +
+                                                      '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
+                                                        '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
+                                                      '</svg>' +
+                                                  '</div>' +
+                                                '</a>'   
                                             '</div>' +
                                           '</div>'
 
                   if (row.UID_B != null)
                   {
-                    mR.KV_Nummer_B = '<div class="offertVariantEntry">' +   
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung,'','offert_titel') +                                               
+                    mR.KV_Nummer_B = '<div class="offertVariantEntry" id="' + row.UID_B + '">' +   
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +                                               
     
                                         '<div class="offertVariantEntryButtonContainer">' + 
                                         '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID_B +'" data-uid="'+row.UID_B+'" id="open-offertPreviewWindow-button" href="#">' +
@@ -5168,7 +5788,14 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                               '<path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"/>' +
                                             '</svg>' +
                                           '</div>' +
-                                        '</a>' + copyIconHtml + 
+                                          '</a>' + // copyIconHtml_B + 
+                                          '<a id="a_action_icon_copy" class="navEntry_copy_offert_' + row.UID_B +'" id="open-offertindow-button" href="#">' +
+                                            '<div class="action_icon_copy">' +
+                                                '<svg xmlns="http://www.w3.org/2000/svg" width="0.7em" height="0.7em" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">' +
+                                                  '<path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882l-7.5-4zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0l3.515-1.874zM8 9.433 1.562 6 8 2.567 14.438 6 8 9.433z"/>' +
+                                                '</svg>' +
+                                            '</div>' +
+                                          '</a>'    
                                       '</div>' +
                                     '</div>'
                   }
@@ -5183,6 +5810,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
 
             mR.UID = row.UID;
+            mR.UID_B = row.UID_B;
             mR.KV_Nummer = row.KV_NUMMER;
 
             //mR.KV_Nummer_B = row.KV_NUMMER;
@@ -5281,24 +5909,54 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                                      
             });      
 
-            $(document).on("click",'.navEntry_copy_offert_'+row.UID, function(e) 
-            {                          
-              var offertUID = row.UID
-          
-              console.log('index.js -- ipcRenderer.send -- copy-offert ' + offertUID)              
-                            
-              ipcRenderer.send('open-offert-window','')
-              ipcRenderer.send('fill-edit-offert-window', [offertUID, 1])
-
-              setTimeout(function () 
-              {
-                console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
-                ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
-              }, 1500);
-
-              e.stopImmediatePropagation();
-                                                     
-            });                    
+            if (row.UID_B != null)
+            {
+              $(document).on("click",'.navEntry_copy_offert_'+row.UID_B, function(e) 
+              {                          
+                var offertUID = row.UID_B
+                //alert('copy: ' + offertUID)
+            
+                console.log('index.js -- ipcRenderer.send -- copy-offert ' + offertUID)              
+                              
+                ipcRenderer.send('open-offert-window','')
+                ipcRenderer.send('fill-edit-offert-window', [offertUID, 1])
+  
+                setTimeout(function () 
+                {
+                  console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
+                  ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
+                }, 1500);
+  
+                e.stopImmediatePropagation();
+                                                       
+              });     
+            }
+            else
+            {
+              $(document).on("click",'.navEntry_copy_offert_'+row.UID, function(e) 
+              {                          
+                var offertUID = row.UID
+                //alert('copy: ' + offertUID)
+            
+                console.log('index.js -- ipcRenderer.send -- copy-offert ' + offertUID)              
+                              
+                ipcRenderer.send('open-offert-window','')
+                ipcRenderer.send('fill-edit-offert-window', [offertUID, 1])
+  
+                setTimeout(function () 
+                {
+                  console.log('page is loaded and 1 seconds has passed - fill-edit-offert-window-sum');   
+                  ipcRenderer.send('fill-edit-offert-window-sum', [offertUID])
+                }, 1500);
+  
+                e.stopImmediatePropagation();
+                                                       
+              });   
+            }
+                
+            
+               
+            
 
             $(document).on("click",'.navEntry_add_offert_pos_'+row.UID, function(e) 
             {                          
@@ -5319,7 +5977,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             {                          
               var offertUID = row.UID
           
-              //alert(offertUID)
+              //alert('EDIT: ' + offertUID)
               console.log('index.js -- ipcRenderer.send -- fill-edit-offert-window ' + offertUID)              
               
               ipcRenderer.send('open-offert-window','') 

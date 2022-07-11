@@ -75,54 +75,64 @@
                 </table>
              </div>
 
+
+
              <div class="containerMiddle">
 
-                <div class="variantHeader">
+              <div class="variantHeader">
                   
+              </div>
+
+
+                <div class="variantSwitchV">
+                  <div class="vSwitchLabel">Varianten</div>
+                  <div class="vSwitchDropdown">
+                    <div class="vSwitchDropdown">
+                      <select name="vspalte" id="vspalte">
+                        <option value="1">A und B</option>
+                        <option value="2">nur A</option>
+                        <option value="3">nur B</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- <div class="variant" id="v1">
-                    <div class="vheader">
-                      <div class="vheadernum">
-                        
-                      </div>
-                      <div class="vheaderlabel">
-                        __Varianten__
-                      </div>
-                      <div class="vheadericon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-file-plus" viewBox="0 0 16 16">
-                          <path d="M8.5 6a.5.5 0 0 0-1 0v1.5H6a.5.5 0 0 0 0 1h1.5V10a.5.5 0 0 0 1 0V8.5H10a.5.5 0 0 0 0-1H8.5V6z"></path>
-                          <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"></path>
-                        </svg>
-                      </div>
-                    </div>
-                    <div class="vbody">
-                      <table id="offertTableV0" class="table table-responsive table-striped">
-                        <thead>
-                            <tr>
-                                <th style="display:none">_dynamicContent_</th>
-                                <th>UID</th>
-                                <th>KV Nummer</th>
-                                <th>Kontakt</th>
-                                <th>Austellungsdatum</th>
-                                <th>Betreff</th>
-                                <th>Anfrage Datum</th>
-                                <th>Anfrage Art</th>
-                                <th>mögl. Umsetzung</th>
-                                <th>gepl. Umsetzung</th>
-                                <th>gepl. Fertigstellung</th>                      
-                                <th>Arbeitspositionen</th>
-                                <th>Summe Arbeit (h)</th>
-                                <th>Summe Arbeit (€)</th>
-                                <th>Materialpositionen</th>
-                                <th>Summe Material (€)</th>
-                                <th>Gesamtsumme (€)</th>
-                            </tr>
-                        </thead>            
-                      </table>
-                    </div>
-                </div> -->
+                <div class="variantSwitchC">
+                  <div class="vSwitchChkbox">
+                    <input type="checkbox" id="vSwitchC" name="vSwitchC" checked="checked">
+                  </div>
+                  <div class="vSwitchLabel">Sortierung</div>
+                  <div class="vSwitchDropdown">
+                    <select name="spalte" id="spalte">
+                      <option value="1">Erstellung</option>
+                      <option value="2">letzter Bearbeitung</option>
+                    </select>
+                  </div>
+                  <div class="vSwitchLabelIconASC">
+                    <input type="hidden" id="sortDir" name="sortDir" value="0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-down-up" viewBox="0 0 16 16">
+                      <path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5zm-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5z"/>
+                    </svg>
+                  </div>
+                </div>
 
+
+
+                <div class="offertGallery">
+
+                  <div class="containerA">
+
+                    <div class="galEntry"></div>
+
+                  </div>
+
+                  <div class="containerB">
+
+                    <div class="galEntry"></div>
+
+                  </div>
+    
+                </div>
 
 
              </div>
@@ -131,19 +141,6 @@
              <div class="containerRight">
 
               <div class="detailsTable">
-
-                  <div class="offertGallery">
-
-                    <div class="galEntry">
-
-                    </div>
-
-                    <div class="galEntry">
-                      
-                    </div>
-
-
-                  </div>
 
 
                   <div class="offertHeader">

@@ -314,9 +314,9 @@ db.getMaxKVNummerRECHNUNGJahr = async function(kvJahr)
 }
 
 
-db.getMaxKVTeil = async function(kvJahr, kvNummer)
+db.getMaxKVTeil = async function(kvJahr, kvNummer, kvKZOffiziell=1)
 {
-    var query_max_kvTeil = "SELECT IFNULL(MAX(KV_2_TEIL),-1)+1 max_kvTeil FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND kv_1_nummer = " + kvNummer
+    var query_max_kvTeil = "SELECT IFNULL(MAX(KV_2_TEIL),0)+1 max_kvTeil FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND kv_1_nummer = " + kvNummer + " AND kz_offiziell = " + kvKZOffiziell
 
     const kvTeil = await db.get(query_max_kvTeil)
 

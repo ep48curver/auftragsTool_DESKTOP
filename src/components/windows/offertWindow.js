@@ -73,6 +73,9 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
 
 function emptyFields()
 {
+    // Defautlvalue for creating both variants
+    $('input#kzOffiziell').val(2)
+
     $(".edit_kontakt_select").select2()
     $(".edit_kontakt2_select").select2()
     $(".edit_anfrageart_select").select2()
@@ -165,7 +168,7 @@ function emptyFields()
             $(".edit_kvVariante").val('1')
             $(".edit_kvAufstellung").val('1')
 
-            $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / U ' + ' / 1')
+            $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / U ' + ' / 1 - A')
 
             $('.edit_offertvariante_select').val(1).trigger('change')
         })        
@@ -206,6 +209,30 @@ function emptyFieldsVariant(p_args)
     $(".edit_anfrageart_select").select2()
     $(".edit_offertvariante_select").select2()
     $(".editCopy_offertvariante_select").select2()
+
+    $(".edit_kontakt_firma_field").val("")
+    if ($(".edit_kontakt_firma_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_firma_field").removeClass("overwrite")
+    }
+
+    $(".edit_kontakt_vorname_field").val("")
+    if ($(".edit_kontakt_vorname_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_vorname_field").removeClass("overwrite")
+    }
+
+    $(".edit_kontakt_nachname_field").val("")
+    if ($(".edit_kontakt_nachname_field").hasClass("overwrite"))
+    {      
+        $(".edit_kontakt_nachname_field").removeClass("overwrite")
+    }
+
+    $(".edit_kontakt_kn_field").val("")
+    if ($(".edit_kontakt_kn_field").hasClass("overwrite"))
+    {
+        $(".edit_kontakt_kn_field").removeClass("overwrite")
+    }
     
 
     $(".edit_kontakt_select").val(-1).trigger('change')
@@ -246,17 +273,27 @@ function emptyFieldsVariant(p_args)
         // num mit p_args[2] ersetzen
         num = p_args[2]
 
-        async_DBMODULE.getMaxKVTeil(p_args[1], num).then(function(result_kvTeil) 
+        async_DBMODULE.getMaxKVTeil(p_args[1], num, p_args[4]).then(function(result_kvTeil) 
         {
             if (parseInt(result_kvTeil) <= 0) 
                 result_kvTeil = 1
 
             if (parseInt(p_args[4]) == 1)
+            {
+                // alert('set o')
+                $('input#kzOffiziell').val(1)
                 char_offiziell = 'A'
+            }
+                
             else
+            {
+                // alert('set i')
+                $('input#kzOffiziell').val(0)
                 char_offiziell = 'B'
+            }
+                
     
-            $(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') + ' / '+ p_args[3] + ' / ' + result_kvTeil)    
+            $(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') + ' / '+ p_args[3] + ' / ' + result_kvTeil + ' - ' + char_offiziell)   
             //$(".lbl_offert_kvNummer").html(String(p_args[1]).substring(2,4) + String(num).padStart(3,'0') + ' / '+ char_offiziell + ' / '+ p_args[3] + ' / ' + result_kvTeil)
     
             $(".edit_kvJahr").val(String(p_args[1]).substring(2,4))
@@ -297,6 +334,10 @@ ipcRenderer.on('empty-input-fields-offert-variant', (event, arg) =>
     $('#addOffert').show()
     
     console.log('tablesvariant emptied.. haha')
+
+    console.log('kzOffiziell set...')
+    $('input#kzOffiziell').val(arg[4])
+
 })
 
 ipcRenderer.on('fill-edit-offert-window', (event, arg) => 
@@ -309,6 +350,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
     $(".edit_offertvariante_select").prop('disabled', 'disabled')
 
     $('#inp_offertUID').val(offertUID)
+    //alert(offertUID)
 
     $('#newPartChkbox').prop('checked', false)
     $('#newKVChkbox').prop('checked', false)
@@ -322,6 +364,7 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
         {
             $('.dSwitchCopy').trigger('click')
             $('.offertFormOverlay').css('display','flex')
+            $('.dialogPartAorB').show()
 
             $('.dialogLabel').html(result_kvNummer + ' kopieren')
             $('.dialogBody').html('')  
@@ -872,7 +915,8 @@ function fillKontaktData(uid)
             {
                 if (f_firma.val() != row.ORGANISATION) 
                 {
-                    f_firma.addClass('overwrite')             
+                    //f_firma.addClass('overwrite')        
+                    f_firma.val(row.ORGANISATION)     
                 }              
                 else
                 {
@@ -890,7 +934,8 @@ function fillKontaktData(uid)
             {
                 if (f_vorname.val() != row.VORNAME) 
                 {
-                    f_vorname.addClass('overwrite')
+                    //f_vorname.addClass('overwrite')
+                    f_vorname.val(row.VORNAME)
                 }            
                 else
                 {
@@ -907,7 +952,8 @@ function fillKontaktData(uid)
             {         
                 if (f_nachname.val() != row.NACHNAME) 
                 {
-                    f_nachname.addClass('overwrite') 
+                    //f_nachname.addClass('overwrite') 
+                    f_nachname.val(row.NACHNAME)
                 }   
                 else
                 {
@@ -1447,7 +1493,7 @@ jQuery(document).ready(function($)
     headerSumMaterialPart1Container = $('.dividePosMaterial > .container > div.row')[0].children[0].children[0]
     headerSumMaterialPart2Container = $('.dividePosMaterial > .container > div.row')[0].children[2].children[0]
 
-
+    
 
     $('button#multiselect_rightAll').on('click', function(e)
     {
@@ -1543,6 +1589,27 @@ jQuery(document).ready(function($)
 
         }
 
+    })
+
+    $('.radioA_B').on('change', function (e) 
+    {
+        //alert($(this).val())
+
+        v = $(this).val()
+
+        if (v == 'A')
+        {
+            str = String($('.dialogBody').html()).replace('- B','- A')
+        }
+        else
+        {
+          str = String($('.dialogBody').html()).replace('- A','- B')
+        }
+    
+        $('.dialogBody').html(str)
+
+        $('.editCopy_offertvariante_select').trigger('change')
+        //$('.dialogBody')
     })
 
     $('#multiselect').on('change', function (e) 
@@ -2004,6 +2071,7 @@ jQuery(document).ready(function($)
                                              "KV_2_TEIL," +
                                              "KV_3_VARIANTE," +
                                              "KV_4_AUFSTELLUNG," +
+                                             "KZ_OFFIZIELL," +
                                              "FK_KONTAKT_UID," +
                                              "KONTAKT_FIRMA," +
                                              "KONTAKT_VORNAME," +
@@ -2030,6 +2098,7 @@ jQuery(document).ready(function($)
                                                      "KV_2_TEIL, " + 
                                                      "KV_3_VARIANTE, " + 
                                                      val_KV_4_AUFSTELLUNG + ", " + 
+                                                     "KZ_OFFIZIELL, " + 
                                                      "FK_KONTAKT_UID, " + 
                                                      "KONTAKT_FIRMA, " + 
                                                      "KONTAKT_VORNAME, " + 
@@ -2284,12 +2353,15 @@ jQuery(document).ready(function($)
         {
             if(createNewKV)
             {
-            
+                $('.dialogPartAorB').hide()
+
                 async_DBMODULE.getMaxKVNummerJahr(actDate.getFullYear()).then(function(result_kvNummer) 
                 {
                     async_DBMODULE.getOffertVarianteKuerzel(offertVar).then(function(result_kvKuerzel) 
                     {
-                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1'
+                        kv_kzoffiziell = $('.radioA_B:checked').val()
+
+                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1'  + ' - A' 
                         $('.dialogBody').html(pLabel)
                         $(".lbl_offert_kvNummer").html(pLabel)
 
@@ -2304,6 +2376,8 @@ jQuery(document).ready(function($)
             }
             else
             {
+                $('.dialogPartAorB').show()
+
                 async_DBMODULE.getOffertVarianteKuerzel(offertVar).then(function(result_kvKuerzel) 
                 {
                     copyLabel = $('.dialogLabel').html()
@@ -2316,8 +2390,10 @@ jQuery(document).ready(function($)
                     {
                         kv_num = String(split_copyLabel[0])
                         kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+
+                        kv_kzoffiziell = $('.radioA_B:checked').val()
         
-                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil
+                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil + ' - ' + kv_kzoffiziell
                         $('.dialogBody').html(pLabel)
                         $(".lbl_offert_kvNummer").html(pLabel)
         
@@ -2369,7 +2445,7 @@ jQuery(document).ready(function($)
                 {
                     async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
                     {
-                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1'
+                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1 - A'
                         $('.dialogBody').html(pLabel)
                         $(".lbl_offert_kvNummer").html(pLabel)
 
@@ -2391,13 +2467,25 @@ jQuery(document).ready(function($)
     
                     p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
                     p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+
+                    if ($('.radioA_B:checked').val() == 'A')
+                    {
+                        kz_offiziell = 1
+                    }
+                    else
+                    {
+                        kz_offiziell = 0
+                    }
     
-                    async_DBMODULE.getMaxKVTeil(p_jahr, p_num).then(function(result_kvTeil) 
+                    async_DBMODULE.getMaxKVTeil(p_jahr, p_num, kz_offiziell).then(function(result_kvTeil) 
                     {
                         kv_num = String(split_copyLabel[0])
                         kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+
+                        kv_kzoffiziell = $('.radioA_B:checked').val()
         
-                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil
+                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil + ' - ' + kv_kzoffiziell
+
                         $('.dialogBody').html(pLabel)
                         $(".lbl_offert_kvNummer").html(pLabel)
         
@@ -2770,6 +2858,17 @@ jQuery(document).ready(function($)
 
     $(document).on('click','#addOffert', async function (event) 
     {    
+        console.log('Get KZOffiziell')
+
+        p_kz_offiziell = $('input#kzOffiziell').val()
+
+
+        // 2 - beide Arten
+        // 1 - offiziell
+        // 0 - inoffiziell
+
+        console.log('p_kz_offiziell: ' + p_kz_offiziell)
+
         p_offert = initOffert()
         
         p_offert.uid.value = -1        
@@ -2845,11 +2944,31 @@ jQuery(document).ready(function($)
         p_offert.geplante_umsetzung.value = $(".geplUmsetzungText").val()
         p_offert.geplante_fertigstellung.value = $(".geplFertigstellungText").val()
   
+        copy_offertUID = null
         // wenn aus Kopier erstellt Referenz mitspeichern
         if ($('#copyKV').val() == 1)
         {
-            copy_offertUID = parseInt($('#inp_offertUID').val())
-            $('#copyKV').val(0)
+            if (!$('#newKVChkbox')[0].checked)
+            {
+                v = $('.radioA_B:checked').val()
+
+                if (v == 'A')
+                {
+                    p_kz_offiziell = 1
+                }
+                else
+                {
+                    p_kz_offiziell = 0
+                }
+    
+                copy_offertUID = parseInt($('#inp_offertUID').val())
+                $('#copyKV').val(0)
+            }
+            else
+            {
+                copy_offertUID = parseInt($('#inp_offertUID').val())
+                $('#copyKV').val(0)         
+            }
         }
         else
         {
@@ -2914,49 +3033,290 @@ jQuery(document).ready(function($)
                        '"' + copy_offertUID + '"'
 
 
+        if (p_kz_offiziell == 2)
+        {
+            //p_offert.kv_nummer.value += ' - B'
+
+            sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
+                                p_offert.kv_1_nummer.value + ',' +
+                                p_offert.kv_2_teil.value + ',' +
+                                p_offert.kv_3_variante.value + ',' +
+                                p_offert.kv_4_aufstellung.value + ',' +
+                        '"' + p_offert.kv_nummer.value + '",' +
+                                p_offert.fk_kontakt_uid.value + ',' +
+                        '"' + p_offert.kontakt_firma.value + '",' +
+                        '"' + p_offert.kontakt_vorname.value + '",' +
+                        '"' + p_offert.kontakt_nachname.value + '",' +
+                        '"' + p_offert.kontakt_strasse.value + '",' +
+                        '"' + p_offert.kontakt_ort.value + '",' +
+                        '"' + p_offert.kontakt_email.value + '",' +
+                        '"' + p_offert.kontakt_tel.value + '",' +
+                        '"' + p_offert.kontakt_kn.value + '",' +
+                        p_offert.fk_kontakt2_uid.value + ',' +
+                        '"' + p_offert.referenz.value + '",' +
+                        '"' + p_offert.austellungsdatum.value + '",' +
+                        '"' + p_offert.betreff.value + '",' +
+                        '"' + p_offert.anfrage_datum.value + '",' +
+                        p_offert.fk_anfrageart_uid.value + ',' +
+                        '"' + p_offert.anfrage_art.value + '",' +
+                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
+                        '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
+                        '"' + p_offert.geplante_umsetzung.value + '",' +
+                        '"' + p_offert.geplante_fertigstellung.value + '",' +
+                        '"' + copy_offertUID + '"'
+
+            p_offert.kv_nummer.value = String(p_offert.kv_nummer.value).replace('- A','- B')
+
+            sql_data_2b = '"' + p_offert.kv_0_jahr.value + '",' +
+                                p_offert.kv_1_nummer.value + ',' +
+                                p_offert.kv_2_teil.value + ',' +
+                                p_offert.kv_3_variante.value + ',' +
+                                p_offert.kv_4_aufstellung.value + ',' +
+                        '"' + p_offert.kv_nummer.value + '",' +
+                                p_offert.fk_kontakt_uid.value + ',' +
+                        '"' + p_offert.kontakt_firma.value + '",' +
+                        '"' + p_offert.kontakt_vorname.value + '",' +
+                        '"' + p_offert.kontakt_nachname.value + '",' +
+                        '"' + p_offert.kontakt_strasse.value + '",' +
+                        '"' + p_offert.kontakt_ort.value + '",' +
+                        '"' + p_offert.kontakt_email.value + '",' +
+                        '"' + p_offert.kontakt_tel.value + '",' +
+                        '"' + p_offert.kontakt_kn.value + '",' +
+                        p_offert.fk_kontakt2_uid.value + ',' +
+                        '"' + p_offert.referenz.value + '",' +
+                        '"' + p_offert.austellungsdatum.value + '",' +
+                        '"' + p_offert.betreff.value + '",' +
+                        '"' + p_offert.anfrage_datum.value + '",' +
+                        p_offert.fk_anfrageart_uid.value + ',' +
+                        '"' + p_offert.anfrage_art.value + '",' +
+                        '"' + p_offert.fruehest_moegliche_umsetzung.value + '",' +
+                        '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
+                        '"' + p_offert.geplante_umsetzung.value + '",' +
+                        '"' + p_offert.geplante_fertigstellung.value + '",' +
+                        '"' + copy_offertUID + '"'                        
+
+            sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2a +', 1)';
+            sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2b +', 0)';
+        }
+        else
+        {
+            sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data +', 1)';
+            sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data +', 0)';
+        }
 
 
-
-        sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data +', 0)';
-
-        sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data +', 1)';
 
         console.log(sql_query)
-        //alert('check query')
+        //alert(p_kz_offiziell)
 
         var insertUID = 0
 
 
-        db.run(sql_query, [], async function(err)
+        if (p_kz_offiziell == 2)
         {
-            if (err)
-            {
-                console.log('error in addOffert: ' + err.message);
-                return;
-            }
+            //alert(2)
 
-            //alert('OFFERT ERSTELLT with UID: ' + this.lastID)
-            insertUID = this.lastID
-
-            //
-            // Erstelle B Variante
-            //
-
-            db.run(sql_query_B, [], async function(err)
+            db.run(sql_query, [], async function(err)
             {
                 if (err)
                 {
-                    console.log('error in addOffert (sql_query_B): ' + err.message);
+                    console.log('error in addOffert: ' + err.message);
                     return;
                 }
-
-                insertUID_B = this.lastID
-
-                var sql_insert_stmt = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
-                var sql_insert_stmt_B = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
-                var sql_insert_values = ""
-                var sql_insert_values_B = ""
     
+                //alert('OFFERT ERSTELLT with UID: ' + this.lastID)
+                insertUID = this.lastID
+    
+                //
+                // Erstelle B Variante
+                //
+    
+                db.run(sql_query_B, [], async function(err)
+                {
+                    if (err)
+                    {
+                        console.log('error in addOffert (sql_query_B): ' + err.message);
+                        return;
+                    }
+    
+                    insertUID_B = this.lastID
+    
+                    sql_insert_stmt = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
+                    sql_insert_stmt_B = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
+                    sql_insert_values = ""
+                    sql_insert_values_B = ""
+        
+                    $('.aufwandTable-row').each(function(idx) 
+                    {
+                        var off_pos = initOffert_Arbeit_Positon()
+        
+                        off_pos.fk_offert_uid = insertUID
+                        off_pos.offert_pos = idx+1
+        
+                        if ($(this).hasClass('std'))
+                        { off_pos.kz_pauschale = 0 }
+                        else
+                        { off_pos.kz_pauschale = 1 }
+                        
+                        if ($(this).find("#arbeitsaufwandWorkshop").prop('checked'))
+                        { off_pos.kz_workshop = 1 }
+                        else
+                        { off_pos.kz_workshop = 0 }
+        
+                        off_pos.beschreibung = $(this).find("#arbeitsaufwandBeschreibung").val()
+        
+                        if (off_pos.kz_pauschale == 0)
+                        {
+                            off_pos.aufwand = $(this).find("#arbeitsaufwandStd").val()                            
+                            off_pos.stundensatz = $(this).find("#arbeitsaufwandeinzPreis").val()                            
+                        }
+                        else
+                        {
+                            off_pos.aufwand = ''
+                            off_pos.stundensatz = ''
+                        }            
+                       
+                        off_pos.gesamtbetrag = $(this).find("#arbeitsaufwandPreis").val()
+        
+        
+                        if (idx > 0) sql_insert_values = sql_insert_values + ','
+        
+                        sql_insert_values = sql_insert_values + 
+                                            '(' +
+                                            off_pos.fk_offert_uid + ',' + 
+                                            off_pos.offert_pos + ',' + 
+                                            off_pos.kz_pauschale + ',' + 
+                                            off_pos.kz_workshop + ',' + 
+                                            '"' + off_pos.beschreibung + '",' + 
+                                            '"' + off_pos.aufwand + '",' + 
+                                            '"' + off_pos.stundensatz + '",' + 
+                                            '"' + off_pos.gesamtbetrag + '"' +
+                                            ')' 
+        
+                        if (idx > 0) sql_insert_values_B = sql_insert_values_B + ','
+    
+                        sql_insert_values_B = sql_insert_values_B + 
+                                            '(' +
+                                            insertUID_B + ',' + 
+                                            off_pos.offert_pos + ',' + 
+                                            off_pos.kz_pauschale + ',' + 
+                                            off_pos.kz_workshop + ',' + 
+                                            '"' + off_pos.beschreibung + '",' + 
+                                            '"' + off_pos.aufwand + '",' + 
+                                            '"' + off_pos.stundensatz + '",' + 
+                                            '"' + off_pos.gesamtbetrag + '"' +
+                                            ')'                                     
+                                                                                       
+                    })
+        
+                    if (sql_insert_values != "")
+                    {
+                        sql_insert_stmt = sql_insert_stmt + sql_insert_values        
+                        var arbPosCreated = await async_DBMODULE.addOffertPosition(sql_insert_stmt)
+                        //alert('arbPosCreated: ' + arbPosCreated)
+    
+                        sql_insert_stmt_B = sql_insert_stmt_B + sql_insert_values_B        
+                        var arbPosCreated_B = await async_DBMODULE.addOffertPosition(sql_insert_stmt_B)
+                    }
+                    
+                    var sql_insert_stmt_mat = "INSERT INTO offert_material (FK_OFFERT_UID, OFFERT_POS, FK_MATERIAL_UID, ARTIKELNAME, VERKAUFSEINHEIT, VERKAUFSPREIS, ANZAHL_VERKAUFSEINHEITEN, GESAMTBETRAG) VALUES "
+                    var sql_insert_values_mat = ""  
+    
+                    var sql_insert_stmt_mat_B = "INSERT INTO offert_material (FK_OFFERT_UID, OFFERT_POS, FK_MATERIAL_UID, ARTIKELNAME, VERKAUFSEINHEIT, VERKAUFSPREIS, ANZAHL_VERKAUFSEINHEITEN, GESAMTBETRAG) VALUES "
+                    var sql_insert_values_mat_B = ""  
+    
+                    $('.materialaufwandTable-row').each(function(idx) 
+                    {
+                        var off_pos_mat = initOffert_Material_Positon()
+        
+                        off_pos_mat.fk_offert_uid = insertUID
+                        off_pos_mat.offert_pos = idx+1
+        
+                        off_pos_mat.fk_material_uid = $(this).attr('id')
+        
+                        off_pos_mat.artikelname = $(this).find("#materialaufwandBeschreibung").val()
+                        off_pos_mat.verkaufseinheit = $(this).find("#materialaufwandEinheit").val()
+                        off_pos_mat.verkaufspreis = $(this).find("#materialVPreis").val()
+                        off_pos_mat.anzahl_verkaufseinheiten = $(this).find("#materialaufwandAnzahl").val()
+                        off_pos_mat.gesamtbetrag = $(this).find("#materialaufwandPreis").val()
+        
+                        if (idx > 0) sql_insert_values_mat = sql_insert_values_mat + ','
+        
+                        sql_insert_values_mat = sql_insert_values_mat + 
+                                            '(' +
+                                            off_pos_mat.fk_offert_uid + ',' + 
+                                            off_pos_mat.offert_pos + ',' + 
+                                            off_pos_mat.fk_material_uid + ',' + 
+                                            '"' + off_pos_mat.artikelname + '",' + 
+                                            '"' + off_pos_mat.verkaufseinheit + '",' + 
+                                            '"' + off_pos_mat.verkaufspreis + '",' + 
+                                            '"' + off_pos_mat.anzahl_verkaufseinheiten + '",' + 
+                                            '"' + off_pos_mat.gesamtbetrag + '"' +
+                                            ')' 
+    
+                        if (idx > 0) sql_insert_values_mat_B = sql_insert_values_mat_B + ','
+    
+                        sql_insert_values_mat_B = sql_insert_values_mat_B + 
+                                            '(' +
+                                            insertUID_B + ',' + 
+                                            off_pos_mat.offert_pos + ',' + 
+                                            off_pos_mat.fk_material_uid + ',' + 
+                                            '"' + off_pos_mat.artikelname + '",' + 
+                                            '"' + off_pos_mat.verkaufseinheit + '",' + 
+                                            '"' + off_pos_mat.verkaufspreis + '",' + 
+                                            '"' + off_pos_mat.anzahl_verkaufseinheiten + '",' + 
+                                            '"' + off_pos_mat.gesamtbetrag + '"' +
+                                            ')'                                         
+                                                                                       
+                    })
+        
+                    if (sql_insert_values_mat != "")
+                    {
+                        sql_insert_stmt_mat = sql_insert_stmt_mat + sql_insert_values_mat        
+                        var matPosCreated = await async_DBMODULE.addOffertPosition(sql_insert_stmt_mat)
+                        //alert('matPosCreated: ' + matPosCreated)
+    
+                        sql_insert_stmt_mat_B = sql_insert_stmt_mat_B + sql_insert_values_mat_B       
+                        var matPosCreated_B = await async_DBMODULE.addOffertPosition(sql_insert_stmt_mat_B)
+                    }
+    
+                    ipcRenderer.send('offertWindow-drawTable',[ insertUID ]);
+                })
+    
+    
+            });        
+
+        }
+        else
+        {
+            //alert(p_kz_offiziell)
+
+            if (p_kz_offiziell == 1)
+            {
+                sql = sql_query
+            }
+            else
+            {
+                sql = sql_query_B
+            }
+
+            db.run(sql, [], async function(err)
+            {
+                if (err)
+                {
+                    console.log('error in addOffert: ' + err.message);
+                    return;
+                }
+    
+                insertUID = this.lastID       
+
+                sql_insert_stmt = "INSERT INTO offert_arbeit (FK_OFFERT_UID, OFFERT_POS, KZ_PAUSCHALE, KZ_WORKSHOP, BESCHREIBUNG, AUFWAND, STUNDENSATZ, GESAMTBETRAG) VALUES "
+                sql_insert_values = ""
+
+                //
+                // AufwandTable
+                // 
+
                 $('.aufwandTable-row').each(function(idx) 
                 {
                     var off_pos = initOffert_Arbeit_Positon()
@@ -3003,38 +3363,22 @@ jQuery(document).ready(function($)
                                         '"' + off_pos.stundensatz + '",' + 
                                         '"' + off_pos.gesamtbetrag + '"' +
                                         ')' 
-    
-                    if (idx > 0) sql_insert_values_B = sql_insert_values_B + ','
-
-                    sql_insert_values_B = sql_insert_values_B + 
-                                        '(' +
-                                        insertUID_B + ',' + 
-                                        off_pos.offert_pos + ',' + 
-                                        off_pos.kz_pauschale + ',' + 
-                                        off_pos.kz_workshop + ',' + 
-                                        '"' + off_pos.beschreibung + '",' + 
-                                        '"' + off_pos.aufwand + '",' + 
-                                        '"' + off_pos.stundensatz + '",' + 
-                                        '"' + off_pos.gesamtbetrag + '"' +
-                                        ')'                                     
+                                
                                                                                    
                 })
-    
+
                 if (sql_insert_values != "")
                 {
                     sql_insert_stmt = sql_insert_stmt + sql_insert_values        
                     var arbPosCreated = await async_DBMODULE.addOffertPosition(sql_insert_stmt)
                     //alert('arbPosCreated: ' + arbPosCreated)
 
-                    sql_insert_stmt_B = sql_insert_stmt_B + sql_insert_values_B        
-                    var arbPosCreated_B = await async_DBMODULE.addOffertPosition(sql_insert_stmt_B)
                 }
                 
-                var sql_insert_stmt_mat = "INSERT INTO offert_material (FK_OFFERT_UID, OFFERT_POS, FK_MATERIAL_UID, ARTIKELNAME, VERKAUFSEINHEIT, VERKAUFSPREIS, ANZAHL_VERKAUFSEINHEITEN, GESAMTBETRAG) VALUES "
-                var sql_insert_values_mat = ""  
+                sql_insert_stmt_mat = "INSERT INTO offert_material (FK_OFFERT_UID, OFFERT_POS, FK_MATERIAL_UID, ARTIKELNAME, VERKAUFSEINHEIT, VERKAUFSPREIS, ANZAHL_VERKAUFSEINHEITEN, GESAMTBETRAG) VALUES "
+                sql_insert_values_mat = ""  
 
-                var sql_insert_stmt_mat_B = "INSERT INTO offert_material (FK_OFFERT_UID, OFFERT_POS, FK_MATERIAL_UID, ARTIKELNAME, VERKAUFSEINHEIT, VERKAUFSPREIS, ANZAHL_VERKAUFSEINHEITEN, GESAMTBETRAG) VALUES "
-                var sql_insert_values_mat_B = ""  
+
 
                 $('.materialaufwandTable-row').each(function(idx) 
                 {
@@ -3064,20 +3408,7 @@ jQuery(document).ready(function($)
                                         '"' + off_pos_mat.anzahl_verkaufseinheiten + '",' + 
                                         '"' + off_pos_mat.gesamtbetrag + '"' +
                                         ')' 
-
-                    if (idx > 0) sql_insert_values_mat_B = sql_insert_values_mat_B + ','
-
-                    sql_insert_values_mat_B = sql_insert_values_mat_B + 
-                                        '(' +
-                                        insertUID_B + ',' + 
-                                        off_pos_mat.offert_pos + ',' + 
-                                        off_pos_mat.fk_material_uid + ',' + 
-                                        '"' + off_pos_mat.artikelname + '",' + 
-                                        '"' + off_pos_mat.verkaufseinheit + '",' + 
-                                        '"' + off_pos_mat.verkaufspreis + '",' + 
-                                        '"' + off_pos_mat.anzahl_verkaufseinheiten + '",' + 
-                                        '"' + off_pos_mat.gesamtbetrag + '"' +
-                                        ')'                                         
+                                  
                                                                                    
                 })
     
@@ -3087,15 +3418,15 @@ jQuery(document).ready(function($)
                     var matPosCreated = await async_DBMODULE.addOffertPosition(sql_insert_stmt_mat)
                     //alert('matPosCreated: ' + matPosCreated)
 
-                    sql_insert_stmt_mat_B = sql_insert_stmt_mat_B + sql_insert_values_mat_B       
-                    var matPosCreated_B = await async_DBMODULE.addOffertPosition(sql_insert_stmt_mat_B)
                 }
 
                 ipcRenderer.send('offertWindow-drawTable',[ insertUID ]);
+
             })
+        }
 
 
-        });        
+
  
         
 

@@ -19,7 +19,7 @@
 
 	<input type="hidden" id="inp_offertUID" />
 	<input type="hidden" id="copyKV" value="0" />
-	<input type="hidden" id="kzOffiziell" value="1" />
+	<input type="hidden" id="kzOffiziell" value="2" />
 
 	<div class="offertFormOverlay">
 
@@ -32,27 +32,7 @@
 
 			<div class="dialogContainerCopy">	
 
-				<div class="dialogPartAorB">
-
-					<div class="partAorBColumn">
-						
-						<input type="radio" class="radioA_B" value="A" id="partAorB_A" name="partAorB">
-						<label class="partLabel" for="partAorB_A">A</label>
-					</div>
-					<div class="partAorBColumn">
-						
-						<input type="radio" class="radioA_B"  value="B" id="partAorB_B" name="partAorB">
-						<label class="partLabel" for="partAorB_AB">B</label>
-					</div>
-					<div class="partAorBColumn">
-						
-						<input type="radio" class="radioA_B"  value="AB" id="partAorB_AB" name="partAorB">
-						<label class="partLabel" for="partAorB_AB">A + B</label>
-					</div>
-
-				</div>
-
-
+				
 				<div class="dialogNewKVCheckbox">
 					<div class="form-check">
 						<input class="form-check-input" type="checkbox" value="" id="newKVChkbox">
@@ -61,6 +41,8 @@
 						</label>				
 					</div>
 				</div>		
+
+
 				<div class="dialogNewPartCheckbox">
 					<div class="form-check">
 						<input class="form-check-input" type="checkbox" value="" id="newPartChkbox">
@@ -84,6 +66,27 @@
 						</div>	
 					</div>
 				</div>
+
+				<div class="dialogPartAorB">
+
+					<div class="partAorBColumn">
+						
+						<input type="radio" class="radioA_B" value="A" id="partAorB_A" name="partAorB" checked="checked">
+						<label class="partLabel" for="partAorB_A">A</label>
+					</div>
+					<div class="partAorBColumn">
+						
+						<input type="radio" class="radioA_B"  value="B" id="partAorB_B" name="partAorB">
+						<label class="partLabel" for="partAorB_AB">B</label>
+					</div>
+					<!-- <div class="partAorBColumn">
+						
+						<input type="radio" class="radioA_B"  value="AB" id="partAorB_AB" name="partAorB">
+						<label class="partLabel" for="partAorB_AB">A + B</label>
+					</div> -->
+
+				</div>
+
 				<div class="arrowIcon">
 					<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-arrow-down-circle-fill" viewBox="0 0 16 16">
 						<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z"/>

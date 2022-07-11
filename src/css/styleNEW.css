@@ -441,6 +441,21 @@ table.dataTable.no-footer
     border: 0 !important;
 }
 
+.vSwitchDropdown select
+{
+    color: black;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #02233e !important;
+    border: 0 !important;
+    border-radius: 3px;
+    padding: 1px;
+    color: #eee;
+    padding-left: 5px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
 .add_button
 {
     font-size: 11px !important;
@@ -457,14 +472,15 @@ table.dataTable.no-footer
 
     -webkit-user-select: unset;
     -webkit-app-region: unset;
+    width: 28px;
 }
 
 .closeMainWindow
 {
     float: right;
     padding: 5px;
-    padding-right: 10px;
-    cursor: pointer;    
+    /* padding-right: 10px; */
+    cursor: pointer;
 
     -webkit-user-select: unset;
     -webkit-app-region: unset;
@@ -662,8 +678,8 @@ table.dataTable
 
 .dokEntry_Row_offert_titel
 {
-    margin: 5px;
-    font-size: 16px;
+    margin: 2px;
+    /* font-size: 16px; */
     /* flex-grow: 1; */
     /* font-weight: bold; */
     text-align: center;
@@ -3715,12 +3731,11 @@ table.dataTable thead th
 {
     border-radius: 5px;
     background-color: rgba(255, 0, 0, 0.22);
-    min-width: 150px;
-    /* max-width: 150px; */
+    /* max-width: 210px; */
     margin: 5px;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     margin-top: 0px;
-    padding: 10px;
+    /* padding: 10px; */
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
     cursor: pointer;
     color: grey;
@@ -3736,8 +3751,49 @@ table.dataTable thead th
 
 .galEntryRow
 {
-    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    /* font-size: 18px; */
+    padding: 2px;
     text-align: right;
+    /* background-color: rgba(0,0,0,0.1); */
+    /* margin-top: 5px; */
+    /* border-radius: 3px; */
+    /* box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset; */
+}
+
+.galDate
+{
+    flex: 90%;
+    text-align: left;
+    padding-left: 5px;
+    /* display: none; */
+}
+
+.galTime
+{
+    /* flex: 160px; */
+    text-align: right;
+    padding-right: 5px;
+    /* line-height: 30px; */
+    color: lightgray;
+    display: none;
+}
+
+.galEntryRowHeader
+{
+    margin: 2px;
+    /* font-size: 20px; */
+    font-weight: bold;
+    /* padding-top: 10px; */
+    text-align: center; 
+}
+
+.galEntryRowContact
+{
+    padding-left: 10px;
+    font-size: 15px;
+    display: none; 
 }
 
 .galEntryRowCenter
@@ -3748,10 +3804,18 @@ table.dataTable thead th
     font-size: 16px;
 }
 
+.galEntryRowLeft
+{
+    text-align: left;
+    margin-left: 5px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
 .offertGallery
 {
     display: flex;
-    min-height: 120px;
+    flex-direction: row;
     margin-bottom: 10px;
     overflow-x: scroll;
     overflow-y: hidden;
@@ -3763,6 +3827,7 @@ table.dataTable thead th
     /* height: 30px; */
     margin-top: auto;
     margin-bottom: auto;
+    display: none;
 }
 
 .divoffertBody
@@ -3866,8 +3931,9 @@ table.dataTable thead th
 .dialogPartAorB
 {
     display: flex;
-    flex-direction: column;
-    margin-bottom: 25px;
+    flex-direction: row;
+    /* margin-bottom: 25px; */
+    justify-content: space-evenly;
 }
 
 .radioA_B
@@ -3883,6 +3949,97 @@ table.dataTable thead th
 
 .partLabel
 {
-    font-size: 18px;
+    font-size: 26px;
 }
 
+.variantSwitch
+{
+    display: flex;
+    /* margin-bottom: 10px; */
+    border-radius: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 1px 0em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    margin-bottom: 10px;
+    padding: 5px;
+    margin-top: 0px;
+    padding-left: 10px;
+}
+
+.variantSwitchC
+{
+    display: flex;
+    /* margin-bottom: 10px; */
+    border-radius: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 1px 0em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    margin-bottom: 10px;
+    padding: 5px;
+    margin-top: 0px;
+    padding-left: 10px;
+}
+
+.variantSwitchV
+{
+    display: flex;
+    /* margin-bottom: 10px; */
+    border-radius: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 1px 0em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    margin-bottom: 2px;
+    padding: 5px;
+    margin-top: 0px;
+}
+
+#vSwitchC
+{
+    /* margin-top: 5px; */
+    text-align: center;
+    /* margin-bottom: 10px; */
+    width: 15px;
+    height: 15px;
+}
+
+#vSwitch
+{
+    /* margin-top: 5px; */
+    text-align: center;
+    /* margin-bottom: 10px; */
+    width: 15px;
+    height: 15px;
+}
+
+.vSwitchChkbox
+{
+    flex: 1;
+}
+.vSwitchLabel
+{
+    font-size: 15px;
+    flex: 100%;
+    line-height: 24px;
+    font-weight: bold;
+    color: orange;
+    margin-left: 5px;
+}
+
+.containerA
+{
+    flex: 50%;
+}
+
+.containerB
+{
+    flex: 50%;
+}
+
+.vSwitchLabelIconASC
+{
+    margin: 5px;
+    margin-left: 10px;
+    margin-bottom: 0px;
+    margin-top: 1px;
+    color: #e4d40d;
+    cursor: pointer;
+}
+
+.DESC
+{
+    color: #da4a1f !important;
+}
