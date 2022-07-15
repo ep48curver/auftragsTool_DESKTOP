@@ -302,6 +302,7 @@ body
   {
     width: 260px;
     display: inline-block;
+    word-break: break-word;
   }
 
   .offert_materialaufwand_pos_row_artikelname

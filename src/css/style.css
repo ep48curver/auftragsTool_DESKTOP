@@ -1461,10 +1461,12 @@ label
     z-index: 5;
     background-color: #003c6c;
     left: -1000px;
-    padding: 10px;
+    overflow-y: scroll;
+    padding: 5px;
     transition-duration: 0.4s;
     position: absolute;
-    border-radius: 5px;
+    bottom: 0;
+    top: 0;
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 14px 1em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
 }
 
@@ -1472,7 +1474,9 @@ label
 {
 
     min-width: 450px;
+    width: 450px;
     margin: 20px;
+    overflow-x: hidden;
     overflow-y: scroll;
     /* padding-right: 10px; */
     transition-duration: 0.4s;
@@ -1484,7 +1488,6 @@ label
     display: flex;
     /* height: 250px; */
     flex-direction: column;
-    margin-bottom: 20px;
 }
 
 .vheader
@@ -1557,6 +1560,7 @@ label
 .vheaderlabel
 {
     width: 100%;
+    opacity: 0.5;
     /* padding-right: 25px; */
     font-size: 15px;
     text-align: center;

@@ -1084,7 +1084,7 @@ function refreshArbeitsaufwandSums()
 
         
         sum_preis = parseFloat(n_std) * parseFloat(n_preis)       
-        sum_preis_netto = sum_preis * 0.8
+        sum_preis_netto = sum_preis / 1.2
         t1 = sum_preis.toString()
 
         $(this).find('#arbeitsaufwandPreisNetto').val(sum_preis_netto.toString().replace('.',','))
@@ -1108,9 +1108,9 @@ function refreshArbeitsaufwandSums()
             n_preis2 = parseFloat("0,00")
         }
         sum_preis2 = parseFloat(sum_preis2) + parseFloat(n_preis2)   
-        sum_preis2_netto = parseFloat(sum_preis2 * 0.8).toFixed(2)
+        sum_preis2_netto = parseFloat(sum_preis2 / 1.2).toFixed(2)
 
-        n_preis_netto = parseFloat(n_preis2 * 0.8).toFixed(2)
+        n_preis_netto = parseFloat(n_preis2 / 1.2).toFixed(2)
 
         t2 = sum_preis2.toString()
         t2_netto = sum_preis2_netto.toString()
@@ -1162,7 +1162,7 @@ function refreshArbeitsaufwandStd()
             n_preis = parseFloat("0,00")
         }
 
-        n_preis_netto = parseFloat(n_preis * 0.8).toFixed(2)
+        n_preis_netto = parseFloat(n_preis / 1.2).toFixed(2)
         sum_preis = parseFloat(n_std * n_preis).toFixed(2)       
     
         var t = sum_preis.toString()
@@ -1241,7 +1241,7 @@ function refreshMaterialaufwandGesamt()
         console.log('sum_preis: ' + sum_preis)
     })
 
-    sum_preis_netto = sum_preis / 100 * 80
+    sum_preis_netto = sum_preis / 1.2
 
     $('#sumMaterialaufwand').val(sum_preis.toString().replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur");     
@@ -1300,7 +1300,7 @@ function refreshMaterialaufwandSum()
         t = ges_preis.toString()
     })
 
-    ges_preis_netto = ges_preis / 100 * 80
+    ges_preis_netto = ges_preis / 1.2
 
     $('#sumMaterialaufwand').val(t.replace('.',','))
     formatCurrency($('#sumMaterialaufwand'), true, "blur"); 
@@ -1477,9 +1477,17 @@ function addMaterialPosition(matUID)
 
 }
 
-function refreshHeaderSumArbeit(p_offert_uid)
+function createNewKVExcel(p_kvNummer)
 {
+    //alert('create: ' + p_kvNummer)
 
+    //fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
+    fs.copyFile('src\\templates\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
+    {
+        if (err) throw err;
+        console.log('!!!!!!File was copied to destination!!!!!!!');
+        //alert('copy')
+    });
 }
 
 jQuery(document).ready(function($)
@@ -3036,6 +3044,8 @@ jQuery(document).ready(function($)
         if (p_kz_offiziell == 2)
         {
             //p_offert.kv_nummer.value += ' - B'
+
+            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5))
 
             sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
                                 p_offert.kv_1_nummer.value + ',' +

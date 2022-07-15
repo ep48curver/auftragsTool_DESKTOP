@@ -966,6 +966,16 @@ table.dataTable
     text-shadow: 1px 1px 3px black;
 }
 
+.button_label_pdf
+{
+    margin-top: auto;
+    margin-bottom: auto;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px black;
+    margin-left: 10px;
+}
+
 .detailsTable .btn
 {
     display: inline-block;
@@ -2872,7 +2882,8 @@ fieldset > legend + *
 
 .infoContainer
 {
-    width: 100%;
+    min-width: 400px;
+    max-width: 400px;
     /* min-height: 300px; */
     background-color: rgba(1,1,1,0.4);
     border-radius: 5px;
@@ -2891,16 +2902,43 @@ fieldset > legend + *
 
 .infoEntryLabel
 {
-    font-size: 15px;
+    font-size: 14px;
     /* max-width: 140px; */
     /* min-width: 131px; */
-    min-width: 210px;
+    min-width: 120px;
+    max-width: 120px;
+    word-break: word-break;
+    display: flex;
+    color: orange;
+    font-style: italic;
+    line-height: 16px;
+}
+
+.infoEntryLabelRight
+{
+    font-size: 16px;
+    /* max-width: 140px; */
+    /* min-width: 131px; */
+    min-width: 120px;
+    max-width: 120px;
+    word-break: word-break;
+    display: flex;
+    color: orange;
+    font-style: italic;
+    line-height: 20px;
 }
 
 .infoEntryValue
 {
     flex-grow: 1;
     font-size: 15px;
+}
+
+.infoEntryValueRight
+{
+    flex-grow: 1;
+    font-size: 16px;
+    text-align: right;
 }
 
 .hidepageRenderContainer:hover
@@ -3583,11 +3621,15 @@ table.dataTable thead th
 .posHeaderColumns
 {
     display: flex;
+    margin-left: 20px;
+    margin-right: 20px;
 }
 
 .posHeaderMaterialColumns
 {
     display: flex;
+    margin-left: 20px;
+    margin-right: 20px;
 }
 
 .pH_Column
@@ -3618,11 +3660,23 @@ table.dataTable thead th
     margin-left: 5px;
     margin-right: 5px;
     flex: 50px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.posRowColumn_KZWorkshop
+{
+    margin-left: 5px;
+    margin-right: 5px;
+    flex: 50px;
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 .posRowColumn_Beschreibung
 {
     flex: 40%;
+    word-break: break-word;
 }
 
 .posRowColumn_Aufwand
@@ -3631,6 +3685,8 @@ table.dataTable thead th
     margin-right: 5px;
     flex: 100px; 
     text-align: right;
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 .posRowColumn_Stundensatz
@@ -3639,6 +3695,8 @@ table.dataTable thead th
     margin-right: 5px;
     flex: 100px; 
     text-align: right;
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 .posRowColumn_Gesamtbetrag
@@ -3647,6 +3705,8 @@ table.dataTable thead th
     margin-right: 5px;
     flex: 100px; 
     text-align: right;
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 
@@ -3847,22 +3907,23 @@ table.dataTable thead th
 
 .pdfFilesRow
 {
-    height: 100px;
+    /* height: 100px; */
     /* border: 1px solid grey; */
     margin-left: 10px;
     text-align: center;
     background-color: rgba(0,0,0,0.2);
     margin-bottom: 10px;
-    border-radius: 5px;
-    padding-top: 10px;
+    border-radius: 3px;
+    padding-top: 5px;
     margin-right: 5px;
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
-    font-size: 14px;
+    font-size: 12px;
+    cursor: pointer;
 }
 
 .pdfFilesRow img 
 {
-    width: 65px;
+    width: 45px;
 }
 
 .hideContainerLeft
@@ -4042,4 +4103,50 @@ table.dataTable thead th
 .DESC
 {
     color: #da4a1f !important;
+}
+
+.excelIcon
+{
+    margin-right: 10px;
+}
+
+#pdfPreview
+{
+    /* min-height: 100%; */
+    min-width: 100%;
+    display: flex;
+    border: none;
+    border-radius: 5px;
+    flex: 7;
+}
+
+.pdfInfoContainer
+{
+    display: flex;
+    flex-direction: row;
+}
+
+.pdfContainer
+{
+    display: flex;
+    flex-direction: column;
+    flex: 100%;
+    margin-bottom: 10px;
+    margin-left: 5px;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: rgba(1,1,1,0.4);
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+}
+
+#update_pdf
+{
+    width: 100%;
+    display: flex;
+}
+
+.update_pdf_button
+{
+    /* display: none; */
+    margin-bottom: 5px;
 }

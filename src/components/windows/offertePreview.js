@@ -28,9 +28,106 @@ var pdf_options = {
     landscape: false
 }
 
+ipcRenderer.on('create-pdf-offert', (event, arg) => 
+{       
+    console.log('ipcRenderer on ---- create-pdf-offert: ' + arg)
+
+    //fillOffertPreviewByUID(arg[0])
+
+    //alert('create-pdf: ' + arg)
+
+    // setTimeout(function(){
+
+        //printpdf
+        var pdf_options = {
+            marginsType: 1,
+            pageSize: 'A4',
+            printBackground: true,
+            printSelectionOnly: false,
+            landscape: false
+        }
+        
+        let win = BrowserWindow.getFocusedWindow();
+
+        win.webContents.printToPDF(pdf_options).then(pdfData => 
+        {
+            pdfBlob = new Blob([new Uint8Array(pdfData, 0, pdfData.length)])
+            filename = String(arg[1]).replace(/\s/g,'').replace(/\//g,'_')
+            folder = "KV"+String(filename).slice(0,5)
+
+            dir = 'C:\\temp\\PDF\\'+folder
+
+            if (!fs.existsSync(dir)){
+                fs.mkdirSync(dir);
+            }
+
+            fs.writeFile('C:\\temp\\PDF\\'+folder+'\\KV'+filename+'.pdf', pdfData, function (err) {
+                if (err) {
+                    console.log(err);
+                } else {
+                    console.log('PDF Generated Successfully');
+
+                    //win.close()
+                    //alert('KV' + filename + '.pdf' + ' erfolgreich erstellt.')
+                    win.hide()
+
+                    ipcRenderer.send('offertWindow-drawTable',[ arg[0] ]);
+                }
+            })
+        }).catch(error =>
+        {
+            console.log(error)
+        })
+
+    // },500)
+})
+
 ipcRenderer.on('fill-preview-offert-window', (event, arg) => 
 {        
-    fillOffertPreviewByUID(arg)
+    //arg[0] offerUID
+    //arg[1] KVNummer
+
+    fillOffertPreviewByUID(arg[0])
+
+    // setTimeout(function(){
+    //     //printpdf
+    //     var pdf_options = {
+    //         marginsType: 1,
+    //         pageSize: 'A4',
+    //         printBackground: true,
+    //         printSelectionOnly: false,
+    //         landscape: false
+    //     }
+        
+    //     let win = BrowserWindow.getFocusedWindow();
+
+    //     win.webContents.printToPDF(pdf_options).then(pdfData => 
+    //     {
+    //         pdfBlob = new Blob([new Uint8Array(pdfData, 0, pdfData.length)])
+    //         filename = String(arg[1]).replace(/\s/g,'').replace(/\//g,'_')
+    //         folder = "KV"+String(filename).slice(0,5)
+
+    //         dir = 'C:\\temp\\PDF\\'+folder
+
+    //         if (!fs.existsSync(dir)){
+    //             fs.mkdirSync(dir);
+    //         }
+
+    //         fs.writeFile('C:\\temp\\PDF\\'+folder+'\\KV'+filename+'.pdf', pdfData, function (err) {
+    //             if (err) {
+    //                 console.log(err);
+    //             } else {
+    //                 console.log('PDF Generated Successfully');
+
+    //                 alert('PDF Generated Successfully')
+    //             }
+    //         })
+    //     }).catch(error =>
+    //     {
+    //         console.log(error)
+    //     })
+    // },500)
+
 })
 
 
@@ -452,13 +549,25 @@ jQuery(document).ready(function($)
      { 
         let win = BrowserWindow.getFocusedWindow();
 
+        kvnummer = $('.print_offert_details_header_kv').text()
+        kvnummer = String(kvnummer).replace(/\s/g,'').replace(/\//g,'_')
+        kvfolder = "KV"+String(kvnummer).slice(0,5)
+
+        dir = "C:\\temp\\PDF\\"+kvfolder
+
+        if (!fs.existsSync(dir))
+        {
+            fs.mkdirSync(dir)
+        }
+
+
         let dialogOptions = 
         {
             //Placeholder 1
             title: "Save file",
             
             //Placeholder 2
-            defaultPath : "C:\\temp\\KV.pdf",
+            defaultPath : "C:\\temp\\PDF\\"+kvfolder+"\\KV"+kvnummer+".pdf",
             
             //Placeholder 4
             buttonLabel : "Save Offert",
@@ -474,6 +583,7 @@ jQuery(document).ready(function($)
 
         dialog.showSaveDialog(win, dialogOptions).then((filename) =>
         {
+            alert(filename)
             console.log(filename)
 
             var pdf_options = {
@@ -487,7 +597,6 @@ jQuery(document).ready(function($)
             win.webContents.printToPDF(pdf_options).then(pdfData => 
             {
                 pdfBlob = new Blob([new Uint8Array(pdfData, 0, pdfData.length)])
-
 
                 fs.writeFile(filename.filePath, pdfData, function (err) {
                     if (err) {

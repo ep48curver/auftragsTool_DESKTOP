@@ -11,7 +11,7 @@ const sqlite = require('sqlite3').verbose();
 const electron = require('electron')
 const {ipcRenderer, Accelerator} = require('electron')
 const util    = require('util');
-
+const shell = require('electron').shell;
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -580,26 +580,53 @@ jQuery(document).ready(function($)
 
     v = $(this).val()
 
+    containerMiddle = $('.containerMiddle')
     containerA = $('.containerA')
     containerB = $('.containerB')
 
     // beide
     if (v == 1)
     {
-      containerA.show()
-      containerB.show()
+        containerMiddle.css('min-width','450px')
+        containerMiddle.css('width','450px')
+        containerA.show()
+        containerB.show()
+
+        $('.offertTableV tr td:nth-child(odd)').css('visibility','visible')
+        $('.offertTableV tr td:nth-child(even)').css('visibility','visible')
+        $('.offertTableV tr td:nth-child(odd)').css('max-width','unset')
+        $('.offertTableV tr td:nth-child(even)').css('max-width','unset')
+        $('.vbody').css('margin-left','0px')
     }
     else
     {
+        containerMiddle.css('min-width','350px')
+        containerMiddle.css('width','350px')
+
         if (v == 2)
         {
+          
           containerA.show()
           containerB.hide()
+
+          $('.offertTableV tr td:nth-child(odd)').css('visibility','visible')
+          $('.offertTableV tr td:nth-child(odd)').css('max-width','unset')
+          $('.vbody').css('margin-left','65px')
+          $('.offertTableV tr td:nth-child(even)').css('visibility','hidden')
+          $('.offertTableV tr td:nth-child(even)').css('max-width','40px')
+
         }
         else
         {
+
           containerA.hide()
           containerB.show()     
+
+          $('.offertTableV tr td:nth-child(odd)').css('visibility','hidden')
+          $('.offertTableV tr td:nth-child(odd)').css('max-width','40px')
+          $('.vbody').css('margin-left','0px')
+          $('.offertTableV tr td:nth-child(even)').css('visibility','visible')          
+          $('.offertTableV tr td:nth-child(even)').css('max-width','unset')
         }
     }
 
@@ -684,6 +711,43 @@ jQuery(document).ready(function($)
        $(this).removeClass('DESC')
     }
     
+  })
+
+  $(document).on('click','.pdfFilesRow', function (event)  
+  {
+      pdfFolder = 'KV' + String($(this)[0].childNodes[1].innerText).slice(0,5)
+      pdfPath = 'C:\\temp\\PDF\\' + pdfFolder
+      
+      pdfName = 'KV' + $(this)[0].childNodes[1].innerText + '.pdf'
+      console.log('open pdf: ' + pdfName)
+
+      strPath = pdfPath + '\\' + pdfName
+
+      openPDFFile(strPath)
+
+  })
+
+  $(document).on('click','.update_pdf_button', function (event)     
+  { 
+      offertUID = $(this).attr('id')
+      kvNum = $(this).attr('data-kvNum')
+
+      //alert('create pdf:' + offertUID + kvNum)
+
+      console.log('index.js -- ipcRenderer.send -- update_pdf_button' + offertUID + kvNum)              
+                  
+      ipcRenderer.send('fill-preview-offert-window', [offertUID, kvNum])
+      ipcRenderer.send('open-preview-offert-window','');      
+      ipcRenderer.send('create-pdf-offert', [offertUID, kvNum])  
+
+  })
+
+  $(document).on('click','.excelIcon', function (event)     
+  { 
+      kvNum = $(this).attr('id')
+
+      //alert('open kvexcel:' + kvNum)
+      openExcelFile('C:\\temp\\KV\\KV'+ kvNum +'.xlsx')
   })
 
   $(document).on('click','.hideContainerLeft', function (event)     
@@ -2753,12 +2817,24 @@ function createOffertVariantTable(itemVariant)
              '</div>'    
 }
 
-function getinfoContainerHTML(p_label, p_value)
+function getinfoContainerHTML(p_label, p_value, right_align=0)
 {
 
   htmlEntry = "<div class='infoEntry'>"
-  htmlEntry += "<div class='infoEntryLabel'>" + p_label + "</div>" 
-  htmlEntry += "<div class='infoEntryValue'>" + p_value + "</div>"  
+  
+  // htmlEntry += "<div class='infoEntryLabel'>" + p_label + "</div>" 
+
+  if (right_align == 0)
+  {
+    htmlEntry += "<div class='infoEntryLabel'>" + p_label + "</div>" 
+    htmlEntry += "<div class='infoEntryValue'>" + p_value + "</div>"  
+  }
+  else
+  {
+    htmlEntry += "<div class='infoEntryLabelRight'>" + p_label + "</div>" 
+    htmlEntry += "<div class='infoEntryValueRight'>" + p_value + "</div>"  
+  }
+  
   htmlEntry += "</div>"
 
   return htmlEntry
@@ -2789,7 +2865,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   }
   else
   {
-      $('.containerMiddle').show()
+      $('.containerMiddle').hide()
       $('.containerMiddle').css('margin-left','320px')
   }
 
@@ -2852,6 +2928,9 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
   
                     detailsTableHeader.html(table.row(this).data().KV_Nummer)    
+
+
+                    
   
                     infoContainer.empty()
   
@@ -2872,6 +2951,34 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
                     infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
                     infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
+
+                    summe_arb = 0
+
+                    if (table.row(this).data().Summe_Arbeit_Betrag== null)
+                    {
+                      summe_arb = 0
+                    }
+                    else
+                    {
+                      summe_arb = table.row(this).data().Summe_Arbeit_Betrag
+                    }
+
+                    summe_mat = 0
+                    if (table.row(this).data().Summe_Material_Betrag == null)
+                    {
+                      summe_mat = 0
+                    }
+                    else
+                    {
+                      summe_mat = table.row(this).data().Summe_Material_Betrag
+                    }
+
+                    summe = summe_arb + summe_mat
+
+                    infoContainer.append(getinfoContainerHTML('','<br>'))
+                    infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
+                    infoContainer.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
+                    infoContainer.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))
   
                     infoContainer.append(getinfoContainerHTML('','<br>'))
                     infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
@@ -2881,13 +2988,14 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
   
                     infoContainer.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))
-  
-  
+
+
+
                     posHeader = $('.posHeader')
-                    posHeader.html('Arbeitspositionen - ' + parseFloat(table.row(this).data().Summe_Arbeit_Betrag).toFixed(2))
+                    posHeader.html('Arbeitspositionen - € ' + summe_arb)
   
                     posHeaderMaterial = $('.posHeaderMaterial')
-                    posHeaderMaterial.html('Materialpositionen - ' + table.row(this).data().Summe_Material_Betrag)
+                    posHeaderMaterial.html('Materialpositionen - ' + summe_mat)
   
                    
   
@@ -2902,8 +3010,31 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         rc_PosArbeit.forEach(function(itemdata, itemindex)
                         {
                             pahtml = '<div class="posRow">' 
+
+                            if (itemdata.KZ_PAUSCHALE == 1)
+                            {
+                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                                  '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
+                                              '</svg>'
+                            }
+                            else
+                            {
+                                pauschIcon = ''
+                            }
+
+                            if (itemdata.KZ_WORKSHOP == 1)
+                            {
+                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                                  '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
+                                              '</svg>'
+                            }
+                            else
+                            {
+                                 wsIcon = ''
+                            }
   
-                            pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
+                            pahtml += '<div class="posRowColumn_KZPauschale">' + pauschIcon + '</div>' 
+                            pahtml += '<div class="posRowColumn_KZWorkshop">' + wsIcon + '</div>' 
                             pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
                             pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
                             pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
@@ -2930,7 +3061,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
                             pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
                             pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
-                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.GESAMTBETRAG + '</div>' 
   
                             pahtmlMaterial += '</div>'
                                        
@@ -3020,10 +3151,18 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                           containerA.append(html)
                       })
 
+                      
                       $('.galEntry#' + k_offertUID).css('background-color','rgba(255, 0, 0, 0.41)')
                       $('.galEntry#' + k_offertUID).css('color','orange')
                       //$('.offertGallery').animate({scrollLeft:$('.galEntry#' + k_offertUID).offset().left});
-                      
+          
+                      setTimeout(function()
+                      {
+                        $('.offertVariantEntry[id='+k_offertUID+']').trigger('click')
+                        containerMiddle.show()
+                      },550)
+                     
+
                     })
 
                     getOffertHistory(db, k_offertUID, 3, sortdirVal).then(function(rc_offertHistory) 
@@ -3103,6 +3242,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   // rekursiver Aufruf für die Untertabellen nach Variante
                   if (p_kz_all == 1)
                   {
+                      containerMiddle.hide()
                       containerRight.hide()
   
                       tableUID = table.row(this).data().UID
@@ -3190,9 +3330,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                           refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
                           
-                         
-  
                         })
+
 
                         console.log('after last offertVTable')
   
@@ -3207,10 +3346,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     containerRight.show()
   
                     offertUID = table.row(this).data().UID
-                    // fill preview edit window
-                    //ipcRenderer.send('fill-preview-offert-window', [offertUID])
-  
-                    //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
+
   
                   }
   
@@ -3297,6 +3433,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                     }
 
+                    oldswitchVar = $('#vspalte').val()
+                    oldswitchCol = $('#spalte').val()
                     oldsortdir = $('#sortDir').val()
 
                     strDESC = ''
@@ -3319,7 +3457,45 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     $('.variantSwitchV').remove()
                     $('.variantSwitchC').remove()
 
-                    selectHTMLV = '<div class="vSwitchDropdown"><select name="vspalte" id="vspalte"><option value="1">A und B</option><option value="2">nur A</option><option value="3">nur B</option></select></div>'
+                    selectHTMLV = '<div class="vSwitchDropdown"><select name="vspalte" id="vspalte">'
+                    
+                    if (oldswitchVar == 1)
+                    {
+                        $('.offertTableV tr td:nth-child(odd)').css('visibility','visible')
+                        $('.offertTableV tr td:nth-child(even)').css('visibility','visible')
+                        $('.offertTableV tr td:nth-child(odd)').css('max-width','unset')
+                        $('.offertTableV tr td:nth-child(even)').css('max-width','unset')
+                        $('.vbody').css('margin-left','0px')
+
+                        selectHTMLV +='<option value="1" selected>A und B</option><option value="2">nur A</option><option value="3">nur B</option>'
+                    }
+                    else
+                    {
+                        if (oldswitchVar == 2)
+                        {
+                            $('.offertTableV tr td:nth-child(odd)').css('visibility','visible')
+                            $('.offertTableV tr td:nth-child(odd)').css('max-width','unset')
+                            $('.vbody').css('margin-left','65px')
+                            $('.offertTableV tr td:nth-child(even)').css('visibility','hidden')
+                            $('.offertTableV tr td:nth-child(even)').css('max-width','40px')
+
+                            selectHTMLV += '<option value="1">A und B</option><option value="2" selected>nur A</option><option value="3">nur B</option>'
+                        }
+                        else
+                        {
+                            $('.offertTableV tr td:nth-child(odd)').css('visibility','hidden')
+                            $('.offertTableV tr td:nth-child(odd)').css('max-width','40px')
+                            $('.vbody').css('margin-left','0px')
+                            $('.offertTableV tr td:nth-child(even)').css('visibility','visible')          
+                            $('.offertTableV tr td:nth-child(even)').css('max-width','unset')
+
+                            selectHTMLV += '<option value="1">A und B</option><option value="2">nur A</option><option value="3" selected>nur B</option>'
+                        }
+                    }
+
+                    selectHTMLV += '</select></div>'
+
+
                     selectHTML = '<div class="vSwitchDropdown"><select name="spalte" id="spalte"><option value="1">Erstellung</option><option value="2">letzter Bearbeitung</option></select></div>'          
 
                     iconHTML = '<div class="vSwitchLabelIconASC ' + strDESC + '">' +
@@ -3514,18 +3690,89 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     {
                         rc_offertDetails.forEach(function(itemdata, itemindex)
                         {
+                            firstfile = ''
                             o_str = itemdata.KV_Nummer
+                            kvnummer = String(o_str).replace(/\s/g,'').replace(/\//g,'_')
 
-                            // if (itemdata.KZ_OFFIZIELL == 1)
-                            // {
-                            //   o_str += ' - A'
-                            // }
-                            // else
-                            // {
-                            //   o_str += ' - B'
-                            // }
+                            //alert(o_str)
+
+                            $('.pdfFilesRow').remove()
+                            
+                            kvFolder = 'KV' + String(o_str).slice(0,5)
+                            kvPath = 'C:\\temp\\PDF\\' + kvFolder
+        
+                            j=0
+                            try
+                            {
+                              $('#pdfPreview').remove()
+                              $('.update_pdf_button').remove()
+
+                              pdfButton = '<div class="update_pdf_button" id="'+ k_offertUID +'" data-kvNum="'+ kvnummer +'">' +
+                                                '<button id="update_pdf" type="button" class="btn btn-warning btn-sm">' +
+                                                '<div class="pdfFilesIcon">' +
+                                                  '<img src="./src/images/file-pdf.png" width="30px">' +
+                                                '</div>' +
+                                                  '<span class="button_label_pdf">'+ kvnummer +'.pdf aktualisieren</span>' +
+                                                '</button>' +                           
+                                            '</div>'
+
+                              $('.pdfContainer').append(pdfButton)
+
+                              fs.readdir(kvPath, (err, files) => 
+                              {
+                                  if (files !== undefined)
+                                  {
+                                      files.forEach(file => 
+                                      {
+                                        console.log(file);
+                                        pdfHTML = '<div class="pdfFilesRow">' +
+                                                      '<div class="pdfFilesIcon">' +
+                                                        '<img src="./src/images/file-pdf.png">' +
+                                                      '</div>' +
+                                                      '<div class="pdfFilesLabel">' + String(file).replace('.pdf','').replace('KV','') +
+                                                      '</div>' +
+                                                  '</div>'
+              
+                                        $('.divoffertBodyR').append(pdfHTML)
+      
+                                        //alert($('.offertHeader').html())
+                                        clicked_file = 'KV' + String($('.offertHeader').html()).replace(/\s/g,'').replace(/\//g,'_') + '.pdf'
+                                        
+                                        if (j==0) 
+                                        {
+                                          firstfile = String(file)
+                                          
+                                          
+      
+                                          iframeHTML = '<iframe id="pdfPreview" ' +
+                                                          'src="' + kvPath+'\\'+clicked_file+'">' +
+                                                        '</iframe>'
+              
+                                          //$('.divoffertBodyL').prepend(iframeHTML)
+                                          $('.pdfContainer').append(iframeHTML)
+      
+                                        }
+      
+                                        j++
+                                      });
+                                  }
+                                  else
+                                  {
+                                    console.log('Keine PDF Dateien vorhanden!')
+                                  }
+
+                              });
+                            }
+                            catch(pdf_exception)
+                            {
+                              console.log('no pdf files')
+                            }
+
+
 
                             detailsTableHeader.html(o_str)  
+                            
+
 
                             infoContainer.empty()
           
@@ -3546,6 +3793,34 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             infoContainer.append(getinfoContainerHTML('Kundennummer',itemdata.Kontakt_Kundennummer))
                             infoContainer.append(getinfoContainerHTML('Adresse ',itemdata.Kontakt_Ort + ' ' + itemdata.Kontakt_Strasse))
                             infoContainer.append(getinfoContainerHTML('Email',itemdata.Kontakt_Email))
+
+                            summe_arb = 0
+                            if (itemdata.Summe_Arbeit_Betrag == null)
+                            {
+                              summe_arb = 0
+                            }
+                            else
+                            {
+                              summe_arb = itemdata.Summe_Arbeit_Betrag
+                            }
+        
+
+                            summe_mat = 0
+                            if (itemdata.Summe_Material_Betrag == null)
+                            {
+                              summe_mat = 0
+                            }
+                            else
+                            {
+                              summe_mat = itemdata.Summe_Material_Betrag
+                            }
+        
+                            summe = summe_arb + summe_mat
+
+                            infoContainer.append(getinfoContainerHTML('','<br>'))
+                            infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
+                            infoContainer.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
+                            infoContainer.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))
           
                             infoContainer.append(getinfoContainerHTML('','<br>'))
                             infoContainer.append(getinfoContainerHTML('Anfragedatum',itemdata.Anfrage_Datum))
@@ -3555,13 +3830,14 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',itemdata.geplante_Fertigstellung))
           
                             infoContainer.append(getinfoContainerHTML('Betreff',itemdata.Betreff))
-          
+
+
           
                             posHeader = $('.posHeader')
-                            posHeader.html('Arbeitspositionen - ' + parseFloat(itemdata.Summe_Arbeit_Betrag).toFixed(2))
+                            posHeader.html('Arbeitspositionen - ' + summe_arb)
           
                             posHeaderMaterial = $('.posHeaderMaterial')
-                            posHeaderMaterial.html('Materialpositionen - ' + itemdata.Summe_Material_Betrag)
+                            posHeaderMaterial.html('Materialpositionen - ' + summe_mat)
                         })
                     })
 
@@ -3577,7 +3853,31 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         {
                             pahtml = '<div class="posRow">' 
   
-                            pahtml += '<div class="posRowColumn_KZPauschale">' + itemdata.KZ_PAUSCHALE + '</div>' 
+                            if (itemdata.KZ_PAUSCHALE == 1)
+                            {
+                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                                  '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
+                                              '</svg>'
+                            }
+                            else
+                            {
+                                pauschIcon = ''
+                            }
+
+                            if (itemdata.KZ_WORKSHOP == 1)
+                            {
+                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                                  '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
+                                              '</svg>'
+                            }
+                            else
+                            {
+                                 wsIcon = ''
+                            }
+  
+
+                            pahtml += '<div class="posRowColumn_KZPauschale">' + pauschIcon + '</div>' 
+                            pahtml += '<div class="posRowColumn_KZWorkshop">' + wsIcon + '</div>' 
                             pahtml += '<div class="posRowColumn_Beschreibung">' + itemdata.BESCHREIBUNG + '</div>' 
                             pahtml += '<div class="posRowColumn_Aufwand">' + itemdata.AUFWAND + '</div>' 
                             pahtml += '<div class="posRowColumn_Stundensatz">' + itemdata.STUNDENSATZ + '</div>' 
@@ -3604,7 +3904,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             pahtmlMaterial += '<div class="posRowMaterialColumn_Artikelname">' + itemdata.ARTIKELNAME + '</div>' 
                             pahtmlMaterial += '<div class="posRowMaterialColumn_AnzahlVerkaufseinheiten">' + itemdata.ANZAHL_VERKAUFSEINHEITEN + ' ' + itemdata.VERKAUFSEINHEIT + '</div>'
                             pahtmlMaterial += '<div class="posRowMaterialColumn_Verkaufspreis">' + itemdata.VERKAUFSPREIS + '</div>' 
-                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.SUMME_VERKAUFSPREIS + '</div>' 
+                            pahtmlMaterial += '<div class="posRowMaterialColumn_SummeVerkaufspreis">' + itemdata.GESAMTBETRAG + '</div>' 
   
                             pahtmlMaterial += '</div>'
                                        
@@ -3612,6 +3912,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                         })
                     })
   
+
+                    
                   }
                   else
                   {
@@ -3721,10 +4023,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     containerRight.show()
   
                     offertUID = table.row($(this).parent()).data().UID
-                    // fill preview edit window
-                    //ipcRenderer.send('fill-preview-offert-window', [offertUID])
-  
-                    //$('#pdfPreview').attr('src','C:\\_dev_\\electron\\auftrags-tool\\print2.pdf')
+
   
                   }
                 })
@@ -5670,6 +5969,9 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             { 
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
+                                        '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'">' +
+                                            '<img src="./src/images/excelIcon.png" title="KV'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="30px">' +
+                                        '</div>' +
                                         getDatarowDocHTML(String(row.KV_NUMMER) + ' - ' + row.KONTAKT_NACHNAME,'','offert_titel') +  
                                         //getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                                  
                                         '<div class="offertCount">' +
@@ -5860,7 +6162,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
           
               console.log('index.js -- ipcRenderer.send -- fill-preview-offert-window ' + offertUID)              
               
-              ipcRenderer.send('fill-preview-offert-window', [offertUID])
+              ipcRenderer.send('fill-preview-offert-window', [offertUID,row.KV_NUMMER])
               ipcRenderer.send('open-preview-offert-window','');      
 
               var options = {
@@ -6021,7 +6323,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
               
                   console.log('index.js -- ipcRenderer.send -- fill-preview-offert-window ' + offertUID)              
                   
-                  ipcRenderer.send('fill-preview-offert-window', [offertUID])
+                  ipcRenderer.send('fill-preview-offert-window', [offertUID, row.KV_NUMMER])
                   ipcRenderer.send('open-preview-offert-window','');      
     
                 
@@ -6475,9 +6777,22 @@ function getAllBuchungenBelegkreis(db, p_belegkreis_uid)
       });  
     })  
 }
-        
 
 
+function openExcelFile(strFilePath) 
+{
+  //ipcRenderer.send('open-offert-excel-window','');  
+
+  //shell.openItem(path.join(__dirname, './src/components/windows/test.xlsx'));
+
+  shell.openPath(strFilePath)
+
+}
+
+function openPDFFile(strFilePath) 
+{
+  shell.openPath(strFilePath)
+}
 
 
 

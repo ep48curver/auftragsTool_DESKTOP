@@ -18,6 +18,7 @@ let documentWindow
 let offertWindow
 let offertPreviewWindow
 let offertZuschnittWindow
+let offertExcelWindow
 
 let attachmentWindow
 let document_addPosWindow
@@ -143,6 +144,39 @@ function createWindow ()
     mainWindow.webContents.focus();    
   });
   /*OffertZuschnitt Window *********************************************************************/
+
+  /*OffertExcel Window *********************************************************************/
+  offertExcelWindow = new BrowserWindow({frame: false,
+    width: 1800,
+    height: 950,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  //offertExcelWindow.loadFile('./src/templates/KV20.xlsx');
+  // offertExcelWindow.loadFile('./src/components/windows/test.xlsx');
+  
+  // offertExcelWindow.removeMenu();
+
+  // if (C_SHOW_DEV_TOOLS)
+  //   offertExcelWindow.webContents.openDevTools();
+  
+  // offertExcelWindow.on('close', function(e)
+  // {  
+  //   e.preventDefault();
+  //   offertExcelWindow.hide();  
+    
+  //   mainWindow.focusOnWebView();
+  //   mainWindow.webContents.focus();    
+  // });
+  /*OffertExcel Window *********************************************************************/
 
   /*BearbeiteKunde Window *********************************************************************/
   kundenWindow = new BrowserWindow({frame: false,
@@ -504,6 +538,22 @@ document_addPosWindow.on('close', function(e)
     
     offertZuschnittWindow.show();    
   });    
+
+  ipcMain.on('open-offert-excel-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-offert-excel-window [arg]: ' + arg);
+    
+    offertExcelWindow.show();    
+  });   
+
+  ipcMain.on('create-pdf-offert', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on ---  create-pdf-offert[arg]: ' + arg);
+    
+    offertPreviewWindow.webContents.send('create-pdf-offert', arg);
+    //event.sender.send('create-pdf-offert', arg);    
+  });  
+ 
   
   ipcMain.on('open-contact-window', (event, arg) => 
   {
