@@ -6,11 +6,11 @@ const {ipcRenderer, ipcMain} = require('electron')
 //              ///
 //      _DEV_     ///
 //              ///
-const dbPath = path.resolve(__dirname, '../../../../test1.db');
+//const dbPath = path.resolve(__dirname, '../../../../test1.db');
 //              ///
 //      _BUILD_   ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../../../../../test1.db');
+const dbPath = path.resolve(__dirname, '../../../../../test1.db');
 
 let db = new sqlite3.Database(dbPath, sqlite3.OPEN_READWRITE, (err) => {
     if (err) {

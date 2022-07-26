@@ -1614,6 +1614,7 @@ jQuery(document).ready(function($)
 
         setTimeout(function() 
         {
+            alert('timeout')
             $('#multiselect_to').trigger('change')
 
         },40)
