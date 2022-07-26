@@ -69,6 +69,37 @@ db.delete_kontaktzuordnungen = async function(kontakt_uid)
 /**********************  OFFERTE  ****************************************************************************/
 
 
+db.checkIfOffertExists = async function(p_kvJahr, p_kvNum)
+{
+    const exists = await db.get("SELECT uid FROM offert WHERE KZ_OFFIZIELL = 1 AND KV_0_JAHR = " + p_kvJahr + " AND KV_1_NUMMER = " + p_kvNum + " AND KV_2_TEIL = 1 AND KV_3_VARIANTE = 1 AND KV_4_AUFSTELLUNG = 1")
+
+    if (!exists)
+      return -1
+    else
+      return exists.UID
+}
+
+db.importOldOffert = async function(p_kvNummer, p_KZOffiziell, p_kvJahr, p_kvNum, p_kontaktNachname, p_kvTeil=1, p_kvVariante=1, p_kvAufstellung=1, p_filename='')
+{
+    insert_sql = "INSERT INTO offert (KV_NUMMER, KV_0_JAHR, KV_1_NUMMER, KV_2_TEIL, KV_3_VARIANTE, KV_4_AUFSTELLUNG, KZ_OFFIZIELL, KONTAKT_NACHNAME, IMPORT_EXCELFILENAME) " +
+                 "VALUES ('" + p_kvNummer + "'," + p_kvJahr + "," + p_kvNum + "," + p_kvTeil + "," + p_kvVariante + "," + p_kvAufstellung + "," + p_KZOffiziell + ",'" + p_kontaktNachname + "','" + p_filename + "')"
+
+    console.log(insert_sql)
+
+    await db.run(insert_sql)
+
+    return 1
+}
+
+db.updateImportExcelFilename = async function(p_offertUID, p_filename)
+{
+    var sql = "UPDATE offert SET IMPORT_EXCELFILENAME = '" + p_filename + "' WHERE UID = " + p_offertUID
+    
+    await db.run(sql)
+
+    return 1
+}
+
 db.getOffertVarianteKuerzel = async function(p_uid)
 {
     var sql = 'select kuerzel from _stamm_offertvarianten WHERE uid = ' + p_uid

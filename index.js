@@ -7,6 +7,7 @@
 
 
 const path = require('path');
+
 const sqlite = require('sqlite3').verbose();
 const electron = require('electron')
 const {ipcRenderer, Accelerator} = require('electron')
@@ -16,6 +17,7 @@ const shell = require('electron').shell;
 var app = require('electron').remote; 
 var dialog = app.dialog;
 var fs = require('fs');
+
 var filePaths;
 
 const csv = require('csv-parser');
@@ -745,9 +747,83 @@ jQuery(document).ready(function($)
   $(document).on('click','.excelIcon', function (event)     
   { 
       kvNum = $(this).attr('id')
+      // get first 2 charactes for year < 22 old offerts display
+      nachname = $(this).attr('data-nachname')
+      jahr = parseInt(String(kvNum).substring(0,2))
+      num = parseInt(String(kvNum).substring(2,5))
+      kn = $(this).attr('data-kundennummer')
+      filename = $(this).attr('data-filename')
 
-      //alert('open kvexcel:' + kvNum)
-      openExcelFile('C:\\temp\\KV\\KV'+ kvNum +'.xlsx')
+
+
+      if (jahr < 22)
+      {
+          fpath = 'C:\\temp\\OLDKV\\A\\'
+          spl_filename = String(filename).split(' ')
+
+          //alert('search ' + spl_filename[1])
+          filename = findByNameOpen(fpath, spl_filename[1]+' ')
+      }
+      else
+      {
+        if (num <= 79)
+        {
+            fpath = 'C:\\temp\\OLDKV\\A\\'
+            spl_filename = String(filename).split(' ')
+    
+            filename = findByNameOpen(fpath, spl_filename[1]+' ')
+        }
+        else
+        {
+            fpath = 'C:\\temp\\KV\\'
+            filename = 'KV' + kvNum + '_' + nachname + '_' + kn + '.xlsx'
+
+            openExcelFile(fpath + filename)
+        }
+      
+      }
+
+      event.stopImmediatePropagation()
+      event.stopPropagation()
+  })
+
+  $(document).on('click','.excelIconB', function (event)     
+  { 
+      kvNum = $(this).attr('id')
+      nachname = $(this).attr('data-nachname')
+      kn = $(this).attr('data-kundennummer')
+      filename = $(this).attr('data-filename')
+      //alert(filename)
+      jahr = parseInt(String(kvNum).substring(0,2))
+      num = parseInt(String(kvNum).substring(2,5))
+      spl_filename = String(filename).split(' ')
+
+      if (jahr < 22)
+      {
+          fpath = 'C:\\temp\\OLDKV\\B\\'
+
+          //alert('search ' + spl_filename[0])
+          filename = findByNameOpen(fpath, spl_filename[0]+' ')
+      }
+      else
+      {
+        if (num <= 79)
+        {
+          fpath = 'C:\\temp\\OLDKV\\B\\'
+          filename = findByNameOpen(fpath, spl_filename[0]+' ')
+        }
+        else
+        {
+            fpath = 'C:\\temp\\KV\\B\\'
+
+            filename = kvNum + '_' + nachname + '_' + kn + '.xlsx'
+            openExcelFile(fpath + filename)
+        }
+
+      }
+
+      event.stopImmediatePropagation()
+      event.stopPropagation()
   })
 
   $(document).on('click','.hideContainerLeft', function (event)     
@@ -2900,6 +2976,12 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                 $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
                 {
+                  if (String(tr_ev.target) == "[object HTMLImageElement]")
+                  {
+                    console.log('jo IMAGE CLICK')
+                  }
+
+
                   var detailsTable = $(".offertetableContainer .containerRight .detailsTable div.dataTable")
                   var detailsTableHeader = $(".offertetableContainer .containerRight .detailsTable div.offertHeader")
                   var detailsTableBody = $(".offertetableContainer .containerRight .detailsTable div.offertBody")     
@@ -2973,7 +3055,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       summe_mat = table.row(this).data().Summe_Material_Betrag
                     }
 
-                    summe = summe_arb + summe_mat
+                    summe = parseFloat(summe_arb) + parseFloat(summe_mat)
 
                     infoContainer.append(getinfoContainerHTML('','<br>'))
                     infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
@@ -2992,10 +3074,10 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
 
                     posHeader = $('.posHeader')
-                    posHeader.html('Arbeitspositionen - € ' + summe_arb)
+                    posHeader.html('Arbeitspositionen - € ' + parseFloat(summe_arb).toFixed(2))
   
                     posHeaderMaterial = $('.posHeaderMaterial')
-                    posHeaderMaterial.html('Materialpositionen - ' + summe_mat)
+                    posHeaderMaterial.html('Materialpositionen - € ' + parseFloat(summe_mat).toFixed(2))
   
                    
   
@@ -3013,7 +3095,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             if (itemdata.KZ_PAUSCHALE == 1)
                             {
-                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
                                                   '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
                                               '</svg>'
                             }
@@ -3024,7 +3106,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             if (itemdata.KZ_WORKSHOP == 1)
                             {
-                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
                                                   '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
                                               '</svg>'
                             }
@@ -3815,7 +3897,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                               summe_mat = itemdata.Summe_Material_Betrag
                             }
         
-                            summe = summe_arb + summe_mat
+                            summe = parseFloat(summe_arb) + parseFloat(summe_mat)
 
                             infoContainer.append(getinfoContainerHTML('','<br>'))
                             infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
@@ -3834,10 +3916,10 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
           
                             posHeader = $('.posHeader')
-                            posHeader.html('Arbeitspositionen - ' + summe_arb)
+                            posHeader.html('Arbeitspositionen - € ' + parseFloat(summe_arb).toFixed(2))
           
                             posHeaderMaterial = $('.posHeaderMaterial')
-                            posHeaderMaterial.html('Materialpositionen - ' + summe_mat)
+                            posHeaderMaterial.html('Materialpositionen - € ' + parseFloat(summe_mat).toFixed(2))
                         })
                     })
 
@@ -3855,7 +3937,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                             if (itemdata.KZ_PAUSCHALE == 1)
                             {
-                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                pauschIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
                                                   '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
                                               '</svg>'
                             }
@@ -3866,7 +3948,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             if (itemdata.KZ_WORKSHOP == 1)
                             {
-                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
+                                wsIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check" viewBox="0 0 16 16">' +
                                                   '<path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>' +
                                               '</svg>'
                             }
@@ -4946,13 +5028,18 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
             { "data" : "Erstellt_Am", "visible":  false  },
             { "data" : "Geaendert_Am", "visible":  false  }
 
+
+
         ],    
 
         "bDestroy": true,
-        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        // "order": [[ 2, "asc" ]],        
-        "bPaginate": false,
-        "info": false,
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
+        "order": [[ 2, "desc" ]],        
+        "bPaginate": true,
+        "pagingType": "full",
+        "deferRender": true,
+        "deferLoading": true,
+        "info": true,
         "searching": true,
         "language": { "search": "" },
         "stripeClasses": []
@@ -5906,7 +5993,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 ORDER BY KV_1_NUMMER' // AND KV_3_VARIANTE = ' + p_variant_id 
+        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 ORDER BY KV_0_JAHR DESC, KV_1_NUMMER DESC' // AND KV_3_VARIANTE = ' + p_variant_id 
       }
       else
       {
@@ -5915,7 +6002,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
                                           ' AND KV_1_NUMMER = ' + p_kv_num 
                                          // ' AND KZ_OFFIZIELL = ' + p_kz_offiziell
 
-        sql += ' ORDER BY KV_0_JAHR ASC, KV_1_NUMMER ASC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
+        sql += ' ORDER BY KV_0_JAHR DESC, KV_1_NUMMER DESC, KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
       }
 
       console.log(sql)
@@ -5969,11 +6056,13 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             { 
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
-                                        '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'">' +
-                                            '<img src="./src/images/excelIcon.png" title="KV'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="30px">' +
+                                        '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + row.IMPORT_EXCELFILENAME + '">' +
+                                            '<img src="./src/images/excelIcon.png" title="KV'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="20px">' +
                                         '</div>' +
                                         getDatarowDocHTML(String(row.KV_NUMMER) + ' - ' + row.KONTAKT_NACHNAME,'','offert_titel') +  
-                                        //getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + String(row.KV_1_NUMMER).padStart(3,'0'),'','offert_titel') +                                  
+                                        '<div class="excelIconB" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + String(row.IMPORT_EXCELFILENAME).replace('KV ','') + '">' +
+                                          '<img src="./src/images/excelIcon.png" title="'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="20px">' +
+                                        '</div>' +                          
                                         '<div class="offertCount">' +
                                             '<div class="labelOffertCount">' +
                                                row.ANZAHL_TEILE + 
@@ -6794,7 +6883,29 @@ function openPDFFile(strFilePath)
   shell.openPath(strFilePath)
 }
 
+function findByNameOpen(dir, name)
+{
 
+  fs.readdir(dir, (err, files) => 
+  {
+      if (err) 
+      {
+          throw err;
+      }
+  
+      files.forEach(file => 
+      {
+          console.log(file)
+
+          if (file.includes(name)) 
+          {
+              openExcelFile(String(dir) + file)
+          }
+      })
+  })
+
+
+}
 
 
 

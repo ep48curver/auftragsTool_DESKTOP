@@ -1477,17 +1477,120 @@ function addMaterialPosition(matUID)
 
 }
 
-function createNewKVExcel(p_kvNummer)
+function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer)
 {
     //alert('create: ' + p_kvNummer)
+    new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer
 
     //fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
-    fs.copyFile('src\\templates\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
+    fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+new_filename+'.xlsx', (err) => 
     {
         if (err) throw err;
-        console.log('!!!!!!File was copied to destination!!!!!!!');
+        console.log('!!!!!!File A was copied to destination!!!!!!!');
         //alert('copy')
+
+        fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\B\\'+new_filename+'.xlsx', (err) => 
+        {
+            if (err) throw err;
+            console.log('!!!!!!File B was copied to destination!!!!!!!');
+            //alert('copy')
+        });
     });
+}
+
+
+function getFilenamesOLDKV_B(param_KZOffiziell)
+{
+    if (param_KZOffiziell == 1)
+    {
+        dir = 'C:\\temp\\OLDKV\\A'
+    }
+    else
+    {
+        dir = 'C:\\temp\\OLDKV\\B'
+    }
+    
+
+    fs.readdir(dir, (err, files) => 
+    {
+        if (err) 
+        {
+            throw err;
+        }
+    
+        files.forEach(file => 
+        {
+            spl_file = String(file).split(' ')
+
+            if (param_KZOffiziell == 1)
+            {
+                // KV 20001 Krammer.xlsx
+                char_AB = 'A'
+                old_kvnummer = spl_file[1]
+            }
+            else
+            {
+                // 20001 Kramer.xlsx
+                char_AB = 'B'
+                old_kvnummer = spl_file[0]
+            }
+
+            //old_kvnummer = spl_file[0]
+
+            kvJahrShort = old_kvnummer.substring(0,2)
+            kvJahr = '20' + old_kvnummer.substring(0,2)
+
+            new_kvnummer = kvJahrShort + String(parseInt(old_kvnummer.substring(2))).padStart(3,'0') + ' / ? / 1 - ' + char_AB
+
+
+            new_kzoffiziell = param_KZOffiziell
+            new_kv0jahr = kvJahr
+            new_kv1nummer = parseInt(old_kvnummer.substring(2))
+            new_kv2teil = 1
+            new_kv3variante = 1
+            new_kv4aufstellung = 1
+            new_kontaktnachname = ''
+            
+            console.log('NEW: ' + new_kvnummer)
+
+            rc=0
+            if (param_KZOffiziell == 1)
+            {
+                async_DBMODULE.checkIfOffertExists(new_kv0jahr, new_kv1nummer).then((checkExists) =>
+                {
+                    console.log('CheckExists: ' + checkExists)
+
+                    if (checkExists != -1)
+                    {
+                        // checkExists --> UID from Offert --> update IMPORT_EXCELFILENAME
+    
+                        console.log('updateFilename: ' + file)
+                        rc = async_DBMODULE.updateImportExcelFilename(checkExists, file)
+                    }
+                    else
+                    {
+                        rc = async_DBMODULE.importOldOffert(new_kvnummer, new_kzoffiziell, new_kv0jahr, new_kv1nummer, new_kontaktnachname, new_kv2teil, new_kv3variante, new_kv4aufstellung)
+                    }
+                })         
+
+            }
+            else // wenn nur B dann A mit erstellen für die Anzeige in der übersicht
+            {
+                rc = async_DBMODULE.importOldOffert(new_kvnummer, new_kzoffiziell, new_kv0jahr, new_kv1nummer, new_kontaktnachname, new_kv2teil, new_kv3variante, new_kv4aufstellung, file)
+
+                new_kzoffiziell = 1
+                new_kvnummer = kvJahrShort + String(parseInt(old_kvnummer.substring(2))).padStart(3,'0') + ' / ? / 1 - A'
+
+                rc2 = async_DBMODULE.importOldOffert(new_kvnummer, new_kzoffiziell, new_kv0jahr, new_kv1nummer, new_kontaktnachname, new_kv2teil, new_kv3variante, new_kv4aufstellung, file)
+            }
+
+
+            if (rc == 1)
+            {
+                console.log('oldkvnummer imported: ' + old_kvnummer)
+            }
+        })
+    })
 }
 
 jQuery(document).ready(function($)
@@ -3045,7 +3148,7 @@ jQuery(document).ready(function($)
         {
             //p_offert.kv_nummer.value += ' - B'
 
-            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5))
+            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value)
 
             sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
                                 p_offert.kv_1_nummer.value + ',' +
