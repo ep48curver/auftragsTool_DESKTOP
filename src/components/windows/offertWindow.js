@@ -2555,19 +2555,24 @@ jQuery(document).ready(function($)
             {
                 async_DBMODULE.getMaxKVNummerJahr(actDate.getFullYear()).then(function(result_kvNummer) 
                 {
-                    async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
-                    {
-                        pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1 - A'
-                        $('.dialogBody').html(pLabel)
-                        $(".lbl_offert_kvNummer").html(pLabel)
+                    // async_DBMODULE.getMaxKVCountRECHNUNGJahr(actDate.getFullYear()).then(function(result_reNummer) 
+                    // {
+                        async_DBMODULE.getOffertVarianteKuerzel(l_uid).then(function(result_kvKuerzel) 
+                        {
+                            pLabel = String(actDate.getFullYear()).substring(2,4) + result_kvNummer + ' / ' + result_kvKuerzel + ' / 1 - A'
+                            $('.dialogBody').html(pLabel)
+                            $(".lbl_offert_kvNummer").html(pLabel)
 
-                        $('#kvJahr').val(String(actDate.getFullYear()).substring(2,4))
-                        $('#kvNummer').val(result_kvNummer)
-                        $('#kvTeil').val(1)              
-                        $('#kvVariante').val(result_kvKuerzel)
-    
-                        $('.edit_offertvariante_select').val(l_uid).trigger('change')                       
-                    })
+                            $('#kvJahr').val(String(actDate.getFullYear()).substring(2,4))
+                            $('#kvNummer').val(result_kvNummer)
+                            $('#kvTeil').val(1)              
+                            $('#kvVariante').val(result_kvKuerzel)
+                            //$('#rechnungsNr').val(result_reNummer)
+        
+                            $('.edit_offertvariante_select').val(l_uid).trigger('change')                       
+                        })
+
+                    //})
                 })
             }
             else
@@ -2591,22 +2596,26 @@ jQuery(document).ready(function($)
     
                     async_DBMODULE.getMaxKVTeil(p_jahr, p_num, kz_offiziell).then(function(result_kvTeil) 
                     {
-                        kv_num = String(split_copyLabel[0])
-                        kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
+                        // async_DBMODULE.getMaxKVCountRECHNUNGJahr(p_jahr).then(function(result_reNummer) 
+                        // {
+                            kv_num = String(split_copyLabel[0])
+                            kv_teil = String(split_copyLabel[0]).substring('kopieren','+1')
 
-                        kv_kzoffiziell = $('.radioA_B:checked').val()
-        
-                        pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil + ' - ' + kv_kzoffiziell
+                            kv_kzoffiziell = $('.radioA_B:checked').val()
+            
+                            pLabel = kv_num + ' / ' + result_kvKuerzel + ' / ' + result_kvTeil + ' - ' + kv_kzoffiziell
 
-                        $('.dialogBody').html(pLabel)
-                        $(".lbl_offert_kvNummer").html(pLabel)
+                            $('.dialogBody').html(pLabel)
+                            $(".lbl_offert_kvNummer").html(pLabel)
+            
+                            $('#kvJahr').val(String(kv_num).substring(0,2))
+                            $('#kvNummer').val(String(kv_num).substring(2,5))
+                            $('#kvTeil').val(result_kvTeil)              
+                            $('#kvVariante').val(result_kvKuerzel)
+                            //$('#rechnungsNr').val(result_reNummer)
         
-                        $('#kvJahr').val(String(kv_num).substring(0,2))
-                        $('#kvNummer').val(String(kv_num).substring(2,5))
-                        $('#kvTeil').val(result_kvTeil)              
-                        $('#kvVariante').val(result_kvKuerzel)
-    
-                        $('.edit_offertvariante_select').val(l_uid).trigger('change')
+                            $('.edit_offertvariante_select').val(l_uid).trigger('change')
+                        //})
                     })
                 })
             }
@@ -2990,6 +2999,17 @@ jQuery(document).ready(function($)
         if ($('.edit_offertvariante_select').val() != -1)
         {
             p_offert.kv_3_variante.value = $('.edit_offertvariante_select').val()
+
+            if (p_offert.kv_3_variante.value == 3 || p_offert.kv_3_variante.value == 4)
+            {
+                p_offert.rechnungsnr.value = await async_DBMODULE.getMaxKVCountRECHNUNGJahr(p_offert.kv_0_jahr.value)
+                p_offert.rechnungsnr.value = $('#kvJahr').val() + p_offert.rechnungsnr.value 
+            }
+            else
+            {
+                p_offert.rechnungsnr.value = ''
+            }
+            
         }
         else
         {
@@ -3114,7 +3134,8 @@ jQuery(document).ready(function($)
                                 'FRUEHEST_MOEGLICHE_UMSETZUNG_TEXT, ' +                                
                                 'GEPLANTE_UMSETZUNG, ' +
                                 'GEPLANTE_FERTIGSTELLUNG, ' +
-                                'FK_OFFERTKOPIE_UID '                                                    
+                                'FK_OFFERTKOPIE_UID, ' +
+                                'RECHNUNGSNR '                                                  
 
         var sql_data = '"' + p_offert.kv_0_jahr.value + '",' +
                             p_offert.kv_1_nummer.value + ',' +
@@ -3142,7 +3163,8 @@ jQuery(document).ready(function($)
                        '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
                        '"' + p_offert.geplante_umsetzung.value + '",' +
                        '"' + p_offert.geplante_fertigstellung.value + '",' +
-                       '"' + copy_offertUID + '"'
+                       '"' + copy_offertUID + '",' +
+                       '"' + p_offert.rechnungsnr.value + '"'
 
 
         if (p_kz_offiziell == 2)
@@ -3177,7 +3199,8 @@ jQuery(document).ready(function($)
                         '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
                         '"' + p_offert.geplante_umsetzung.value + '",' +
                         '"' + p_offert.geplante_fertigstellung.value + '",' +
-                        '"' + copy_offertUID + '"'
+                        '"' + copy_offertUID + '",' +
+                        '"' + p_offert.rechnungsnr.value + '"'
 
             p_offert.kv_nummer.value = String(p_offert.kv_nummer.value).replace('- A','- B')
 
@@ -3207,7 +3230,8 @@ jQuery(document).ready(function($)
                         '"' + p_offert.fruehest_moegliche_umsetzung_text.value + '",' +
                         '"' + p_offert.geplante_umsetzung.value + '",' +
                         '"' + p_offert.geplante_fertigstellung.value + '",' +
-                        '"' + copy_offertUID + '"'                        
+                        '"' + copy_offertUID + '",' +
+                        '"' + p_offert.rechnungsnr.value + '"'                       
 
             sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2a +', 1)';
             sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2b +', 0)';

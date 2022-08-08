@@ -140,12 +140,12 @@ var data_kundenCSV;
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, './test1.db');
+const dbPath = path.resolve(__dirname, './test1.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../test1.db');
+//const dbPath = path.resolve(__dirname, '../test1.db');
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 //window.$ = window.jQuery = require('./src/js/jquery-1.12.4.min.js');
@@ -518,6 +518,34 @@ jQuery(document).ready(function($)
 
   $(document).on( "change",'#erwSucheChkbox', function(e)   
   {     
+    // UID 0
+    // KV 1
+    // KV Nummer (A) 2
+    // KV Nummer (B) 3
+    // Rechnungenummer 4
+    // Excel Filename 5
+    // Kontakt 6
+    // Kontakt Firma 7
+    // Kontakt Nachname 
+    // Kontakt Vorname 9
+    // Austellungsdatum
+    // Betreff
+    // Anfrage Datum
+    // Anfrage Art
+    // mögl. Umsetzung
+    // gepl. Umsetzung
+    // gepl. Fertigstellung                      
+    // Arbeitspositionen
+    // Summe Arbeit (h)
+    // Summe Arbeit (€)
+    // Materialpositionen
+    // Summe Material (€)
+    // Gesamtsumme (€)
+
+    // Erstellt am
+    // Geändert am
+
+
      table = $('#offertTable').DataTable()
 
      if ($(this)[0].checked)
@@ -525,8 +553,15 @@ jQuery(document).ready(function($)
         table.columns().every(function(i) 
         { 
           console.log(table.column(i).data())
-          if (i < 11 || i > 19)
-             table.column(i).visible(true)
+          if 
+            (
+              i == 1 ||
+              i == 4 || i == 5 || i == 6 || i == 7 || i == 8
+            )
+            {
+              table.column(i).visible(true)
+            }
+             
         })
 
         // table.column(0).visible(false)
@@ -916,88 +951,120 @@ jQuery(document).ready(function($)
     {
       case 'material':
 
-        var kz_alle = 0
-        var kz_aktuell = 0 
-        var kz_moebelstoff = 0
-        
+            var kz_alle = 0
+            var kz_aktuell = 0 
+            var kz_moebelstoff = 0
+            
 
-        switch($(this).attr('id'))
-        {
-          case 'kz_alle_true': kz_alle = 1
-            break;
+            switch($(this).attr('id'))
+            {
+              case 'kz_alle_true': kz_alle = 1
+                break;
 
-          case 'kz_moebelstoff_true': kz_moebelstoff = 1
-            break;            
+              case 'kz_moebelstoff_true': kz_moebelstoff = 1
+                break;            
 
-          case 'kz_aktuell_true': kz_aktuell = 1
-            break;
+              case 'kz_aktuell_true': kz_aktuell = 1
+                break;
 
-          case 'kz_aktuell_false': kz_aktuell = 0
-            break;
+              case 'kz_aktuell_false': kz_aktuell = 0
+                break;
 
-        }
+            }
 
-      drawDataTable(kz_alle, kz_moebelstoff, kz_aktuell)
+          drawDataTable(kz_alle, kz_moebelstoff, kz_aktuell)
 
       break;
 
       case 'kunden':
 
-        kontakt_art = 0;
+            kontakt_art = 0;
 
-        switch($(this).attr('id'))
-        {
-          
-          case "alle": kontakt_art = 0;
-            break;
-          case "Lieferanten": kontakt_art = 6;
-            break;
-          case "Kunden": kontakt_art = 7;
-            break;
-          case "Kollegen": kontakt_art = 10;
-            break;
-          case "Shows4Kids": kontakt_art = 11;
-            break;
-          case "Familie": kontakt_art = 12;
-            break;
-          case "Privat": kontakt_art = 9;
-            break;            
-          case "Aerzte": kontakt_art = 13;
-            break;
-          case "Restaurants": kontakt_art = 14;
-            break;
-          case "Behoerden": kontakt_art = 15;
-            break;
-          case "Sonstiges": kontakt_art = 8;
-            break;
-                                                                      
-        }        
+            switch($(this).attr('id'))
+            {
+              
+              case "alle": kontakt_art = 0;
+                break;
+              case "Lieferanten": kontakt_art = 6;
+                break;
+              case "Kunden": kontakt_art = 7;
+                break;
+              case "Kollegen": kontakt_art = 10;
+                break;
+              case "Shows4Kids": kontakt_art = 11;
+                break;
+              case "Familie": kontakt_art = 12;
+                break;
+              case "Privat": kontakt_art = 9;
+                break;            
+              case "Aerzte": kontakt_art = 13;
+                break;
+              case "Restaurants": kontakt_art = 14;
+                break;
+              case "Behoerden": kontakt_art = 15;
+                break;
+              case "Sonstiges": kontakt_art = 8;
+                break;
+                                                                          
+            }        
 
-        refreshDataTable('kontaktTable',kontakt_art)
+            refreshDataTable('kontaktTable',kontakt_art)
 
         break;
 
       case 'dokumente':
 
-          dok_art = 0;
+            dok_art = 0;
 
-          switch($(this).attr('id'))
-          {
-            case "alle": dok_art = 0;
-              break;
-            case "foto_video": dok_art = 2;
-              break;
-            case "rechnung": dok_art = 1;
-              break;
-            case "privat": dok_art = 3;
-              break;
-            case "versicherung": dok_art = 4;
-              break;
-          }
-      
-          refreshDataTableDoc('dokumentTable',dok_art)
+            switch($(this).attr('id'))
+            {
+              case "alle": dok_art = 0;
+                break;
+              case "foto_video": dok_art = 2;
+                break;
+              case "rechnung": dok_art = 1;
+                break;
+              case "privat": dok_art = 3;
+                break;
+              case "versicherung": dok_art = 4;
+                break;
+            }
+        
+            refreshDataTableDoc('dokumentTable',dok_art)
 
         break;
+
+        case 'offerte':
+
+            off_art = 0;
+
+            switch($(this).attr('id'))
+            {
+              case "alle": 
+                off_art = 0;
+                refreshDataTableOffert('offertTable',0,1)
+                break;
+              case "uv": 
+                 off_art = 1
+                 refreshDataTableOffert('offertTable',0,1,2022)
+                break;
+              case "re": // nur Rechnungen
+                off_art = 2
+                refreshDataTableOffert('offertTable',0,1,2022,0,3)
+                break;
+            }  
+
+            // if (off_art == 0)
+            // {
+            //   refreshDataTableOffert('offertTable',0,1)
+            // }
+            // else
+            // {
+            //   refreshDataTableOffert('offertTable',0,1,2022)
+            // }
+            
+
+      break;
 
     }
 
@@ -2918,7 +2985,7 @@ function getinfoContainerHTML(p_label, p_value, right_align=0)
   return htmlEntry
 }
 
-function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1, p_variant_id=1)
+function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_kv_jahr=0, p_kv_num=1, p_variant_id=1)
 {
   // console.log('-----inside refreshDataTableOffert')
   // console.log('--p_datatable_id: ' + p_datatable_id)
@@ -3033,6 +3100,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     infoContainer.append(getinfoContainerHTML('','<br>'))
                     infoContainer.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
                     infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
+                    infoContainer.append(getinfoContainerHTML('Rechnungsnr',table.row(this).data().RechnungsNr))
                     infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
                     infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
 
@@ -3172,7 +3240,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                     sortdirVal = $('#sortDir').val()
 
-                    console.log('getH1')
+                    //console.log('getH1')
                     getOffertHistory(db, k_offertUID, 2, sortdirVal).then(function(rc_offertHistory) 
                     {
                       rc_offertHistory.forEach(function(historydata, historyindex)
@@ -3251,7 +3319,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                     })
 
-                    console.log('getH2')
+                    //console.log('getH2')
                     getOffertHistory(db, k_offertUID, 3, sortdirVal).then(function(rc_offertHistory) 
                     {
                       rc_offertHistory.forEach(function(historydata, historyindex)
@@ -3410,21 +3478,21 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                           })
   
-                          if (index == 0)
-                          {
-                            console.log('index0: ' + tableUID)                    
-                          }
+                          // if (index == 0)
+                          // {
+                          //   console.log('index0: ' + tableUID)                    
+                          // }
 
                           refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
                           
                         })
 
 
-                        console.log('after last offertVTable')
+                        //console.log('after last offertVTable')
   
                       })
   
-                      console.log('child click')
+                      //console.log('child click')
 
                      
                   }
@@ -3689,7 +3757,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
     
                     })
 
-                    console.log('getH4')
+                    //console.log('getH4')
                     getOffertHistory(db, k_offertUID, 3, sortdirVal).then(function(rc_offertHistory) 
                     {
                       rc_offertHistory.forEach(function(historydata, historyindex)
@@ -3813,7 +3881,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                                   {
                                       files.forEach(file => 
                                       {
-                                        console.log(file);
+                                        //console.log(file);
                                         pdfHTML = '<div class="pdfFilesRow">' +
                                                       '<div class="pdfFilesIcon">' +
                                                         '<img src="./src/images/file-pdf.png">' +
@@ -3880,6 +3948,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             infoContainer.append(getinfoContainerHTML('','<br>'))
                             infoContainer.append(getinfoContainerHTML('Kontakt',itemdata.Kontakt_Vorname + ' ' + itemdata.Kontakt_Nachname))
                             infoContainer.append(getinfoContainerHTML('Kundennummer',itemdata.Kontakt_Kundennummer))
+                            infoContainer.append(getinfoContainerHTML('Rechnungsnr',itemdata.RechnungsNr))
                             infoContainer.append(getinfoContainerHTML('Adresse ',itemdata.Kontakt_Ort + ' ' + itemdata.Kontakt_Strasse))
                             infoContainer.append(getinfoContainerHTML('Email',itemdata.Kontakt_Email))
 
@@ -4992,7 +5061,7 @@ function fillDataTable(datatable_id, json_data)
 
 function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
 {  
-    console.log('fillDataTableOfferte p_kz_all: ' + p_kz_all)
+    //console.log('fillDataTableOfferte p_kz_all: ' + p_kz_all)
 
     return new Promise(function (resolve, reject)
     {
@@ -5013,6 +5082,8 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
             { "data" : "_dynamicContent_","visible": true },
             { "data" : "KV_Nummer", "visible":  false },
             { "data" : "KV_Nummer_B", "visible":  showColumnB },
+            { "data" : "RechnungsNr", "visible":  false },
+            { "data" : "Excel_Filename", "visible":  false },
             { "data" : "Kontakt", "visible":  false },  
             { "data" : "Kontakt_Firma", "visible":  false },  
             { "data" : "Kontakt_Nachname", "visible":  false },  
@@ -5049,10 +5120,11 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
         "deferLoading": true,
         "info": true,
         "searching": true,
-        "language": { "search": "" },
-        "stripeClasses": []
+        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
+        "stripeClasses": [],
 
-        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+        "dom": '<flp<t>i>'
+        //"dom": '<"top"i>rt<"bottom"flp><"clear">',
       });
 
       resolve(1);
@@ -5808,6 +5880,7 @@ function getOffertDetails(db, p_offert_UID)
             mR.KV_Nummer = row.KV_NUMMER;
 
             mR.KZ_OFFIZIELL= row.KZ_OFFIZIELL;
+            mR.RechnungsNr = row.RECHNUNGSNR;
             mR.KV_0_Jahr = row.KV_0_JAHR;
             mR.KV_1_Nummer = row.KV_1_NUMMER;
             mR.AustellungsDatum = row.AUSTELLUNGSDATUM;
@@ -5858,7 +5931,7 @@ function getOffertDetails(db, p_offert_UID)
 function getOffertHistory(db, p_offert_UID, p_kz_offiziell, p_kz_sortdir=1)
 {
   console.log('Inside getOffertHistory')
-  console.log('Inside pk_kz: ' + p_kz_offiziell)
+  //console.log('Inside pk_kz: ' + p_kz_offiziell)
 
   return new Promise(function(resolve, reject)
   { 
@@ -5907,7 +5980,7 @@ function getOffertHistory(db, p_offert_UID, p_kz_offiziell, p_kz_sortdir=1)
                     'AND KZ_OFFIZIELL ' + filter_KZOffiziell + 
                 'ORDER BY ERSTELLT_AM ' + sortdir + ' , KV_2_TEIL ASC, KV_4_AUFSTELLUNG ASC'
 
-    console.log(sql)
+    //console.log(sql)
 
     db.all(sql, [], (err, rows) => 
     {  
@@ -5989,9 +6062,12 @@ function getAllOffertVarianten(db)
 }
 
 
-function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=1)
+function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=1)
 {
   //console.log('Inside getAllOfferte variant_Id: ' + p_variant_id)
+
+  // nur KVs mit Rechnungen
+  // SELECT * FROM v_offerte v WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 AND EXISTS (SELECT 1 FROM offert o WHERE o.KV_0_JAHR = v.KV_0_JAHR AND o.KV_1_NUMMER = v.KV_1_NUMMER AND o.KV_3_VARIANTE IN (3,4))
 
   return new Promise(function(resolve, reject)
   { 
@@ -6002,7 +6078,26 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
 
       if (p_kz_all == 1)
       {
-        sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 ORDER BY KV_0_JAHR DESC, KV_1_NUMMER DESC' // AND KV_3_VARIANTE = ' + p_variant_id 
+        if (p_variant_id != 1)
+        {
+          sql = 'SELECT * FROM v_offerte v WHERE KV_3_VARIANTE IN (3,4) AND KZ_OFFIZIELL = 1 AND EXISTS (SELECT 1 FROM offert o WHERE o.KV_0_JAHR = v.KV_0_JAHR AND o.KV_1_NUMMER = v.KV_1_NUMMER AND o.KV_3_VARIANTE IN (3,4))'
+        }
+        else
+        {
+
+          if (p_kv_jahr == 0)
+          {
+            sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 ORDER BY KV_0_JAHR DESC, KV_1_NUMMER DESC' // AND KV_3_VARIANTE = ' + p_variant_id 
+          }
+          else
+          {
+            sql = 'SELECT * FROM v_offerte WHERE KV_2_TEIL = 1 AND KV_4_AUFSTELLUNG = 1 AND KZ_OFFIZIELL = 1 AND KV_0_JAHR = ' + p_kv_jahr + ' ORDER BY KV_0_JAHR DESC, KV_1_NUMMER DESC'
+          }
+
+        }
+
+
+
       }
       else
       {
@@ -6026,6 +6121,9 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
           rows.forEach((row) => 
           {
             mR = {};
+
+            mR.Excel_Filename = row.IMPORT_EXCELFILENAME
+            mR.RechnungsNr = row.RECHNUNGSNR
 
             mR._actions_ = '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
                               '<div class="action_icon_preview">' +
@@ -6212,6 +6310,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=2022, p_kv_num=1,  p_variant_id
             mR.UID = row.UID;
             mR.UID_B = row.UID_B;
             mR.KV_Nummer = row.KV_NUMMER;
+            mR.Excel_Filename = row.IMPORT_EXCELFILENAME;
 
             //mR.KV_Nummer_B = row.KV_NUMMER;
             mR.KV_0_Jahr = row.KV_0_JAHR;

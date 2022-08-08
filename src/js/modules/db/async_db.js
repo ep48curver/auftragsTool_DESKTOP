@@ -6,11 +6,11 @@ const {ipcRenderer, ipcMain} = require('electron')
 //              ///
 //      _DEV_     ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../../../../test1.db');
+const dbPath = path.resolve(__dirname, '../../../../test1.db');
 //              ///
 //      _BUILD_   ///
 //              ///
-const dbPath = path.resolve(__dirname, '../../../../../test1.db');
+//const dbPath = path.resolve(__dirname, '../../../../../test1.db');
 
 let db = new sqlite3.Database(dbPath, sqlite3.OPEN_READWRITE, (err) => {
     if (err) {
@@ -332,6 +332,20 @@ db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
       return kvNummer.max_kvNummer    
 }
 
+// Anzahl der Rechnungen im Jahr
+db.getMaxKVCountRECHNUNGJahr = async function(kvJahr)
+{
+    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(count(*),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+
+    const kvNummer = await db.get(query_max_kvNummer)
+
+    if (!kvNummer)
+      return -1
+    else
+      return kvNummer.max_kvNummer    
+}
+
+// Höchste KV Nummer (Variante Rechnung)
 db.getMaxKVNummerRECHNUNGJahr = async function(kvJahr)
 {
     var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"

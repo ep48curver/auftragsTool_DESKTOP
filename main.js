@@ -7,7 +7,7 @@ var fs = require('fs');
 
 const window = require('electron').BrowserWindow;
 
-const C_SHOW_DEV_TOOLS = false;
+const C_SHOW_DEV_TOOLS = true;
 
 let mainWindow
 let kollektionWindow
