@@ -102,7 +102,7 @@ body
 
   .print_offert_contact_details
   {
-    width: 595px;
+    width: 650px;
     /* margin-top: 20px; */
     margin-left: auto;
     margin-right: auto;
@@ -112,7 +112,7 @@ body
 
   .print_offert_details
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     border-top: 1px solid black;
@@ -159,8 +159,8 @@ body
   {
     padding-right: 105px;
     text-align: right;
-    font-weight: 800;
-    font-size: 16px;
+    /* font-weight: 800; */
+    font-size: 14px;
   }
 
   .print_offert_details_header_title
@@ -183,7 +183,7 @@ body
 
   .print_offert_betreff
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
@@ -212,7 +212,7 @@ body
 
   .print_offert_arbeitsaufwand_header
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
@@ -222,12 +222,36 @@ body
 
   .print_offert_materialaufwand_header
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
     /* padding-top: 5px; */
     margin-top: 20px;
+  }  
+
+  .print_offert_arbeitsaufwand_labelsmall
+  {
+    font-size: 12px;
+    font-style: italic;
+    display: inline-block;
+    text-align: center;
+    width: 50px;
+  }
+
+  .page-table
+  {
+    margin-left: 10px;
+  }
+
+  .print_offert_arbeitsaufwand_labelsmallges
+  {
+    font-size: 12px;
+    font-style: italic;
+    display: inline-block;
+    text-align: center;
+    width: 75px;
+    font-weight: bold;
   }  
 
   .print_offert_arbeitsaufwand_label
@@ -239,18 +263,72 @@ body
     display: inline-block;
   }
 
+  .print_offert_arbeitsaufwand_label_description
+  {
+    font-size: 14px;
+    width: 290px;
+    font-style: italic;
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .print_offert_arbeitsaufwand_label_menge
+  {
+    font-size: 12px;
+    width: 85px;
+    font-style: italic;
+    display: inline-block;
+    vertical-align: top;
+  }  
+
+  .print_offert_arbeitsaufwand_label_preisstd
+  {
+    font-size: 14px;
+    width: 100px;
+    font-style: italic;
+    display: inline-block;
+  }  
+
   .print_offert_materialaufwand_label
   {
-    font-size: 16px;
-    /* font-weight: 800; */
-    /* text-decoration: underline; */
-    /* width: 60px; */
+    font-size: 14px;
+    width: 290px;
+    font-style: italic;
     display: inline-block;
+    vertical-align: top;
+  }  
+
+.print_offert_materialaufwand_label_menge
+{
+  font-size: 12px;
+  width: 85px;
+  font-style: italic;
+  display: inline-block;
+  vertical-align: top;
+}
+
+  .print_offert_materialaufwand_labelsmall
+  {
+    font-size: 12px;
+    font-style: italic;
+    display: inline-block;
+    text-align: center;
+    width: 50px;
+  }
+
+  .print_offert_materialaufwand_labelsmallges
+  {
+    font-size: 12px;
+    font-style: italic;
+    display: inline-block;
+    text-align: center;
+    width: 75px;
+    font-weight: bold;
   }  
 
   .print_offert_arbeitsaufwand_positionen
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
@@ -260,7 +338,7 @@ body
 
   .print_offert_materialaufwand_positionen
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
@@ -271,11 +349,13 @@ body
   .offert_arbeitsaufwand_pos_row
   {
     font-size: 15px;
+    display: flex;
   }
 
   .offert_materialaufwand_pos_row
   {
     font-size: 15px;
+    display: flex;
   }
 
   .offert_arbeitsaufwand_pos_row_counter
@@ -283,87 +363,92 @@ body
     width: 45px;
     display: inline-block;
     vertical-align: top;
+    font-size: 12px;
   }
 
   .offert_materialaufwand_pos_row_counter
   {
-    width: 75px;
+    width: 45px;
     display: inline-block;
-    vertical-align: top;    
+    vertical-align: top;
+    font-size: 12px; 
   }
 
   .offert_arbeitsaufwand_pos_row_kz_pauschale
   {
     width: 30px;
-    display: inline-block;
+    display: none;
   }
 
   .offert_arbeitsaufwand_pos_row_beschreibung
   {
-    width: 260px;
+    width: 240px;
     display: inline-block;
     word-break: break-word;
+    font-size: 13px;
   }
 
   .offert_materialaufwand_pos_row_artikelname
   {
-    width: 260px;
+    width: 240px;
     display: inline-block;    
+    word-break: break-word;
+    font-size: 13px;
   }
 
   .offert_arbeitsaufwand_pos_row_aufwand
   {
-    width: 71px;
+    width: 70px;
     display: inline-block;
-    font-size: 12px;
+    font-size: 11px;
     vertical-align: top;
     text-align: right;
-    vertical-align: baseline;
+    /* vertical-align: baseline; */
   }
 
   .offert_arbeitsaufwand_pos_row_zuje
   {
     display: inline-block;
-    width: 50px;
+    width: 25px;
     text-align: center;
-    font-size: 12px;
-    vertical-align: baseline;
+    font-size: 11px;
+    vertical-align: top;
   }
 
   .offert_materialaufwand_pos_row_anzahl_verkaufseinheiten
   {
-    width: 71px;
+    width: 70px;
     display: inline-block;
-    font-size: 12px;
-    vertical-align: baseline;
+    font-size: 11px;
+    vertical-align: top;
     text-align: right;
   }
 
   .offert_materialaufwand_pos_row_zuje
   {
     display: inline-block;
-    font-size: 12px;
+    font-size: 11px;
     vertical-align: baseline;
     text-align: center;
-    width: 50px;
+    width: 25px;
   }
 
   .offert_arbeitsaufwand_pos_row_preis
   {
-    width: 45px;
+    width: 55px;
     display: inline-block;
-    font-size: 12px;
+    font-size: 11px;
     /* padding-left: 10px; */
-    vertical-align: baseline;
+    vertical-align: top;
     text-align: right;
     padding-right: 5px;
   }
 
   .offert_materialaufwand_pos_row_verkaufspreis
   {
-    width: 45px;
+    width: 55px;
     display: inline-block;
-    font-size: 12px;
+    font-size: 11px;
     vertical-align: baseline;
     /* padding-left: 10px; */
     text-align: right;
@@ -372,52 +457,101 @@ body
 
   .offert_arbeitsaufwand_pos_row_gespreis
   {
-    width: 83px;
+    width: 70px;
     display: inline-block;
     text-align: right;
     font-weight: 800;
     vertical-align: top;
+    font-size: 12px;
   }
 
   .offert_materialaufwand_pos_row_gespreis
   {
-    width: 83px;
+    width: 70px;
     display: inline-block;
     text-align: right;
     font-weight: 800;
     vertical-align: top;
+    font-size: 12px;
   }
 
   .print_offert_arbeitsaufwand_footer
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
     /* padding-top: 5px; */
-    margin-top: 5px; 
+    font-size: 15px;
+    display: none;
+  }
+
+  .print_offert_arbeitsaufwand_footer_MIDDLE
+  {
+    width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 15px;
+    font-size: 15px;
+    display: none;
+  }
+
+  .print_offert_arbeitsaufwand_footer_BOTTOM
+  {
+    width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 15px;
+    border-top: 1px solid black;
+    font-size: 15px;
+    padding-top: 2px;
   }
 
   .print_offert_materialaufwand_footer
   {
-    width: 595px;
+    width: 650px;
     margin-left: auto;
     margin-right: auto;
     /* border-top: 1px solid black; */
     /* padding-top: 5px; */
-    margin-top: 5px; 
+    font-size: 15px;
+    line-height: 15px;
+    display: none;
   }  
+
+  .print_offert_materialaufwand_footer_MIDDLE
+  {
+    width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 15px;
+    line-height: 15px;
+    display: none;
+  } 
+
+  .print_offert_materialaufwand_footer_BOTTOM
+  {
+    width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    border-top: 1px solid black;
+    font-size: 15px;
+    line-height: 15px;
+    padding-top: 2px;
+  } 
 
   .print_offert_arbeitsaufwand_footer_label
   {
-    width: 332px;
+    width: 290px;
     display: inline-block;
+    font-size: 13px;
   }
 
   .print_offert_materialaufwand_footer_label
   {
-    width: 500px;
+    width: 420px;
     display: inline-block;
+    font-size: 13px;
   }
 
 
@@ -430,6 +564,78 @@ body
     padding-top: 5px;
     font-size: 12px;
     text-align: right;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumAufwand_TOP
+  {
+    width: 70px;
+    display: inline-block;
+    border-top: 1px solid black;
+    /* border-bottom: 1px solid black; */
+    padding-top: 5px;
+    font-size: 12px;
+    text-align: right;
+  }
+
+
+  .print_offert_arbeitsaufwand_footer_sumAufwand_MIDDLE
+  {
+    width: 70px;
+    display: inline-block;
+    /* border-top: 1px solid black;
+    border-bottom: 1px solid black; */
+    padding-top: 5px;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumAufwand_BOTTOM
+  {
+    width: 60px;
+    display: inline-block;
+    padding-top: 5px;
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumPreisStdNetto_BOTTOM
+  {
+    width: 75px;
+    display: inline-block;
+    padding-top: 5px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumGespreisNetto_BOTTOM
+  {
+    width: 80px;
+    display: inline-block;
+    padding-top: 5px;
+    font-size: 12px;
+    text-align: right;
+    font-weight: bold;
+    border-style: none none double none;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumPreisStdBrutto_BOTTOM
+  {
+    width: 50px;
+    display: inline-block;
+    padding-top: 5px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumGespreisBrutto_BOTTOM
+  {
+    width: 70px;
+    display: inline-block;
+    padding-top: 5px;
+    font-size: 12px;
+    text-align: right;
+    font-weight: bold;
+    border-style: none none double none;
   }
 
   .print_offert_arbeitsaufwand_footer_placeholder
@@ -449,6 +655,39 @@ body
     padding-top: 2px;
   }
 
+  .print_offert_arbeitsaufwand_footer_sumPreis_TOP
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    border-top: 1px solid black;
+    /* border-bottom: 1px solid black; */
+    padding-top: 2px;
+  }
+  
+  .print_offert_arbeitsaufwand_footer_sumPreis_MIDDLE
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    /* border-top: 1px solid black;
+    border-bottom: 1px solid black; */
+    padding-top: 2px;
+  }
+
+  .print_offert_arbeitsaufwand_footer_sumPreis_BOTTOM
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    /* border-top: 1px solid black;
+    border-bottom: 1px solid black; */
+    padding-top: 2px;
+  }
+  
   .print_offert_materialaufwand_footer_sumPreis
   {
     text-align: right;
@@ -456,9 +695,43 @@ body
     display: inline-block;
     font-weight: 800;
     border-top: 1px solid black;
-    border-bottom: 1px solid black;
+    /* border-bottom: 1px solid black; */
     padding-top: 2px;
   }  
+
+  .print_offert_materialaufwand_footer_sumPreis_MIDDLE
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    /* border-top: 1px solid black;
+    border-bottom: 1px solid black; */
+    padding-top: 2px;
+  }  
+
+
+  .print_offert_materialaufwand_footer_sumPreis_BOTTOM
+  {
+    text-align: right;
+    width: 85px;
+    display: inline-block;
+    font-weight: 800;
+    padding-top: 2px;
+    font-size: 13px;
+    border-style: none none double none;
+  }  
+
+  .print_offert_materialaufwand_footer_sumPreisBrutto_BOTTOM
+  {
+    text-align: right;
+    width: 130px;
+    display: inline-block;
+    font-weight: 800;
+    padding-top: 2px;
+    font-size: 13px;
+    border-style: none none double none;
+  }
 
 
 
@@ -548,7 +821,7 @@ body
     font-size: 14px;
   }
 
-  .print_offert_aufwand_zusammenstellung
+  .print_offert_ibantext
   {
     margin-top: 35px;
     margin-left: auto;
@@ -556,25 +829,77 @@ body
     text-align: center;
   }
 
+  .print_offert_ibantext_label
+  {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .ibantext_RENR
+  {
+    font-size: 14px;
+    font-weight: bold;
+    display: inline-block;
+    margin-block-start: 7px;
+    margin-block-end: 0px;
+  }
+
+  .ibantext_IBAN
+  {
+    font-size: 16px;
+    font-weight: bold;
+    display: inline-block;
+    margin-block-start: 7px;
+    margin-block-end: 0px;
+  }
+
+  .print_offert_arbeitsaufwand
+  {
+    page-break-inside: avoid;
+  }
+
+
+  .print_offert_materialaufwand
+  {
+    page-break-inside: avoid;
+  }
+
+  .print_offert_bottom
+  {
+    page-break-inside: avoid;
+  }
+
+  .print_offert_aufwand_zusammenstellung
+  {
+    margin-top: 35px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    /* page-break-before: always; */
+  }
+
   .print_offert_aufwand_zusammenstellung_header
   {
-    font-size: 20px;
+    font-size: 15px;
     font-weight: bold;
     margin-bottom: 8px;
+    height: 15px;
   }
 
   .print_offert_aufwand_zusammenstellung_arbeitsaufwand_label
   {
     display: inline-block;
-    width: 200px;    
+    width: 200px;
     padding: 2px;
-    font-size: 17px;
+    font-size: 14px;
+    text-align: left;
   }
 
   .print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd
   {
     display: inline-block;
     width: 200px;
+    font-size: 14px;
   } 
   
 
@@ -582,20 +907,24 @@ body
   {
     display: inline-block;
     width: 165px;
+    text-align: right;
+    font-size: 14px;
   }
 
   .print_offert_aufwand_zusammenstellung_materialaufwand_label
   {
     display: inline-block;
-    width: 200px;    
+    width: 200px;
     padding: 2px;
-    font-size: 17px;
+    font-size: 14px;
+    text-align: left;
   }
 
   .print_offert_aufwand_zusammenstellung_materialaufwand_sumStd
   {
     display: inline-block;
     width: 200px;
+    font-size: 14px;
   } 
   
 
@@ -603,6 +932,8 @@ body
   {
     display: inline-block;
     width: 165px;
+    text-align: right;
+    font-size: 14px;
   }
 
   .print_offert_aufwand_zusammenstellung_gesamtaufwand
@@ -616,22 +947,88 @@ body
   {
     display: inline-block;
     width: 200px;
-    font-size: 18px;
-    font-weight: bold;    
+    font-size: 14px;
+    /* font-weight: bold;     */
+    text-align: left;
   }
 
   .print_offert_aufwand_zusammenstellung_gesamtaufwand_sumStd
   {
     display: inline-block;
     width: 200px;
+    font-size: 14px;
   }
 
   .print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis
   {
     display: inline-block;
     width: 165px;
-    font-size: 18px;
+    font-size: 14px;  
+    text-align: right;
+  }
+
+  .print_offert_aufwand_zusammenstellung_ust
+  {
+    /* border-top: 1px solid black; */
+    margin-left: 100px;
+    margin-right: 100px;
+  }
+
+  .print_offert_aufwand_zusammenstellung_ust_label
+  {
+    display: inline-block;
+    width: 200px;
+    font-size: 12px;
+    /* font-weight: bold;     */
+    text-align: left;
+  }
+
+  .print_offert_aufwand_zusammenstellung_ust_sumStd
+  {
+    display: inline-block;
+    width: 200px;
+  }
+
+  .print_offert_aufwand_zusammenstellung_ust_sumPreis
+  {
+    display: inline-block;
+    width: 165px;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .print_offert_aufwand_zusammenstellung_gesamtaufwandBrutto
+  {
+    margin-left: 100px;
+    margin-right: 100px;
+    padding-top: 3px;
+  }
+
+  .print_offert_aufwand_zusammenstellung_gesamtaufwandBrutto_label
+  {
+    display: inline-block;
+    width: 200px;
+    font-size: 16px;
     font-weight: bold;    
+    text-decoration: underline;
+    text-align: left;
+  }
+
+  .print_offert_aufwand_zusammenstellung_gesamtaufwandBrutto_sumStd
+  {
+    display: inline-block;
+    width: 200px;
+    font-size: 14px;
+  }
+
+  .print_offert_aufwand_zusammenstellung_gesamtaufwandBrutto_sumPreis
+  {
+    display: inline-block;
+    width: 165px;
+    font-size: 16px;
+    font-weight: bold;   
+    text-decoration: underline; 
+    text-align: right;
   }
 
   .previewContainer

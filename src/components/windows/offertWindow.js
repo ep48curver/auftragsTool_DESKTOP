@@ -1477,10 +1477,10 @@ function addMaterialPosition(matUID)
 
 }
 
-function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer)
+function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer, p_betreff)
 {
     //alert('create: ' + p_kvNummer)
-    new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer
+    new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer + '__[' + p_betreff + ']'
 
     //fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
     fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+new_filename+'.xlsx', (err) => 
@@ -3171,7 +3171,10 @@ jQuery(document).ready(function($)
         {
             //p_offert.kv_nummer.value += ' - B'
 
-            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value)
+            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+
+            excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__[' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + '].xlsx'
+            excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__[' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + '].xlsx'
 
             sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
                                 p_offert.kv_1_nummer.value + ',' +
@@ -3233,8 +3236,8 @@ jQuery(document).ready(function($)
                         '"' + copy_offertUID + '",' +
                         '"' + p_offert.rechnungsnr.value + '"'                       
 
-            sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2a +', 1)';
-            sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL) VALUES (' + sql_data_2b +', 0)';
+            sql_query = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL, IMPORT_EXCELFILENAME) VALUES (' + sql_data_2a +', 1, "' + excelFilenameA + '")';
+            sql_query_B = 'INSERT INTO offert (' + sql_insert_fields + ', KZ_OFFIZIELL, IMPORT_EXCELFILENAME) VALUES (' + sql_data_2b +', 0, "' + excelFilenameB + '")';
         }
         else
         {

@@ -1,0 +1,377 @@
+<!DOCTYPE HTML>
+
+<html>
+	<head>
+		<title>Offert Druckvorschau</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />        
+		<!--<link rel="stylesheet" href="../../css/main.css" />-->
+		<!-- <link rel="stylesheet" href="../../css/main_umini.css" /> -->
+		<link rel="stylesheet" href="../../css/offertePreviewWindow.css" />
+		<link rel="stylesheet" href="../../css/mediaprint.css" />
+	</head>
+	<body>
+
+		<div class="buttonPrintContainer">
+
+			<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
+				<path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"></path>
+				<path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"></path>
+			</svg>		
+
+		</div>
+
+		<div class="buttonPDFPrintContainer">
+
+			<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-file-pdf" viewBox="0 0 16 16">
+				<path d="M4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H4zm0 1h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
+				<path d="M4.603 12.087a.81.81 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.68 7.68 0 0 1 1.482-.645 19.701 19.701 0 0 0 1.062-2.227 7.269 7.269 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.187-.012.395-.047.614-.084.51-.27 1.134-.52 1.794a10.954 10.954 0 0 0 .98 1.686 5.753 5.753 0 0 1 1.334.05c.364.065.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.856.856 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.716 5.716 0 0 1-.911-.95 11.642 11.642 0 0 0-1.997.406 11.311 11.311 0 0 1-1.021 1.51c-.29.35-.608.655-.926.787a.793.793 0 0 1-.58.029zm1.379-1.901c-.166.076-.32.156-.459.238-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361.01.022.02.036.026.044a.27.27 0 0 0 .035-.012c.137-.056.355-.235.635-.572a8.18 8.18 0 0 0 .45-.606zm1.64-1.33a12.647 12.647 0 0 1 1.01-.193 11.666 11.666 0 0 1-.51-.858 20.741 20.741 0 0 1-.5 1.05zm2.446.45c.15.162.296.3.435.41.24.19.407.253.498.256a.107.107 0 0 0 .07-.015.307.307 0 0 0 .094-.125.436.436 0 0 0 .059-.2.095.095 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a3.881 3.881 0 0 0-.612-.053zM8.078 5.8a6.7 6.7 0 0 0 .2-.828c.031-.188.043-.343.038-.465a.613.613 0 0 0-.032-.198.517.517 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822.024.111.054.227.09.346z"/>
+			  </svg>	
+
+		</div>
+
+		<div class="previewContainer">
+
+			<div class="page-header" style="text-align: center">
+
+				<div class="print_offert_header">
+
+					<span class="title_offert_header">
+						der Polsterer e.U. <br>
+						Andreas Teuschl <br>
+					</span> 
+					Tapezierermeister  <br>
+					<span class="title_offert_adress">
+						Waldgasse 2  <br>
+						2462 Kaiserteinbruch  <br>
+					</span>
+					+43699 10 77 85 77
+				</div>
+
+
+				<!-- <button type="button" onClick="window.print()" style="background: pink">
+					PRINT ME!
+				</button> -->
+			</div>	
+
+			<div class="page-footer">
+
+					<div class="pageFooter">
+						<div class="pageFooter_leftBlock">
+							<div class="pageFooter_leftBlock_Personal">
+								<span class="pageFooter_leftBlock_Firma">der Polsterer e.U. <br></span>
+								<span class="pageFooter_leftBlock_Name">Andreas Teuschl <br></span>
+							</div>
+							<span class="pageFooter_leftBlock_Adress">
+								Waldgasse 2 <br>
+								2462 Kaisersteinbruch <br>
+								FN 398006d Landesgericht Eisenstadt
+							</span>
+						</div>
+						<div class="pageFooter_centerBlock">				
+							Bankverbindung<br>
+							der Polsterer e.U.<br>
+							IBAN AT60 1420 0200 1254 8428<br>
+							BIC BAWAATWW				
+						</div>
+						<div class="pageFooter_rightBlock">						
+								<!-- Seite 1 von 1 -->
+						</div>
+					</div>	
+
+			</div>
+
+			<div class="page-table">
+
+				<table>
+
+					<thead>
+					<tr>
+						<td>
+						<!--place holder for the fixed-position header-->
+						<div class="page-header-space"></div>
+						</td>
+					</tr>
+					</thead>
+
+					<tbody>
+						<tr>
+						<td>
+							<!--*** CONTENT GOES HERE ***-->
+							<div class="page">
+
+								<div class="watermarkContainer">
+						
+								</div>
+
+								<div class="print_offert_contact_details">
+
+									<div class="contact_details_row">
+										<div class="contact_details_description">Firma:</div>
+										<div class="contact_details_value">Testfirma</div>
+									</div>
+				
+									<div class="contact_details_row">
+										<div class="contact_details_description">Name:</div>
+										<div class="contact_details_value">Mustermann Max</div>
+									</div>
+				
+									<div class="contact_details_row">
+										<div class="contact_details_description">Straße:</div>
+										<div class="contact_details_value">Musterstrasse</div>
+									</div>
+				
+									<div class="contact_details_row">
+										<div class="contact_details_description">Ort:</div>
+										<div class="contact_details_value">Wien</div>
+									</div>
+									
+									<div class="contact_details_row">
+										<div class="contact_details_description">Tel.:</div>
+										<div class="contact_details_value">+43699 1920309</div>
+									</div>					
+									
+									<div class="contact_details_row">
+										<div class="contact_details_description">E-Mail:</div>
+										<div class="contact_details_value">max@muster.at</div>
+									</div>					
+									
+									
+									<div class="contact_details_row">
+										<div class="contact_details_description">Kd.Nr:</div>
+										<div class="contact_details_value">2398</div>
+									</div>										
+				
+								</div>
+
+								<div class="print_offert_details_header">
+
+									<div class="print_offert_details_header_date">
+										01.01.1900
+									</div>
+				
+									<div class="print_offert_details_header_title">
+										Unverbindliches Richtoffert 0/1/2/1
+									</div>
+				
+									<div class="print_offert_details_header_kv">
+										KV 0/1/2/1
+									</div>					
+				
+								</div>
+				
+								<div class="print_offert_details">
+				
+									<div class="offert_details_row">
+										<div class="offert_details_description">Referenz oder Kontaktperson:</div>
+										<div class="offert_details_value">Testfirma</div>
+									</div>				
+				
+									<div class="offert_details_row">
+										<div class="offert_details_description">Datum Anfrage:</div>
+										<div class="offert_details_value">Fr 03.09.2021</div>
+									</div>	
+				
+									<div class="offert_details_row">
+										<div class="offert_details_description">Art Anfrage:</div>
+										<div class="offert_details_value"></div>
+									</div>	
+									
+									<div class="offert_details_row">
+										<div class="offert_details_description">frühest mögliche Umsetzung:</div>
+										<div class="offert_details_value"></div>
+									</div>	
+									
+									<div class="offert_details_row">
+										<div class="offert_details_description">geplante Umsetzung:</div>
+										<div class="offert_details_value"></div>
+									</div>				
+									
+									<div class="offert_details_row">
+										<div class="offert_details_description">geplante Fertigstellung:</div>
+										<div class="offert_details_value"></div>
+									</div>						
+				
+				
+								</div>
+				
+								<div class="print_offert_betreff">
+									<div class="print_offert_betreff_label">
+										Betreff:
+									</div>		
+									<div class="print_offert_betreff_value">
+										Hier ein Beispielex te aswa  asdjasd asdflakj
+									</div>									
+								</div>
+
+								<div class="print_offert_arbeitsaufwand_header">
+									<div class="print_offert_arbeitsaufwand_label">
+										Arbeitsaufwand
+									</div>				
+								</div>	
+								
+								<div class="print_offert_arbeitsaufwand_positionen">
+				
+									<!-- <div class="offert_arbeitsaufwand_pos_row">
+										<div class="offert_arbeitsaufwand_pos_row_counter">1. Pos.</div>
+										<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>
+										<div class="offert_arbeitsaufwand_pos_row_beschreibung">Kein Abholen, kein Liefern (Eigenleistung)</div>
+										<div class="offert_arbeitsaufwand_pos_row_aufwand">0,00 Std a</div>
+										<div class="offert_arbeitsaufwand_pos_row_preis"></div>
+										<div class="offert_arbeitsaufwand_pos_row_gespreis">€ 0,00</div>
+									</div>	 -->
+									
+								</div>
+				
+								<div class="print_offert_arbeitsaufwand_footer">
+									<div class="print_offert_arbeitsaufwand_footer_label">
+										Gesamter Arbeitsaufwand
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_sumAufwand">
+										0.00 Std
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_placeholder">
+									</div>					
+									<div class="print_offert_arbeitsaufwand_footer_sumPreis">
+										€ 0.00 
+									</div>															
+								</div>	
+
+								<!-- <div class="print_offert_arbeitsaufwand_footer">
+									<div class="print_offert_arbeitsaufwand_footer_label">
+										Umsatzsteuer
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_sumAufwand">
+										
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_placeholder">
+									</div>					
+									<div class="print_offert_arbeitsaufwand_footer_sumPreis">
+										€ 0.00
+									</div>															
+								</div>					
+				
+								<div class="print_offert_arbeitsaufwand_footer">
+									<div class="print_offert_arbeitsaufwand_footer_label">
+										Rechnungsbetrag
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_sumAufwand">
+										
+									</div>			
+									<div class="print_offert_arbeitsaufwand_footer_placeholder">
+									</div>					
+									<div class="print_offert_arbeitsaufwand_footer_sumPreis">
+										€ 0.00
+									</div>															
+								</div>		 -->
+												
+								<!--
+				
+									Materialpositionen
+				
+								-->
+				
+								<div class="print_offert_materialaufwand_header">
+									<div class="print_offert_materialaufwand_label">
+										Materialaufwand
+									</div>									
+								</div>	
+				
+								<div class="print_offert_materialaufwand_positionen">
+				
+									<div class="offert_materialaufwand_pos_row">
+										<div class="offert_materialaufwand_pos_row_counter">1. Pos.</div>
+										<div class="offert_materialaufwand_pos_row_artikelname"></div>
+										<!-- <div class="offert_materialaufwand_pos_row_verkaufseinheit">Schaumstoff A Kaltschaumstoff R5580</div> -->
+										<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">2,50m² a</div>
+										<div class="offert_materialaufwand_pos_row_verkaufspreis">€ 37,50</div>
+										<div class="offert_materialaufwand_pos_row_gespreis">€ 93,75</div>
+									</div>
+									
+								</div>
+				
+								<div class="print_offert_materialaufwand_footer">
+									<div class="print_offert_materialaufwand_footer_label">
+										Gesamter Materialaufwand
+									</div>			
+									<div class="print_offert_materialaufwand_footer_sumPreis">
+										€ 0.00
+									</div>															
+								</div>					
+				
+				
+								<!--
+				
+									Materialpositionen
+				
+								-->
+				
+								<div class="print_offert_aufwand_zusammenstellung">
+									<div class="print_offert_aufwand_zusammenstellung_header">
+										Zusammenstellung
+									</div>			
+									<div class="print_offert_aufwand_zusammenstellung_arbeitsaufwand">
+										<div class="print_offert_aufwand_zusammenstellung_arbeitsaufwand_label">
+											Arbeitsaufwand
+										</div>		
+										<div class="print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd">
+											0,00 Std
+										</div>			
+										<div class="print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumPreis">
+											€ 0,00
+										</div>
+									</div>			
+									<div class="print_offert_aufwand_zusammenstellung_materialaufwand">
+										<div class="print_offert_aufwand_zusammenstellung_materialaufwand_label">
+											Materialaufwand
+										</div>			
+										<div class="print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd">							
+										</div>		
+										<div class="print_offert_aufwand_zusammenstellung_materialaufwand_sumPreis">
+											€ 0,00
+										</div>
+									</div>			
+									<div class="print_offert_aufwand_zusammenstellung_gesamtaufwand">
+										<div class="print_offert_aufwand_zusammenstellung_gesamtaufwand_label">
+											Gesamtaufwand
+										</div>		
+										<div class="print_offert_aufwand_zusammenstellung_gesamtaufwand_sumStd">							
+										</div>						
+										<div class="print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis">
+											€ 0,00
+										</div>	
+									</div>																				
+								</div>	
+
+							</div>
+
+
+							<!-- <div class="page">PAGE 2</div>  for new page -->
+
+						</td>
+						</tr>
+					</tbody>
+				
+					<tfoot>
+						<tr>
+						<td>
+							<!--place holder for the fixed-position footer-->
+							<div class="page-footer-space"></div>
+						</td>
+						</tr>
+					</tfoot>
+
+
+				
+				</table>
+
+			</div>
+
+		</div>
+
+
+		<script src="./offertePreview.js"></script>
+		<script src="../../js/modules/dateFunctions.js"></script>    
+
+    </body>
+</html>

@@ -13,6 +13,7 @@ const electron = require('electron')
 const {ipcRenderer, Accelerator} = require('electron')
 const util    = require('util');
 const shell = require('electron').shell;
+const ExcelJS = require('exceljs')
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -813,9 +814,13 @@ jQuery(document).ready(function($)
         else
         {
             fpath = 'C:\\temp\\KV\\'
-            filename = 'KV' + kvNum + '_' + nachname + '_' + kn + '.xlsx'
 
-            openExcelFile(fpath + filename)
+            // old
+            // filename = 'KV' + kvNum + '_' + nachname + '_' + kn + '.xlsx'
+            // openExcelFile(fpath + filename)
+
+            // new
+            filename = findByNameOpen(fpath, filename)           
         }
       
       }
@@ -853,8 +858,7 @@ jQuery(document).ready(function($)
         {
             fpath = 'C:\\temp\\KV\\B\\'
 
-            filename = kvNum + '_' + nachname + '_' + kn + '.xlsx'
-            openExcelFile(fpath + filename)
+            filename = findByNameOpen(fpath, String(filename).substring(2)) 
         }
 
       }
@@ -1343,6 +1347,196 @@ jQuery(document).ready(function($)
 
 
 });
+
+async function readExcel()
+{
+  const workbook = new ExcelJS.Workbook()
+
+  filename = 'KV21.xlsx'
+  await workbook.xlsx.readFile(filename)
+
+  workbook.eachSheet(function(worksheet, sheetId) 
+  {
+    console.log('sheedID: ' + sheetId)
+    workbook.removeWorksheet(sheetId)
+  })
+
+  console.log('Excel red')
+
+  //const sheet = workbook.addWorksheet('My Sheet', {properties:{tabColor:{argb:'FFC0000'}}});
+  const sheet = workbook.addWorksheet('TestSheet')
+
+  sheet.columns = 
+  [
+    { header: 'A', key: 'A', width: 10 },
+    { header: 'B', key: 'B', width: 30 },
+    { header: 'C', key: 'C', width: 15 },
+    { header: 'D', key: 'D', width: 10 },
+    { header: 'E', key: 'E', width: 2 },
+    { header: 'F', key: 'F', width: 8 },
+    { header: 'G', key: 'G', width: 12 },
+    { header: 'H', key: 'H', width: 8 },
+    { header: 'I', key: 'I', width: 12 }
+  ]
+
+  addExcelrow_contact(sheet,1,'Firma','')
+  addExcelrow_contact(sheet,2,'Name','')
+  addExcelrow_contact(sheet,3,'Strasse','')
+  addExcelrow_contact(sheet,4,'Ort','')
+  addExcelrow_contact(sheet,5,'Tel','')
+  addExcelrow_contact(sheet,6,'E-Mail','')
+
+  sheet.mergeCells('B7:G8')
+  sheet.mergeCells('H8:I8')
+  addExcelrow_header(sheet,7,'Kostenvoranschlag')
+
+  sheet.getRow(9).height = 20
+  addExcelrow_offertData(sheet,9,'Kontaktperson')
+  sheet.getRow(10).height = 20
+  addExcelrow_offertData(sheet,10,'Datum Anfrage')
+  sheet.getRow(11).height = 20
+  addExcelrow_offertData(sheet,11,'Art Anfrage')
+  sheet.getRow(12).height = 20
+  addExcelrow_offertData(sheet,12,'früheste Umsetzung')
+
+  sheet.mergeCells('B13:I13')
+  addExcelrow_betreff(sheet,13,'hier wieder ein betreff')
+  sheet.getRow(13).height = 50
+  sheet.getRow(13).alignment = { vertical: 'top' }
+
+  sheet.mergeCells('A14:B14')
+  sheet.getRow(14).height = 35
+  sheet.mergeCells('A16:B16')
+  addExcelrow_arbeitsaufwand(sheet,14,'','')
+
+
+  console.log('Worksheet added')
+
+  await workbook.xlsx.writeFile(filename)
+
+  console.log('excel saved added')
+}
+
+function addExcelrow_arbeitsaufwand(p_workSheet, p_rowNumber, p_label, p_value)
+{
+    row = p_workSheet.getRow(p_rowNumber)
+    row.getCell(1).value = 'Arbeitsaufwand'
+    row.getCell(4).value = 'Menge'
+    row.getCell(6).value = 'netto /Std.'
+    row.getCell(6).alignment = { wrapText: true, horizontal: 'center' }
+    row.getCell(7).value = 'netto Gesamt'
+    row.getCell(7).alignment = { wrapText: true, horizontal: 'center' }
+    row.getCell(8).value = 'brutto /Std.'
+    row.getCell(8).alignment = { wrapText: true, horizontal: 'center' }
+    row.getCell(9).value = 'brutto Gesamt'
+    row.getCell(9).alignment = { wrapText: true, horizontal: 'center' }
+
+    row_data = p_workSheet.getRow(p_rowNumber+1)
+    row_data.getCell(1).value = '1. Pos'
+    row_data.getCell(1).font = { size: 8 }
+
+    txt_merge = 'B' + String(parseInt(p_rowNumber+1)) + ':C' + String(parseInt(p_rowNumber+1))
+    p_workSheet.mergeCells(txt_merge)
+
+    row_data.getCell(2).value = 'Positionsbeschreibung'
+    row_data.getCell(2).alignment = { horizontal: 'left', vertical: 'top'}
+    row_data.getCell(2).font = { size: 8 }
+
+    row_data.getCell(4).value = '3,00 h'
+    row_data.getCell(4).alignment = { horizontal: 'center', vertical: 'top'}
+
+    row_data.getCell(5).value = 'à'
+    row_data.getCell(5).alignment = { horizontal: 'center', vertical: 'middle'}
+    row_data.getCell(5).font = { size: 8 }
+
+    row_data.getCell(6).value = '€ 70,00'
+    row_data.getCell(6).alignment = { horizontal: 'center', vertical: 'middle'}
+    row_data.getCell(6).font = { size: 8 }
+
+    row_data.getCell(7).value = '€ 210,00'
+    row_data.getCell(7).alignment = { horizontal: 'center', vertical: 'middle'}
+    row_data.getCell(7).font = { size: 10 }
+
+    row_data.getCell(8).value = '€ 84,00'
+    row_data.getCell(8).alignment = { horizontal: 'center', vertical: 'middle'}
+    row_data.getCell(8).font = { size: 8 }
+
+    row_data.getCell(9).value = '€ 272,00'
+    row_data.getCell(9).alignment = { horizontal: 'center', vertical: 'middle'}
+    row_data.getCell(9).font = { size: 10 }
+
+
+    row_footer = p_workSheet.getRow(p_rowNumber+2)
+    row_footer.getCell(1).value = 'Gesamter Arbeitsaufwand'
+
+    row_data.commit()
+    row.commit()
+}
+
+
+function addExcelrow_contact(p_workSheet, p_rowNumber, p_label, p_value)
+{
+    row = p_workSheet.getRow(p_rowNumber)
+    row.getCell(1).value = p_label + ':'
+    row.getCell(2).value = p_value
+    row.commit()
+}
+
+function addExcelrow_header(p_workSheet, p_rowNumber, p_value)
+{
+  row = p_workSheet.getRow(p_rowNumber)
+  row.getCell(2).value = p_value
+  row.getCell(2).font = {
+    name: 'Arial',
+    color: { argb: 'FF000000' },
+    family: 2,
+    size: 18,
+    bold: true
+  };
+  row.getCell(2).alignment = { vertical: 'middle', horizontal: 'center'}
+
+  row.getCell(8).value = 'Datum'
+
+  row2 = p_workSheet.getRow(p_rowNumber+1)
+  row2.getCell(8).value = 'KV 22xxx'
+  row2.getCell(8).alignment = { vertical: 'middle', horizontal: 'center'}
+  row2.getCell(8).font = { bold: true }
+
+
+  row2.getCell(1).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(2).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(3).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(4).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(5).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(6).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(7).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(8).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+
+
+  row.commit()
+  row2.commit()
+}
+
+function addExcelrow_offertData(p_workSheet, p_rowNumber, p_label, p_value)
+{
+  row = p_workSheet.getRow(p_rowNumber)
+
+  row.getCell(2).value = p_label
+  row.getCell(2).alignment = { vertical: 'middle', horizontal: 'right'}
+
+  row.getCell(3).value = p_value
+}
+
+function addExcelrow_betreff(p_workSheet, p_rowNumber, p_value)
+{
+  row = p_workSheet.getRow(p_rowNumber)
+
+  row.getCell(1).value = 'Betreff:'
+  row.getCell(1).font = { bold: true }
+
+  row.getCell(2).value = p_value
+  row.getCell(2).font = { bold: true }
+}
 
 function hideAllSections()
 {
@@ -6164,11 +6358,11 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
                                         '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + row.IMPORT_EXCELFILENAME + '">' +
-                                            '<img src="./src/images/excelIcon.png" title="KV'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="20px">' +
+                                            '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
                                         '</div>' +
                                         getDatarowDocHTML(String(row.KV_NUMMER) + ' - ' + row.KONTAKT_NACHNAME,'','offert_titel') +  
                                         '<div class="excelIconB" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + String(row.IMPORT_EXCELFILENAME).replace('KV ','') + '">' +
-                                          '<img src="./src/images/excelIcon.png" title="'+ String(row.KV_NUMMER).slice(0,5) +' öffnen" width="20px">' +
+                                          '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
                                         '</div>' +                          
                                         '<div class="offertCount">' +
                                             '<div class="labelOffertCount">' +

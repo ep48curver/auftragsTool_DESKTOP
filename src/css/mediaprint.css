@@ -35,6 +35,8 @@ body
   
   .page {
     page-break-after: always;
+    /* display: flex;
+    flex-direction: column; */
   }
   
   @page {

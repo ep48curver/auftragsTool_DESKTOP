@@ -26,6 +26,7 @@
     "cldr-data": "^36.0.0",
     "csv-parser": "^2.3.3",
     "datatables.net": "^1.10.21",
+    "exceljs": "^4.3.0",
     "fs-extra": "^9.0.1",
     "globalize": "^1.7.0",
     "gridstack": "^4.4.1",

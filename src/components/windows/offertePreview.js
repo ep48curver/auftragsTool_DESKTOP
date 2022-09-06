@@ -2,6 +2,7 @@ window.$ = window.jQuery = require('../../js/jquery.min.js');
 
 console.log('init offertWindow...');
 
+const { SSL_OP_NO_SESSION_RESUMPTION_ON_RENEGOTIATION } = require('constants');
 const {ipcRenderer, ipcMain} = require('electron')
 
 var app = require('electron').remote; 
@@ -238,7 +239,7 @@ function fillOffertPreviewByUID(offert_uid)
 
             try
             {            
-                $('.page').find('.print_offert_details_header_date')[0].innerText = getWeekday(row.AUSTELLUNGSDATUM) + '. ' + row.AUSTELLUNGSDATUM
+                $('.page').find('.print_offert_details_header_date')[0].innerText = 'Datum ' + getWeekday(row.AUSTELLUNGSDATUM) + '. ' + row.AUSTELLUNGSDATUM
             }
             catch (err) { console.log('Abgefanen undefined') }            
 
@@ -376,7 +377,7 @@ function fillOffertPreviewByUID(offert_uid)
                     p1 = parseFloat(row.SUMME_ARBEIT_STUNDEN).toFixed(2).replace('.',',')
                 }
 
-                $('.page').find('.print_offert_arbeitsaufwand_footer_sumAufwand')[0].innerText = p1 + ' Std'
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumAufwand_BOTTOM')[0].innerText = p1 + ' Std'
                 $('.page').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumStd')[0].innerText = p1 + ' Std'                
             }  
             catch (err) { console.log('Abgefanen undefined') }
@@ -388,14 +389,26 @@ function fillOffertPreviewByUID(offert_uid)
                 if (isNaN(parseFloat(row.SUMME_ARBEIT_BETRAG)))
                 {
                     p2 = parseFloat(0).toFixed(2)
+                    
+                    p5 = parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS_NETTO).toFixed(2).replace('.',',')
                 }
                 else
                 {
                     p2 = parseFloat(row.SUMME_ARBEIT_BETRAG).toFixed(2).replace('.',',')
+                    p5 = parseFloat(row.SUMME_ARBEIT_BETRAG_NETTO) + parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS_NETTO)
+
+                    num_netto = parseFloat(String(row.SUMME_ARBEIT_BETRAG).replace('€ '))               
+                    num_netto = parseFloat(num_netto / 1.2).toFixed(2)
+                    num_ust = parseFloat(num_netto * 0.2).toFixed(2)
+
                 }
                 
-                $('.page').find('.print_offert_arbeitsaufwand_footer_sumPreis')[0].innerText = '€ ' + p2
-                $('.page').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumPreis')[0].innerText = '€ ' + p2                
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumGespreisNetto_BOTTOM')[0].innerText = '€ ' + String(num_netto).replace('.',',')
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumPreis_MIDDLE')[0].innerText = '€ ' + String(num_ust).replace('.',',')
+                $('.page').find('.print_offert_arbeitsaufwand_footer_sumGespreisBrutto_BOTTOM')[0].innerText = '€ ' + p2
+                $('.page').find('.print_offert_aufwand_zusammenstellung_arbeitsaufwand_sumPreis')[0].innerText = '€ ' + String(num_netto).replace('.',',')              
+                $('.page').find('.print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis')[0].innerText = '€ ' + parseFloat(p5).toFixed(2).replace('.',',')
+                
             }
             catch (err) { console.log('Abgefanen undefined') }
 
@@ -410,10 +423,17 @@ function fillOffertPreviewByUID(offert_uid)
                 else
                 {
                     p3 = parseFloat(row.SUMME_MATERIAL_VERKAUFSPREIS).toFixed(2).replace('.',',')
+
+                    num_netto = parseFloat(String(row.SUMME_MATERIAL_VERKAUFSPREIS).replace('€ '))               
+                    num_netto = parseFloat(num_netto / 1.2).toFixed(2)
+                    num_ust = parseFloat(num_netto * 0.2).toFixed(2)
                 }    
 
-                $('.page').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + p3
-                $('.page').find('.print_offert_aufwand_zusammenstellung_materialaufwand_sumPreis')[0].innerText = '€ ' + p3                
+                $('.page').find('.print_offert_materialaufwand_footer_sumPreis')[0].innerText = '€ ' + String(num_netto).replace('.',',')
+                $('.page').find('.print_offert_materialaufwand_footer_sumPreis_MIDDLE')[0].innerText = '€ ' + String(num_ust).replace('.',',')
+                $('.page').find('.print_offert_materialaufwand_footer_sumPreis_BOTTOM')[0].innerText = '€ ' + String(num_netto).replace('.',',')
+                $('.page').find('.print_offert_materialaufwand_footer_sumPreisBrutto_BOTTOM')[0].innerText = '€ ' + p3 
+                $('.page').find('.print_offert_aufwand_zusammenstellung_materialaufwand_sumPreis')[0].innerText = '€ ' + String(num_netto).replace('.',',')             
             }
             catch (err) { console.log('Abgefanen undefined') }        
 
@@ -424,13 +444,18 @@ function fillOffertPreviewByUID(offert_uid)
                 if (isNaN(parseFloat(row.SUMME)))
                 {
                     p4 = parseFloat(0).toFixed(2)
+                    p6 = parseFloat(p5).toFixed(2).replace('.',',')
                 }
                 else
                 {
                     p4 = parseFloat(row.SUMME).toFixed(2).replace('.',',')
+                    p6 = parseFloat(parseFloat(p4) - p5).toFixed(2).replace('.',',')
                 }    
-                                
-                $('.page').find('.print_offert_aufwand_zusammenstellung_gesamtaufwand_sumPreis')[0].innerText = '€ ' + p4              
+                     
+                $('.page').find('.print_offert_aufwand_zusammenstellung_ust_sumPreis')[0].innerText = '€ ' + p6  
+                $('.page').find('.print_offert_aufwand_zusammenstellung_gesamtaufwandBrutto_sumPreis')[0].innerText = '€ ' + p4     
+                
+                
             }
             catch (err) { console.log('Abgefanen undefined') }                                
 
@@ -453,18 +478,41 @@ function fillOffertPreviewByUID(offert_uid)
         }
 
         rows.forEach((row) => 
-        {                     
+        {        
+
+            if (isNaN(parseFloat(String(row.GESAMTBETRAG).replace('€ ',''))))
+            {
+                num_gesamtbetrag = parseFloat(0).toFixed(2)
+            }
+            else
+            {
+                num_gesamtbetrag = parseFloat(String(row.GESAMTBETRAG).replace('€ ','').replace(',','.'))
+                num_gesamtbetrag = parseFloat(num_gesamtbetrag / 1.2).toFixed(2).replace('.',',')
+            }             
+
             if (row.KZ_PAUSCHALE == 0)
             {
-            
+
+                if (isNaN(parseFloat(String(row.STUNDENSATZ).replace('€ ',''))))
+                {
+                    num_stundensatz = parseFloat(0).toFixed(2)
+                }
+                else
+                {
+                    num_stundensatz = parseFloat(String(row.STUNDENSATZ).replace('€ ','').replace(',','.'))
+                    num_stundensatz = parseFloat(num_stundensatz / 1.2).toFixed(2).replace('.',',')
+                }    
+
                 html = '<div class="offert_arbeitsaufwand_pos_row">' +
                             '<div class="offert_arbeitsaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_kz_pauschale"></div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_beschreibung">'+row.BESCHREIBUNG+'</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_aufwand">'+row.AUFWAND+' Std</div>' +
                             '<div class="offert_arbeitsaufwand_pos_row_zuje">à</div>' +
-                            '<div class="offert_arbeitsaufwand_pos_row_preis">'+row.STUNDENSATZ+'</div>' +
-                            '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_preis">€ '+num_stundensatz+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_gespreis">€ '+num_gesamtbetrag+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_preis">€ '+parseFloat(String(row.STUNDENSATZ).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +
+                            '<div class="offert_arbeitsaufwand_pos_row_gespreis">€ '+parseFloat(String(row.GESAMTBETRAG).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +
                         '</div>'	
 
             }
@@ -477,7 +525,9 @@ function fillOffertPreviewByUID(offert_uid)
                         '<div class="offert_arbeitsaufwand_pos_row_aufwand"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_zuje"></div>' +
                         '<div class="offert_arbeitsaufwand_pos_row_preis"></div>' +
-                        '<div class="offert_arbeitsaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_gespreis">€ '+num_gesamtbetrag+'</div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_preis"></div>' +
+                        '<div class="offert_arbeitsaufwand_pos_row_gespreis">€ '+parseFloat(String(row.GESAMTBETRAG).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +                        
                     '</div>'	                
             }
               
@@ -501,13 +551,36 @@ function fillOffertPreviewByUID(offert_uid)
 
         rows.forEach((row) => 
         {                          
+            if (isNaN(parseFloat(String(row.VERKAUFSPREIS).replace('€ ',''))))
+            {
+                num_verkaufspreis = parseFloat(0).toFixed(2)
+            }
+            else
+            {
+                num_verkaufspreis = parseFloat(String(row.VERKAUFSPREIS).replace('€ ','').replace(',','.'))
+                num_verkaufspreis = parseFloat(num_verkaufspreis / 1.2).toFixed(2).replace('.',',')
+            }    
+            
+            if (isNaN(parseFloat(String(row.GESAMTBETRAG).replace('€ ',''))))
+            {
+                num_gesamtbetrag = parseFloat(0).toFixed(2)
+            }
+            else
+            {
+                num_gesamtbetrag = parseFloat(String(row.GESAMTBETRAG).replace('€ ','').replace(',','.'))
+                num_gesamtbetrag = parseFloat(num_gesamtbetrag / 1.2).toFixed(2).replace('.',',')
+            }  
+            
+            
             html = '<div class="offert_materialaufwand_pos_row">' +
                         '<div class="offert_materialaufwand_pos_row_counter">'+row.OFFERT_POS+'. Pos.</div>' +
                         '<div class="offert_materialaufwand_pos_row_artikelname">'+row.ARTIKELNAME+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">('+row.VERKAUFSEINHEIT+') '+row.ANZAHL_VERKAUFSEINHEITEN+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_zuje">à</div>' +
-                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">'+row.VERKAUFSPREIS+'</div>' +                      
-                        '<div class="offert_materialaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
+                        '<div class="offert_materialaufwand_pos_row_anzahl_verkaufseinheiten">'+row.ANZAHL_VERKAUFSEINHEITEN+' ' + row.VERKAUFSEINHEIT + '</div>' +   
+                        '<div class="offert_materialaufwand_pos_row_zuje">à</div>' +          
+                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+num_verkaufspreis+'</div>' +                      
+                        '<div class="offert_materialaufwand_pos_row_gespreis">€ '+num_gesamtbetrag+'</div>' +
+                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+parseFloat(String(row.VERKAUFSPREIS).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +                      
+                        '<div class="offert_materialaufwand_pos_row_gespreis">€ '+parseFloat(String(row.GESAMTBETRAG).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +
                     '</div>'	
 
             //console.log(html)                    
