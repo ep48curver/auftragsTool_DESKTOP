@@ -579,8 +579,10 @@ function fillOffertPreviewByUID(offert_uid)
                         '<div class="offert_materialaufwand_pos_row_zuje">à</div>' +          
                         '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+num_verkaufspreis+'</div>' +                      
                         '<div class="offert_materialaufwand_pos_row_gespreis">€ '+num_gesamtbetrag+'</div>' +
-                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+parseFloat(String(row.VERKAUFSPREIS).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +                      
-                        '<div class="offert_materialaufwand_pos_row_gespreis">€ '+parseFloat(String(row.GESAMTBETRAG).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +
+                        //'<div class="offert_materialaufwand_pos_row_verkaufspreis">€ '+parseFloat(String(row.VERKAUFSPREIS).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +                      
+                        '<div class="offert_materialaufwand_pos_row_verkaufspreis">'+row.VERKAUFSPREIS+'</div>' +                      
+                        //'<div class="offert_materialaufwand_pos_row_gespreis">€ '+parseFloat(String(row.GESAMTBETRAG).replace('€ ','')).toFixed(2).replace('.',',')+'</div>' +
+                        '<div class="offert_materialaufwand_pos_row_gespreis">'+row.GESAMTBETRAG+'</div>' +
                     '</div>'	
 
             //console.log(html)                    

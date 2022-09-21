@@ -280,7 +280,17 @@ db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
 }
 
 
+db.getExcelFilenameByOffertUID = async function(offertUID)
+{
+    var query = "SELECT IMPORT_EXCELFILENAME FROM v_offerte WHERE UID = " + offertUID
 
+    const filename = await db.get(query)
+
+    if (!filename)
+      return -1
+    else
+      return filename.IMPORT_EXCELFILENAME   
+}
 
 
 db.getKVNummerByOffertUID = async function(offertUID)
@@ -293,7 +303,6 @@ db.getKVNummerByOffertUID = async function(offertUID)
       return -1
     else
       return kvNummer.KV_NUMMER   
-
 }
 
 db.getFirstTeilOffertFromKV = async function(offertUID)
@@ -301,7 +310,8 @@ db.getFirstTeilOffertFromKV = async function(offertUID)
     var query = "SELECT uid FROM offert WHERE kv_0_jahr = (select kv_0_jahr from offert where uid = " + offertUID + ") " +
                                          "AND kv_1_nummer = (select kv_1_nummer from offert where uid = " + offertUID + ") " +
                                          "AND kv_2_teil = 1 " +
-                                         "AND kv_4_aufstellung = 1"
+                                         "AND kv_4_aufstellung = 1" 
+                                        // "AND KZ_OFFIZIELL = 1"
 
     const kvNummer = await db.get(query)
 
@@ -312,6 +322,22 @@ db.getFirstTeilOffertFromKV = async function(offertUID)
 
 }
 
+db.getALLFirstTeilOffertFromKV = async function(offertUID)
+{
+    var query = "SELECT * FROM offert WHERE kv_0_jahr = (select kv_0_jahr from offert where uid = " + offertUID + ") " +
+                                         "AND kv_1_nummer = (select kv_1_nummer from offert where uid = " + offertUID + ") " +
+                                         "AND kv_2_teil = 1 " +
+                                         "AND kv_4_aufstellung = 1 " +
+                                         "AND KZ_OFFIZIELL = (select kz_offiziell from offert where uid = " + offertUID + ") "
+
+    const offert = await db.get(query)
+
+    if (!offert)
+      return -1
+    else
+      return offert
+
+}
 
 db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
 {
