@@ -118,6 +118,12 @@ function emptyFields()
         $(".edit_kontakt_kn_field").removeClass("overwrite")
     }
 
+    $(".edit_kontakt_adresse_ow").val("")
+    $(".edit_kontakt_adresse_ort").val("")
+    $(".edit_kontakt_telefon_ow").val("")
+    $(".edit_kontakt_email_ow").val("")
+
+
     $(".edit_kontakt_referenz_field").val("")
 
     // $('#datumOffert').datetimepicker({
@@ -427,6 +433,11 @@ ipcRenderer.on('fill-edit-offert-window', (event, arg) =>
             $(".edit_kontakt_vorname_field").val(row.KONTAKT_VORNAME)
             $(".edit_kontakt_nachname_field").val(row.KONTAKT_NACHNAME)
             $(".edit_kontakt_kn_field").val(row.KONTAKT_GOOGLEGUID)
+
+            $(".edit_kontakt_adresse_ow").val(row.KONTAKT_STRASSE)
+            $(".edit_kontakt_adresse_ort").val(row.KONTAKT_ORT)
+            $(".edit_kontakt_telefon_ow").val(row.KONTAKT_TEL)
+            $(".edit_kontakt_email_ow").val(row.KONTAKT_EMAIL)
         
             $(".edit_kontakt_referenz_field").val(row.REFERENZ)
     
@@ -965,6 +976,11 @@ function fillKontaktData(uid)
             }
 
             f_kundennummer.val(row.GOOGLE_GUID)
+
+            $('.edit_kontakt_adresse_ow').val('')
+            $('.edit_kontakt_adresse_ort').val('')
+            $('.edit_kontakt_telefon_ow').val('')
+            $('.edit_kontakt_email_ow').val('')
          
             if (row.EMAILS != null)
             {                
@@ -980,6 +996,11 @@ function fillKontaktData(uid)
                             value: row_email.uid,
                             text: row_email.bezeichnung
                         }));
+
+                        if (c_e == 0) 
+                        {
+                            $('.edit_kontakt_email_ow').val(row_email.bezeichnung)                            
+                        }
 
                         c_e++
                     })
@@ -1003,6 +1024,11 @@ function fillKontaktData(uid)
                             value: row_nummer.uid,
                             text: row_nummer.bezeichnung
                         }));
+
+                        if (c_t == 0) 
+                        {
+                            $('.edit_kontakt_telefon_ow').val(row_nummer.bezeichnung)                            
+                        }
 
                         c_t++
                     })
@@ -1030,7 +1056,8 @@ function fillKontaktData(uid)
 
                         if (c_a == 0) 
                         {
-                            $('.edit_kontakt_adresse_ort').val(row_adresse.ort)
+                            $('.edit_kontakt_adresse_ow').val(row_adresse.strasse)
+                            $('.edit_kontakt_adresse_ort').val(row_adresse.plz + ' ' + row_adresse.ort)
                         }
 
                         c_a++
@@ -1486,13 +1513,13 @@ function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer, p_betreff)
     new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer + '__(' + p_betreff + ')'
 
     //fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
-    fs.copyFile('C:\\temp\\KV22.xlsx', 'C:\\temp\\KV\\KV'+new_filename+'.xlsx', (err) => 
+    fs.copyFile('C:\\temp\\KV22A.xlsx', 'C:\\temp\\KV\\KV'+new_filename+'.xlsx', (err) => 
     {
         if (err) throw err;
         console.log('!!!!!!File A was copied to destination!!!!!!!');
         //alert('copy')
 
-        fs.copyFile('C:\\temp\\KV22.xlsx', 'C:\\temp\\KV\\B\\'+new_filename+'.xlsx', (err) => 
+        fs.copyFile('C:\\temp\\KV22B.xlsx', 'C:\\temp\\KV\\B\\'+new_filename+'.xlsx', (err) => 
         {
             if (err) throw err;
             console.log('!!!!!!File B was copied to destination!!!!!!!');
@@ -3892,6 +3919,8 @@ kvNummer = ''
 
 //const workbook = new ExcelJS.Workbook()
 
+
+
 async function getExcel(filename)
 {
     workbook = new ExcelJS.Workbook()
@@ -3902,6 +3931,8 @@ async function getExcel(filename)
 
 async function saveXLS(p_offert_uid, p_kz_initialCreate="")
 {
+    rowCounter = 0
+
     console.log('----------SAVEXLS: ' + p_offert_uid)
     async_DBMODULE.getALLFirstTeilOffertFromKV(p_offert_uid).then(function(result_offert)
     {
@@ -3952,385 +3983,445 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
                     
 
                   console.log('-------------------------------------Filename: ' + filename)
-                
-                  getExcel(filename).then(function(workbook)
+
+                  if (parseInt(result_offert.KV_0_JAHR) >= 2022)
                   {
+                    if (parseInt(result_offert.KV_0_JAHR) == 2022 && parseInt(result_offert.KV_1_NUMMER) > 99)
+                    {
+                
+                        getExcel(filename).then(function(workbook)
+                        {
 
-                     sql_offert = 'SELECT * FROM v_offerte WHERE UID = ' + p_offert_uid
+                            sql_offert = 'SELECT * FROM v_offerte WHERE UID = ' + p_offert_uid
 
-                     db.all(sql_offert, [], (err, rows) => 
-                     {
-                           if (err) 
-                           {
-                             console.log('excelFunctions getoffert db error: ' + err)
-                           }    
-                           
-                           // OFFERT ROW
-                           rows.forEach((row) => 
-                           {
-                              kvNummer = row.KV_NUMMER
-
-                                                 //
-                              // Nummerierung checken für jede Änderung
-                              //
-                              var1Counter = 1
-                              var2Counter = 1 
-                              var3Counter = 1 
-                              var4Counter = 1 
-                              var5Counter = 1 
-
-                              workbook.eachSheet(function(worksheet, sheetId) 
-                              {
-                                console.log('WorksheetName: ' + worksheet.name)
-                                console.log('sheedID: ' + sheetId)
-
-                                v_kzOffiziell = ""
-                                if (row.KZ_OFFIZIELL == 1)
+                            db.all(sql_offert, [], (err, rows) => 
+                            {
+                                if (err) 
                                 {
-                                  v_kzOffiziell = "A"
-                                }
-                                else
+                                    console.log('excelFunctions getoffert db error: ' + err)
+                                }    
+                                
+                                // OFFERT ROW
+                                rows.forEach((row) => 
                                 {
-                                  v_kzOffiziell = "B"
-                                }
+                                    kvNummer = row.KV_NUMMER
 
-                                if (worksheet.name == 'Ohne KdNr.')
-                                {
-                                    // B4 Name
-                                    row_name = worksheet.getRow(4)
-                                    // 5 Straße
-                                    row_strasse = worksheet.getRow(5)
-                                    // 6 Ort
-                                    row_ort = worksheet.getRow(6)
-                                    // 7 Telefon
-                                    row_telefon = worksheet.getRow(7)
-                                    // 8 E-Mail
-                                    row_email = worksheet.getRow(8)
-                                    // 9 Kdnur
-                                    row_kdnr = worksheet.getRow(9)
-
-                                    // I 11 Datum
-                                    row_datum = worksheet.getRow(11)
-                                    // I 12 KV
-                                    row_kvnummer = worksheet.getRow(12)
-
-                                    row_name.getCell(2).value = row.KONTAKT_NACHNAME + ' ' + row.KONTAKT_VORNAME
-                                    row_strasse.getCell(2).value = row.KONTAKT_STRASSE
-                                    row_ort.getCell(2).value = row.KONTAKT_ORT
-                                    row_telefon.getCell(2).value = row.KONTAKT_TELEFON
-                                    row_email.getCell(2).value = row.KONTAKT_EMAIL
-                                    row_kdnr.getCell(2).value = row.KONTAKT_KUNDENNUMMER
-
-                                    row_datum.getCell(9).value = row.AUSTELLUNGSDATUM
-                                    row_kvnummer.getCell(9).value = String(row.KV_NUMMER).replace(/\s/g,'').slice(0,-2)
-
-                                    row_name.commit()
-                                    row_strasse.commit()
-                                    row_ort.commit()
-                                    row_telefon.commit()
-                                    row_email.commit()
-
-                                    row_datum.commit()
-                                    row_kvnummer.commit()
-
-                                    console.log('-------Writing Sheet "Ohne Kdnr.": ' + filename)
-                                    workbook.xlsx.writeFile(filename)
-
-                                }
+                                                        //
+                                    // Nummerierung checken für jede Änderung
+                                    //
+                                    var1Counter = 1
+                                    var2Counter = 1 
+                                    var3Counter = 1 
+                                    var4Counter = 1 
+                                    var5Counter = 1 
 
 
-                                // var1 = 'U_' + row.KV_2_TEIL 
-                                // var2 = 'K_' + row.KV_2_TEIL 
-                                // var3 = 'R_' + row.KV_2_TEIL 
-                                // var4 = 'R2_' + row.KV_2_TEIL 
-                                // var5 = 'O_' + row.KV_2_TEIL 
+                                        console.log('------- WORKSHEET OHNE KDNR wird angepasst -----------------')
 
-                                // if (String(worksheet.name).includes(var1)) var1Counter++
-                                // if (String(worksheet.name).includes(var2)) var2Counter++
-                                // if (String(worksheet.name).includes(var3)) var3Counter++
-                                // if (String(worksheet.name).includes(var4)) var4Counter++
-                                // if (String(worksheet.name).includes(var5)) var5Counter++
-
-
-                                sheetCounter++
-                                //workbook.removeWorksheet(sheetId)
-                              })
-
-
-
-                              switch(row.VARIANTE_KUERZEL)
-                              {
-                                  case 'K': worksheetName = 'K_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
-                                    break
-                  
-                                  case 'U': worksheetName = 'U_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
-                                  break
-                                  
-                                  case 'R': worksheetName = 'R_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
-                                  break
-                                  
-                                  case 'R2': worksheetName = 'R2_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
-                                  break
-                                  
-                                  case 'O': worksheetName = 'O_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
-                                  break                  
-                              }
-
-
-                              console.log('kvNummer: ' + kvNummer)
-                              //const sheet = workbook.addWorksheet('My Sheet', {properties:{tabColor:{argb:'FFC0000'}}});
-                              const sheet = workbook.addWorksheet(worksheetName)
-
-                              sheet.columns = 
-                              [
-                                { header: 'A', key: 'A', width: 10 },
-                                { header: 'B', key: 'B', width: 30 },
-                                { header: 'C', key: 'C', width: 15 },
-                                { header: 'D', key: 'D', width: 10 },
-                                { header: 'E', key: 'E', width: 2 },
-                                { header: 'F', key: 'F', width: 8 },
-                                { header: 'G', key: 'G', width: 12 },
-                                { header: 'H', key: 'H', width: 8 },
-                                { header: 'I', key: 'I', width: 12 }
-                              ]
-                            
-                              addExcelrow_contact(sheet,1,'Firma',row.KONTAKT_FIRMA)
-                              addExcelrow_contact(sheet,2,'Name',row.KONTAKT_NACHNAME + ' ' + row.KONTAKT_VORNAME)
-                              addExcelrow_contact(sheet,3,'Strasse',row.KONTAKT_STRASSE)
-                              addExcelrow_contact(sheet,4,'Ort',row.KONTAKT_ORT)
-                              addExcelrow_contact(sheet,5,'Tel',row.KONTAKT_TEL)
-                              addExcelrow_contact(sheet,6,'E-Mail',row.KONTAKT_EMAIL)
-
-                              sheet.mergeCells('B7:G8')
-                              sheet.mergeCells('H8:I8')
-                              addExcelrow_header(sheet,7,row.VARIANTE_TEXT + ' ' + kvNummer,row.ERSTELLT_AM,kvNummer)
-                            
-                              sheet.getRow(9).height = 20
-                              addExcelrow_offertData(sheet,9,'Kontaktperson: ')
-                              sheet.getRow(10).height = 20
-                              addExcelrow_offertData(sheet,10,'Datum Anfrage: ',row.ANFRAGE_DATUM)
-                              sheet.getRow(11).height = 20
-                              addExcelrow_offertData(sheet,11,'Art Anfrage: ',row.ANFRAGEART_TEXT)
-                              sheet.getRow(12).height = 20
-                              addExcelrow_offertData(sheet,12,'früheste Umsetzung: ',row.FRUHEST_MOEGLICHE_UMSETZUNG)
-                            
-                              sheet.mergeCells('B13:I13')
-                              addExcelrow_betreff(sheet,13,row.BETREFF)
-                              sheet.getRow(13).height = 50
-                              sheet.getRow(13).alignment = { vertical: 'top' }
-                            
-                              // sheet.mergeCells('A14:B14')
-                              sheet.getRow(14).height = 35
-                              // sheet.mergeCells('A16:B16')
-                  
-                              var v_summe_arbeit_stunden = row.SUMME_ARBEIT_STUNDEN
-                              var v_summe_arbeit_netto = row.SUMME_ARBEIT_BETRAG_NETTO
-                              var v_summe_arbeit_brutto = row.SUMME_ARBEIT_BETRAG
-
-                              if (isNaN(v_summe_arbeit_stunden)) v_summe_arbeit_stunden = 0
-                              if (isNaN(v_summe_arbeit_netto)) v_summe_arbeit_netto = 0
-                              if (isNaN(v_summe_arbeit_brutto)) v_summe_arbeit_brutto = 0
-
-                              sql_arbeitsaufwand = 'SELECT * FROM v_offert_arbeit WHERE FK_OFFERT_UID = ' + p_offert_uid + ' ORDER BY OFFERT_POS ASC'
-                              db.all(sql_arbeitsaufwand, [], (err, rows_arbeitsaufwand) => 
-                              {
-                                    if (err) 
-                                    {
-                                    console.log('excelFunctions sql_arbeitsaufwand db error: ' + err)
-                                    }      
-                            
-                                    rowCounter = 14
-                                    sheet.mergeCells('A14:B14')
-                                    row = sheet.getRow(rowCounter)
-                                    console.log('row: ' + row)
-                                    row.getCell(1).value = 'Arbeitsaufwand'
-                                    row.getCell(1).font = { size: 10, italic: true }
-                                    row.getCell(1).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
-                                    row.getCell(4).value = 'Menge'
-                                    row.getCell(4).font = { size: 10, italic: true }
-                                    row.getCell(4).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
-                                    row.getCell(6).value = 'netto /Std.'
-                                    row.getCell(6).font = { size: 10, italic: true }
-                                    row.getCell(6).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(7).value = 'netto Gesamt'
-                                    row.getCell(7).font = { size: 10, italic: true }
-                                    row.getCell(7).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(8).value = 'brutto /Std.'
-                                    row.getCell(8).font = { size: 10, italic: true }
-                                    row.getCell(8).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(9).value = 'brutto Gesamt'
-                                    row.getCell(9).font = { size: 10, italic: true }
-                                    row.getCell(9).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.commit()
-                  
-                                    rows_arbeitsaufwand.forEach((row_arbeitsaufwand) => 
-                                    {
-                                        console.log('UID: ' + row_arbeitsaufwand.UID)
-                                        console.log('rowCounter: ' + rowCounter)
-                                        addExcelrow_arbeitsaufwand(sheet,rowCounter,row_arbeitsaufwand.OFFERT_POS,
-                                                                                    row_arbeitsaufwand.BESCHREIBUNG,
-                                                                                    parseFloat(row_arbeitsaufwand.AUFWAND).toFixed(2).replace('.',','),
-                                                                                    String(parseFloat(row_arbeitsaufwand.STUNDENSATZ_NETTO).toFixed(2)).replace('.',','),
-                                                                                    '€ ' + String(parseFloat(row_arbeitsaufwand.GESAMTBETRAG_NETTO).toFixed(2)).replace('.',','),
-                                                                                    row_arbeitsaufwand.STUNDENSATZ,
-                                                                                    row_arbeitsaufwand.GESAMTBETRAG)
-                  
-                  
-                  
-                  
-                                        rowCounter++
-                                    })
-                  
-                                    str_merge = 'A' + parseInt(rowCounter+1) + ':B' + parseInt(rowCounter+1)
-                                    sheet.mergeCells(str_merge)
-                                    row_footer = sheet.getRow(rowCounter+1)
-                                    row_footer.getCell(1).value = 'Gesamter Arbeitsaufwand2'
-                                    row_footer.getCell(1).font = { size: 10 , italic: true}
-                                
-                                    row_footer.getCell(4).value = parseFloat(v_summe_arbeit_stunden).toFixed(2).replace('.',',') + ' Std'
-                                    row_footer.getCell(4).alignment = { horizontal: 'right', vertical: 'middle'}
-                                    row_footer.getCell(4).font = { size: 10 }
-                                    // row_footer.getCell(4).border = { bottom: {style:'double', color: {argb:'FF000000'} } }
-                                
-                                    // row_footer.getCell(6).value = '€ 0,00'
-                                    // row_footer.getCell(6).alignment = { horizontal: 'center', vertical: 'middle'}
-                                    // row_footer.getCell(6).font = { size: 10 }
-                                
-                                    row_footer.getCell(7).value = '€ ' + parseFloat(v_summe_arbeit_netto).toFixed(2).replace('.',',')
-                                    row_footer.getCell(7).alignment = { horizontal: 'right', vertical: 'middle'}
-                                    row_footer.getCell(7).font = { size: 10 }    
-                                
-                                    // row_footer.getCell(8).value = '€ 0,00'
-                                    // row_footer.getCell(8).alignment = { horizontal: 'center', vertical: 'middle'}
-                                    // row_footer.getCell(8).font = { size: 10 }
-                                
-                                    row_footer.getCell(9).value = '€ ' + parseFloat(v_summe_arbeit_brutto).toFixed(2).replace('.',',')
-                                    row_footer.getCell(9).alignment = { horizontal: 'right', vertical: 'middle'}
-                                    row_footer.getCell(9).font = { size: 10 }
-                                    
-                                    row_footer.getCell(1).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(2).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(3).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(4).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(5).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(6).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(7).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
-                                    row_footer.getCell(8).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(9).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
-                                    row_footer.commit()                              
-                            
-                                    console.log('-------Writing Arbeitsaufwand: ' + filename)
-                                    workbook.xlsx.writeFile(filename)
-                                  
-                                    console.log('excel saved added')
-                              })
-
-                              var v_summe_material_netto = row.SUMME_MATERIAL_VERKAUFSPREIS_NETTO
-                              var v_summe_material_brutto = row.SUMME_MATERIAL_VERKAUFSPREIS
-
-                              var v_summe_gesamt_netto = parseFloat(v_summe_arbeit_netto) + parseFloat(v_summe_material_netto)
-                              var v_summe_gesamt_brutto = parseFloat(v_summe_arbeit_brutto) + parseFloat(v_summe_material_brutto)
-                              var v_summe_ust = parseFloat(v_summe_gesamt_brutto) - parseFloat(v_summe_gesamt_netto)
-
-                              sql_materialaufwand = 'SELECT * FROM v_offert_material WHERE FK_OFFERT_UID = ' + p_offert_uid + ' ORDER BY OFFERT_POS ASC'
-                              db.all(sql_materialaufwand, [], (err, rows_materialaufwand) => 
-                              {
-                                    if (err) 
-                                    {
-                                      console.log('excelFunctions sql_arbeitsaufwand db error: ' + err)
-                                    }    
-
-                                    rowCounter = rowCounter + 3
-
-                                    row_mergeCells = 'A' + parseInt(rowCounter) + ':B' + parseInt(rowCounter)
-                                    console.log('row_megeCells: ' + row_mergeCells)
-                                    sheet.mergeCells(row_mergeCells)
-                                    row = sheet.getRow(rowCounter)
-                                    console.log('row: ' + row)
-                                    row.getCell(1).value = 'Materialaufwand'
-                                    row.getCell(1).font = { size: 10, italic: true }
-                                    row.getCell(1).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
-                                    row.getCell(4).value = 'Menge'
-                                    row.getCell(4).font = { size: 10, italic: true }
-                                    row.getCell(4).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
-                                    row.getCell(6).value = 'netto /Einheit.'
-                                    row.getCell(6).font = { size: 10, italic: true }
-                                    row.getCell(6).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(7).value = 'netto Gesamt'
-                                    row.getCell(7).font = { size: 10, italic: true }
-                                    row.getCell(7).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(8).value = 'brutto /Einheit.'
-                                    row.getCell(8).font = { size: 10, italic: true }
-                                    row.getCell(8).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.getCell(9).value = 'brutto Gesamt'
-                                    row.getCell(9).font = { size: 10, italic: true }
-                                    row.getCell(9).alignment = { wrapText: true, horizontal: 'center' }
-                                    row.commit()
-
-                                    rows_materialaufwand.forEach((row_materialaufwand) => 
+                                    if (parseInt(row.KV_2_TEIL) == 1)
                                     {
 
-                                      addExcelrow_materialaufwand(sheet,rowCounter,row_materialaufwand.OFFERT_POS,
-                                                                                   row_materialaufwand.ARTIKELNAME,
-                                                                                   row_materialaufwand.ANZAHL_VERKAUFSEINHEITEN + ' ' + row_materialaufwand.VERKAUFSEINHEIT,
-                                                                                   '€ ' + String(parseFloat(row_materialaufwand.VERKAUFSPREIS_PRO_EINHEIT_NETTO).toFixed(2)).replace('.',','),
-                                                                                   '€ ' + String(parseFloat(row_materialaufwand.SUMME_VERKAUFSPREIS_NETTO).toFixed(2)).replace('.',','),
-                                                                                   '€ ' + String(parseFloat(row_materialaufwand.VERKAUFSPREIS_PRO_EINHEIT).toFixed(2)).replace('.',','),
-                                                                                   '€ ' + String(parseFloat(row_materialaufwand.SUMME_VERKAUFSPREIS).toFixed(2)).replace('.',',')
-                                                                                   )
+                                        workbook.eachSheet(function(worksheet, sheetId) 
+                                        {
+                                            console.log('WorksheetName: ' + worksheet.name)
+                                            console.log('sheedID: ' + sheetId)
 
-                                       rowCounter++ 
-                                    })
+                                            v_kzOffiziell = ""
+                                            if (row.KZ_OFFIZIELL == 1)
+                                            {
+                                            v_kzOffiziell = "A"
+                                            }
+                                            else
+                                            {
+                                            v_kzOffiziell = "B"
+                                            }
 
-                                    row_footer = sheet.getRow(rowCounter+1)
-                                    row_footer.getCell(1).value = 'Gesamter Materialaufwand'
+                                            if (worksheet.name == 'Ohne KdNr.')
+                                            {
+                                                // B4 Name
+                                                row_name = worksheet.getRow(4)
+                                                // 5 Straße
+                                                row_strasse = worksheet.getRow(5)
+                                                // 6 Ort
+                                                row_ort = worksheet.getRow(6)
+                                                // 7 Telefon
+                                                row_telefon = worksheet.getRow(7)
+                                                // 8 E-Mail
+                                                row_email = worksheet.getRow(8)
+                                                // 9 Kdnur
+                                                row_kdnr = worksheet.getRow(9)
 
-                                    row_footer.getCell(7).value = '€ ' + parseFloat(v_summe_material_netto).toFixed(2).replace('.',',')
-                                    row_footer.getCell(7).alignment = { horizontal: 'right', vertical: 'middle'}
-                                    row_footer.getCell(7).font = { size: 10 }    
+                                                // I 11 Datum
+                                                row_datum = worksheet.getRow(11)
+                                                // I 12 KV
+                                                row_kvnummer = worksheet.getRow(12)
 
-                                    row_footer.getCell(9).value = '€ ' + parseFloat(v_summe_material_brutto).toFixed(2).replace('.',',') 
-                                    row_footer.getCell(9).alignment = { horizontal: 'right', vertical: 'middle'}
-                                    row_footer.getCell(9).font = { size: 10 }    
+                                                row_name.getCell(2).value = row.KONTAKT_NACHNAME + ' ' + row.KONTAKT_VORNAME
+                                                row_strasse.getCell(2).value = row.KONTAKT_STRASSE
+                                                row_ort.getCell(2).value = row.KONTAKT_ORT
+                                                row_telefon.getCell(2).value = row.KONTAKT_TEL
+                                                row_email.getCell(2).value = row.KONTAKT_EMAIL
+                                                row_kdnr.getCell(2).value = parseInt(row.KONTAKT_KUNDENNUMMER)
 
-                                    row_footer.getCell(1).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(2).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(3).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(4).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(5).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(6).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(7).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
-                                    row_footer.getCell(8).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
-                                    row_footer.getCell(9).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
+                                                // row_datum same row as KV Nummer B11
+                                                row_datum.getCell(2).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/').substring(0,5)
+                                                row_datum.getCell(9).value = row.AUSTELLUNGSDATUM
 
-                                    row_footer.commit()
+                                                row_kvnummer.getCell(9).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/')
 
-                                    rowCounter = rowCounter + 4
-                                    addExcelrow_zusammenstellung(sheet, rowCounter, v_summe_arbeit_stunden, v_summe_arbeit_netto, v_summe_material_netto, 0, v_summe_ust, v_summe_gesamt_brutto)
-                                    console.log('-------Writing Materialaufwand: ' + filename)
-                                    workbook.xlsx.writeFile(filename)
+                                                row_name.commit()
+                                                row_strasse.commit()
+                                                row_ort.commit()
+                                                row_telefon.commit()
+                                                row_email.commit()
+
+                                                row_datum.commit()
+                                                row_kvnummer.commit()
+
+                                                console.log('-------Writing Sheet "Ohne Kdnr.": ' + filename)
+                                                workbook.xlsx.writeFile(filename)
+
+                                            }
 
 
-                                    if (p_kz_initialCreate == "A")
-                                    {
-                                        uidB = parseInt(p_offert_uid) + parseInt(1)
-                                        saveXLS(uidB,"B")
+                                            // var1 = 'U_' + row.KV_2_TEIL 
+                                            // var2 = 'K_' + row.KV_2_TEIL 
+                                            // var3 = 'R_' + row.KV_2_TEIL 
+                                            // var4 = 'R2_' + row.KV_2_TEIL 
+                                            // var5 = 'O_' + row.KV_2_TEIL 
+
+                                            // if (String(worksheet.name).includes(var1)) var1Counter++
+                                            // if (String(worksheet.name).includes(var2)) var2Counter++
+                                            // if (String(worksheet.name).includes(var3)) var3Counter++
+                                            // if (String(worksheet.name).includes(var4)) var4Counter++
+                                            // if (String(worksheet.name).includes(var5)) var5Counter++
+
+
+                                            sheetCounter++
+                                            //workbook.removeWorksheet(sheetId)
+                                        })
+            
                                     }
-                                    return 1
-                              })
+                                    else
+                                    {
+                                        v_kzOffiziell = ""
+                                        if (row.KZ_OFFIZIELL == 1)
+                                        {
+                                        v_kzOffiziell = "A"
+                                        }
+                                        else
+                                        {
+                                        v_kzOffiziell = "B"
+                                        }
 
-                              // rowCounter = rowCounter + 3
-                              // addExcelrow_zusammenstellung(sheet, rowCounter, 0, 0, 0, 0, 0)
+                                        workbook.eachSheet(function(worksheet, sheetId) 
+                                        {
+                                            console.log('WorksheetName: ' + worksheet.name)
+                                            console.log('sheedID: ' + sheetId)
 
-                              // workbook.xlsx.writeFile(filename)
+                                            sheetCounter++
+                                        })
+
+                                    }
 
 
-                           })
-                      })
+                                    switch(row.VARIANTE_KUERZEL)
+                                    {
+                                        case 'K': worksheetName = 'K_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
+                                            break
+                        
+                                        case 'U': worksheetName = 'U_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
+                                        break
+                                        
+                                        case 'R': worksheetName = 'R_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
+                                        break
+                                        
+                                        case 'R2': worksheetName = 'R2_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
+                                        break
+                                        
+                                        case 'O': worksheetName = 'O_' + row.KV_2_TEIL + '  ' + String(v_kzOffiziell) + '  ' + String(sheetCounter)
+                                        break                  
+                                    }
 
-                      //workbook.xlsx.writeFile(filename)
-                      return 1
-                  })
+
+                                    console.log('kvNummer: ' + kvNummer)
+                                    //const sheet = workbook.addWorksheet('My Sheet', {properties:{tabColor:{argb:'FFC0000'}}});
+                                    
+                                    //const sheet = workbook.addWorksheet(worksheetName)
+
+                                    if (parseInt(v_kzOffiziell) == 1)
+                                    {
+                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'FFFFFF0'}}})
+                                    }
+                                    else
+                                    {
+                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'0000000'}}})
+                                    }                                    
+
+                                    sheet.columns = 
+                                    [
+                                        { header: 'A', key: 'A', width: 10 },
+                                        { header: 'B', key: 'B', width: 30 },
+                                        { header: 'C', key: 'C', width: 15 },
+                                        { header: 'D', key: 'D', width: 10 },
+                                        { header: 'E', key: 'E', width: 2 },
+                                        { header: 'F', key: 'F', width: 8 },
+                                        { header: 'G', key: 'G', width: 12 },
+                                        { header: 'H', key: 'H', width: 8 },
+                                        { header: 'I', key: 'I', width: 12 }
+                                    ]
+                                    
+                                    firstRow = sheet.getRow(1)
+                                    firstRow.getCell(3).value = ''
+                                    firstRow.getCell(4).value = ''
+                                    firstRow.getCell(5).value = ''
+                                    firstRow.getCell(6).value = ''
+                                    firstRow.getCell(7).value = ''
+                                    firstRow.getCell(8).value = ''
+                                    firstRow.getCell(9).value = ''            
+
+                                    addExcelrow_contact(sheet,1,'Firma',row.KONTAKT_FIRMA)
+                                    addExcelrow_contact(sheet,2,'Name',row.KONTAKT_NACHNAME + ' ' + row.KONTAKT_VORNAME)
+                                    addExcelrow_contact(sheet,3,'Strasse',row.KONTAKT_STRASSE)
+                                    addExcelrow_contact(sheet,4,'Ort',row.KONTAKT_ORT)
+                                    addExcelrow_contact(sheet,5,'Tel',row.KONTAKT_TEL)
+                                    addExcelrow_contact(sheet,6,'E-Mail',row.KONTAKT_EMAIL)
+
+                                    sheet.mergeCells('B7:G8')
+                                    //sheet.mergeCells('H8:I8')
+                                    addExcelrow_header(sheet,7,String(kvNummer).slice(0,5),row.ERSTELLT_AM,kvNummer)
+                                    
+                                    sheet.getRow(9).height = 20
+                                    addExcelrow_offertData(sheet,9,'Kontaktperson: ')
+                                    sheet.getRow(10).height = 20
+                                    addExcelrow_offertData(sheet,10,'Datum Anfrage: ',row.ANFRAGE_DATUM)
+                                    sheet.getRow(11).height = 20
+                                    addExcelrow_offertData(sheet,11,'Art Anfrage: ',row.ANFRAGEART_TEXT)
+                                    sheet.getRow(12).height = 20
+                                    addExcelrow_offertData(sheet,12,'früheste Umsetzung: ',row.FRUHEST_MOEGLICHE_UMSETZUNG)
+                                    
+                                    sheet.mergeCells('B13:I13')
+                                    addExcelrow_betreff(sheet,13,row.BETREFF)
+                                    sheet.getRow(13).height = 50
+                                    sheet.getRow(13).alignment = { vertical: 'top' }
+                                    
+                                    // sheet.mergeCells('A14:B14')
+                                    sheet.getRow(14).height = 35
+                                    // sheet.mergeCells('A16:B16')
+        
+                                    var v_summe_arbeit_stunden = row.SUMME_ARBEIT_STUNDEN
+                                    var v_summe_arbeit_netto = row.SUMME_ARBEIT_BETRAG_NETTO
+                                    var v_summe_arbeit_brutto = row.SUMME_ARBEIT_BETRAG
+
+                                    if (isNaN(v_summe_arbeit_stunden)) v_summe_arbeit_stunden = 0
+                                    if (isNaN(v_summe_arbeit_netto)) v_summe_arbeit_netto = 0
+                                    if (isNaN(v_summe_arbeit_brutto)) v_summe_arbeit_brutto = 0
+
+                                    sql_arbeitsaufwand = 'SELECT * FROM v_offert_arbeit WHERE FK_OFFERT_UID = ' + p_offert_uid + ' ORDER BY OFFERT_POS ASC'
+                                    db.all(sql_arbeitsaufwand, [], (err, rows_arbeitsaufwand) => 
+                                    {
+                                            if (err) 
+                                            {
+                                            console.log('excelFunctions sql_arbeitsaufwand db error: ' + err)
+                                            }      
+                                    
+                                            rowCounter = 14
+                                            sheet.mergeCells('A14:B14')
+                                            row = sheet.getRow(rowCounter)
+                                            console.log('row: ' + row)
+                                            row.getCell(1).value = 'Arbeitsaufwand'
+                                            row.getCell(1).font = { size: 10, italic: true }
+                                            row.getCell(1).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
+                                            row.getCell(4).value = 'Menge'
+                                            row.getCell(4).font = { size: 10, italic: true }
+                                            row.getCell(4).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
+                                            row.getCell(6).value = 'netto /Std.'
+                                            row.getCell(6).font = { size: 10, italic: true }
+                                            row.getCell(6).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(7).value = 'netto Gesamt'
+                                            row.getCell(7).font = { size: 10, italic: true }
+                                            row.getCell(7).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(8).value = 'brutto /Std.'
+                                            row.getCell(8).font = { size: 10, italic: true }
+                                            row.getCell(8).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(9).value = 'brutto Gesamt'
+                                            row.getCell(9).font = { size: 10, italic: true }
+                                            row.getCell(9).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.commit()
+                        
+                                            rows_arbeitsaufwand.forEach((row_arbeitsaufwand) => 
+                                            {
+                                                console.log('UID: ' + row_arbeitsaufwand.UID)
+                                                console.log('rowCounter: ' + rowCounter)
+                                                addExcelrow_arbeitsaufwand(sheet,rowCounter,row_arbeitsaufwand.OFFERT_POS,
+                                                                                            row_arbeitsaufwand.BESCHREIBUNG,
+                                                                                            parseFloat(row_arbeitsaufwand.AUFWAND_FORMATIERT),
+                                                                                            parseFloat(row_arbeitsaufwand.STUNDENSATZ_NETTO),
+                                                                                            '€ ' + String(parseFloat(row_arbeitsaufwand.GESAMTBETRAG_NETTO).toFixed(2)).replace('.',','),
+                                                                                            row_arbeitsaufwand.STUNDENSATZ,
+                                                                                            row_arbeitsaufwand.GESAMTBETRAG)
+                        
+                        
+                        
+                        
+                                                rowCounter++
+                                            })
+                        
+                                            str_merge = 'A' + parseInt(rowCounter+1) + ':B' + parseInt(rowCounter+1)
+                                            sheet.mergeCells(str_merge)
+                                            row_footer = sheet.getRow(rowCounter+1)
+                                            row_footer.getCell(1).value = 'Gesamter Arbeitsaufwand2'
+                                            row_footer.getCell(1).font = { size: 10 , italic: true}
+                                        
+                                            row_footer.getCell(4).value = parseFloat(v_summe_arbeit_stunden).toFixed(2).replace('.',',') + ' Std'
+                                            row_footer.getCell(4).alignment = { horizontal: 'right', vertical: 'middle'}
+                                            row_footer.getCell(4).font = { size: 10 }
+                                            // row_footer.getCell(4).border = { bottom: {style:'double', color: {argb:'FF000000'} } }
+                                        
+                                            // row_footer.getCell(6).value = '€ 0,00'
+                                            // row_footer.getCell(6).alignment = { horizontal: 'center', vertical: 'middle'}
+                                            // row_footer.getCell(6).font = { size: 10 }
+                                        
+                                            row_footer.getCell(7).value = '€ ' + parseFloat(v_summe_arbeit_netto).toFixed(2).replace('.',',')
+                                            row_footer.getCell(7).alignment = { horizontal: 'right', vertical: 'middle'}
+                                            row_footer.getCell(7).font = { size: 10 }    
+                                        
+                                            // row_footer.getCell(8).value = '€ 0,00'
+                                            // row_footer.getCell(8).alignment = { horizontal: 'center', vertical: 'middle'}
+                                            // row_footer.getCell(8).font = { size: 10 }
+                                        
+                                            row_footer.getCell(9).value = '€ ' + parseFloat(v_summe_arbeit_brutto).toFixed(2).replace('.',',')
+                                            row_footer.getCell(9).alignment = { horizontal: 'right', vertical: 'middle'}
+                                            row_footer.getCell(9).font = { size: 10 }
+                                            
+                                            row_footer.getCell(1).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(2).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(3).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(4).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(5).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(6).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(7).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
+                                            row_footer.getCell(8).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(9).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
+                                            row_footer.commit()                              
+                                    
+                                            console.log('-------Writing Arbeitsaufwand: ' + filename)
+                                            workbook.xlsx.writeFile(filename)
+                                        
+                                            console.log('excel saved added')
+                                    })
+
+
+
+                                    var v_summe_material_netto = row.SUMME_MATERIAL_VERKAUFSPREIS_NETTO
+                                    var v_summe_material_brutto = row.SUMME_MATERIAL_VERKAUFSPREIS
+
+                                    var v_summe_gesamt_netto = parseFloat(v_summe_arbeit_netto) + parseFloat(v_summe_material_netto)
+                                    var v_summe_gesamt_brutto = parseFloat(v_summe_arbeit_brutto) + parseFloat(v_summe_material_brutto)
+                                    var v_summe_ust = parseFloat(v_summe_gesamt_brutto) - parseFloat(v_summe_gesamt_netto)
+
+                                    sql_materialaufwand = 'SELECT * FROM v_offert_material WHERE FK_OFFERT_UID = ' + p_offert_uid + ' ORDER BY OFFERT_POS ASC'
+                                    db.all(sql_materialaufwand, [], (err, rows_materialaufwand) => 
+                                    {
+                                            if (err) 
+                                            {
+                                            console.log('excelFunctions sql_arbeitsaufwand db error: ' + err)
+                                            }    
+
+                                            rowCounter = rowCounter + 3
+
+                                            row_mergeCells = 'A' + parseInt(rowCounter) + ':B' + parseInt(rowCounter)
+                                            console.log('row_megeCells: ' + row_mergeCells)
+                                            sheet.mergeCells(row_mergeCells)
+                                            row = sheet.getRow(rowCounter)
+                                            console.log('row: ' + row)
+                                            row.getCell(1).value = 'Materialaufwand'
+                                            row.getCell(1).font = { size: 10, italic: true }
+                                            row.getCell(1).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
+                                            row.getCell(4).value = 'Menge'
+                                            row.getCell(4).font = { size: 10, italic: true }
+                                            row.getCell(4).alignment = { wrapText: true, horizontal: 'left', vertical: 'top' }
+                                            row.getCell(6).value = 'netto /Einheit.'
+                                            row.getCell(6).font = { size: 10, italic: true }
+                                            row.getCell(6).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(7).value = 'netto Gesamt'
+                                            row.getCell(7).font = { size: 10, italic: true }
+                                            row.getCell(7).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(8).value = 'brutto /Einheit.'
+                                            row.getCell(8).font = { size: 10, italic: true }
+                                            row.getCell(8).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.getCell(9).value = 'brutto Gesamt'
+                                            row.getCell(9).font = { size: 10, italic: true }
+                                            row.getCell(9).alignment = { wrapText: true, horizontal: 'center' }
+                                            row.commit()
+
+                                            rows_materialaufwand.forEach((row_materialaufwand) => 
+                                            {
+
+                                            addExcelrow_materialaufwand(sheet,rowCounter,row_materialaufwand.OFFERT_POS,
+                                                                                        row_materialaufwand.ARTIKELNAME,
+                                                                                        row_materialaufwand.ANZAHL_VERKAUFSEINHEITEN + ' ' + row_materialaufwand.VERKAUFSEINHEIT,
+                                                                                        '€ ' + String(parseFloat(row_materialaufwand.VERKAUFSPREIS_PRO_EINHEIT_NETTO).toFixed(2)).replace('.',','),
+                                                                                        '€ ' + String(parseFloat(row_materialaufwand.SUMME_VERKAUFSPREIS_NETTO).toFixed(2)).replace('.',','),
+                                                                                        '€ ' + String(parseFloat(row_materialaufwand.VERKAUFSPREIS_PRO_EINHEIT).toFixed(2)).replace('.',','),
+                                                                                        '€ ' + String(parseFloat(row_materialaufwand.SUMME_VERKAUFSPREIS).toFixed(2)).replace('.',',')
+                                                                                        )
+
+                                            rowCounter++ 
+                                            })
+
+                                            row_footer = sheet.getRow(rowCounter+1)
+                                            row_footer.getCell(1).value = 'Gesamter Materialaufwand'
+
+                                            row_footer.getCell(7).value = '€ ' + parseFloat(v_summe_material_netto).toFixed(2).replace('.',',')
+                                            row_footer.getCell(7).alignment = { horizontal: 'right', vertical: 'middle'}
+                                            row_footer.getCell(7).font = { size: 10 }    
+
+                                            row_footer.getCell(9).value = '€ ' + parseFloat(v_summe_material_brutto).toFixed(2).replace('.',',') 
+                                            row_footer.getCell(9).alignment = { horizontal: 'right', vertical: 'middle'}
+                                            row_footer.getCell(9).font = { size: 10 }    
+
+                                            row_footer.getCell(1).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(2).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(3).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(4).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(5).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(6).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(7).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
+                                            row_footer.getCell(8).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}}
+                                            row_footer.getCell(9).border = { top: { style: 'thin', color: { argb: 'FF000000 '}}, bottom: {style:'double', color: {argb:'FF000000'} }}
+
+                                            row_footer.commit()
+
+                                            rowCounter = rowCounter + 4
+                                            addExcelrow_zusammenstellung(sheet, rowCounter, v_summe_arbeit_stunden, v_summe_arbeit_netto, v_summe_material_netto, 0, v_summe_ust, v_summe_gesamt_brutto)
+                                            console.log('-------Writing Materialaufwand: ' + filename)
+                                            workbook.xlsx.writeFile(filename)
+
+
+                                            if (p_kz_initialCreate == "A")
+                                            {
+                                                uidB = parseInt(p_offert_uid) + parseInt(1)
+                                                saveXLS(uidB,"B")
+                                            }
+                                            return 1
+                                    })
+
+                                    // rowCounter = rowCounter + 3
+                                    // addExcelrow_zusammenstellung(sheet, rowCounter, 0, 0, 0, 0, 0)
+
+                                    // workbook.xlsx.writeFile(filename)
+
+
+                                })
+                            })
+
+                            //workbook.xlsx.writeFile(filename)
+                            return 1
+                        })
+
+                    }
+                }
     
               })
     
@@ -4360,6 +4451,7 @@ function addExcelrow_arbeitsaufwand(p_workSheet, p_rowNumber, p_val_pos, p_val_b
     row_data.getCell(2).font = { size: 8 }
 
     row_data.getCell(4).value = p_val_aufwand
+    row_data.getCell(4).numFmt = '0.00' 
     row_data.getCell(4).alignment = { horizontal: 'right', vertical: 'top'}
     row_data.getCell(4).font = { size: 8 }
 
@@ -4368,6 +4460,7 @@ function addExcelrow_arbeitsaufwand(p_workSheet, p_rowNumber, p_val_pos, p_val_b
     row_data.getCell(5).font = { size: 8 }
 
     row_data.getCell(6).value = p_val_std_netto
+    row_data.getCell(6).numFmt = '0.00'
     row_data.getCell(6).alignment = { horizontal: 'right', vertical: 'middle'}
     row_data.getCell(6).font = { size: 8 }
 
@@ -4508,7 +4601,7 @@ function addExcelrow_zusammenstellung(p_workSheet, p_rowNumber, p_sum_arbstd, p_
 function addExcelrow_header(p_workSheet, p_rowNumber, p_value, p_datum, p_kvNummer)
 {
   row = p_workSheet.getRow(p_rowNumber)
-  row.getCell(2).value = p_value
+  row.getCell(2).value = parseInt(p_value)
   row.getCell(2).font = {
     name: 'Arial',
     color: { argb: 'FF000000' },
@@ -4519,12 +4612,14 @@ function addExcelrow_header(p_workSheet, p_rowNumber, p_value, p_datum, p_kvNumm
   row.getCell(2).alignment = { vertical: 'middle', horizontal: 'center'}
 
   row.getCell(8).value = 'Datum'
-  row.getCell(9).value = p_datum
+  row.getCell(9).value = String(p_datum).slice(0,10)  
+  row.getCell(9).alignment = { vertical: 'middle', horizontal: 'center'}
+  row.getCell(9).font = { size: 8 }
 
   row2 = p_workSheet.getRow(p_rowNumber+1)
-  row2.getCell(8).value = kvNummer
-  row2.getCell(8).alignment = { vertical: 'middle', horizontal: 'center'}
-  row2.getCell(8).font = { bold: true }
+  row2.getCell(9).value = String(kvNummer).replace(/\s/g,'').replace('-','/')
+  row2.getCell(9).alignment = { vertical: 'middle', horizontal: 'center'}
+  row2.getCell(9).font = { bold: true, size: 8 }
 
 
   row2.getCell(1).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
@@ -4535,6 +4630,7 @@ function addExcelrow_header(p_workSheet, p_rowNumber, p_value, p_datum, p_kvNumm
   row2.getCell(6).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
   row2.getCell(7).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
   row2.getCell(8).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
+  row2.getCell(9).border = { bottom: {style:'thin', color: {argb:'FF000000'} } }
 
 
   row.commit()

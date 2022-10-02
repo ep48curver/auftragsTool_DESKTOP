@@ -1452,7 +1452,7 @@ label
 
 .offertetableContainer .containerLeft
 {
-    /* max-width: 300px; */
+    max-width: 300px; 
     min-width: 300px;
     margin: 10px;
     margin-top: 5px;

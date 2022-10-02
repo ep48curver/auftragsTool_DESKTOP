@@ -695,6 +695,8 @@ table.dataTable
     /* font-weight: bold; */
     text-align: center;
     flex: 10;
+    /* word-break: break-all; */
+    font-size: 14px;
 }
 
 .dokEntry_Row_titel_buchung
@@ -2757,6 +2759,18 @@ fieldset > legend + *
     font-size: 18px;
 }
 
+.excel_offert_kv
+{
+    margin: 0px;
+}
+
+.excel_offert_titel
+{
+    font-size: 12px;    
+    color: #999;
+    margin: 0px;
+}
+
 .offertEntry
 {
     display: flex;
@@ -2944,6 +2958,7 @@ fieldset > legend + *
 {
     flex-grow: 1;
     font-size: 15px;
+    word-break: break-all;
 }
 
 .infoEntryValueRight
@@ -4119,8 +4134,22 @@ table.dataTable thead th
 
 .excelIcon
 {
-    margin-right: 10px;
+    /* margin-right: 10px; */
     flex: 1;
+}
+
+.excelIconAText
+{
+    padding-left: 4px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.excelIconBText
+{
+    padding-left: 4px;
+    font-weight: bold;
+    font-size: 15px;    
 }
 
 .excelIcon:hover
@@ -4131,7 +4160,7 @@ table.dataTable thead th
 
 .excelIconB
 {
-    margin-left: 10px;
+    /* margin-left: 10px; */
     flex: 1;
 }
 
