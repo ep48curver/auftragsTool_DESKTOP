@@ -2410,18 +2410,41 @@ input::-webkit-inner-spin-button
     font-size: 25px;
 }
 
+#import_vertContainer
+{
+    display: flex;
+    flex-direction: row;
+    height: 650px;
+}
+
 #import_guid
 {
     padding: 5px;
     margin-top: 10px;
     margin-bottom: 20px;
-    max-height: 35%;
+    
     overflow: hidden;
     overflow-y: scroll;
     font-size: 15px;
     line-height: 20px;
     background-color: #555;
     border-radius: 3px;
+    flex: 60%;
+}
+
+#import_guid_status
+{
+    padding: 5px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    
+    overflow: hidden;
+    overflow-y: scroll;
+    font-size: 15px;
+    line-height: 20px;
+    background-color: #555;
+    border-radius: 3px;
+    flex: 20%;
 }
 
 #import_guid_error
@@ -2429,13 +2452,14 @@ input::-webkit-inner-spin-button
     padding: 5px;
     margin-top: 10px;
     margin-bottom: 20px;
-    max-height: 35%;
+    
     overflow: hidden;
     overflow-y: scroll;
     font-size: 15px;
     line-height: 20px;
     background-color: #555;
     border-radius: 3px;
+    flex: 20%;
 }
 
 #kontakt_row
@@ -2454,16 +2478,49 @@ input::-webkit-inner-spin-button
 {
     color: #ff6262;
     /* display: inline-block; */
-    font-size: 18px;
+    font-size: 14px;
     font-weight: bold;
 }
 
 .row_content
 {
     display: inline-block;
-    font-size: 18px;
+    font-size: 14px;
     margin-left: 10px;
     margin-top: 5px;
+}
+
+.actionImport_INS
+{
+    display: inline-block;
+    color: rgb(187, 176, 39);
+}
+
+.actionImport_UPD
+{
+    display: inline-block;
+    color: rgb(39, 187, 39);
+}
+
+.actionImport_DOP
+{
+    display: inline-block;
+    color: rgb(255, 91, 91);
+}
+
+.row_content_firma
+{
+    display: inline-block;
+    font-size: 14px;
+    margin-left: 10px;
+    margin-top: 5px;
+    color: grey;
+}
+
+#import-button-check
+{
+    font-size: 20px;
+    margin-top: 15px;
 }
 
 #import-button
@@ -2475,7 +2532,7 @@ input::-webkit-inner-spin-button
 #close-me-button-importSummary
 {
     float: right;
-    font-size: 20px;
+    font-size: 16px;
     margin-top: 15px;
 }
 

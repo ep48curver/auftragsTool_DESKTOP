@@ -7,7 +7,7 @@ var fs = require('fs');
 
 const window = require('electron').BrowserWindow;
 
-const C_SHOW_DEV_TOOLS = true;
+const C_SHOW_DEV_TOOLS = false;
 
 let mainWindow
 let kollektionWindow
@@ -438,6 +438,20 @@ document_addPosWindow.on('close', function(e)
   /*                        IPC Eventhandling                                                                                                 */
   /*                                                                                                                                          */                                      
   /********************************************************************************************************************************************/
+
+  ipcMain.on('show-devTools-index',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- show-devTools-index');
+    
+    mainWindow.webContents.openDevTools()
+  });
+
+  ipcMain.on('hide-devTools-index',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- hide-devTools-index');
+    
+    //mainWindow.webContents.open
+  });  
 
   ipcMain.on('get-file-from-filedialog',  (event, arg) => 
   {

@@ -838,288 +838,480 @@ module.exports = kundeExists;
 // };
 // module.exports  = createKunde;
 
-f_createKunde = function(p_db, o_kunde, p_kontaktart, existsAlready)
-{    
 
-    return new Promise(function(resolve, reject) 
-    {        
-            var sql_query = "";
-            var sql_query_zuord;
-            var sql_data;
-            var sql_insert_fields = "";
-            var sql_insert_fields_email = "";
-            var sql_update_fields = "";
-            var sql_update_fields_email = "";
-            var sql_placeholder = "";
-            var sql_placeholder_email = "";
+
+f_createKundeNEW = function(p_sqliteDB, o_kunde, p_kontaktart, p_status)
+{
+    var sql_query = "";
+    var sql_query_zuord;
+    var sql_data;
+    var sql_insert_fields = "";
+    var sql_insert_fields_email = "";
+    var sql_update_fields = "";
+    var sql_update_fields_email = "";
+    var sql_placeholder = "";
+    var sql_placeholder_email = "";
+    
+    var uid
+    var kunde_uid 
+    var sql_query_email = []
+    var sql_query_telefon = []
+    var sql_query_adressen = []
+
+    var n = 0;
+    var k = 0;
+    var last_uid;
+
+    // **************************************************************************************************************
+    // 1. Step - Creating Contact
+    //
+
+    // INSERT STATEMENT
+    if (p_status == -1)
+    {
+        uid = 0
+
+        $.each(o_kunde, function(i,v) {
             
-            var uid
-            var kunde_uid 
-            var sql_query_email = []
-            var sql_query_telefon = []
-            var sql_query_adressen = []
+            if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
+            {   
+                // create insert string for statement
+                sql_insert_fields = sql_insert_fields + i
+                sql_placeholder = sql_placeholder + '?'
 
-            var n = 0;
-            var k = 0;
-            var last_uid;
-
-
-            //
-            //     CREATING STATEMENTS
-            // 
-
-            if (existsAlready)
-            {   // UPDATE STATEMENT
-                //console.log('------------------------------- UPDATE ---------------------------')
-                uid = o_kunde.uid.value;
-
-                // KUNDE
-                $.each(o_kunde, function(i,v) 
-                {                    
-                    if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
-                    {                   
-                        sql_update_fields = sql_update_fields + i + ' = ?, ';                  
-
-                    }   
-                    else
-                    {
-                        last_uid = v.value;
-                    }
-                    
-                    n++;
-                })
-
-                sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2);
-                sql_query = 'UPDATE kontakt SET ' + sql_update_fields + ' WHERE uid = ' + uid;
-            }
-            else
-            {   // INSERT STATEMENT
-                //console.log('------------------------------- INSERT ---------------------------')
-                uid = 0
-
-                $.each(o_kunde, function(i,v) {
-                    
-                    if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
-                    {   
-                        // create insert string for statement
-                        sql_insert_fields = sql_insert_fields + i;
-                        sql_placeholder = sql_placeholder + '?';
-
-                        if (n>0)
-                        {        
-                            sql_insert_fields = sql_insert_fields + ', ';
-                            sql_placeholder = sql_placeholder + ', ';
-                        }                
-                    }   
-                    
-                    n++;
-                })
-
-                sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
-                sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)    
-                sql_query = 'INSERT INTO kontakt (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')';                
-            }        
-
-            // Nacher ist o_kunde.emails nicht mehr richtig befüllt deswegen Schreiben der INSERT Queries vorher
-            // 2x importieren
-            if (existsAlready)
-            {
-                kunde_uid = uid
-
-                for (let t3_email of o_kunde.emails)
-                {                                                
-                    if (t3_email.art.value != "" && t3_email.art.value !== undefined && t3_email.email.value != "" && t3_email.email.value !== undefined)
-                    {    
-                        sql_query_email.push('INSERT INTO kontakt_email (fk_kontakt_uid, email_art, email) VALUES ('+kunde_uid+',"'+t3_email.art.value+'","'+t3_email.email.value+'")');
-                    }
-                }        
-            
-                for (let t3_telefon of o_kunde.telefon)
-                {                                                
-                    // viele Einträge ohne Bezeichnung
-                    //if (t3_telefon.telefon_art.value != "" && t3_telefon.telefon.value != "")
-                    if (t3_telefon.telefon.value != "")
-                    {                            
-                        sql_query_telefon.push('INSERT INTO kontakt_telefon (fk_kontakt_uid, telefon_art, telefon) VALUES ('+kunde_uid+',"'+t3_telefon.telefon_art.value+'","'+t3_telefon.telefon.value+'")');
-                    }
-                }   
-
-                for (let t3_adresse of o_kunde.adressen)
-                {    
-                    if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && /*t3_adresse.art.value != "" && */t3_adresse.art.value !== undefined)
-                    {
-                        sql_query_adressen.push('INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")');
-                    }
-
+                if (n>0)
+                {        
+                    sql_insert_fields = sql_insert_fields + ', '
+                    sql_placeholder = sql_placeholder + ', '
                 }                
-            }       
+            }   
+            
+            n++
+        })
 
-            //
-            //     CREATING QUERY STATEMENTS
-            // 
+        sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
+        sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)    
+        sql_query = 'INSERT INTO kontakt (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')'        
+        // console.log('INSERT: ' + sql_query)
+
+        last_uid = p_sqliteDB.run(sql_query,  getValueObject(o_kunde))     
+    }
+    else
+    {
+        uid = o_kunde.uid.value
+
+        // KUNDE
+        $.each(o_kunde, function(i,v) 
+        {                    
+            if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
+            {                   
+                sql_update_fields = sql_update_fields + i + ' = ?, '
+            }   
+            else
+            {
+                last_uid = v.value
+            }
+            
+            n++
+        })
+
+        sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2)
+        sql_query = 'UPDATE kontakt SET ' + sql_update_fields + ' WHERE uid = ' + uid
+        // console.log('UPDATE: ' + sql_query)
+
+        update_uid = p_sqliteDB.run(sql_query, getValueObject(o_kunde))     
+    }
+
+            
+    
+    //
+    // 1. Step - Creating Contact
+    // **************************************************************************************************************
+    
+    // **************************************************************************************************************
+    // 2. Step - Kontakzuordnungen
+    //
+    if (p_status == -1)
+    {
+        kontakt_zuord_uid = last_uid
+    }
+    else
+    {
+        del_query = "DELETE FROM zuord_kontakt_kontaktart WHERE kontakt_uid = " + uid
+        p_sqliteDB.run(del_query)
+
+        kontakt_zuord_uid = uid
+    }
+
+    $.each(p_kontaktart, function(i,v) {
+    
+        sql_query_zuord = 'INSERT INTO zuord_kontakt_kontaktart VALUES (' + kontakt_zuord_uid + ', '+ v +')'
+        // console.log('zuordQuery: ' + sql_query_zuord)
+        // console.log('last_uid: ' + kontakt_zuord_uid)
+
+        if (kontakt_zuord_uid != -1)
+        {
+            p_sqliteDB.run(sql_query_zuord)
+        }
 
 
-            //
-            //     INSERTING/UPDATING CONTACT
+    })     
+    // 
+    // 2. Step - Kontakzuordnungen
+    // **************************************************************************************************************
+
+    // **************************************************************************************************************
+    // 3. Step - Additional contact data
+    //
+
+    if (p_status == -1)
+    {
+        kunde_uid = last_uid
+    }
+    else
+    {
+        console.log('---------------------- Lösche Telefon, Email.. ')
+        del_query = "DELETE FROM kontakt_email WHERE fk_kontakt_uid = " + uid
+        p_sqliteDB.run(del_query)
+
+        del_query = "DELETE FROM kontakt_telefon WHERE fk_kontakt_uid = " + uid
+        p_sqliteDB.run(del_query)        
+
+        del_query = "DELETE FROM kontakt_adresse WHERE fk_kontakt_uid = " + uid
+        p_sqliteDB.run(del_query)        
+
+        kunde_uid = uid
+    }
+
+    if (kunde_uid != -1)
+    {
+
+        for (let t3_email of o_kunde.emails)
+        {                                                
+            if (t3_email.art.value != "" && t3_email.art.value !== undefined && t3_email.email.value != "" && t3_email.email.value !== undefined)
+            {    
+                ins_email_query = 'INSERT INTO kontakt_email (fk_kontakt_uid, email_art, email) VALUES ('+kunde_uid+',"'+t3_email.art.value+'","'+t3_email.email.value+'")'            
+                e = p_sqliteDB.run(ins_email_query)          
+                console.log('email inserted: ' + t3_email.email.value)
+                
+            }
+        }    
+
+        for (let t3_telefon of o_kunde.telefon)
+        {                                                
+            // viele Einträge ohne Bezeichnung
+            //if (t3_telefon.telefon_art.value != "" && t3_telefon.telefon.value != "")
+            if (t3_telefon.telefon.value != "")
+            {                            
+                ins_telefon_query = 'INSERT INTO kontakt_telefon (fk_kontakt_uid, telefon_art, telefon) VALUES ('+kunde_uid+',"'+t3_telefon.telefon_art.value+'","'+t3_telefon.telefon.value+'")'
+                // console.log(ins_telefon_query)
+                t = p_sqliteDB.run(ins_telefon_query)
+                console.log('telefon inserted: ' + t3_telefon.telefon.value)
+            }
+        }           
+
+        for (let t3_adresse of o_kunde.adressen)
+        {    
+            if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && /*t3_adresse.art.value != "" && */t3_adresse.art.value !== undefined)
+            {
+                ins_adresse_query = 'INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")'
+                a = p_sqliteDB.run(ins_adresse_query)
+                console.log('adresse inserted: ' + t3_adresse.adresse_formatiert.value)
+            }
+        }           
+
+    }
+    
+    // 
+    // 3. Step - Additional contact data
+    // **************************************************************************************************************
+
+}
+module.exports  = f_createKundeNEW;
+
+
+// f_createKunde = function(p_db, o_kunde, p_kontaktart, existsAlready)
+// {    
+
+//     return new Promise(function(resolve, reject) 
+//     {        
+//             var sql_query = "";
+//             var sql_query_zuord;
+//             var sql_data;
+//             var sql_insert_fields = "";
+//             var sql_insert_fields_email = "";
+//             var sql_update_fields = "";
+//             var sql_update_fields_email = "";
+//             var sql_placeholder = "";
+//             var sql_placeholder_email = "";
+            
+//             var uid
+//             var kunde_uid 
+//             var sql_query_email = []
+//             var sql_query_telefon = []
+//             var sql_query_adressen = []
+
+//             var n = 0;
+//             var k = 0;
+//             var last_uid;
+
+
+//             //
+//             //     CREATING STATEMENTS
+//             // 
+
+//             if (existsAlready)
+//             {   // UPDATE STATEMENT
+//                 //console.log('------------------------------- UPDATE ---------------------------')
+//                 uid = o_kunde.uid.value;
+
+//                 // KUNDE
+//                 $.each(o_kunde, function(i,v) 
+//                 {                    
+//                     if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
+//                     {                   
+//                         sql_update_fields = sql_update_fields + i + ' = ?, ';                  
+
+//                     }   
+//                     else
+//                     {
+//                         last_uid = v.value;
+//                     }
+                    
+//                     n++;
+//                 })
+
+//                 sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2);
+//                 sql_query = 'UPDATE kontakt SET ' + sql_update_fields + ' WHERE uid = ' + uid;
+//             }
+//             else
+//             {   // INSERT STATEMENT
+//                 //console.log('------------------------------- INSERT ---------------------------')
+//                 uid = 0
+
+//                 $.each(o_kunde, function(i,v) {
+                    
+//                     if (i != 'uid' && i != 'emails' && i != 'telefon' && i != 'adressen')
+//                     {   
+//                         // create insert string for statement
+//                         sql_insert_fields = sql_insert_fields + i;
+//                         sql_placeholder = sql_placeholder + '?';
+
+//                         if (n>0)
+//                         {        
+//                             sql_insert_fields = sql_insert_fields + ', ';
+//                             sql_placeholder = sql_placeholder + ', ';
+//                         }                
+//                     }   
+                    
+//                     n++;
+//                 })
+
+//                 sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
+//                 sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)    
+//                 sql_query = 'INSERT INTO kontakt (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')';                
+//             }        
+
+//             // Nacher ist o_kunde.emails nicht mehr richtig befüllt deswegen Schreiben der INSERT Queries vorher
+//             // 2x importieren
+//             if (existsAlready)
+//             {
+//                 kunde_uid = uid
+
+//                 for (let t3_email of o_kunde.emails)
+//                 {                                                
+//                     if (t3_email.art.value != "" && t3_email.art.value !== undefined && t3_email.email.value != "" && t3_email.email.value !== undefined)
+//                     {    
+//                         sql_query_email.push('INSERT INTO kontakt_email (fk_kontakt_uid, email_art, email) VALUES ('+kunde_uid+',"'+t3_email.art.value+'","'+t3_email.email.value+'")');
+//                     }
+//                 }        
+            
+//                 for (let t3_telefon of o_kunde.telefon)
+//                 {                                                
+//                     // viele Einträge ohne Bezeichnung
+//                     //if (t3_telefon.telefon_art.value != "" && t3_telefon.telefon.value != "")
+//                     if (t3_telefon.telefon.value != "")
+//                     {                            
+//                         sql_query_telefon.push('INSERT INTO kontakt_telefon (fk_kontakt_uid, telefon_art, telefon) VALUES ('+kunde_uid+',"'+t3_telefon.telefon_art.value+'","'+t3_telefon.telefon.value+'")');
+//                     }
+//                 }   
+
+//                 for (let t3_adresse of o_kunde.adressen)
+//                 {    
+//                     if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && /*t3_adresse.art.value != "" && */t3_adresse.art.value !== undefined)
+//                     {
+//                         sql_query_adressen.push('INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")');
+//                     }
+
+//                 }                
+//             }       
+
+//             //
+//             //     CREATING QUERY STATEMENTS
+//             // 
+
+
+//             //
+//             //     INSERTING/UPDATING CONTACT
 
                      
-            p_db.run(sql_query, getValueObject(o_kunde), function(err)
-            {
-                if (err)
-                {
-                    console.log('error in createKunde: ' + err.message);
-                    return;
-                }
+//             p_db.run(sql_query, getValueObject(o_kunde), function(err)
+//             {
+//                 if (err)
+//                 {
+//                     console.log('error in createKunde: ' + err.message);
+//                     return;
+//                 }
 
-                if (!existsAlready)
-                {
-                    last_uid = this.lastID;
-                    console.log('Kontakt erfolgreich INSERT ' + last_uid);                                          
-                }
-                else
-                {
-                    last_uid = uid
-                    // console.log('uid: ' + uid);
-                     console.log('Kontakt erfolgreich UPDATE ' + last_uid); 
-                }                 
+//                 if (!existsAlready)
+//                 {
+//                     last_uid = this.lastID;
+//                     console.log('Kontakt erfolgreich INSERT ' + last_uid);                                          
+//                 }
+//                 else
+//                 {
+//                     last_uid = uid
+//                     // console.log('uid: ' + uid);
+//                      console.log('Kontakt erfolgreich UPDATE ' + last_uid); 
+//                 }                 
 
-                var del_query = "DELETE FROM zuord_kontakt_kontaktart WHERE kontakt_uid = ?";
+//                 var del_query = "DELETE FROM zuord_kontakt_kontaktart WHERE kontakt_uid = ?";
 
-                p_db.run(del_query, last_uid, function(err) 
-                {            
-                    if (err!=null)
-                    {
-                        console.log('Fehler beim Löschen der Kontaktzuordnungen: ' + err);
-                    }
+//                 p_db.run(del_query, last_uid, function(err) 
+//                 {            
+//                     if (err!=null)
+//                     {
+//                         console.log('Fehler beim Löschen der Kontaktzuordnungen: ' + err);
+//                     }
             
-                    // console.log('Kontaktzuordnungen wurden gelöscht: ' + last_uid)
-                    // console.log('Erstelle Kontaktartzuordunngen für UID: ' + last_uid +  ' mit Kontaktarten: ' + p_kontaktart)
+//                     // console.log('Kontaktzuordnungen wurden gelöscht: ' + last_uid)
+//                     // console.log('Erstelle Kontaktartzuordunngen für UID: ' + last_uid +  ' mit Kontaktarten: ' + p_kontaktart)
 
-                    $.each(p_kontaktart, function(i,v) {
+//                     $.each(p_kontaktart, function(i,v) {
     
-                        sql_query_zuord = 'INSERT INTO zuord_kontakt_kontaktart VALUES (' + last_uid + ', '+ v +')';
-                        console.log('zuordQuery: ' + sql_query_zuord);
-                        console.log('last_uid: ' + last_uid);
+//                         sql_query_zuord = 'INSERT INTO zuord_kontakt_kontaktart VALUES (' + last_uid + ', '+ v +')';
+//                         console.log('zuordQuery: ' + sql_query_zuord);
+//                         console.log('last_uid: ' + last_uid);
                 
-                        if (last_uid != -1)
-                        {
-                            p_db.run(sql_query_zuord, [], function(err)
-                            {
-                                if (err)
-                                {
-                                    console.log('error in createKunde: ' + err.message);
-                                    return;
-                                }
+//                         if (last_uid != -1)
+//                         {
+//                             p_db.run(sql_query_zuord, [], function(err)
+//                             {
+//                                 if (err)
+//                                 {
+//                                     console.log('error in createKunde: ' + err.message);
+//                                     return;
+//                                 }
                         
-                                //console.log('Kontakt wurde Kontaktart: ' + v + ' zugerodnet');
-                            })
-                        }
-                        else
-                        {
-                            return;
-                        }
+//                                 //console.log('Kontakt wurde Kontaktart: ' + v + ' zugerodnet');
+//                             })
+//                         }
+//                         else
+//                         {
+//                             return;
+//                         }
     
     
-                    })                                                  
+//                     })                                                  
 
-                    if (!existsAlready) { resolve(last_uid) }
-                })
+//                     if (!existsAlready) { resolve(last_uid) }
+//                 })
 
                 
             
-                if (existsAlready)
-                {
+//                 if (existsAlready)
+//                 {
 
-                    var del_query = "DELETE FROM kontakt_email WHERE fk_kontakt_uid = ?";
-                    //console.log(del_query + ' UID: ' + last_uid)
+//                     var del_query = "DELETE FROM kontakt_email WHERE fk_kontakt_uid = ?";
+//                     //console.log(del_query + ' UID: ' + last_uid)
 
-                    p_db.run(del_query, last_uid, function(err) 
-                    {            
-                        if (err!=null)
-                        {
-                            console.log('Fehler beim Löschen der Kontakt Emails: ' + err);
-                        }                            
+//                     p_db.run(del_query, last_uid, function(err) 
+//                     {            
+//                         if (err!=null)
+//                         {
+//                             console.log('Fehler beim Löschen der Kontakt Emails: ' + err);
+//                         }                            
 
-                        sql_query_email.forEach(function(item, index) 
-                        {                        
-                            console.log(item, index);
-                            p_db.run(item, [], function(err) 
-                            {                            
-                                console.log('Email in DB eingetragen')
-                            })
-                        });
+//                         sql_query_email.forEach(function(item, index) 
+//                         {                        
+//                             console.log(item, index);
+//                             p_db.run(item, [], function(err) 
+//                             {                            
+//                                 console.log('Email in DB eingetragen')
+//                             })
+//                         });
 
-                    })   
+//                     })   
 
 
-                    var del_query_tel = "DELETE FROM kontakt_telefon WHERE fk_kontakt_uid = ?";
-                    //console.log(del_query_tel + ' UID: ' + last_uid)
+//                     var del_query_tel = "DELETE FROM kontakt_telefon WHERE fk_kontakt_uid = ?";
+//                     //console.log(del_query_tel + ' UID: ' + last_uid)
 
-                    p_db.run(del_query_tel, last_uid, function(err) 
-                    {            
-                        if (err!=null)
-                        {
-                            console.log('Fehler beim Löschen der Kontakt Telefon: ' + err);
-                        }
+//                     p_db.run(del_query_tel, last_uid, function(err) 
+//                     {            
+//                         if (err!=null)
+//                         {
+//                             console.log('Fehler beim Löschen der Kontakt Telefon: ' + err);
+//                         }
                     
-                        console.log('Telefonnummern wurden gelöscht: ' + last_uid)
+//                         console.log('Telefonnummern wurden gelöscht: ' + last_uid)
 
-                        sql_query_telefon.forEach(function(item, index) 
-                        {                        
-                            console.log(item, index);
-                            p_db.run(item, [], function(err) 
-                            {                            
-                                console.log('Telefon in DB eingetragen')
-                            })
-                        });
-
-
-                    })    
+//                         sql_query_telefon.forEach(function(item, index) 
+//                         {                        
+//                             console.log(item, index);
+//                             p_db.run(item, [], function(err) 
+//                             {                            
+//                                 console.log('Telefon in DB eingetragen')
+//                             })
+//                         });
 
 
+//                     })    
 
-                    var del_query_adr = "DELETE FROM kontakt_adresse WHERE fk_kontakt_uid = ?";
-                    //console.log(del_query_adr + ' UID: ' + last_uid)
 
-                    p_db.run(del_query_adr, last_uid, function(err) 
-                    {            
-                        if (err!=null)
-                        {
-                            console.log('Fehler beim Löschen der Kontakt Adressen: ' + err);
-                        }
+
+//                     var del_query_adr = "DELETE FROM kontakt_adresse WHERE fk_kontakt_uid = ?";
+//                     //console.log(del_query_adr + ' UID: ' + last_uid)
+
+//                     p_db.run(del_query_adr, last_uid, function(err) 
+//                     {            
+//                         if (err!=null)
+//                         {
+//                             console.log('Fehler beim Löschen der Kontakt Adressen: ' + err);
+//                         }
                     
-                        console.log('Adressen wurden gelöscht: ' + last_uid)
+//                         console.log('Adressen wurden gelöscht: ' + last_uid)
 
-                        sql_query_adressen.forEach(function(item, index) 
-                        {                        
-                            console.log(item, index);
-                            p_db.run(item, [], function(err) 
-                            {                            
-                                console.log('Adresse in DB eingetragen')
-                            })
-                        });
-                    })   
+//                         sql_query_adressen.forEach(function(item, index) 
+//                         {                        
+//                             console.log(item, index);
+//                             p_db.run(item, [], function(err) 
+//                             {                            
+//                                 console.log('Adresse in DB eingetragen')
+//                             })
+//                         });
+//                     })   
 
                           
-                }
-                else
-                {
-                    console.log('RESOLVING INSERT '+ last_uid +'....................................................................')
-                    resolve(last_uid)
-                }
+//                 }
+//                 else
+//                 {
+//                     console.log('RESOLVING INSERT '+ last_uid +'....................................................................')
+//                     resolve(last_uid)
+//                 }
             
                  
 
 
 
-            })
+//             })
 
-            console.log('RESOLVING UPDATE '+ last_uid +'....................................................................')
-            resolve(last_uid)
-            //return(last_uid);
+//             console.log('RESOLVING UPDATE '+ last_uid +'....................................................................')
+//             resolve(last_uid)
+//             //return(last_uid);
     
-    })
+//     })
     
 
-};
-module.exports  = f_createKunde;
+// };
+// module.exports  = f_createKunde;

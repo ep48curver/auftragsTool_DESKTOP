@@ -46,6 +46,65 @@ db.findContactByGOOGLEGUID = async function(google_guid)
       return myContact.UID
 }
 
+db.findContactByGOOGLEGUIDSync = function(google_guid)
+{
+    const myContact = db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?", [google_guid])
+
+    if (!myContact)
+      return -1
+    else
+      return myContact.UID
+}
+
+db.findContactByGOOGLEGUIDandSURNAME = async function(google_guid, surname)
+{
+    console.log('--- findContactByGOOGLEGUIDandSURNAME GOOGLE_GUID: ' + google_guid + ' Nachname: ' + surname)
+    const myUID = await db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?", [google_guid])
+
+    if (!myUID)
+    {
+      console.log('Contact with GOOGLE_GUID NOT FOUND')
+      return [ -1, google_guid ] // no contact --> INSERT
+    }
+    else
+    {
+      console.log('Contact with GOOGLE_GUID FOUND: ' + myUID.UID)
+      console.log('Checking surename...')
+      const myContact = await db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ? AND NACHNAME = ?", [google_guid, surname])
+
+      if (!myContact)
+        return [ 1, google_guid ] // myUID.UID --> DOPPELTE GUID
+      else
+        return [ 2, google_guid ] // myContact.UID --> UPDATE
+    }
+}
+
+db.findContactByGOOGLEGUIDandSURNAMESync = async function(google_guid, surname, callback)
+{
+    console.log('--- findContactByGOOGLEGUIDandSURNAME GOOGLE_GUID: ' + google_guid + ' Nachname: ' + surname)
+    const myUID = await db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?", [google_guid])
+    
+    if (!myUID)
+    {
+      console.log('Contact with GOOGLE_GUID NOT FOUND')
+      callback(-1, google_guid)
+    }
+    else
+    {
+      console.log('Contact with GOOGLE_GUID FOUND: ' + myUID.UID)
+      console.log('Checking surename...')
+      const myContact = await db.get("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ? AND NACHNAME = ?", [google_guid, surname])
+
+      if (!myContact)
+        callback(1, google_guid)
+      else
+        callback(2, google_guid)
+    }
+
+    //callback(err, all)
+
+}
+
 db.delete_ALL = async function()
 {    
     await db.run("delete from zuord_kontakt_kontaktart")

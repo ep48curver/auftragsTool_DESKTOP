@@ -4064,10 +4064,10 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
                                                 row_kdnr.getCell(2).value = parseInt(row.KONTAKT_KUNDENNUMMER)
 
                                                 // row_datum same row as KV Nummer B11
-                                                row_datum.getCell(2).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/').substring(0,5)
+                                                row_datum.getCell(2).value = parseInt(String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/').substring(0,5))
                                                 row_datum.getCell(9).value = row.AUSTELLUNGSDATUM
 
-                                                row_kvnummer.getCell(9).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/')
+                                                //row_kvnummer.getCell(9).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/')
 
                                                 row_name.commit()
                                                 row_strasse.commit()
@@ -4149,13 +4149,13 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
                                     
                                     //const sheet = workbook.addWorksheet(worksheetName)
 
-                                    if (parseInt(v_kzOffiziell) == 1)
+                                    if (v_kzOffiziell == "A")
                                     {
-                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'FFFFFF0'}}})
+                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'FFFFFFFF'}}})
                                     }
                                     else
                                     {
-                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'0000000'}}})
+                                        sheet = workbook.addWorksheet(worksheetName, {properties:{tabColor:{argb:'FF000000'}}})
                                     }                                    
 
                                     sheet.columns = 
