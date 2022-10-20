@@ -13,7 +13,8 @@ const path = require('path');
 // Importing BrowserWindow from Main
 const BrowserWindow = app.BrowserWindow;
 
-
+const _filepath = "C:\\temp\\"
+//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
@@ -56,13 +57,13 @@ ipcRenderer.on('create-pdf-offert', (event, arg) =>
             filename = String(arg[1]).replace(/\s/g,'').replace(/\//g,'_')
             folder = "KV"+String(filename).slice(0,5)
 
-            dir = 'C:\\temp\\PDF\\'+folder
+            dir = _filepath + 'KVData\\'+folder+'\\PDF'
 
             if (!fs.existsSync(dir)){
                 fs.mkdirSync(dir);
             }
 
-            fs.writeFile('C:\\temp\\PDF\\'+folder+'\\KV'+filename+'.pdf', pdfData, function (err) {
+            fs.writeFile(_filepath + 'KVData\\'+folder+'\\PDF\\KV'+filename+'.pdf', pdfData, function (err) {
                 if (err) {
                     console.log(err);
                 } else {
@@ -628,7 +629,7 @@ jQuery(document).ready(function($)
         kvnummer = String(kvnummer).replace(/\s/g,'').replace(/\//g,'_')
         kvfolder = "KV"+String(kvnummer).slice(0,5)
 
-        dir = "C:\\temp\\PDF\\"+kvfolder
+        dir = _filepath + "KVData\\"+kvfolder
 
         if (!fs.existsSync(dir))
         {
@@ -642,7 +643,7 @@ jQuery(document).ready(function($)
             title: "Save file",
             
             //Placeholder 2
-            defaultPath : "C:\\temp\\PDF\\"+kvfolder+"\\KV"+kvnummer+".pdf",
+            defaultPath : _filepath + "KVData\\"+kvfolder+"\\KV"+kvnummer+".pdf",
             
             //Placeholder 4
             buttonLabel : "Save Offert",

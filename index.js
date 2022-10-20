@@ -144,12 +144,15 @@ var data_kundenCSV;
 //      _DEV_     ///
 //              ///
 const dbPath = path.resolve(__dirname, './test1.db');
-sqliteSYNC.connect(dbPath)
+const _filepath = "C:\\temp\\"
 
 //              ///
 //      _BUILD_   ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../test1.db');
+// const dbPath = path.resolve(__dirname, '../test1.db');
+// const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
+sqliteSYNC.connect(dbPath)
 
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 //window.$ = window.jQuery = require('./src/js/jquery-1.12.4.min.js');
@@ -774,6 +777,125 @@ jQuery(document).ready(function($)
     
   })
 
+
+  $(document).on("click", ".pdfFilesExpand", function(event) {
+    event.preventDefault();  
+    event.stopPropagation();
+
+    folder = $(this).parent().attr('id')
+
+    //$('.pdfFilesExpand svg').css('transform','rotate(180deg)')    
+
+    if ($(this).find('svg')[0].style.cssText != '' && $(this).find('svg')[0].style.cssText != 'transform: rotate(0deg);')
+    {
+      //$(this).find('svg').removeClass('svgClassExpanded')
+      $(this).find('svg').css('transform','rotate(0deg)')  
+      $(this).parent().children('.pdfFilesLabelEntry').css('display','none')
+    }
+    else
+    {
+      //$(this).find('svg').addClass('svgClassExpanded')
+      $(this).find('svg').css('transform','rotate(180deg)')  
+
+      $(this).parent().children('.pdfFilesLabelEntry').css('display','block')
+    }
+
+    
+  });  
+
+  $(document).on("click", ".pdfFilesLabelEntry", function(event) {
+    event.preventDefault();  
+    event.stopPropagation();
+
+    folder = $(this).parent().attr('id')
+    docName = $(this)[0].innerText
+    //$(this).addClass('dragging');
+    // alert('Folder:: ' + folder)
+    // alert('Name: ' + docName)
+
+    pathFile = _filepath + "KVData\\"
+
+    ipcRenderer.send('open-attachment-window',[0])
+  });
+
+  $(document).on("dragover", ".pdfFilesRow", function(event) {
+    event.preventDefault();  
+    event.stopPropagation();
+
+    $(this).addClass('dragging');
+    //alert("dragover!");
+  });
+
+  $(document).on("dragleave", ".pdfFilesRow", function(event) {
+    event.preventDefault();  
+    event.stopPropagation();
+
+    $(this).removeClass('dragging');
+    //alert("dragover!");
+  });  
+
+  $(document).on("drop", ".pdfFilesRow", function(event) {    
+    event.preventDefault();  
+    event.stopPropagation();
+    $(this).removeClass('dragging');
+
+    if(event.originalEvent.dataTransfer && event.originalEvent.dataTransfer.files.length) {
+      event.preventDefault();
+      event.stopPropagation();
+      $(this).removeClass('dragging');
+      var dirID = $(this).attr('id')
+      kvNum = $(this).attr('data-kvNum')
+  
+      var file = event.originalEvent.dataTransfer.files[0];
+      setFileMetadata(file);
+
+      // open attachment window if possible
+      //if (filetype == 'image/jpeg'|| filetype == 'image/gif' || filetype == 'image/png' || filetype == 'application/pdf')
+      if (filetype != '')
+      {
+
+        //ipcRenderer.send('open-attachment-window',[0])
+
+        p_row = new Array()
+
+        p_row.UID = 0 
+        p_row.BLOB_DOC = fs.readFileSync(file.path)
+        p_row.BLOB_TYPE = file.type
+        p_row.BLOB_NAME = file.name
+
+
+        var blob_html = '<div class="pdfFilesLabelEntry">' + 
+                           String(p_row.BLOB_NAME) + 
+                        '</div>'
+
+
+        $('.pdfFilesRow#'+dirID).append(blob_html)    
+        
+        destPath = _filepath + "KVData\\KV" + String(kvNum).slice(0,5) + "\\" + dirID + "\\" + file.name
+        fs.copyFileSync(file.path,destPath)
+
+        //ipcRenderer.send('send-data-to-attachment-window',[p_row])
+      }           
+  }
+
+    function setFileMetadata(file) 
+    { 
+      filename = file.name;
+      filesize = file.size;
+      filetype = file.type;
+      filepath = file.path;
+      bData = fs.readFileSync(filepath);     
+
+      $('#blob_path').val(filepath);
+      $('#blob_size').val(filesize);
+      $('#blob_type').val(filetype);
+      $('#blob_name').val(filename);
+
+      console.log('FileMetadata SET!!')
+
+    }    
+  });  
+
   $(document).on( "click",'.vSwitchLabelIconASC', function(e)   
   {     
     v = $('#sortDir').val()
@@ -806,15 +928,17 @@ jQuery(document).ready(function($)
 
   $(document).on('click','.pdfFilesRow', function (event)  
   {
-      pdfFolder = 'KV' + String($(this)[0].childNodes[1].innerText).slice(0,5)
-      pdfPath = 'C:\\temp\\PDF\\' + pdfFolder
+      var subDir = $(this).attr('id')
+      kvNum = String($(this).attr('data-kvNum')).slice(0,5)
+      kvFolder = 'KV' + kvNum
+      pdfPath = _filepath + "KVData\\" + kvFolder + "\\" + subDir
       
-      pdfName = 'KV' + $(this)[0].childNodes[1].innerText + '.pdf'
-      console.log('open pdf: ' + pdfName)
+      // pdfName = 'KV' + $(this)[0].childNodes[1].innerText + '.pdf'
+      // console.log('open pdf: ' + pdfName)
 
-      strPath = pdfPath + '\\' + pdfName
+      //strPath = pdfPath + '\\' + pdfName
 
-      openPDFFile(strPath)
+      shell.openPath(pdfPath)      
 
   })
 
@@ -845,7 +969,7 @@ jQuery(document).ready(function($)
 
       if (jahr < 22)
       {
-          fpath = 'C:\\temp\\OLDKV\\A\\'
+          fpath = _filepath + 'OLDKV\\A\\'
           spl_filename = String(filename).split(' ')
 
           //alert('search ' + spl_filename[1])
@@ -855,14 +979,14 @@ jQuery(document).ready(function($)
       {
         if (num <= 99)
         {
-            fpath = 'C:\\temp\\OLDKV\\A\\'
+            fpath = _filepath + 'OLDKV\\A\\'
             spl_filename = String(filename).split(' ')
     
             filename = findByNameOpen(fpath, spl_filename[1]+' ')
         }
         else
         {
-            fpath = 'C:\\temp\\KV\\'
+            fpath = _filepath + 'KV\\'
             // new
             filename = findByNameOpen(fpath, filename)           
         }
@@ -886,7 +1010,7 @@ jQuery(document).ready(function($)
 
       if (jahr < 22)
       {
-          fpath = 'C:\\temp\\OLDKV\\B\\'
+          fpath = _filepath + 'OLDKV\\B\\'
 
           //alert('search ' + spl_filename[0])
           filename = findByNameOpen(fpath, spl_filename[0]+' ')
@@ -895,12 +1019,12 @@ jQuery(document).ready(function($)
       {
         if (num <= 99)
         {
-          fpath = 'C:\\temp\\OLDKV\\B\\'
+          fpath = _filepath + 'OLDKV\\B\\'
           filename = findByNameOpen(fpath, spl_filename[0]+' ')
         }
         else
         {
-            fpath = 'C:\\temp\\KV\\B\\'
+            fpath = _filepath + 'KV\\B\\'
 
             filename = findByNameOpen(fpath, String(filename).substring(2)) 
         }
@@ -909,6 +1033,16 @@ jQuery(document).ready(function($)
 
       event.stopImmediatePropagation()
       event.preventDefault()
+  })
+
+  $(document).on('click','.folderIcon', function (event)     
+  {     
+    kvNum = $(this).attr('id')
+
+    shell.openPath(_filepath + 'KVData\\KV' + kvNum)
+
+    event.stopImmediatePropagation()
+    event.preventDefault()
   })
 
   $(document).on('click','.hideContainerLeft', function (event)     
@@ -956,7 +1090,7 @@ jQuery(document).ready(function($)
 
       console.log($(this).attr('id'))
       id = $(this).attr('id')
-
+      
       $('.offertVariantEntry[id="' + id + '"]').trigger('click')
 
   })
@@ -3166,6 +3300,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   var containerMiddle = $(".offertetableContainer .containerMiddle")
   
                   var infoContainer = $('.infoContainer')
+                  var infoContainerLeft = $('.infoContainerLeft')
+                  var infoContainerRight = $('.infoContainerRight')
   
                   table = $('#'+p_datatable_id).DataTable();
   
@@ -3184,30 +3320,6 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
   
                     detailsTableHeader.html(table.row(this).data().KV_Nummer)    
-
-
-                    
-  
-                    infoContainer.empty()
-  
-                    infoContainer.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
-                    infoContainer.append(getinfoContainerHTML('Kopie von',table.row(this).data().Kopie_KVNummer))
-  
-                    if (table.row(this).data().Erstellt_Am != table.row(this).data().Geaendert_Am)
-                    {
-                      infoContainer.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
-                    }
-                    else
-                    {
-                      infoContainer.append(getinfoContainerHTML('Geändert am',''))
-                    }
-  
-                    infoContainer.append(getinfoContainerHTML('','<br>'))
-                    infoContainer.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
-                    infoContainer.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
-                    infoContainer.append(getinfoContainerHTML('Rechnungsnr',table.row(this).data().RechnungsNr))
-                    infoContainer.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
-                    infoContainer.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
 
                     summe_arb = 0
 
@@ -3232,21 +3344,40 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                     summe = parseFloat(summe_arb) + parseFloat(summe_mat)
 
-                    infoContainer.append(getinfoContainerHTML('','<br>'))
-                    infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
-                    infoContainer.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
-                    infoContainer.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))
-  
-                    infoContainer.append(getinfoContainerHTML('','<br>'))
-                    infoContainer.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
-                    infoContainer.append(getinfoContainerHTML('Anfrageart',table.row(this).data().Anfrage_Art))
-                    infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row(this).data().fruehest_moegliche_Umsetzung))
-                    infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',table.row(this).data().geplante_Umsetzung))
-                    infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
-  
-                    infoContainer.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))
+                    //infoContainer.empty()
+                    infoContainerLeft.empty()
+    
+                    infoContainerLeft.append(getinfoContainerHTML('Kontakt',table.row(this).data().Kontakt_Vorname + ' ' + table.row(this).data().Kontakt_Nachname))
+                    infoContainerLeft.append(getinfoContainerHTML('Kundennummer',table.row(this).data().Kontakt_Kundennummer))
+                    infoContainerLeft.append(getinfoContainerHTML('Rechnungsnr',table.row(this).data().RechnungsNr))
+                    infoContainerLeft.append(getinfoContainerHTML('Adresse ',table.row(this).data().Kontakt_Ort + ' ' + table.row(this).data().Kontakt_Strasse))
+                    infoContainerLeft.append(getinfoContainerHTML('Email',table.row(this).data().Kontakt_Email))
+                    infoContainerLeft.append(getinfoContainerHTML('Betreff',table.row(this).data().Betreff))                    
 
+                    infoContainerLeft.append(getinfoContainerHTML('','<br>'))
+                    infoContainerLeft.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
+                    infoContainerLeft.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
+                    infoContainerLeft.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))                    
 
+                    infoContainerRight.empty()                                        
+                    
+                    infoContainerRight.append(getinfoContainerHTML('Anfragedatum',table.row(this).data().Anfrage_Datum))
+                    infoContainerRight.append(getinfoContainerHTML('Anfrageart',table.row(this).data().Anfrage_Art))
+                    infoContainerRight.append(getinfoContainerHTML('Frühest mögliche Umsetzung',table.row(this).data().fruehest_moegliche_Umsetzung))
+                    infoContainerRight.append(getinfoContainerHTML('Geplante Umsetzung',table.row(this).data().geplante_Umsetzung))
+                    infoContainerRight.append(getinfoContainerHTML('Geplante Fertigstellung',table.row(this).data().geplante_Fertigstellung))
+  
+                    infoContainerRight.append(getinfoContainerHTML('Erstellt am',table.row(this).data().Erstellt_Am))
+                    infoContainerRight.append(getinfoContainerHTML('Kopie von',table.row(this).data().Kopie_KVNummer))
+  
+                    if (table.row(this).data().Erstellt_Am != table.row(this).data().Geaendert_Am)
+                    {
+                      infoContainerRight.append(getinfoContainerHTML('Geändert am',table.row(this).data().Geaendert_Am))
+                    }
+                    else
+                    {
+                      infoContainerRight.append(getinfoContainerHTML('Geändert am',''))
+                    }
 
                     posHeader = $('.posHeader')
                     posHeader.html('Arbeitspositionen - € ' + parseFloat(summe_arb).toFixed(2))
@@ -3328,7 +3459,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                   }
                   else
-                  {                  
+                  {                                 
                     $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
 
                     offertGallery = $('.offertGallery')
@@ -3631,7 +3762,10 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   var containerRight  = $(".offertetableContainer .containerRight")
                   var containerMiddle = $(".offertetableContainer .containerMiddle")
   
-                  var infoContainer = $('.infoContainer')
+                  //var infoContainer = $('.infoContainer')
+
+                  var infoContainerLeft = $('.infoContainerLeft')
+                  var infoContainerRight = $('.infoContainerRight')
   
                   table = $('#'+p_datatable_id).DataTable();
   
@@ -3965,7 +4099,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             $('.pdfFilesRow').remove()
                             
                             kvFolder = 'KV' + String(o_str).slice(0,5)
-                            kvPath = 'C:\\temp\\PDF\\' + kvFolder
+                            kvPath = _filepath + 'KVData\\' + kvFolder 
         
                             j=0
                             try
@@ -3984,50 +4118,107 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                               $('.pdfContainer').append(pdfButton)
 
-                              fs.readdir(kvPath, (err, files) => 
+                              fs.readdir(kvPath, { withFileTypes: true }, (error, files) => 
                               {
-                                  if (files !== undefined)
-                                  {
-                                      files.forEach(file => 
-                                      {
-                                        //console.log(file);
-                                        pdfHTML = '<div class="pdfFilesRow">' +
-                                                      '<div class="pdfFilesIcon">' +
-                                                        '<img src="./src/images/file-pdf.png">' +
-                                                      '</div>' +
-                                                      '<div class="pdfFilesLabel">' + String(file).replace('.pdf','').replace('KV','') +
-                                                      '</div>' +
-                                                  '</div>'
-              
-                                        $('.divoffertBodyR').append(pdfHTML)
-      
-                                        //alert($('.offertHeader').html())
-                                        clicked_file = 'KV' + String($('.offertHeader').html()).replace(/\s/g,'').replace(/\//g,'_') + '.pdf'
-                                        
-                                        if (j==0) 
-                                        {
-                                          firstfile = String(file)
-                                          
-                                          
-      
-                                          iframeHTML = '<iframe id="pdfPreview" ' +
-                                                          'src="' + kvPath+'\\'+clicked_file+'">' +
-                                                        '</iframe>'
-              
-                                          //$('.divoffertBodyL').prepend(iframeHTML)
-                                          $('.pdfContainer').append(iframeHTML)
-      
-                                        }
-      
-                                        j++
-                                      });
-                                  }
-                                  else
-                                  {
-                                    console.log('Keine PDF Dateien vorhanden!')
-                                  }
+                                  const directoriesInDIrectory = files
+                                      .filter((item) => item.isDirectory())
+                                      .map((item) => item.name);
+                              
+                                  console.log(directoriesInDIrectory);
 
-                              });
+                                  directoriesInDIrectory.forEach(dir =>
+                                    {
+
+                                      pdfHTML = '<div class="pdfFilesRow" id="' + String(dir) + '" data-kvNum="'+ kvnummer +'">' +
+                                                    '<div class="pdfFilesLabel">' + String(dir) + '</div>' +
+                                                    '<div class="pdfFilesIcon">' +
+                                                      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-folder-symlink-fill" viewBox="0 0 16 16">' +
+                                                        '<path d="M13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3zM2.19 3c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672a1 1 0 0 1 .707.293L7.586 3H2.19zm9.608 5.271-3.182 1.97c-.27.166-.616-.036-.616-.372V9.1s-2.571-.3-4 2.4c.571-4.8 3.143-4.8 4-4.8v-.769c0-.336.346-.538.616-.371l3.182 1.969c.27.166.27.576 0 .742z"/>' +
+                                                      '</svg>' +
+                                                    '</div>' +         
+                                                    '<div class="pdfFilesExpand">' +
+                                                      '<svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" fill="currentColor" class="bi bi-chevron-double-down svgClass" viewBox="0 0 16 16">' +
+                                                        '<path fill-rule="evenodd" d="M1.646 6.646a.5.5 0 0 1 .708 0L8 12.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>' +
+                                                        '<path fill-rule="evenodd" d="M1.646 2.646a.5.5 0 0 1 .708 0L8 8.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>' +
+                                                      '</svg>' +
+                                                    '</div>' +                                                                                                     
+                                                '</div>'
+
+                                      $('.divoffertBodyR').append(pdfHTML)
+
+                                      f_path = _filepath + "KVData\\KV" + String(kvnummer).slice(0,5) + "\\" + String(dir)
+                                      
+
+                                      fs.readdir(f_path, (err, files) => 
+                                      {
+                                          if (files !== undefined)
+                                          {
+                                              counter = 0                                            
+                                              
+                                              files.forEach(file => 
+                                              {
+                                                  fileHtml = '<div class="pdfFilesLabelEntry">' + String(file) + '</div>' 
+
+                                                  $('.pdfFilesRow#'+dir).append(fileHtml)  
+
+                                                  counter++
+                                              })
+
+                                              counter_text = ' (' + String(counter) + ')'
+                                              $('.pdfFilesRow#'+dir+' .pdfFilesLabel').append(counter_text)                                                
+                                          }
+                                      })
+
+
+                              
+                                    })
+                              })
+
+                              // fs.readdir(kvPath, (err, files) => 
+                              // {
+                              //     if (files !== undefined)
+                              //     {
+                              //         files.forEach(file => 
+                              //         {
+                              //           //console.log(file);
+                              //           pdfHTML = '<div class="pdfFilesRow">' +
+                              //                         '<div class="pdfFilesIcon">' +
+                              //                           '<img src="./src/images/file-pdf.png">' +
+                              //                         '</div>' +
+                              //                         '<div class="pdfFilesLabel">' + String(file).replace('.pdf','').replace('KV','') +
+                              //                         '</div>' +
+                              //                     '</div>'
+              
+                              //           $('.divoffertBodyR').append(pdfHTML)
+      
+                              //           //alert($('.offertHeader').html())
+                              //           clicked_file = 'KV' + String($('.offertHeader').html()).replace(/\s/g,'').replace(/\//g,'_') + '.pdf'
+                                        
+                              //           if (j==0) 
+                              //           {
+                              //             firstfile = String(file)
+                                          
+                                          
+      
+                              //             iframeHTML = '<iframe id="pdfPreview" ' +
+                              //                             'src="' + kvPath+'\\'+clicked_file+'">' +
+                              //                           '</iframe>'
+              
+                              //             //$('.divoffertBodyL').prepend(iframeHTML)
+                              //             $('.pdfContainer').append(iframeHTML)
+      
+                              //           }
+      
+                              //           j++
+                              //         });
+                              //     }
+                              //     else
+                              //     {
+                              //       console.log('Keine PDF Dateien vorhanden!')
+                              //     }
+
+                              // });
+
                             }
                             catch(pdf_exception)
                             {
@@ -4038,29 +4229,6 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             detailsTableHeader.html(o_str)  
                             
-
-
-                            infoContainer.empty()
-          
-                            infoContainer.append(getinfoContainerHTML('Erstellt am',itemdata.Erstellt_Am))
-                            infoContainer.append(getinfoContainerHTML('Kopie von',itemdata.Kopie_KVNummer))
-          
-                            if (itemdata.Erstellt_Am != itemdata.Geaendert_Am)
-                            {
-                              infoContainer.append(getinfoContainerHTML('Geändert am',itemdata.Geaendert_Am))
-                            }
-                            else
-                            {
-                              infoContainer.append(getinfoContainerHTML('Geändert am',''))
-                            }
-          
-                            infoContainer.append(getinfoContainerHTML('','<br>'))
-                            infoContainer.append(getinfoContainerHTML('Kontakt',itemdata.Kontakt_Vorname + ' ' + itemdata.Kontakt_Nachname))
-                            infoContainer.append(getinfoContainerHTML('Kundennummer',itemdata.Kontakt_Kundennummer))
-                            infoContainer.append(getinfoContainerHTML('Rechnungsnr',itemdata.RechnungsNr))
-                            infoContainer.append(getinfoContainerHTML('Adresse ',itemdata.Kontakt_Ort + ' ' + itemdata.Kontakt_Strasse))
-                            infoContainer.append(getinfoContainerHTML('Email',itemdata.Kontakt_Email))
-
                             summe_arb = 0
                             if (itemdata.Summe_Arbeit_Betrag == null)
                             {
@@ -4084,20 +4252,44 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
         
                             summe = parseFloat(summe_arb) + parseFloat(summe_mat)
 
-                            infoContainer.append(getinfoContainerHTML('','<br>'))
-                            infoContainer.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
-                            infoContainer.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
-                            infoContainer.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))
-          
-                            infoContainer.append(getinfoContainerHTML('','<br>'))
-                            infoContainer.append(getinfoContainerHTML('Anfragedatum',itemdata.Anfrage_Datum))
-                            infoContainer.append(getinfoContainerHTML('Anfrageart',itemdata.Anfrage_Art))
-                            infoContainer.append(getinfoContainerHTML('Frühest mögliche Umsetzung',itemdata.fruehest_moegliche_Umsetzung))
-                            infoContainer.append(getinfoContainerHTML('Geplante Umsetzung',itemdata.geplante_Umsetzung))
-                            infoContainer.append(getinfoContainerHTML('Geplante Fertigstellung',itemdata.geplante_Fertigstellung))
-          
-                            infoContainer.append(getinfoContainerHTML('Betreff',itemdata.Betreff))
+                            //infoContainer.empty()
+                            infoContainerLeft.empty()
+                                      
+                            infoContainerLeft.append(getinfoContainerHTML('Kontakt',itemdata.Kontakt_Vorname + ' ' + itemdata.Kontakt_Nachname))
+                            infoContainerLeft.append(getinfoContainerHTML('Kundennummer',itemdata.Kontakt_Kundennummer))
+                            infoContainerLeft.append(getinfoContainerHTML('Rechnungsnr',itemdata.RechnungsNr))
+                            infoContainerLeft.append(getinfoContainerHTML('Adresse ',itemdata.Kontakt_Ort + ' ' + itemdata.Kontakt_Strasse))
+                            infoContainerLeft.append(getinfoContainerHTML('Email',itemdata.Kontakt_Email))
+                            infoContainerLeft.append(getinfoContainerHTML('Betreff',itemdata.Betreff))
 
+
+                            infoContainerLeft.append(getinfoContainerHTML('','<br>'))
+                            infoContainerLeft.append(getinfoContainerHTML('Arbeitskosten','€ ' + parseFloat(summe_arb).toFixed(2),1))
+                            infoContainerLeft.append(getinfoContainerHTML('Materialkosten','€ ' + parseFloat(summe_mat).toFixed(2),1))
+                            infoContainerLeft.append(getinfoContainerHTML('Gesamtkosten','€ ' + parseFloat(summe).toFixed(2),1))
+
+
+
+                            infoContainerRight.empty()
+
+                            infoContainerRight.append(getinfoContainerHTML('Anfragedatum',itemdata.Anfrage_Datum))
+                            infoContainerRight.append(getinfoContainerHTML('Anfrageart',itemdata.Anfrage_Art))
+                            infoContainerRight.append(getinfoContainerHTML('Frühest mögliche Umsetzung',itemdata.fruehest_moegliche_Umsetzung))
+                            infoContainerRight.append(getinfoContainerHTML('Geplante Umsetzung',itemdata.geplante_Umsetzung))
+                            infoContainerRight.append(getinfoContainerHTML('Geplante Fertigstellung',itemdata.geplante_Fertigstellung))                                    
+
+                            infoContainerRight.append(getinfoContainerHTML('Erstellt am',itemdata.Erstellt_Am))
+                            infoContainerRight.append(getinfoContainerHTML('Kopie von',itemdata.Kopie_KVNummer))
+          
+                            if (itemdata.Erstellt_Am != itemdata.Geaendert_Am)
+                            {
+                              infoContainerRight.append(getinfoContainerHTML('Geändert am',itemdata.Geaendert_Am))
+                            }
+                            else
+                            {
+                              infoContainerRight.append(getinfoContainerHTML('Geändert am',''))
+                            }
+          
 
           
                             posHeader = $('.posHeader')
@@ -6231,6 +6423,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
             console.log('db error: ' + err)
           }
       
+          s=0
           rows.forEach((row) => 
           {
             mR = {};
@@ -6284,24 +6477,41 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
                 pName = String(row.IMPORT_EXCELFILENAME).slice(5, 25)
               }
 
-              excelkvText = String(row.KV_NUMMER) + ' - ' + String(row.KONTAKT_NACHNAME)
+              excelkvText = String(row.KV_NUMMER).slice(0,11) + ' - ' + String(row.KONTAKT_NACHNAME)
 
               if (String(excelkvText).length > 32)
               {
                 excelkvText = String(excelkvText).substr(0,32) + "\u2026"
               }
               
+              str_excelAText = ''
+              str_excelBText = ''
+
+              if (s == 0)
+              {
+                  str_excelAText = '<span class="excelIconAText">A</span>'
+                  str_excelBText = '<span class="excelIconBText">B</span>'
+              }
+
+
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
                                         '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + row.IMPORT_EXCELFILENAME + '">' +
+                                            str_excelAText + 
                                             '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
-                                            '<span class="excelIconAText">A</span>' +
+                                           // '<span class="excelIconAText">A</span>' +
                                         '</div>' +
                                         getDatarowDocHTML('<p class="excel_offert_kv">' + excelkvText + '</p><p class="excel_offert_titel">' + pName + '</p>','','offert_titel') +  
                                         '<div class="excelIconB" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + String(row.IMPORT_EXCELFILENAME).replace('KV ','') + '">' +
+                                            str_excelBText + 
                                           '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
-                                          '<span class="excelIconBText">B</span>' +
-                                        '</div>' +                          
+                                          // '<span class="excelIconBText">B</span>' +
+                                        '</div>' +   
+                                        '<div class="folderIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'">' +                       
+                                          '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                                            '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                                          '</svg>' +                  
+                                        '</div>' +                      
                                         '<div class="offertCount">' +
                                             '<div class="labelOffertCount">' +
                                                row.ANZAHL_TEILE + 
@@ -6661,6 +6871,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
                 });     
             }
 
+            s++
           })
 
           //console.log('anzahl: ' + data_mR.length);

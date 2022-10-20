@@ -6,6 +6,8 @@ console.log('init offertWindow...');
 
 const {ipcRenderer} = require('electron')
 const ExcelJS = require('exceljs')
+const _filepath = "C:\\temp\\"
+//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -74,9 +76,15 @@ ipcRenderer.on('empty-input-fields-offert', (event, arg) =>
 
 }); // empty-input-fields
 
+function emptySelect(p_selectID)
+{
+    $(p_selectID).empty()    
+}
+
 function emptyFields()
 {
-    // Defautlvalue for creating both variants
+    // Defautlvalue for creating both variants    
+
     $('input#kzOffiziell').val(2)
 
     $(".edit_kontakt_select").select2()
@@ -84,10 +92,26 @@ function emptyFields()
     $(".edit_anfrageart_select").select2()
     $(".edit_offertvariante_select").select2()
     $(".editCopy_offertvariante_select").select2()
-    
 
-    $(".edit_kontakt_select").val(-1).trigger('change')
-    $(".edit_kontakt2_select").val(-1).trigger('change')
+    emptySelect('.edit_kontakt_select')
+    emptySelect('.edit_kontakt2_select')
+
+    // emptySelect('.edit_anfrageart_select')
+    // emptySelect('.edit_offertvariante_select')
+    // emptySelect('.edit_kontakt_select')
+    // emptySelect('.edit_kontakt_select')
+
+
+    fillSelect('.edit_kontakt_select','v_ddl_kontakte','Kontakt auswählen...')
+    fillSelect('.edit_kontakt2_select','v_ddl_kontakte','Zusatzkontakt auswählen...')
+
+    // fillSelect('.edit_anfrageart_select','_stamm_anfrageart','Anfrageart auswählen...')
+    // fillSelect('.edit_offertvariante_select','_stamm_offertvarianten','Offertvariante auswählen...')
+    // fillSelect('.editCopy_offertvariante_select','_stamm_offertvarianten','Offertvariante auswählen...')
+    // fillSelect('.edit_material_select','v_ddl_materialliste','Materialposition hinzufügen...')    
+
+    // $(".edit_kontakt_select").val(-1).trigger('change')
+    //$(".edit_kontakt2_select").val(-1).trigger('change')
     $(".edit_anfrageart_select").val(-1).trigger('change')
     //$(".edit_offertvariante_select").val(-1).trigger('change')
     $(".edit_offertvariante_select").val(-1)
@@ -180,6 +204,8 @@ function emptyFields()
             $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / U ' + ' / 1 - A')
 
             $('.edit_offertvariante_select').val(1).trigger('change')
+
+            console.log('FERTIG')
         })        
     })       
 
@@ -1512,14 +1538,13 @@ function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer, p_betreff)
     //alert('create: ' + p_kvNummer)
     new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer + '__(' + p_betreff + ')'
 
-    //fs.copyFile('C:\\temp\\KV20.xlsx', 'C:\\temp\\KV\\KV'+p_kvNummer+'.xlsx', (err) => 
-    fs.copyFile('C:\\temp\\KV22A.xlsx', 'C:\\temp\\KV\\KV'+new_filename+'.xlsx', (err) => 
+    fs.copyFile(_filepath + 'KV22A.xlsx', _filepath + 'KV\\KV'+new_filename+'.xlsx', (err) => 
     {
         if (err) throw err;
         console.log('!!!!!!File A was copied to destination!!!!!!!');
         //alert('copy')
 
-        fs.copyFile('C:\\temp\\KV22B.xlsx', 'C:\\temp\\KV\\B\\'+new_filename+'.xlsx', (err) => 
+        fs.copyFile(_filepath + 'KV22B.xlsx', _filepath + 'KV\\B\\'+new_filename+'.xlsx', (err) => 
         {
             if (err) throw err;
             console.log('!!!!!!File B was copied to destination!!!!!!!');
@@ -1533,11 +1558,11 @@ function getFilenamesOLDKV_B(param_KZOffiziell)
 {
     if (param_KZOffiziell == 1)
     {
-        dir = 'C:\\temp\\OLDKV\\A'
+        dir = _filepath + 'OLDKV\\A'
     }
     else
     {
-        dir = 'C:\\temp\\OLDKV\\B'
+        dir = _filepath + 'OLDKV\\B'
     }
     
 
@@ -2405,7 +2430,6 @@ jQuery(document).ready(function($)
         });
     })
 
-
     fillSelect('.edit_kontakt_select','v_ddl_kontakte','Kontakt auswählen...')
     fillSelect('.edit_kontakt2_select','v_ddl_kontakte','Zusatzkontakt auswählen...')
     fillSelect('.edit_anfrageart_select','_stamm_anfrageart','Anfrageart auswählen...')
@@ -3200,6 +3224,9 @@ jQuery(document).ready(function($)
         if (p_kz_offiziell == 2)
         {
             //p_offert.kv_nummer.value += ' - B'
+            
+            dirName = $('#kvJahr').val() + $('#kvNummer').val()
+            createFileStructureKV(dirName)
 
             createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
 
@@ -3962,22 +3989,22 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
                     {
                         if (result_offert.KZ_OFFIZIELL == 1)
                         {
-                            filename = 'C:\\temp\\KV\\' + filenameExcel
+                            filename = _filepath + 'KV\\' + filenameExcel
                         }
                         else
                         {
-                            filename = 'C:\\temp\\KV\\B\\' + filenameExcel
+                            filename = _filepath + 'KV\\B\\' + filenameExcel
                         }
                     }
                     else
                     {
                         if (p_kz_initialCreate == 'A')
                         {
-                            filename = 'C:\\temp\\KV\\' + filenameExcel
+                            filename = _filepath + 'KV\\' + filenameExcel
                         }
                         else
                         {
-                            filename = 'C:\\temp\\KV\\B\\' + filenameExcel
+                            filename = _filepath + 'KV\\B\\' + filenameExcel
                         }
                     }
                     
@@ -4656,4 +4683,52 @@ function addExcelrow_betreff(p_workSheet, p_rowNumber, p_value)
 
   row.getCell(2).value = p_value
   row.getCell(2).font = { bold: true }
+}
+
+function createDirectory(dirPath)
+{
+    if (!fs.existsSync(dirPath))
+    {
+        fs.mkdirSync(dirPath)
+    }    
+}
+
+function createFileStructureKV(folderName)
+{
+    folderName = "KV" + folderName
+
+    main_dir = _filepath + "KVData\\"+folderName
+    pdf_dir = _filepath + "KVData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "KVData\\"+folderName+"\\Bilder"
+    rechnungen_dir = _filepath + "KVData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "KVData\\"+folderName+"\\Sonstiges"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+}
+
+function createALLKVFileStructure()
+{
+    sql = 'SELECT KV_NUMMER FROM v_offerte ORDER BY UID ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {
+            if (err) 
+            {
+            console.log('createALLKVFileStructure db error: ' + err)
+            }        
+
+
+            rows.forEach((row) => 
+            {
+                str_kvNummer = String(row.KV_NUMMER).slice(0,5)
+
+                console.log('create structure for: ' + str_kvNummer)
+                createFileStructureKV(str_kvNummer)
+            })
+
+    })
 }

@@ -77,8 +77,6 @@ ipcRenderer.on('open-blob-file', (event, arg) =>
 }); 
 
 
-
-
 jQuery(document).ready(function($)
 {
 

@@ -57,7 +57,7 @@ function saveXLS(p_offert_uid)
               {
                   sheetCounter = 1
                   
-                  filename = 'C:\\temp\\KV\\' + String(rowA.IMPORT_EXCELFILENAME)
+                  filename = _filepath + 'KV\\' + String(rowA.IMPORT_EXCELFILENAME)
 
                   kzOffiziell = rowA.KZ_OFFIZIELL
 
