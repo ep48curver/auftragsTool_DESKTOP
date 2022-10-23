@@ -3228,10 +3228,23 @@ jQuery(document).ready(function($)
             dirName = $('#kvJahr').val() + $('#kvNummer').val()
             createFileStructureKV(dirName)
 
-            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+            if (p_offert.kontakt_nachname.value == 'FIRMA')
+            {
+                excel_Nachname = String(p_offert.kontakt_firma.value).replace(/ /g, "_")
+            }
+            else
+            {
+                excel_Nachname = p_offert.kontakt_nachname.value
+            }
 
-            excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
-            excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+
+            //createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), excel_Nachname, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+
+            // excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            // excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' + excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'            
 
             sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
                                 p_offert.kv_1_nummer.value + ',' +

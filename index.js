@@ -1045,6 +1045,17 @@ jQuery(document).ready(function($)
     event.preventDefault()
   })
 
+  $(document).on('click','.folderIconContact', function (event)     
+  {     
+    p_googleGuid = $(this).attr('id')
+
+    shell.openPath(_filepath + 'ContactData\\' + p_googleGuid)
+
+    event.stopImmediatePropagation()
+    event.preventDefault()
+  })
+
+
   $(document).on('click','.hideContainerLeft', function (event)     
   { 
       
@@ -1071,7 +1082,7 @@ jQuery(document).ready(function($)
         $('.offertetableContainer .hideContainerIcon svg').css('transform','rotate(0deg)')
         $('.offertetableContainer .containerLeft').css('left','30px')
 
-        $('.offertetableContainer .containerMiddle').css('margin-left','320px')
+        $('.offertetableContainer .containerMiddle').css('margin-left','370px')
       }
 
   })
@@ -1234,16 +1245,18 @@ jQuery(document).ready(function($)
                 off_art = 2
                 refreshDataTableOffert('offertTable',0,1,2022,0,3)
                 break;
-            }  
+              case "ur": 
+                off_art = 3
+                refreshDataTableOffert('offertTable',0,1,2022,0,1)
+                break;
+              case "kv": 
+                off_art = 4
+                refreshDataTableOffert('offertTable',0,1,2022,0,2)
+                break;                                
 
-            // if (off_art == 0)
-            // {
-            //   refreshDataTableOffert('offertTable',0,1)
-            // }
-            // else
-            // {
-            //   refreshDataTableOffert('offertTable',0,1,2022)
-            // }
+                //ur
+                //kv
+            }  
             
 
       break;
@@ -2110,7 +2123,7 @@ function checkImportRow(element)
     case -1:  aktionText = '<span class="actionImport_INS">INSERT</span>'
       break
 
-    case 1: aktionText = '<span class="actionImport_DOP">DOPPELTE GUID</span>'
+    case 1: aktionText = '<span class="actionImport_DOP">DOPPELTE GUID</span>&nbsp;<input id="ow_' + element[1] + '" type="checkbox"/> Überschreiben?'
       break
 
     case 2: aktionText = '<span class="actionImport_UPD">UPDATE</span>'
@@ -2169,6 +2182,14 @@ function importContactRow(element)
       if (myContact.length == 0)
       {
         // console.log('Contact with GOOGLE_GUID AND SURENAME NOT FOUND')
+
+        // check if checkbox exists with guid    
+        if ($('#ow_' + element[1]).prop('checked') == true)
+        {
+          console.log('--OVERWRITE GOOGLE_GUID--')
+          insUID = rows[0].UID
+        }
+
         rowStatus = 1
         //callback(1, google_guid)
       }        
@@ -2370,16 +2391,6 @@ function importContactRow(element)
     // FILLING CONTACT DATA
     // 
 
-
-    switch (rowStatus)
-    {
-      case -1: // insert
-        break
-
-      case  2: // update
-        break
-
-    }
 
     f_createKundeNEW(sqliteSYNC, g_kunde, listKontaktarten, rowStatus)
 
@@ -3245,7 +3256,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   else
   {
       $('.containerMiddle').hide()
-      $('.containerMiddle').css('margin-left','320px')
+      $('.containerMiddle').css('margin-left','370px')
   }
 
   $('#loaderAnimation').show()
@@ -5883,7 +5894,12 @@ function getAllKontakte(db, p_kontakt_art)
                               '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
                            '</svg>' +
                          '</div>' +
-                         '</a>';
+                         '</a>' +
+                         '<div class="folderIconContact" id="'+ String(row.GOOGLE_GUID) +'">' +                       
+                         '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                           '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                         '</svg>' +                  
+                       '</div>'                               
                 
           mR.uid = row.UID;                         
           mR.googleGuid = row.GOOGLE_GUID;
@@ -6385,7 +6401,9 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
       {
         if (p_variant_id != 1)
         {
-          sql = 'SELECT * FROM v_offerte v WHERE KV_3_VARIANTE IN (3,4) AND KZ_OFFIZIELL = 1 AND EXISTS (SELECT 1 FROM offert o WHERE o.KV_0_JAHR = v.KV_0_JAHR AND o.KV_1_NUMMER = v.KV_1_NUMMER AND o.KV_3_VARIANTE IN (3,4))'
+          //sql = 'SELECT * FROM v_offerte v WHERE KV_3_VARIANTE IN (3,4) AND KZ_OFFIZIELL = 1 AND EXISTS (SELECT 1 FROM offert o WHERE o.KV_0_JAHR = v.KV_0_JAHR AND o.KV_1_NUMMER = v.KV_1_NUMMER AND o.KV_3_VARIANTE IN (3,4))'
+
+          sql = 'SELECT * FROM v_offerte v WHERE KV_3_VARIANTE = ' + p_variant_id + ' AND KZ_OFFIZIELL = 1 AND EXISTS (SELECT 1 FROM offert o WHERE o.KV_0_JAHR = v.KV_0_JAHR AND o.KV_1_NUMMER = v.KV_1_NUMMER AND o.KV_3_VARIANTE = ' + p_variant_id + ')'
         }
         else
         {
@@ -6470,14 +6488,22 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
 
               if (String(row.IMPORT_EXCELFILENAME).startsWith('KV'))
               {
-                pName = String(row.IMPORT_EXCELFILENAME).slice(8, 28)
+                pName = String(row.IMPORT_EXCELFILENAME).slice(8, 43)
               }
               else
               {
-                pName = String(row.IMPORT_EXCELFILENAME).slice(5, 25)
+                pName = String(row.IMPORT_EXCELFILENAME).slice(5, 40)
               }
 
-              excelkvText = String(row.KV_NUMMER).slice(0,11) + ' - ' + String(row.KONTAKT_NACHNAME)
+              if (row.KONTAKT_FIRMA != "")
+              {
+                excelkvText = String(row.KV_NUMMER).slice(0,11) + ' - ' + String(row.KONTAKT_FIRMA)
+              }
+              else
+              {
+                excelkvText = String(row.KV_NUMMER).slice(0,11) + ' - ' + String(row.KONTAKT_NACHNAME)
+              }
+              
 
               if (String(excelkvText).length > 32)
               {

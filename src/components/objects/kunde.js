@@ -892,7 +892,7 @@ f_createKundeNEW = function(p_sqliteDB, o_kunde, p_kontaktart, p_status)
         sql_insert_fields = sql_insert_fields.substring(0,sql_insert_fields.length-2)
         sql_placeholder = sql_placeholder.substring(0,sql_placeholder.length-2)    
         sql_query = 'INSERT INTO kontakt (' + sql_insert_fields + ') VALUES (' + sql_placeholder +')'        
-        // console.log('INSERT: ' + sql_query)
+        console.log('INSERT: ' + sql_query)
 
         last_uid = p_sqliteDB.run(sql_query,  getValueObject(o_kunde))     
     }
@@ -917,7 +917,7 @@ f_createKundeNEW = function(p_sqliteDB, o_kunde, p_kontaktart, p_status)
 
         sql_update_fields = sql_update_fields.substring(0,sql_update_fields.length-2)
         sql_query = 'UPDATE kontakt SET ' + sql_update_fields + ' WHERE uid = ' + uid
-        // console.log('UPDATE: ' + sql_query)
+        console.log('UPDATE: ' + sql_query)
 
         update_uid = p_sqliteDB.run(sql_query, getValueObject(o_kunde))     
     }

@@ -3,6 +3,8 @@ window.$ = window.jQuery = require('../../js/jquery.min.js');
 console.log('init kundenWindow...');
 
 const {ipcRenderer, ipcMain} = require('electron')
+const _filepath = "C:\\temp\\"
+//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
 
 
 require('../../js/menu')
@@ -12,7 +14,7 @@ var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
-
+var fs = require('fs');
 
 require('../objects/kunde');
 require('../objects/adresse');
@@ -273,6 +275,55 @@ function createForm(p_obj)
 }
 
 
+function createDirectory(dirPath)
+{
+    if (!fs.existsSync(dirPath))
+    {
+        fs.mkdirSync(dirPath)
+    }    
+}
+
+function createFileStructureKV(folderName)
+{
+    folderName = folderName
+
+    main_dir = _filepath + "ContactData\\"+folderName
+    pdf_dir = _filepath + "ContactData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "ContactData\\"+folderName+"\\Bilder"
+    rechnungen_dir = _filepath + "ContactData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "ContactData\\"+folderName+"\\Sonstiges"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+}
+
+
+
+function createALLContactFileStructure()
+{
+    sql = 'SELECT GOOGLE_GUID, NAME FROM kontakt ORDER BY GOOGLE_GUID ASC'
+
+    db.all(sql, [], (err, rows) => 
+    {
+            if (err) 
+            {
+            console.log('createALLKVFileStructure db error: ' + err)
+            }        
+
+            rows.forEach((row) => 
+            {
+                //str_googleGuid = String(row.GOOGLE_GUID) + ' (' + String(row.NAME).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
+                str_googleGuid = String(row.GOOGLE_GUID) 
+
+                console.log('create structure for: ' + str_googleGuid)
+                createFileStructureKV(str_googleGuid)
+            })
+
+    })
+}
 
 jQuery(document).ready(function($)
 {
