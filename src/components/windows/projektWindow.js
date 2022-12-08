@@ -1,0 +1,293 @@
+window.$ = window.jQuery = require('../../js/jquery.min.js')
+
+const path = require('path')
+
+//              ///
+//      _DEV_     ///
+//              ///
+const dbPath = path.resolve(__dirname, '../../../test1.db');
+
+//              ///
+//      _BUILD_   ///
+//              ///
+//const dbPath = path.resolve(__dirname, '../../../../test1.db');
+
+var sqliteSYNC = require("sqlite-sync")
+sqliteSYNC.connect(dbPath)
+
+console.log('init projektWindow...');
+
+const {ipcRenderer} = require('electron')
+const ExcelJS = require('exceljs')
+const _filepath = "C:\\temp\\"
+//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
+var app = require('electron').remote; 
+var dialog = app.dialog;
+var fs = require('fs');
+
+
+// Importing BrowserWindow from Main
+const BrowserWindow = app.BrowserWindow;
+
+
+require('../../js/menu')
+require('../../js/ipc')
+require('../objects/projekt');
+require('../../js/modules/dateFunctions')
+//require('../../js/modules/excelFunctions')
+
+var async_DBMODULE = require('../../js/modules/db/async_db.js'); 
+
+var connectToDB = require('../../js/modules/db/db');
+var db = connectToDB();
+
+var windowTitle = $('#edit_sidebar .inner h2');
+
+var _projekt = initProjekt()
+
+
+ipcRenderer.on('empty-input-fields-projekt', (event, arg) => 
+{
+    console.log('projektWindow.js ---- ipc.ON empty-input-fields-projekt');
+
+    emptyFields()
+    
+    $('#saveProjekt').hide()
+    $('#addProjekt').show()
+        
+}); // empty-input-fields
+  
+function emptyFields()
+{
+
+    var d = new Date();
+
+    var month = d.getMonth()+1
+    var day = d.getDate()
+    var year = d.getFullYear()
+    
+    var output = d.getFullYear() + '-' +
+        (month<10 ? '0' : '') + month + '-' +
+        (day<10 ? '0' : '') + day;
+
+    console.log(d)
+    console.log(year)
+    console.log(month)
+    console.log(day)
+
+    // var rows = sqliteSYNC.run("SELECT SUBSTR('000' || CAST (IFNULL(MAX(P1_NUMMER),0)+1 as text), -4, 4) max_projektNummer FROM projekt WHERE P0_JAHR = 2022")
+      
+    // if (rows.length == 0)
+    // {
+    //    alert('Fehler!')
+    // }
+    // else
+    // {
+    //     console.log(rows[0].max_projektNummer)
+        
+    //     projektNum = String(year).substring(2,4) + String(rows[0].max_projektNummer)
+    // }       
+
+    projektNum = String(year).substring(2,4) + 'xxxx'
+
+    $(".edit_projektnummer_field").val(projektNum)
+
+    $(".edit_projektart_select").select2()
+
+    emptySelect('.edit_projektart_select')
+
+    fillSelect('.edit_projektart_select','v_ddl_projektarten','Projektart auswählen...')  
+
+    $(".edit_projektart_select").val(-1).trigger('change')
+
+    $(".edit_projektbezeichnung_field").val("")
+}
+
+
+function fillFilterGroup()
+{
+    // get all options
+
+    oldOptions = $('input[type=radio][name=projektArt]')
+    fieldSet = $('#filterProjekteRadioGroup')
+
+    let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT uid, bezeichnung FROM ' + targetTable
+
+    db.all(sql, [], (err, rows) => 
+    {
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        rows.forEach((row) => 
+        {  
+            //console.log('inner row: ' + row.uid)
+            t_sel.append($('<option value='+ row.uid +'/>').text(row.bezeichnung));
+        });        
+
+    });    
+
+}
+
+function fillSelect(targetSelect, targetTable, firstRowText)
+{
+    var t_sel = $(targetSelect);
+
+    let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT uid, bezeichnung FROM ' + targetTable;
+    
+    db.all(sql, [], (err, rows) => 
+    {
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        rows.forEach((row) => 
+        {  
+            //console.log('inner row: ' + row.uid)
+            t_sel.append($('<option value='+ row.uid +'/>').text(row.bezeichnung));
+        });        
+
+    });    
+}
+
+function emptySelect(p_selectID)
+{
+    $(p_selectID).empty()    
+}
+
+function addProjekt()
+{
+    console.log('addProjekt...')
+
+    var projektArtSelect = $(".edit_projektart_select")
+
+    // wurde schon in emptyFields gesetzt
+    //_projekt.projektnummer.value = 
+
+    _projekt.p0_jahr.value = '20' + String($(".edit_projektnummer_field").val()).substring(0,2) 
+    _projekt.p1_nummer.value = String($(".edit_projektnummer_field").val()).substring(2,6)
+    _projekt.p2_art.value = projektArtSelect.val()
+    _projekt.projektbezeichnung.value = $(".edit_projektbezeichnung_field").val()
+
+    console.log(_projekt)
+
+    projekt_sql = "INSERT INTO projekt (PROJEKTNUMMER,P0_JAHR,P1_NUMMER,P2_ART,PROJEKTBEZEICHNUNG,EXCELFILENAME) VALUES(?,?,?,?,?,?)"
+
+    var id_rows_projekt = sqliteSYNC.run(projekt_sql,[_projekt.projektnummer.value,_projekt.p0_jahr.value,_projekt.p1_nummer.value,_projekt.p2_art.value,_projekt.projektbezeichnung.value,''])
+
+    console.log('projekt angelegt: ' + id_rows_projekt)
+
+    p_folderName = _projekt.projektnummer.value + ' (' + _projekt.projektbezeichnung.value + ')'
+    createFileStructureProjekt(p_folderName)
+
+    console.log('projektordner angelegt: ' + p_folderName)
+
+    createNewProjektExcel(_projekt.projektnummer.value, _projekt.projektbezeichnung.value)
+
+    ipcRenderer.send('projektWindow-drawTable',[ id_rows_projekt ])
+}
+
+
+function createDirectory(dirPath)
+{
+    if (!fs.existsSync(dirPath))
+    {
+        fs.mkdirSync(dirPath)
+    }    
+}
+
+function createFileStructureProjekt(folderName)
+{
+    main_dir = _filepath + "ProjektData\\"+folderName
+    pdf_dir = _filepath + "ProjektData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "ProjektData\\"+folderName+"\\Bilder"
+    rechnungen_dir = _filepath + "ProjektData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "ProjektData\\"+folderName+"\\Sonstiges"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+}
+
+function createNewProjektExcel(p_projektNummer, p_projektBezeichnung)
+{
+    fPath = p_projektNummer + ' (' + p_projektBezeichnung + ')'
+
+    //alert('create: ' + p_kvNummer)
+    new_filename = p_projektNummer + '__(' + p_projektBezeichnung + ')'
+
+    fs.copyFile(_filepath + 'Projektvorlage.xlsx', _filepath + 'ProjektData\\' + fPath + '\\Sonstiges\\' + new_filename+'.xlsx', (err) => 
+    {
+        if (err) throw err;
+        console.log('Projektvorlage kopiert: ' + new_filename);        
+    });
+}
+
+
+
+
+
+jQuery(document).ready(function($)
+{
+
+
+    $(document).on('click','#addProjekt', function (event) 
+    {
+        //alert('addProjekt')
+        addProjekt()
+    })
+
+    $(document).on('click','#saveProjekt', function (event) 
+    {
+        alert('saveProjekt')
+    })
+
+    $(document).on('click','#close-me-button-projekt', function (event) 
+    {        
+        event.stopImmediatePropagation()
+        event.preventDefault()
+
+        ipcRenderer.send('close-projekt-window','')
+    })
+
+    $('.edit_projektart_select').on('change', function (e) 
+    {
+        p_uid = $('.edit_projektart_select').val()
+        var d = new Date();
+        var year = d.getFullYear()
+
+        if (p_uid == -1 || p_uid == null)
+        {
+            projektNum = String(year).substring(2,4) + 'xxxx'
+            $(".edit_projektnummer_field").val(projektNum)
+        }
+        else
+        {
+            var rows = sqliteSYNC.run("SELECT SUBSTR('000' || CAST (IFNULL(MAX(P1_NUMMER),0)+1 as text), -4, 4) max_projektNummer FROM projekt WHERE P0_JAHR = ? AND P2_ART = ?",[year,p_uid])
+        
+            if (rows.length == 0)
+            {
+                alert('Fehler!')
+            }
+            else
+            {
+                console.log(rows[0].max_projektNummer)
+                
+                projektNum = String(year).substring(2,4) + String(rows[0].max_projektNummer)
+                $(".edit_projektnummer_field").val(projektNum)
+
+                _projekt.projektnummer.value = projektNum
+            }       
+
+        }
+
+        
+    });
+})

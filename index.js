@@ -230,6 +230,18 @@ ipcRenderer.on('draw-table-dokument-positionen', (event, arg) =>
   refreshDataTableDocPosition('positionTable',arg)
 });
 
+ipcRenderer.on('draw-table-projekte', (event, arg) => 
+{
+  console.log('--- index.js ON draw-table-projekte UID: ' + arg)
+
+  refreshDataTableProjekt('projektTable',arg)
+  refreshProjekteFilter()
+
+  $(".notificationbar").show()
+  $(".notificationbar").fadeOut(6000)
+});
+
+
 ipcRenderer.on('draw-table-offerte', (event, arg) => 
 {
   console.log('--- index.js ON draw-table-offerte UID: ' + arg)
@@ -403,6 +415,24 @@ jQuery(document).ready(function($)
     $("#wrapperMenu").hide()
   });  
 
+  $(".navEntry_projekte").click(function(evt) 
+  { 
+    hideAllSections()    
+    $("#wrapper #projekte").show()       
+
+    displayActiveMenuEntry()
+    $(".navigation #projekte").css("border-left","6px solid orange") 
+    $(".navigation #projekte").css("background-color","#003c6c")
+
+    refreshDataTableProjekt('projektTable',0,1,2022) 
+    refreshProjekteFilter()
+
+    $('.p_containerRight').hide()
+
+    $(".topbar_title").html('Projekte')
+    $("#wrapperMenu").hide()
+  });    
+
   $(".navEntry_termine").click(function(evt) 
   { 
     hideAllSections()    
@@ -533,11 +563,25 @@ jQuery(document).ready(function($)
   
   /**************************** CONTENTPAGE KONTAKTE ******************************/
 
+  /**************************** CONTENTPAGE PROJEKTE ******************************/
+
+  $(document).on( "click",'#add_projekt', function(e)   
+  {     
+    ipcRenderer.send('open-projekt-window','')
+    ipcRenderer.send('empty-fields-projekt-window','');      
+  });  
+
+
+
+  /**************************** CONTENTPAGE PROJEKTE ******************************/
+
+
+
   /**************************** CONTENTPAGE OFFERT ******************************/
   $(document).on( "click",'#add_offert', function(e)   
   {     
-    ipcRenderer.send('open-offert-window','');
-    ipcRenderer.send('empty-fields-offert-window','');      
+    ipcRenderer.send('open-offert-window','')
+    ipcRenderer.send('empty-fields-offert-window','')  
   });  
 
   $(document).on( "mouseover",'.excelIcon', function(e)   
@@ -957,6 +1001,22 @@ jQuery(document).ready(function($)
 
   })
 
+  $(document).on('click','.excelIconProjekt', function (event)     
+  { 
+      console.log('öffne projektexcel')
+
+      projektNum = $(this).attr('data-proejektnum')      
+      projektBez = $(this).attr('data-proejektbez')      
+
+      folderPath = projektNum + ' (' + projektBez + ')\\Sonstiges\\'
+
+      fpath = _filepath + 'ProjektData\\' + folderPath
+      fName = projektNum + '__(' + projektBez + ').xlsx'
+
+      console.log('open excel: ' + fpath + fName)
+      openExcelFile(String(fpath) + fName)
+  })
+
   $(document).on('click','.excelIcon', function (event)     
   { 
       kvNum = $(this).attr('id')
@@ -1048,13 +1108,29 @@ jQuery(document).ready(function($)
   $(document).on('click','.folderIconContact', function (event)     
   {     
     p_googleGuid = $(this).attr('id')
+    p_name = $(this).attr('data-name')   
 
-    shell.openPath(_filepath + 'ContactData\\' + p_googleGuid)
+    folderName = p_googleGuid + ' (' + String(p_name).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
+    console.log('Folder: ' + folderName)
+
+    shell.openPath(_filepath + 'KontaktData\\' + folderName)
 
     event.stopImmediatePropagation()
     event.preventDefault()
   })
+  
+  $(document).on('click','.folderIconProjekt', function (event)     
+  {     
+    projektNum = $(this).attr('id')
+    projektBezeichnung = $(this).attr('data-projektbezeichnung')
 
+    projektFoldername = projektNum + ' (' + projektBezeichnung + ')'
+
+    shell.openPath(_filepath + 'ProjektData\\' + projektFoldername)
+
+    event.stopImmediatePropagation()
+    event.preventDefault()
+  })  
 
   $(document).on('click','.hideContainerLeft', function (event)     
   { 
@@ -1548,6 +1624,7 @@ function hideAllSections()
     $("#wrapper #dashboard").hide()
     $("#wrapper #buchhaltung").hide()
     $("#wrapper #offerte").hide()
+    $("#wrapper #projekte").hide()
 }
 
 function displayActiveMenuEntry()
@@ -1564,6 +1641,9 @@ function displayActiveMenuEntry()
 
   $(".navigation #offerte").css("border-left","6px solid #004881")
   $(".navigation #offerte").css("background-color","#004881")  
+
+  $(".navigation #projekte").css("border-left","6px solid #004881")
+  $(".navigation #projekte").css("background-color","#004881")    
 
   $(".navigation #kollektionen").css("border-left","6px solid #004881")
   $(".navigation #kollektionen").css("background-color","#004881")
@@ -2391,6 +2471,9 @@ function importContactRow(element)
     // FILLING CONTACT DATA
     // 
 
+    str_googleGuid = String(element[1]) + ' (' + String(element[5]).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
+
+    createFileStructureKontakt(str_googleGuid)
 
     f_createKundeNEW(sqliteSYNC, g_kunde, listKontaktarten, rowStatus)
 
@@ -3228,6 +3311,83 @@ function getinfoContainerHTML(p_label, p_value, right_align=0)
   htmlEntry += "</div>"
 
   return htmlEntry
+}
+
+
+function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
+{
+  $("#"+p_datatable_id).hide();
+
+  var t = $("#"+p_datatable_id).DataTable();
+  t.destroy();
+
+  if (p_kz_all == 1)
+  {
+      //$('.containerLeft').css('left','30px')      
+      $('.p_containerRight').show()
+  }
+  else
+  {
+      $('.p_containerRight').hide()
+      $('.p_containerRight').css('margin-left','400px')
+  }
+
+  getAllProjekte(db, p_kz_all, p_jahr, p_projektart, p_num, p_art_id).then(function(obj_projekte)
+  {
+    getJSONFromObject(obj_projekte).then(function(json_data)
+    {                    
+          fillDataTableProjekte(p_datatable_id,json_data).then(function(rc_fillDataTable)
+          {     
+            console.log('TABLE PROJEKTE FILLED')
+
+          })
+    })
+  },
+  function(err)  
+  {
+    console.err('refreshDataTableProjekt - getAllProjekte: ' + err);
+  })
+
+}
+
+
+function refreshProjekteFilter()
+{
+  var rows = sqliteSYNC.run("SELECT * FROM v_ddl_projektarten")
+        
+  if (rows.length == 0)
+  {
+      alert('Fehler!')
+  }
+  else
+  {           
+
+    // remove options (div)
+    $('input[name="projektArt"]').parent().remove()
+
+    alle_opt = '<div class="projekteFilteroption">' +
+                  '<input type="radio" class="projekteFilterInput" id="alle" name="projektArt" value="0" checked="">' +
+                  '<label class="projekteFilterLabel" for="alle">Alle</label>' +
+                '</div>'
+
+    $('fieldset#filterProjekteRadioGroup').append(alle_opt)          
+
+    for (i = 0; i < rows.length; ++i) 
+    {
+      console.log('i: ' + rows[i].uid)
+      
+      dyn_opt = '<div class="projekteFilteroption">' +
+                    '<input type="radio" class="projekteFilterInput" id="' + rows[i].bezeichnung + '" name="projektArt" value="' + rows[i].uid + '">' +
+                    '<label class="projekteFilterLabel" for="' + rows[i].bezeichnung + '">' + rows[i].bezeichnung + '</label>' +
+                  '</div>'
+      
+      $('fieldset#filterProjekteRadioGroup').append(dyn_opt) 
+    }    
+
+  }     
+
+  console.log('CHOICE FILTER FILLED')
+
 }
 
 function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_kv_jahr=0, p_kv_num=1, p_variant_id=1)
@@ -4589,19 +4749,6 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   // })  
 }
 
-function refreshDataTableOffertVariants(p_variant_id)
-{
-  $("#"+p_datatable_id).hide();
-
-  var t = $("#"+p_datatable_id).DataTable();
-  t.destroy();
-
-  getDBObject().then(function(db)
-  {
-    
-  })
-  
-}
 
 function getDatarowHTML(p_label, p_value)
 {
@@ -5362,7 +5509,7 @@ function fillDataTable(datatable_id, json_data)
         ],    
 
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-        "order": [[ 2, "asc" ]],        
+        "order": [[ 2, "desc" ]],        
         "stripeClasses": [],
         "bPaginate": true,
         "info": true,
@@ -5446,6 +5593,51 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
       resolve(1);
     })
 };
+
+function fillDataTableProjekte(datatable_id, json_data)
+{
+  console.log('fillDataTableProjekte')
+
+  return new Promise(function (resolve, reject)
+  {
+      var t = $('#'+datatable_id).DataTable({});    
+      t.destroy();    
+    
+      t = $('#'+datatable_id).DataTable( {
+
+        data: JSON.parse(json_data),
+                        
+        "columns" : [
+          { "data" : "UID", "visible":  false },
+          { "data" : "_dynamicContent_","visible": true },
+          { "data" : "Projektart", "visible":  false },
+          { "data" : "Projektnummer", "visible":  false },
+          { "data" : "Jahr", "visible":  false },
+          { "data" : "Nummer", "visible":  false },
+          { "data" : "Projektbezeichnung", "visible":  false },
+          { "data" : "Excel_Dateiname", "visible":  false }
+      ],    
+
+      "bDestroy": true,
+      "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
+      "order": [[ 2, "desc" ]],        
+      "bPaginate": true,
+      "pagingType": "full",
+      "deferRender": true,
+      "deferLoading": true,
+      "info": true,
+      "searching": true,
+      "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
+      "stripeClasses": [],
+
+      "dom": '<flp<t>i>'
+      //"dom": '<"top"i>rt<"bottom"flp><"clear">',
+    });
+
+    resolve(1);
+  })
+
+}
 
 
 function fillKollektionTable(json_data)
@@ -5857,17 +6049,17 @@ function getAllKontakte(db, p_kontakt_art)
 
     switch (p_kontakt_art)
     {
-      case 0: sql = 'SELECT * FROM v_kontakte'; break;
-      case 6: sql = 'SELECT * FROM v_sub_lieferanten'; break;
-      case 7: sql = 'SELECT * FROM v_sub_kunden'; break;
-      case 8: sql = 'SELECT * FROM v_sub_sonstige'; break;
-      case 9: sql = 'SELECT * FROM v_sub_private'; break;
-      case 10: sql = 'SELECT * FROM v_sub_kollegen'; break;
-      case 11: sql = 'SELECT * FROM v_sub_shows4kids'; break;
-      case 12: sql = 'SELECT * FROM v_sub_familie'; break;
-      case 13: sql = 'SELECT * FROM v_sub_aerzte'; break;
-      case 14: sql = 'SELECT * FROM v_sub_restaurants'; break;
-      case 15: sql = 'SELECT * FROM v_sub_behoerden'; break;
+      case 0: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
+      case 6: sql = 'SELECT * FROM v_sub_lieferanten ORDER BY GOOGLE_GUID DESC'; break;
+      case 7: sql = 'SELECT * FROM v_sub_kunden ORDER BY GOOGLE_GUID DESC'; break;
+      case 8: sql = 'SELECT * FROM v_sub_sonstige ORDER BY GOOGLE_GUID DESC'; break;
+      case 9: sql = 'SELECT * FROM v_sub_private ORDER BY GOOGLE_GUID DESC'; break;
+      case 10: sql = 'SELECT * FROM v_sub_kollegen ORDER BY GOOGLE_GUID DESC'; break;
+      case 11: sql = 'SELECT * FROM v_sub_shows4kids ORDER BY GOOGLE_GUID DESC'; break;
+      case 12: sql = 'SELECT * FROM v_sub_familie ORDER BY GOOGLE_GUID DESC'; break;
+      case 13: sql = 'SELECT * FROM v_sub_aerzte ORDER BY GOOGLE_GUID DESC'; break;
+      case 14: sql = 'SELECT * FROM v_sub_restaurants ORDER BY GOOGLE_GUID DESC'; break;
+      case 15: sql = 'SELECT * FROM v_sub_behoerden ORDER BY GOOGLE_GUID DESC'; break;
     }
   
     console.log('vor db.all');
@@ -5895,7 +6087,7 @@ function getAllKontakte(db, p_kontakt_art)
                            '</svg>' +
                          '</div>' +
                          '</a>' +
-                         '<div class="folderIconContact" id="'+ String(row.GOOGLE_GUID) +'">' +                       
+                         '<div class="folderIconContact" id="'+ String(row.GOOGLE_GUID) +'" data-name="' + row.NAME + '">' +                       
                          '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
                            '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
                          '</svg>' +                  
@@ -6382,6 +6574,88 @@ function getAllOffertVarianten(db)
   })
 }
 
+
+function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
+{
+  console.log('Inside getAllProjekte');
+  
+  return new Promise(function(resolve, reject)
+  {            
+    var mR = {}  
+    var data_mR = []
+    let sql
+  
+    if (p_kz_all == 1)
+    {
+      sql = 'SELECT * FROM v_projekte'
+    }
+    else
+    {
+        if (p_jahr == 0)
+        {
+          if (p_projektart == 0)
+          {
+            sql = 'SELECT * FROM v_projekte'
+          }
+          else
+          {
+            sql = 'SELECT * FROM v_projekte WHERE PROJEKTART_UID = ' + p_projektart
+          }
+        }
+        else
+        {
+          if (p_projektart == 0)
+          {
+            sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr)
+          }
+          else
+          {
+            sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr) + ' AND PROJEKTART_UID = ' + p_projektart
+          }
+        }
+    }
+              
+    db.all(sql, [], (err, rows) => {
+  
+      if (err) {
+        console.log('db error: ' + err)
+      }
+  
+      rows.forEach((row) => 
+      {                                    
+          mR = {};
+
+          mR._dynamicContent_ = '<div class="projektEntry" id="' + row.UID + '">' +                               
+                                    getDatarowDocHTML(' <span class="label_projektprojektart">' + row.PROJEKTART_KUERZEL + '</span>' + row.PROJEKTNUMMER + ' <span class="label_projektbezeichnung">' + row.PROJEKTBEZEICHNUNG + '</span>','','titel') +
+                                    '<div class="excelIconProjekt" id="'+ String(row.UID) +'" data-proejektnum="'+ String(row.PROJEKTNUMMER) +'" data-proejektbez="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +
+                                        '<img src="./src/images/excelIcon.png" title="'+ String(row.EXCELFILENAME) +' öffnen" width="20px" height="20px">' +                                     
+                                    '</div>' +   
+                                    '<div class="folderIconProjekt" id="'+ String(row.PROJEKTNUMMER) +'" data-projektbezeichnung="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +                       
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                                          '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                                        '</svg>' +                  
+                                    '</div>' +    
+                              '</div>'
+          mR.UID = row.UID
+          mR.Projektnummer = row.PROJEKTNUMMER
+          mR.Jahr = row.P0_JAHR
+          mR.Nummer = row.P1_NUMMER
+          mR.Projektart = row.P2_ART
+          mR.Projektbezeichnung = row.PROJEKTBEZEICHNUNG
+          mR.Excel_Dateiname = row.EXCELFILENAME
+                        
+          console.log(mR)
+          data_mR.push(mR)                
+
+        })
+      
+        console.log('anzahl: ' + data_mR.length)
+      
+        resolve(data_mR)
+      })
+    })   
+
+}
 
 function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1, p_kz_offiziell=1)
 {
@@ -7384,20 +7658,95 @@ function findByNameOpen(dir, name)
 
 }
 
+function createDirectory(dirPath)
+{
+    if (!fs.existsSync(dirPath))
+    {
+        fs.mkdirSync(dirPath)
+    }    
+}
+
+function createFileStructureKontakt(folderName)
+{
+    folderName = folderName
+
+    main_dir = _filepath + "KontaktData\\"+folderName
+    pdf_dir = _filepath + "KontaktData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "KontaktData\\"+folderName+"\\Bilder"
+    rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+}
+
+
+function refreshProjekteTableDetails(projekt_uid)
+{
+  rows = sqliteSYNC.run("SELECT * FROM v_projekte WHERE UID = " + projekt_uid)
+        
+  if (rows.length == 0)
+  {
+      alert('Fehler!')
+  }
+  else
+  {           
+
+    details_projektTitel = rows[0].PROJEKTART_KUERZEL + ' ' + rows[0].PROJEKTNUMMER
+    details_projektBezeichnung = rows[0].PROJEKTBEZEICHNUNG
+
+    $('.projektDetailsRow').html(details_projektTitel)
+    $('.projektDetailsRowTitle').html(details_projektBezeichnung)    
+  }   
+
+}
+
+
+$(document).on('click','.projektEntry', function (event) 
+{
+    p_uid = $(this).attr('id')
+
+    console.log('click projektEntry: ' + p_uid)        
+
+    refreshProjekteTableDetails(p_uid)
+
+    $('.p_containerRight').show()
+})
 
 
 
+$(document).on('click','input[name="projektArt"]', function (event) 
+{
+  var v = $('input[name="projektArt"]:checked').val()
+
+  console.log('filter change: ' + v)
+
+  refreshDataTableProjekt('projektTable',0,0,2022,v)   
+})
 
 
+$(document).on('click','.box1', function (event)     
+{   
+  console.log('click box1')
+})
 
+$(document).on('click','.box2', function (event)     
+{   
+  console.log('click box2')
+})
 
+$(document).on('click','.box3', function (event)     
+{   
+  console.log('click box3')
+})
 
-
-
-
-
-
-
+$(document).on('click','.box4', function (event)     
+{   
+  console.log('click box4')
+})
 
 
 

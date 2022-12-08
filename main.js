@@ -19,6 +19,7 @@ let offertWindow
 let offertPreviewWindow
 let offertZuschnittWindow
 let offertExcelWindow
+let projektWindow
 
 let attachmentWindow
 let document_addPosWindow
@@ -48,6 +49,37 @@ function createWindow ()
   if (C_SHOW_DEV_TOOLS)
     mainWindow.webContents.openDevTools()
 
+
+  /*ProjektBearbeiten Window *********************************************************************/
+  projektWindow = new BrowserWindow({frame: false,
+    width: 800,
+    height: 390,
+    resizable: true,
+    frame: false,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  projektWindow.loadFile('./src/components/windows/projektWindow.html');
+  projektWindow.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+    projektWindow.webContents.openDevTools();
+  
+  projektWindow.on('close', function(e)
+  {  
+    e.preventDefault();
+    projektWindow.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*ProjektBearbeiten Window *********************************************************************/
 
 
   /*BearbeitenOffert Window *********************************************************************/
@@ -461,14 +493,22 @@ document_addPosWindow.on('close', function(e)
     event.sender.send('read-file', arg);       
   });
 
+  ipcMain.on('projektWindow-drawTable',  (event, arg) => 
+  {
+    console.log('main-js -- ipcMain.on -- draw-table Projekte - arg: UID: ' + arg);
+
+    projektWindow.hide();
+    mainWindow.webContents.send('draw-table-projekte',arg);
+    event.sender.send('draw-table-projekte', arg);           
+  });
+
   ipcMain.on('offertWindow-drawTable',  (event, arg) => 
   {
     console.log('main-js -- ipcMain.on -- draw-table Offerte - arg: UID: ' + arg);
 
     offertWindow.hide();
     mainWindow.webContents.send('draw-table-offerte',arg);
-    event.sender.send('draw-table-offerte', arg);       
-    
+    event.sender.send('draw-table-offerte', arg);           
   });
 
   ipcMain.on('kollektionWindow-drawTable',  (event, arg) => 
@@ -538,6 +578,14 @@ document_addPosWindow.on('close', function(e)
     
     offertWindow.show();    
   });  
+
+  ipcMain.on('open-projekt-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-projekt-window [arg]: ' + arg);
+    
+    projektWindow.show();    
+  });  
+
 
   ipcMain.on('open-preview-offert-window', (event, arg) => 
   {
@@ -612,6 +660,15 @@ document_addPosWindow.on('close', function(e)
     materialWindow.webContents.send('empty-input-fields', '');
     event.sender.send('empty-input-fields', '');    
   });     
+
+  ipcMain.on('empty-fields-projekt-window', (event, arg) => 
+  {    
+    console.log('main.js -- ipcMain.on -- request empty-fields-projekt-window');
+    
+    projektWindow.webContents.send('empty-input-fields-projekt', '');
+    event.sender.send('empty-input-fields-projekt', '');    
+  });
+
 
   ipcMain.on('empty-fields-offert-window', (event, arg) => 
   {    
@@ -736,6 +793,17 @@ document_addPosWindow.on('close', function(e)
     document_addPosWindow.webContents.send('fill-input-fields-dokument-posiiton', arg);
     event.sender.send('fill-input-fields-dokument-posiiton', arg);    
   });        
+
+  ipcMain.on('close-projekt-window', (event, arg) => 
+  {      
+    let focusedWindow = window.getFocusedWindow();
+  
+    focusedWindow.hide();          
+    //materialWindow.hide()
+
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();
+  });
 
   ipcMain.on('close-offert-window', (event, arg) => 
   {      

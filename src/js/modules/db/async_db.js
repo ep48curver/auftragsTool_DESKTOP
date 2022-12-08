@@ -7,6 +7,7 @@ const {ipcRenderer, ipcMain} = require('electron')
 //      _DEV_     ///
 //              ///
 const dbPath = path.resolve(__dirname, '../../../../test1.db');
+
 //              ///
 //      _BUILD_   ///
 //              ///

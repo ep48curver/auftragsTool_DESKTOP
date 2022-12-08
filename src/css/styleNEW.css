@@ -63,6 +63,11 @@ body
     border-left: 6px solid #004881;
 }
 
+.navigation_entry svg
+{
+    filter: drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));
+}
+
 .navigation_entry p
 {
     padding-top: 3px;
@@ -342,6 +347,25 @@ table.dataTable.no-footer
     margin-bottom: 10px;
 }
 
+.projektetableContainer #projektTable_filter
+{
+    float: left;    
+    width: 100%;
+    text-align: left;
+}
+
+.projektetableContainer #projektTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 25px;
+    border: 1px solid black !important;
+    margin: 0;
+    width: 320px;
+    margin-bottom: 15px;
+    /* margin-top: 20px; */
+}
+
 .kundentableContainer #kontaktTable_filter
 {
     float: left;    
@@ -452,6 +476,24 @@ table.dataTable.no-footer
     border: 0 !important;
 }
 
+.projektetableContainer #projektTable_filter input
+{
+    background-color: #176db1 !important;
+    border: 0 !important;
+    font-size: 17px;
+    border: 1px solid black !important;
+    margin-left: 10px;
+}
+
+.projektetableContainer select
+{
+    color: black;
+    font-size: 17px;
+    background-color: #176db1 !important;
+    border: 0 !important;
+    margin-left: 12px;
+}
+
 .vSwitchDropdown select
 {
     color: black;
@@ -473,6 +515,7 @@ table.dataTable.no-footer
     /* margin: 10px; */
     margin-bottom: 20px;
     /* max-width: 280px; */
+    margin-left: 12px;
 }
 
 .minimizeMainWindow
@@ -518,6 +561,28 @@ table.dataTable.no-footer
     -webkit-app-region: unset;
 }
 
+.minimizProjektWindow
+{
+    float: right;
+    padding: 5px;
+    cursor: pointer;    
+
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+}
+
+
+.closeProjektWindow
+{
+    float: right;
+    padding: 5px;
+    padding-right: 5px;
+    cursor: pointer;
+    -webkit-user-select: unset;
+    -webkit-app-region: unset;
+    padding-top: 3px;
+}
+
 .standardControls
 {
     /* float: right; */
@@ -541,10 +606,26 @@ table.dataTable.no-footer
     float: left;
 }
 
+.topbar_title_projekt
+{    
+    font-size: 18px;
+    line-height: 26px;
+    display: inline-block;
+    text-align: left;
+    color: orange;
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+    cursor: move;
+    text-align: center;
+    margin-left: 7px;
+    margin-top: 3px;
+    font-weight: bold;
+}
+
 .topbar_title
 {
     /* padding-left: 105px; */
-    font-size: 18px;
+    font-size: 22px;
     line-height: 30px;
     display: inline-block;
     width: 160px;
@@ -764,8 +845,9 @@ table.dataTable
     vertical-align: top;
     /* margin-left: 32px; */
     margin-top: 3px;
-    margin-bottom: 3px;
-    border-bottom: 1px solid #0b4b80;
+    /* margin-bottom: 3px; */
+    /* border-bottom: 1px solid #0b4b80; */
+    width: 245px;
 }
 
 .dokEntry_Row_rechnungsbetrag
@@ -1102,6 +1184,20 @@ table.dataTable
     top: 0px;
     right: 0px;
     scroll-behavior: smooth;
+}
+
+
+.wrapper_form_edit_projekt
+{
+    position: fixed;
+    /* bottom: 0px; */
+    left: 10px;
+    top: 30px;
+    right: 10px;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
 }
 
 /* .selected_document_row::after
@@ -2645,6 +2741,43 @@ input::-webkit-inner-spin-button
     flex: 100%;
 }
 
+.wrapper_form_edit_projekt fieldset
+{        
+    border: 1px solid #666;
+    border-radius: 3px;
+    /* box-shadow: 0 0 10px #666; */
+    padding-top: 10px;
+    min-width: 100% !important;
+    background: rgba(1,1,1,0.2);
+    margin-top: 15px !important;
+    border: 1px solid #02233e !important;
+    box-shadow: 3px 3px 5px 0px rgba(0,0,0,0.2);
+    padding-bottom: 2px !important;
+}
+
+.wrapper_form_edit_projekt fieldset legend
+{
+    float: left;
+    margin-top: -1px;
+    background-color: rgb(0, 72, 129);
+    border-bottom: 0;
+    width: unset;
+    text-align: center;
+    font-size: 15px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-top: 2px;
+    border-bottom: 1px solid #02233e !important;
+    border-left: 1px solid #02233e !important;
+    border-right: 1px solid #02233e !important;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    box-shadow: inset 7px 0 9px -7px rgba(0,0,0,0.4);
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
 fieldset 
 {    
     padding: 0 20px 20px 20px !important;
@@ -2790,6 +2923,12 @@ fieldset > legend + *
     overflow: hidden;
 }
 
+.sectionProjekte
+{
+    height: 100%;
+    overflow: hidden;
+}
+
 .sectionOfferte
 {
     height: 100%;
@@ -2826,6 +2965,13 @@ fieldset > legend + *
     font-size: 12px;    
     color: #999;
     margin: 0px;
+}
+
+.projektEntry
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
 }
 
 .offertEntry
@@ -4151,11 +4297,19 @@ table.dataTable thead th
     height: 18px;
 }
 
+#erwSucheChkboxProjekte
+{
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+}
+
 .erwSuche
 {
     padding-left: 10px;
     font-size: 16px;
     line-height: 0px;
+    margin-bottom: 15px;
 }
 
 .dialogPartAorB
@@ -4274,6 +4428,21 @@ table.dataTable thead th
     color: #da4a1f !important;
 }
 
+.excelIconProjekt
+{
+    flex: 1;
+    margin: 5px;
+    margin-top: 0px;
+}
+
+.excelIconProjekt:hover
+{
+    box-shadow: 1px 0 5px 3px rgba(20, 172, 101, 0.473);
+    border-radius: 0px;
+    background-color: rgba(20, 172, 101, 0.377);
+    color: black;
+}
+
 .excelIcon
 {
     /* margin-right: 10px; */
@@ -4379,6 +4548,22 @@ table.dataTable thead th
     margin-bottom: 5px;
 }
 
+#projektTable_paginate
+{
+    font-size: 12px;
+    color: white !important;
+}
+
+#projektTable_previous
+{
+	color: orange !important;
+}
+
+#projektTable_next
+{
+	color: orange !important;
+}
+
 #offertTable_paginate
 {
     font-size: 12px;
@@ -4415,3 +4600,228 @@ table.dataTable thead th
     display: none !important;
 }
 
+.grid2x2 
+{
+    /* min-height: 100%; */
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+}
+
+.grid2x2 > div 
+{
+    display: flex; 
+    flex-basis: calc(50% - 40px);  
+    justify-content: center;
+    flex-direction: column;
+}
+
+.grid2x2 > div > div 
+{
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+}
+  
+.box { margin: 20px; }
+  
+   .box1 
+   { 
+    margin-left: 10px;
+    text-align: center;
+    background-color: #ff000054; 
+    margin-bottom: 10px;
+    border-radius: 3px;
+    padding-top: 5px;
+    margin-right: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 5px;
+    border-top: 1px solid rgb(0, 72, 129);
+   }
+   
+   .box2 
+   { 
+    margin-left: 10px;
+    text-align: center;
+    background-color: #ffa50091; 
+    margin-bottom: 10px;
+    border-radius: 3px;
+    padding-top: 5px;
+    margin-right: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 5px;
+    border-top: 1px solid rgb(0, 72, 129);
+   }   
+
+   .box3
+   { 
+    margin-left: 10px;
+    text-align: center;
+    background-color: #80008073; 
+    margin-bottom: 10px;
+    border-radius: 3px;
+    padding-top: 5px;
+    margin-right: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 5px;
+    border-top: 1px solid rgb(0, 72, 129);
+   }
+
+   .box4
+   { 
+    margin-left: 10px;
+    text-align: center;
+    background-color: #8080808a; 
+    margin-bottom: 10px;
+    border-radius: 3px;
+    padding-top: 5px;
+    margin-right: 5px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 0px 0.125em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 5px;
+    border-top: 1px solid rgb(0, 72, 129);
+   }  
+
+  .edit_projektnummer_field
+  {
+    height: 40px !important;
+    background-color: #02233e !important;
+    color: orange !important;
+    border: 1px solid orange !important;
+    font-size: 24px !important;
+    text-align: center;
+  }
+
+  .edit_projektart_select
+  {
+    height: 25px !important;
+    background-color: #02233e !important;
+    color: orange !important;
+
+  }
+
+  .edit_projektbezeichnung_field
+  {
+    height: 28px !important;
+    background-color: #02233e !important;
+    color: orange !important;
+    font-size: 16px !important;
+    /* line-height: 25px !important; */
+    padding-bottom: 4px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+
+  #saveProjekt
+  {
+    float: right;
+    height: 25px;
+    line-height: 12px;
+    font-size: 18px;
+  }
+
+  #addProjekt
+  {
+    float: right;
+    height: 25px;
+    line-height: 12px;
+    font-size: 18px;
+  }
+
+  #close-me-button-projekt
+  {
+    float: left;
+    height: 25px;
+    line-height: 12px;
+    font-size: 18px;
+  }
+
+  .folderIconProjekt
+  {
+    margin: 5px;
+    margin-top: 6px;
+  }
+
+  .folderIconProjekt:hover
+  {
+    box-shadow: 0px -2px 5px 3px #f1e468e5;
+    border-radius: 0px;
+    background-color: #f1e468e5;
+    color: rgb(0, 72, 129);
+  }
+
+
+  .label_projektbezeichnung
+  {
+    font-size: 12px;
+  }
+
+  .label_projektprojektart
+  {
+    color: orange;
+    margin-right: 5px;
+    font-size: 16px;
+  }
+  
+  .boxLabel
+  {
+    font-size: 20px;
+  }
+
+  .erwSuche fieldset
+  {
+    padding-left: 15px !important;
+    padding-bottom: 15px !important;
+    
+  }
+
+  .erwSuche fieldset legend
+  {
+    font-size: 14px !important;
+    font-weight: bold !important;
+    margin-bottom: 10px !important;
+  }
+
+  .projekteFilteroption
+  {
+    height: 22px;
+  }
+
+  .projekteFilterInput
+  {
+    width: 15px;
+    height: 15px;
+    margin-top: 0px !important;
+  }
+
+  .projekteFilterLabel
+  {
+    padding-left: 5px;
+    font-size: 14px;
+  }
+
+  .projektDetails
+  {
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .projektDetailsRow
+  {
+    height: 50px;
+    font-size: 30px;
+  }
+
+  .projektDetailsRowTitle
+  {
+    height: 50px;
+    font-size: 25px;
+  }  

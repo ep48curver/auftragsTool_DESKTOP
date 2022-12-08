@@ -110,6 +110,19 @@ body
     border-bottom: 1px solid #f7b63f !important;
 }
 
+#projektTable 
+{
+    width: 100% !important;
+    display: block !important;
+}
+
+#projektTable th 
+{
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
+}
+
 #kontaktTable 
 {
     width: 100% !important;
@@ -492,6 +505,26 @@ body
     color: white;
     position: fixed;
     z-index: 2;
+}
+
+#edit_footer_form_projekt
+{
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    line-height: 30px;
+    overflow: hidden;
+    padding: 0;
+    text-align: center;
+    font-size: 15px;
+    background-color: #00182b;
+    color: white;
+    position: fixed;
+    z-index: 2;
+    padding-left: 10px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-right: 10px;
 }
 
 
@@ -1067,7 +1100,14 @@ label
 
 .offertetableContainer
 {
-    /* margin: 20px; */
+    display: flex;
+    height: 100%;
+}
+
+.projektetableContainer
+{
+    display: flex;
+    height: 100%;
 }
 
 .offertetableContainer label
@@ -1133,6 +1173,14 @@ label
 #add_offert
 {
     font-size: 16px;    
+    width: 100%;
+    background-color: #d69827;
+    color: #ffffff;
+}
+
+#add_projekt
+{
+    font-size: 16px;
     width: 100%;
     background-color: #d69827;
     color: #ffffff;
@@ -1470,6 +1518,66 @@ label
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 14px 1em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
 }
 
+.projektetableContainer .p_containerLeft header
+{
+    font-size: 18px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #00213c;
+}
+
+.projektetableContainer .p_containerLeft
+{
+    max-width: 350px; 
+    min-width: 350px;
+    margin: 10px;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background-color: #003c6c;
+    left: 0px;
+    overflow-y: scroll;
+    padding: 5px;
+    transition-duration: 0.4s;
+    position: absolute;
+    bottom: 0;
+    top: 0;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 14px 1em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
+}
+
+.projektetableContainer .p_containerRight 
+{   
+    flex: 1;     
+    margin: 20px;
+    overflow-x: hidden;
+    overflow-y: scroll;   
+    transition-duration: 0.4s;
+    margin-right: 0px;    
+    margin: 5px;
+    margin-left: 400px;
+    margin-top: 10px;    
+}
+
+.projektetableContainer .p_containerRight header
+{
+    font-size: 18px;
+    margin-bottom: 10px;
+    /* border-bottom: 1px solid #00213c; */
+}
+
+.projektetableContainer .p_containerRight .detailsTable
+{
+    /* display: none; */
+    flex-direction: column;
+    /* width: 100%; */
+    padding-bottom: 20px;
+    border-radius: 5px;
+    padding-top: 10px;
+    height: 100%;
+    /* margin: 10px; */
+}
+
+
 .offertetableContainer .containerMiddle
 {
 
@@ -1597,13 +1705,8 @@ label
     line-height: 30px;
 }
 
-.vtableentryColumn
-{
 
-}
-
-
-  .offertetableContainer .containerRight header
+.offertetableContainer .containerRight header
 {
     font-size: 18px;
     margin-bottom: 10px;

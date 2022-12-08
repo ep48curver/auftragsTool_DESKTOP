@@ -1,0 +1,113 @@
+<!DOCTYPE HTML>
+
+<html lang="at-DE">
+	<head>
+		<title>Projekt bearbeiten</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />        
+		<!--<link rel="stylesheet" href="../../css/main.css" />-->
+		<!-- <link rel="stylesheet" href="../../css/main_umini.css" /> -->
+		<link rel="stylesheet" href="../../css/style.css" />
+		<link rel="stylesheet" href="../../css/styleNEW.css" />
+		<link rel="stylesheet" href="../../css/style_forms.css" />
+		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
+		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
+		<link rel="stylesheet" href="../../css/select2.min.css" />
+		<link rel="stylesheet" href="../../css/w3.css" />
+	</head>
+	<body>
+
+
+    <div class="topbar">
+
+        <div class="topbar_title_projekt">
+            Neues Projekt erstellen
+        </div>
+
+    </div>
+    
+    <div class="standardControls">
+
+        <div class="closeProjektWindow">
+            <a class="topBar_projektWindow_close" id="close-me-button-projekt" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="darkred" class="bi bi-x-square-fill" viewBox="0 0 16 16">
+                    <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm3.354 4.646L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 1 1 .708-.708z"/>
+                  </svg>
+            </a>
+        </div>     
+        
+    </div>    
+
+    <div class="wrapper_form_edit_projekt">
+
+        <fieldset>
+
+            <legend>Projektnummer</legend>
+
+            <div class="form-group row">
+                <div class="row_100">                    
+                    <input type="text" class="form-control edit_projektnummer_field" id="projektnummer" name="projektnummer" disabled/>											
+                </div>
+            </div>	
+
+
+        </fieldset>
+
+        <fieldset>
+
+            <legend>Projektart</legend>
+
+            <div class="form-group field">
+                <select class="form-control edit_projektart_select" id="projektart" name="projektart">
+                </select>
+            </div>	
+
+        </fieldset>
+
+        <fieldset>
+
+            <legend>Projektbezeichnung</legend>
+
+            <div class="form-group row">
+                <div class="row_100">                    
+                    <input type="text" class="form-control edit_projektbezeichnung_field" id="projektbezeichnung" name="projektbezeichnung" />											
+                </div>
+            </div>	
+
+
+        </fieldset>
+
+
+        <section id="edit_footer_form_projekt">
+            <div class="editProjekt_ButtonContainer">                
+                <button id="saveProjekt" type="button" class="btn btn-success">Speichern</button>
+                <button id="addProjekt" type="button" class="btn btn-success">Erstellen</button>
+                <button id="close-me-button-projekt" type="button" class="btn btn-danger">Abbrechen</button>
+            </div>
+        </section>
+
+    </div>
+
+
+
+
+
+
+
+		<!-- Scripts -->
+      
+        <script src="./projektWindow.js"></script>
+        
+        <script src="../../js/select2.min.js"></script>
+        <script src="../../js/jquery.scrollex.min.js"></script>
+		<script src="../../js/jquery.scrolly.min.js"></script>
+        <script src="../../js/skel.min.js"></script>
+        <script src="../../js//util.js"></script>
+		<script src="../../js//main.js"></script>
+		<script src="../../components/objects/projekt.js"></script>
+        <script src="../../js/modules/dateFunctions.js"></script>    
+		<script src="../../js/modules/multiSelect.js"></script>    
+		<!-- <script src="../../js/modules/excelFunctions.js"></script>   -->
+            		     
+	</body>
+</html>

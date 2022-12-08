@@ -16,6 +16,11 @@ function(n) {
         ipcRenderer.send('open-contact-window', '')
       },      
 
+      sendCloseProjektWindowEvent: function() {
+        console.log('ipc send close-projekt-window');
+        ipcRenderer.send('close-projekt-window', '')
+      },
+
       sendCloseOffertWindowEvent: function() {
         console.log('ipc send close-offert-window');
         ipcRenderer.send('close-offert-window', '')
@@ -66,54 +71,63 @@ function(n) {
         console.log('init ipcEvents...');
 
         $('#open-materialwindow-button').click( function () {
-          console.log('open materialWindow...');
-          ipc.messaging.sendOpenMaterialWindowEvent();
+          console.log('open materialWindow...')
+          ipc.messaging.sendOpenMaterialWindowEvent()
         })        
 
 
         $('#open-contactwindow-button').click( function () {
-          console.log('open kotanktWindow...');
-          ipc.messaging.sendOpenContactWindowEvent();
+          console.log('open kotanktWindow...')
+          ipc.messaging.sendOpenContactWindowEvent()
         })                
 
+        $('#close-me-button-projekt').click( function (e) {
+          console.log('close projektWindow...')
+
+          e.preventDefault()
+          e.stopImmediatePropagation()
+          
+          ipc.messaging.sendCloseProjektWindowEvent()
+        })    
+
         $('#close-me-button-offert').click( function () {
-          console.log('close offertWindow...');
-          ipc.messaging.sendCloseOffertWindowEvent();
+          console.log('close offertWindow...')
+          ipc.messaging.sendCloseOffertWindowEvent()
         })    
 
         $('#close-me-button-editDialog').click( function () {
-          console.log('close offertWindow...');
-          ipc.messaging.sendCloseOffertWindowEvent();
+          console.log('close offertWindow...')
+          ipc.messaging.sendCloseOffertWindowEvent()
         })    
 
         $('#close-me-button-offert-zuschnitt').click( function () {
-          console.log('close offertZuschnittWindow...');
-          ipc.messaging.sendCloseOffertZuschnittWindowEvent();
+          console.log('close offertZuschnittWindow...')
+          ipc.messaging.sendCloseOffertZuschnittWindowEvent()
         })            
 
         $('#close-me-button-kunde').click( function () {
-          console.log('close kundeWindow...');
-          ipc.messaging.sendCloseKundeWindowEvent();
+          console.log('close kundeWindow...')
+          ipc.messaging.sendCloseKundeWindowEvent()
         })     
 
         $('#close-me-button-kollektion').click( function () {
-          console.log('close kollektionwindow...');
-          ipc.messaging.sendCloseMaterialWindowEvent();
+          console.log('close kollektionwindow...')
+          ipc.messaging.sendCloseMaterialWindowEvent()
         })    
 
         $('#close-me-button-material').click( function () {
-          console.log('close materialWindow...');
-          ipc.messaging.sendCloseMaterialWindowEvent();
+          console.log('close materialWindow...')
+          ipc.messaging.sendCloseMaterialWindowEvent()
         })                
 
         $('#close-me-button-dokument').click( function () {
-          console.log('close dokumentWindow...');
-          ipc.messaging.sendCloseDokumentWindowEvent();
+          console.log('close dokumentWindow...')
+          ipc.messaging.sendCloseDokumentWindowEvent()
         })              
 
         $('#close-me-button-position').click( function () {
-          console.log('close positionWindow...');
-          ipc.messaging.sendCloseDokumentWindowEvent();
+          console.log('close positionWindow...')
+          ipc.messaging.sendCloseDokumentWindowEvent()
         })              
 
 

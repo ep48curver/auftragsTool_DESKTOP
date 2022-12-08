@@ -908,7 +908,6 @@ function fillSelect(targetSelect, targetTable, firstRowText)
         });        
 
     });    
-
 }
 
 function fillKontaktData(uid)

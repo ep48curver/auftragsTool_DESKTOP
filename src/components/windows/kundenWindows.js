@@ -287,11 +287,11 @@ function createFileStructureKV(folderName)
 {
     folderName = folderName
 
-    main_dir = _filepath + "ContactData\\"+folderName
-    pdf_dir = _filepath + "ContactData\\"+folderName+"\\PDF"
-    images_dir = _filepath + "ContactData\\"+folderName+"\\Bilder"
-    rechnungen_dir = _filepath + "ContactData\\"+folderName+"\\Rechnungen"
-    sonstiges_dir = _filepath + "ContactData\\"+folderName+"\\Sonstiges"
+    main_dir = _filepath + "KontaktData\\"+folderName
+    pdf_dir = _filepath + "KontaktData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "KontaktData\\"+folderName+"\\Bilder"
+    rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
@@ -315,8 +315,8 @@ function createALLContactFileStructure()
 
             rows.forEach((row) => 
             {
-                //str_googleGuid = String(row.GOOGLE_GUID) + ' (' + String(row.NAME).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
-                str_googleGuid = String(row.GOOGLE_GUID) 
+                str_googleGuid = String(row.GOOGLE_GUID) + ' (' + String(row.NAME).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
+                //str_googleGuid = String(row.GOOGLE_GUID) 
 
                 console.log('create structure for: ' + str_googleGuid)
                 createFileStructureKV(str_googleGuid)
