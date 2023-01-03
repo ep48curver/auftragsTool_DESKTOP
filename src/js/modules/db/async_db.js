@@ -305,11 +305,6 @@ db.deleteOffertzuschnittPos = async function(offertUID, zuschnittPosNum)
 db.saveBuchungen = async function(arrBuchungen, belegkreisUID)
 {
     var sql = 'INSERT INTO belegkreis_import (FK_BELEGKREIS_UID, KONTONUMMER, VERWENDUNGSZWECK, BUCHUNGSDATUM, VALUTADATUM, BETRAG, WAEHRUNG) VALUES ' 
-    // INSERT INTO belegkreis_import (KONTONUMMER, VERWENDUNGSZWECK, BUCHUNGSDATUM, VALUTADATUM, BETRAG, WAEHRUNG) 
-    //     VALUES
-    //     ('AT1','aaslkfjdsf','22.03.2022','24.02.2022','213,95','EUR'),
-    //     ('AT2','aaslkfjdsf','22.03.2022','24.02.2022','213,95','EUR')
-
     sql_row = ""
 
     for(i=0;i<arrBuchungen.length;i++)

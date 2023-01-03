@@ -248,11 +248,11 @@ ipcRenderer.on('draw-table-offerte', (event, arg) =>
 
   switch ($('#offerte .wrapperMenu_entry_selected')[0].innerText)
   {
-    case 'Offerte 2022': refreshDataTableOffert('offertTable',arg[0],1,2022) 
+    case 'Offerte ' + new Date().getFullYear().toString(): refreshDataTableOffert('offertTable',arg[0],1,new Date().getFullYear().toString()) 
       break;
     case 'Alle Offerte': refreshDataTableOffert('offertTable',arg[0],1) 
       break;
-    case 'Rechnungen': refreshDataTableOffert('offertTable',arg[0],1,2022,0,3) 
+    case 'Rechnungen': refreshDataTableOffert('offertTable',arg[0],1,new Date().getFullYear().toString(),0,3) 
       break;
   }
 
@@ -271,6 +271,8 @@ jQuery(document).ready(function($)
   $(".navigation #welcome").css("background-color","#003c6c")
   $("#wrapperMenu").hide();
 
+  $('#offerte #alle')[0].innerHTML = 'NOfferte ' + new Date().getFullYear().toString()
+  $('#projekte #alle')[0].innerHTML = 'NProjekte ' + new Date().getFullYear().toString()
 
   $('.a_action_icon_preview').on('click',function(e) 
   { 
@@ -409,7 +411,7 @@ jQuery(document).ready(function($)
     $(".navigation #offerte").css("border-left","6px solid orange") 
     $(".navigation #offerte").css("background-color","#003c6c")
 
-    refreshDataTableOffert('offertTable',0,1,2022) 
+    refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString()) 
 
     $(".topbar_title").html('Offerte')
     $("#wrapperMenu").hide()
@@ -424,7 +426,7 @@ jQuery(document).ready(function($)
     $(".navigation #projekte").css("border-left","6px solid orange") 
     $(".navigation #projekte").css("background-color","#003c6c")
 
-    refreshDataTableProjekt('projektTable',0,1,2022) 
+    refreshDataTableProjekt('projektTable',0,1,new Date().getFullYear().toString()) 
     refreshProjekteFilter()
 
     $('.p_containerRight').hide()
@@ -1037,19 +1039,34 @@ jQuery(document).ready(function($)
       }
       else
       {
-        if (num <= 99)
-        {
-            fpath = _filepath + 'OLDKV\\A\\'
-            spl_filename = String(filename).split(' ')
-    
-            filename = findByNameOpen(fpath, spl_filename[1]+' ')
-        }
-        else
-        {
-            fpath = _filepath + 'KV\\'
-            // new
-            filename = findByNameOpen(fpath, filename)           
-        }
+          if (jahr == 22)
+          {
+            if (num <= 99)
+            {
+                fpath = _filepath + 'OLDKV\\A\\'
+                spl_filename = String(filename).split(' ')
+        
+                filename = findByNameOpen(fpath, spl_filename[1]+' ')
+            }
+            else
+            {
+                fpath = _filepath + 'KV\\'
+                // new
+
+                console.log('fpath: ' + fpath)
+                console.log('filename: ' + filename)
+                filename = findByNameOpen(fpath, filename)           
+            }
+          }
+          else
+          {
+              fpath = _filepath + 'KV\\'
+
+              console.log('fpath: ' + fpath)
+              console.log('filename: ' + filename)
+              filename = findByNameOpen(fpath, filename)              
+          }
+
       
       }
       
@@ -1077,17 +1094,35 @@ jQuery(document).ready(function($)
       }
       else
       {
-        if (num <= 99)
+        if (jahr == 22)
         {
-          fpath = _filepath + 'OLDKV\\B\\'
-          filename = findByNameOpen(fpath, spl_filename[0]+' ')
+
+            if (num <= 99)
+            {
+              fpath = _filepath + 'OLDKV\\B\\'
+              filename = findByNameOpen(fpath, spl_filename[0]+' ')
+            }
+            else
+            {
+                fpath = _filepath + 'KV\\B\\'
+
+                console.log('fpath: ' + fpath)
+                console.log('filename: ' + filename)
+                
+                filename = findByNameOpen(fpath, String(filename).substring(2)) 
+            }
+
         }
         else
         {
             fpath = _filepath + 'KV\\B\\'
 
-            filename = findByNameOpen(fpath, String(filename).substring(2)) 
+            console.log('fpath: ' + fpath)
+            console.log('filename: ' + filename)
+            
+            filename = findByNameOpen(fpath, String(filename).substring(2))           
         }
+
 
       }
 
@@ -1123,8 +1158,9 @@ jQuery(document).ready(function($)
   {     
     projektNum = $(this).attr('id')
     projektBezeichnung = $(this).attr('data-projektbezeichnung')
+    projektArt_kuerzel = $(this).attr('data-projektart_kuerzel')
 
-    projektFoldername = projektNum + ' (' + projektBezeichnung + ')'
+    projektFoldername = projektArt_kuerzel + ' ' + projektNum + ' (' + projektBezeichnung + ')'
 
     shell.openPath(_filepath + 'ProjektData\\' + projektFoldername)
 
@@ -1311,7 +1347,7 @@ jQuery(document).ready(function($)
             {
               case "alle": 
                 off_art = 0;
-                refreshDataTableOffert('offertTable',0,1,2022)
+                refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString())
                 break;
               case "uv": 
                  off_art = 1
@@ -1319,15 +1355,15 @@ jQuery(document).ready(function($)
                 break;
               case "re": // nur Rechnungen
                 off_art = 2
-                refreshDataTableOffert('offertTable',0,1,2022,0,3)
+                refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString(),0,3)
                 break;
               case "ur": 
                 off_art = 3
-                refreshDataTableOffert('offertTable',0,1,2022,0,1)
+                refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString(),0,1)
                 break;
               case "kv": 
                 off_art = 4
-                refreshDataTableOffert('offertTable',0,1,2022,0,2)
+                refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString(),0,2)
                 break;                                
 
                 //ur
@@ -6630,7 +6666,7 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
                                     '<div class="excelIconProjekt" id="'+ String(row.UID) +'" data-proejektnum="'+ String(row.PROJEKTNUMMER) +'" data-proejektbez="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +
                                         '<img src="./src/images/excelIcon.png" title="'+ String(row.EXCELFILENAME) +' öffnen" width="20px" height="20px">' +                                     
                                     '</div>' +   
-                                    '<div class="folderIconProjekt" id="'+ String(row.PROJEKTNUMMER) +'" data-projektbezeichnung="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +                       
+                                    '<div class="folderIconProjekt" id="'+ String(row.PROJEKTNUMMER) +'" data-projektbezeichnung="'+ String(row.PROJEKTBEZEICHNUNG) +'" data-projektart_kuerzel="'+ String(row.PROJEKTART_KUERZEL) +'">' +                       
                                         '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
                                           '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
                                         '</svg>' +                  
@@ -7707,6 +7743,13 @@ function refreshProjekteTableDetails(projekt_uid)
 
 $(document).on('click','.projektEntry', function (event) 
 {
+
+    $('.projektEntry').each(function(i)
+    {
+      $(this).removeClass('projektEntrySelected')
+    })
+
+    $(this).addClass('projektEntrySelected')
     p_uid = $(this).attr('id')
 
     console.log('click projektEntry: ' + p_uid)        
@@ -7724,7 +7767,7 @@ $(document).on('click','input[name="projektArt"]', function (event)
 
   console.log('filter change: ' + v)
 
-  refreshDataTableProjekt('projektTable',0,0,2022,v)   
+  refreshDataTableProjekt('projektTable',0,0,new Date().getFullYear().toString(),v)   
 })
 
 

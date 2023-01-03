@@ -52,8 +52,8 @@ function createWindow ()
 
   /*ProjektBearbeiten Window *********************************************************************/
   projektWindow = new BrowserWindow({frame: false,
-    width: 800,
-    height: 390,
+    width: 1200,
+    height: 690,
     resizable: true,
     frame: false,
     backgroundColor: '#312450',

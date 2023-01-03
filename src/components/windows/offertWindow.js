@@ -4025,7 +4025,7 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
 
                   if (parseInt(result_offert.KV_0_JAHR) >= 2022)
                   {
-                    if (parseInt(result_offert.KV_0_JAHR) == 2022 && parseInt(result_offert.KV_1_NUMMER) > 99)
+                    if ((parseInt(result_offert.KV_0_JAHR) == 2022 && parseInt(result_offert.KV_1_NUMMER) > 99) || parseInt(result_offert.KV_0_JAHR) > 2022)
                     {
                 
                         getExcel(filename).then(function(workbook)

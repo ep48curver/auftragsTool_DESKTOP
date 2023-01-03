@@ -2974,6 +2974,14 @@ fieldset > legend + *
     align-items: center;
 }
 
+.projektEntrySelected
+{
+    font-weight: bold;
+    color: orange;
+    text-shadow: 0 0 4px #00182b, 0 0 10px #00182b, 0 0 4px #00182b, 0 0 20px #ea8013, 0 0 7px #ea8013, 0 0 40px #ea8013, 0 0 6px #ea8013, 0 0 75px #ea8013;
+}
+
+
 .offertEntry
 {
     display: flex;

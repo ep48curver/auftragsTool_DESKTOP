@@ -174,6 +174,19 @@ function addProjekt()
     _projekt.p2_art.value = projektArtSelect.val()
     _projekt.projektbezeichnung.value = $(".edit_projektbezeichnung_field").val()
 
+    var rows = sqliteSYNC.run("SELECT kuerzel FROM _stamm_projektarten WHERE UID = ?",[_projekt.p2_art.value])
+  
+    if (rows.length == 0)
+    {
+      // console.log('Contact with GOOGLE_GUID NOT FOUND')
+      rowStatus = -1
+    }
+    else
+    {
+        _vkuerzel = rows[0].KUERZEL
+        
+    }   
+
     console.log(_projekt)
 
     projekt_sql = "INSERT INTO projekt (PROJEKTNUMMER,P0_JAHR,P1_NUMMER,P2_ART,PROJEKTBEZEICHNUNG,EXCELFILENAME) VALUES(?,?,?,?,?,?)"
@@ -182,12 +195,12 @@ function addProjekt()
 
     console.log('projekt angelegt: ' + id_rows_projekt)
 
-    p_folderName = _projekt.projektnummer.value + ' (' + _projekt.projektbezeichnung.value + ')'
+    p_folderName = _vkuerzel + ' ' +_projekt.projektnummer.value + ' (' + _projekt.projektbezeichnung.value + ')'
     createFileStructureProjekt(p_folderName)
 
     console.log('projektordner angelegt: ' + p_folderName)
 
-    createNewProjektExcel(_projekt.projektnummer.value, _projekt.projektbezeichnung.value)
+    createNewProjektExcel(_projekt.projektnummer.value, _projekt.projektbezeichnung.value, _vkuerzel)
 
     ipcRenderer.send('projektWindow-drawTable',[ id_rows_projekt ])
 }
@@ -216,12 +229,12 @@ function createFileStructureProjekt(folderName)
     createDirectory(sonstiges_dir)
 }
 
-function createNewProjektExcel(p_projektNummer, p_projektBezeichnung)
+function createNewProjektExcel(p_projektNummer, p_projektBezeichnung, p_projektKuerzel)
 {
-    fPath = p_projektNummer + ' (' + p_projektBezeichnung + ')'
+    fPath = p_projektKuerzel + ' ' + p_projektNummer + ' (' + p_projektBezeichnung + ')'
 
     //alert('create: ' + p_kvNummer)
-    new_filename = p_projektNummer + '__(' + p_projektBezeichnung + ')'
+    new_filename = p_projektKuerzel + '_' + p_projektNummer + '__(' + p_projektBezeichnung + ')'
 
     fs.copyFile(_filepath + 'Projektvorlage.xlsx', _filepath + 'ProjektData\\' + fPath + '\\Sonstiges\\' + new_filename+'.xlsx', (err) => 
     {
