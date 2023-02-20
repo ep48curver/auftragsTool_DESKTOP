@@ -20,6 +20,7 @@ let offertPreviewWindow
 let offertZuschnittWindow
 let offertExcelWindow
 let projektWindow
+let projektPreviewWindow
 
 let attachmentWindow
 let document_addPosWindow
@@ -144,6 +145,38 @@ function createWindow ()
     mainWindow.webContents.focus();    
   });
   /*Offertvorschau Window *********************************************************************/
+
+
+    /*Projektdruckvorschau Window *********************************************************************/
+    projektPreviewWindow = new BrowserWindow({frame: false,
+      width: 1800,
+      height: 950,
+      resizable: true,
+      frame: true,
+      backgroundColor: '#312450',
+      show: false,
+      //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+      parent: mainWindow,
+      webPreferences: {
+        nodeIntegration: true
+      }
+    })
+  
+    projektPreviewWindow.loadFile('./src/components/windows/projektDruckvorschau.html');    
+    projektPreviewWindow.removeMenu();
+  
+    if (C_SHOW_DEV_TOOLS)
+      projektPreviewWindow.webContents.openDevTools();
+    
+    projektPreviewWindow.on('close', function(e)
+    {  
+      e.preventDefault();
+      projektPreviewWindow.hide();  
+      
+      mainWindow.focusOnWebView();
+      mainWindow.webContents.focus();    
+    });
+    /*Projektdruckvorschau Window *********************************************************************/
 
   /*OffertZuschnitt Window *********************************************************************/
   offertZuschnittWindow = new BrowserWindow({frame: false,
@@ -586,6 +619,13 @@ document_addPosWindow.on('close', function(e)
     projektWindow.show();    
   });  
 
+  ipcMain.on('open-projekt-preview-window', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-projekt-preview-window [arg]: ' + arg);
+    
+    projektPreviewWindow.show();    
+  });  
+
 
   ipcMain.on('open-preview-offert-window', (event, arg) => 
   {
@@ -886,7 +926,8 @@ document_addPosWindow.on('close', function(e)
 app.whenReady().then(() => {
 
   app.allowRendererProcessReuse = false; // GANZ WICHTIG für die Benutzung sqlite3 
-
+  app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
+  
   createWindow()
   
   app.on('activate', function () {

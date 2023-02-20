@@ -398,11 +398,11 @@ db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
 {
     if (kvVariantUID == 3 || kvVariantUID == 4)
     {
-        var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
     }
     else
     {
-        var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
+        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
     }
 
     const kvNummer = await db.get(query_max_kvNummer)
@@ -416,7 +416,7 @@ db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
 // Anzahl der Rechnungen im Jahr
 db.getMaxKVCountRECHNUNGJahr = async function(kvJahr)
 {
-    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(count(*),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+    var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(count(*),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
 
     const kvNummer = await db.get(query_max_kvNummer)
 
@@ -429,7 +429,7 @@ db.getMaxKVCountRECHNUNGJahr = async function(kvJahr)
 // Höchste KV Nummer (Variante Rechnung)
 db.getMaxKVNummerRECHNUNGJahr = async function(kvJahr)
 {
-    var query_max_kvNummer = "SELECT SUBSTR('00' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -3, 3) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+    var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
 
     const kvNummer = await db.get(query_max_kvNummer)
 

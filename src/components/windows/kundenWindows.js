@@ -292,12 +292,14 @@ function createFileStructureKV(folderName)
     images_dir = _filepath + "KontaktData\\"+folderName+"\\Bilder"
     rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
     createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
 }
 
 

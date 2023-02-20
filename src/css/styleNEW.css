@@ -177,8 +177,9 @@ table.dataTable tbody tr.selected_offert_row td
 {
     border: 0 !important;
     line-height: unset !important;
-    padding: 5px 5px 5px 5px !important;
+    padding: 0px 5px 0px 5px !important;
     background-color: #003c6c;
+    vertical-align: middle !important;
 }
 
 .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_processing, .dataTables_wrapper .dataTables_paginate
@@ -361,7 +362,7 @@ table.dataTable.no-footer
     font-size: 25px;
     border: 1px solid black !important;
     margin: 0;
-    width: 320px;
+    width: 515px;
     margin-bottom: 15px;
     /* margin-top: 20px; */
 }
@@ -482,7 +483,7 @@ table.dataTable.no-footer
     border: 0 !important;
     font-size: 17px;
     border: 1px solid black !important;
-    margin-left: 10px;
+    /* margin-left: 10px; */
 }
 
 .projektetableContainer select
@@ -491,7 +492,7 @@ table.dataTable.no-footer
     font-size: 17px;
     background-color: #176db1 !important;
     border: 0 !important;
-    margin-left: 12px;
+    /* margin-left: 12px; */
 }
 
 .vSwitchDropdown select
@@ -513,9 +514,11 @@ table.dataTable.no-footer
 {
     font-size: 11px !important;
     /* margin: 10px; */
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
     /* max-width: 280px; */
-    margin-left: 12px;
+    /* margin-left: 12px; */
+    display: flex;
+    margin: 5px;
 }
 
 .minimizeMainWindow
@@ -883,7 +886,8 @@ table.dataTable
 .dokEntry_Row_Label_titel
 {
     font-size: 15px !important;
-    display: inline-block;
+    /* display: inline-block; */
+    display: none;
     text-align: left;
     /* width: 240px; */
     height: 30px;
@@ -895,16 +899,20 @@ table.dataTable
     overflow: hidden;
     /* vertical-align: bottom; */
     /* color: orange; */
+
 }
 
 
 .dokEntry_Row_Value_titel
 {
-    /* font-size: 18px !important; */
-    display: inline-block;
-    width: 35px;
-    text-align: right;
-    margin-bottom: 5px;
+    font-size: 15px !important;
+    display: flex;
+    /* width: 35px; */
+    text-align: left;
+    margin: 2px;
+    /* padding-left: 10px; */
+    /* margin-top: 0px; */
+    /* margin-right: 3px; */
 }
 
 .dokEntry_Row_Label_rechnungsbetragBK
@@ -1709,6 +1717,11 @@ table.dataTable
 .p_icon
 {
     display: inline-block;
+}
+
+.edit_form .content-inner fieldset
+{
+    width: 100% !important;
 }
 
 .edit_form_kontakt
@@ -2786,7 +2799,7 @@ fieldset
     border-radius: 3px;
     /* box-shadow: 0 0 10px #666; */
     padding-top: 10px;
-    min-width: 100% !important;
+    /* min-width: 100% !important; */
     background: rgba(1,1,1,0.2); 
     margin-top: 15px !important;
     border: 1px solid #02233e !important;
@@ -2927,6 +2940,8 @@ fieldset > legend + *
 {
     height: 100%;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .sectionOfferte
@@ -2987,6 +3002,7 @@ fieldset > legend + *
     display: flex;
     flex-direction: row;
     align-items: center;
+    padding: 5px;
 }
 
 .offertCount
@@ -3232,6 +3248,8 @@ fieldset > legend + *
     align-items: center;
 }
 
+
+
 .detailsTable input
 {
     background-color: rgba(255,255,255,.15);
@@ -3287,6 +3305,22 @@ fieldset > legend + *
     align-items: center;   
 }
 
+.offertFormOverlayIndex
+{
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    background: rgba(0,0,0,0.6);
+    z-index: 9;
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    align-items: center;   
+}
+
+
 .dialogSwitch
 {
     display: flex;
@@ -3329,6 +3363,11 @@ fieldset > legend + *
 }
 
 .closeOffertFormOverlay
+{
+    margin-top: auto;
+}
+
+.closeIndexFormOverlay
 {
     margin-top: auto;
 }
@@ -3613,6 +3652,7 @@ table.dataTable thead th
 {
     display: flex;
     flex-direction: column;
+    margin: 10px;
 }
 
 #buchungTable_previous
@@ -4314,11 +4354,27 @@ table.dataTable thead th
 
 .erwSuche
 {
-    padding-left: 10px;
+    padding-left: 5px;
+    padding-right: 5px;
     font-size: 16px;
-    line-height: 0px;
+    line-height: 30px;
+    display: flex;
+    flex-direction: row;
+    margin-top: 20px;
+}
+
+.erwSucheProjekte
+{
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 16px;
+    line-height: 16px;
+    display: flex;
+    flex-direction: row;
+    /* margin-top: 20px; */
     margin-bottom: 15px;
 }
+
 
 .dialogPartAorB
 {
@@ -4618,8 +4674,8 @@ table.dataTable thead th
 
 .grid2x2 > div 
 {
-    display: flex; 
-    flex-basis: calc(50% - 40px);  
+    display: flex;
+    flex-basis: calc(50% - 18px);
     justify-content: center;
     flex-direction: column;
 }
@@ -4797,6 +4853,20 @@ table.dataTable thead th
     margin-bottom: 10px !important;
   }
 
+  .erwSucheProjekte fieldset
+  {
+    padding-left: 15px !important;
+    padding-bottom: 15px !important;
+    
+  }
+
+  .erwSucheProjekte fieldset legend
+  {
+    font-size: 14px !important;
+    font-weight: bold !important;
+    margin-bottom: 10px !important;
+  }  
+
   .projekteFilteroption
   {
     height: 22px;
@@ -4816,8 +4886,7 @@ table.dataTable thead th
   }
 
   .projektDetails
-  {
-    height: 100px;
+  {   
     display: flex;
     flex-direction: column;
   }
@@ -4826,10 +4895,433 @@ table.dataTable thead th
   {
     height: 50px;
     font-size: 30px;
+    color: orange;
   }
 
   .projektDetailsRowTitle
   {
-    height: 50px;
+    /* height: 50px; */
     font-size: 25px;
   }  
+
+  #selectProjektJahr
+  {
+    color: orange;
+    font-weight: bold;
+    font-size: 15px;
+  }
+
+  .projektAktivitaeten
+  {
+    margin: 10px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+
+  #add_projektAktivitaet
+  {
+    height: 30px;
+    line-height: 24px;
+    margin-bottom: 10px;
+    background: #46940aad;
+    border-radius: 7px;
+  }
+
+  .projektAktivitaetenRow
+  {
+    display: flex;
+    margin: 3px;
+    width: 100%;
+    margin-top: 5px;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .projektAktivitaetenRowHaupt
+  {
+    color: orange;
+    font-weight: bold;
+  }  
+
+  .projektAktivitaetenContainer
+  {
+    display: flex;
+    margin-top: 10px;
+    border-top: 1px solid black;
+    font-size: 16px;
+    flex-direction: column;
+  }
+
+  .projektAktivitaetenDatum
+  {
+    flex: 3;
+    max-width: 100px;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+  }
+
+  .projektAktivitaetenTitle
+  {
+    flex: 4;
+    /* max-width: 500px; */
+    word-break: break-all;
+    align-items: center;
+    display: flex;
+  }
+
+  .projektAktivitaetenKZHaupt
+  {
+    flex: 3;
+    max-width: 30px;
+    text-align: center;
+    align-items: baseline;
+    justify-content: center;
+    display: flex;
+  }
+
+  .editProjektbezeichnung
+  {
+    color: yellow;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+
+  .dialogEditProjektbezeichnung
+  {
+      display: flex;
+      flex-direction: column;
+      /* width: 700px;
+      height: 500px; */
+      font-size: 30px;
+      margin-top: 40px;
+      border: 1px solid black;
+      background: rgba(1,1,1,0.8);
+      border-radius: 5px;
+      padding: 30px;
+  
+      margin-top: auto;
+      margin-bottom: auto;
+  
+      border: 1px solid orange;
+      width: 60%;
+  }
+
+  #editProjektzeichnungValue
+  {
+    background: black;
+    font-size: 15px;
+    width: 100%;
+    padding: 5px;
+  }
+
+  #close-me-button-editProjektbezeichnung
+{
+    width: 160px;
+    float: left;
+    font-size: 16px;
+    margin-right: 20px;
+    font-weight: bold;
+}
+
+#save-action-editProjektbezeichnung
+{
+    width: 300px;
+    float: right;
+    font-size: 16px;
+    margin-left: 20px;
+    font-weight: bold;
+}
+
+.EditProjektbezeichnungTitle
+{
+    font-size: 18px;
+    color: orange;
+}
+
+.EditProjektbezeichnungValue
+{
+    margin-top: 20px;
+}
+
+.projektAktivitaetenHeader
+{
+    text-align: left;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+.deleteProjektSchluesselwort
+{
+    border: 1px solid #ff450087;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    font-size: 28px;
+    display: inline-block;
+    line-height: 32px;
+}
+
+.projektAktivitaetenControlsCancel
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsCancel:hover
+{
+    background-color: #ff4500c2;
+}
+
+.projektAktivitaetenControlsCancelSave
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsCancelSave:hover
+{
+    background-color: #ff4500c2;
+}
+
+.projektAktivitaetenControlsDel
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsDel:hover
+{
+    background-color: #ff4500c2;
+}
+
+.projektAktivitaetenControlsSave
+{
+    flex: 1;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #13b81399;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsSave:hover
+{
+    background-color: #13b813;
+}
+
+.projektAktivitaetenControlsAdd
+{
+    flex: 1;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #13b81399;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsAdd:hover
+{
+    background-color: #13b813;
+}
+
+.projektAktivitaetenControlsEdit
+{
+    flex: 1;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #b77213d4;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsEdit:hover
+{
+    background-color: #b77213;
+}
+
+.schluesselwortKZHaupt
+{
+    width: 18px !important;
+    height: 18px !important;
+}
+
+.aktivitaetDatum
+{
+    flex: 3;
+    max-width: 100px;
+    text-align: center;
+    align-items: flex-end;
+    justify-content: center;
+    display: flex;
+    margin-right: 0px !important;
+    line-height: 18px !important;
+    font-size: 16px !important;
+    height: 20px;
+}
+
+.aktivitaetTitle
+{
+    flex: 4;
+    /* max-width: 500px; */
+    word-break: break-all;
+    align-items: flex-end;
+    display: flex;
+    margin-left: 5px;
+    line-height: 18px !important;
+    font-size: 16px !important;
+    height: 20px;
+}
+
+.pTableHeader_Nummer
+{
+    text-align: left;
+    max-width: 51px;
+}
+
+.pTableHeader_ProjektArt
+{
+    text-align: left;
+    color: orange;
+    font-weight: 600;
+    max-width: 13px;
+}
+
+.pTableHeader_Jahr
+{
+    text-align: left;
+    max-width: 22px;
+    font-weight: 600;
+}
+
+/* .pTableHeader_Jahr .sorting_asc
+{
+    width: 0px;
+    max-width: 22px;
+    font-size: 12px;
+} */
+
+table.dataTable thead .sorting:before
+{
+    right: 10px !important;    
+    bottom: 0.2em !important;
+    font-size: 18px !important;
+}
+
+table.dataTable thead .sorting:after
+{
+    right: 2px !important;    
+    top: 0.1em !important;
+    font-size: 18px !important;
+}
+
+table.dataTable thead .sorting_asc:before
+{
+    right: 10px !important;    
+    bottom: 0.2em !important;
+    font-size: 18px !important;
+}
+
+table.dataTable thead .sorting_asc:after
+{
+    right: 2px !important;    
+    top: 0.1em !important;
+    font-size: 18px !important;
+}
+
+table.dataTable thead .sorting_desc:before
+{
+    right: 10px !important;    
+    bottom: 0.2em !important;
+    font-size: 18px !important;
+}
+
+table.dataTable thead .sorting_desc:after
+{
+    right: 2px !important;    
+    top: 0.1em !important;
+    font-size: 18px !important;
+}
+
+.dataTables_wrapper
+{
+    overflow-y: scroll;
+}
+
+.printContainer 
+{
+    margin: 3px;
+    margin-bottom: 15px;
+}
+
+#printProjekte
+{
+    width: 100%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    /* text-align: center; */
+    padding-left: 10px;
+    background-color: #3c763d !important;
+}
+
+.btnPrintPListeLabel
+{
+    margin-left: 10px;
+    font-size: 14px;
+    font-weight: 800;
+}

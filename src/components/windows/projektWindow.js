@@ -221,12 +221,13 @@ function createFileStructureProjekt(folderName)
     images_dir = _filepath + "ProjektData\\"+folderName+"\\Bilder"
     rechnungen_dir = _filepath + "ProjektData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "ProjektData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "ProjektData\\"+folderName+"\\Mails"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
-    createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
 }
 
 function createNewProjektExcel(p_projektNummer, p_projektBezeichnung, p_projektKuerzel)
@@ -253,8 +254,16 @@ jQuery(document).ready(function($)
 
     $(document).on('click','#addProjekt', function (event) 
     {
-        //alert('addProjekt')
-        addProjekt()
+        p = $('#projektart').val()
+
+        if (p == -1)
+        {
+            alert('Sie müssen eine Projektart auswählen!')
+        }
+        else
+        {
+            addProjekt()
+        }
     })
 
     $(document).on('click','#saveProjekt', function (event) 

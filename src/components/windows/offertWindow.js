@@ -201,7 +201,7 @@ function emptyFields()
             $(".edit_kvVariante").val('1')
             $(".edit_kvAufstellung").val('1')
 
-            $(".lbl_offert_kvNummer").html(y + String(num).padStart(3,'0') + ' / U ' + ' / 1 - A')
+            $(".lbl_offert_kvNummer").html(y + String(num).padStart(4,'0') + ' / U ' + ' / 1 - A')
 
             $('.edit_offertvariante_select').val(1).trigger('change')
 
@@ -2465,7 +2465,7 @@ jQuery(document).ready(function($)
             split_copyLabel = String(copyLabel).split('/')
 
             p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
-            p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+            p_num = parseInt(String(split_copyLabel[0]).substring(2,6))
 
             p_variantKuerzel = String(split_copyLabel[1])
             p_teil = String(split_copyLabel[2])
@@ -2482,7 +2482,7 @@ jQuery(document).ready(function($)
                     $(".lbl_offert_kvNummer").html(pLabel)
     
                     $('#kvJahr').val(String(kv_num).substring(0,2))
-                    $('#kvNummer').val(String(kv_num).substring(2,5))
+                    $('#kvNummer').val(String(kv_num).substring(2,6))
                     $('#kvTeil').val(parseInt(p_teil))              
                     $('#kvVariante').val(p_variantKuerzel)
                     $('#kvAufstellung').val(result_kvAufstellung)
@@ -2549,7 +2549,7 @@ jQuery(document).ready(function($)
                     split_copyLabel = String(copyLabel).split('/')
     
                     p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
-                    p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+                    p_num = parseInt(String(split_copyLabel[0]).substring(2,6))
     
                     async_DBMODULE.getMaxKVTeil(p_jahr, p_num).then(function(result_kvTeil) 
                     {
@@ -2563,7 +2563,7 @@ jQuery(document).ready(function($)
                         $(".lbl_offert_kvNummer").html(pLabel)
         
                         $('#kvJahr').val(String(kv_num).substring(0,2))
-                        $('#kvNummer').val(String(kv_num).substring(2,5))
+                        $('#kvNummer').val(String(kv_num).substring(2,6))
                         $('#kvTeil').val(result_kvTeil)              
                         $('#kvVariante').val(result_kvKuerzel)
     
@@ -2636,7 +2636,7 @@ jQuery(document).ready(function($)
                     split_copyLabel = String(copyLabel).split('/')
     
                     p_jahr = '20' + String(split_copyLabel[0]).substring(0,2)
-                    p_num = parseInt(String(split_copyLabel[0]).substring(2,5))
+                    p_num = parseInt(String(split_copyLabel[0]).substring(2,6))
 
                     if ($('.radioA_B:checked').val() == 'A')
                     {
@@ -2662,7 +2662,7 @@ jQuery(document).ready(function($)
                             $(".lbl_offert_kvNummer").html(pLabel)
             
                             $('#kvJahr').val(String(kv_num).substring(0,2))
-                            $('#kvNummer').val(String(kv_num).substring(2,5))
+                            $('#kvNummer').val(String(kv_num).substring(2,6))
                             $('#kvTeil').val(result_kvTeil)              
                             $('#kvVariante').val(result_kvKuerzel)
                             //$('#rechnungsNr').val(result_reNummer)
@@ -3237,13 +3237,13 @@ jQuery(document).ready(function($)
             }
 
 
-            //createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
-            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,5), excel_Nachname, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+            //createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,6), p_offert.kontakt_nachname.value, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
+            createNewKVExcel(String(p_offert.kv_nummer.value).slice(0,6), excel_Nachname, p_offert.kontakt_kn.value, String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_"))
 
-            // excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
-            // excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
-            excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,5) + '_' +  excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
-            excelFilenameB = String(p_offert.kv_nummer.value).slice(0,5) + '_' + excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'            
+            // excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,6) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            // excelFilenameB = String(p_offert.kv_nummer.value).slice(0,6) + '_' +  p_offert.kontakt_nachname.value + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            excelFilenameA = 'KV' + String(p_offert.kv_nummer.value).slice(0,6) + '_' +  excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'
+            excelFilenameB = String(p_offert.kv_nummer.value).slice(0,6) + '_' + excel_Nachname + '_' +  p_offert.kontakt_kn.value + '__(' +  String(p_offert.betreff.value).slice(0,100).replace(/\n/g,'__').replace(/ /g, "_") + ').xlsx'            
 
             sql_data_2a = '"' + p_offert.kv_0_jahr.value + '",' +
                                 p_offert.kv_1_nummer.value + ',' +
@@ -4103,7 +4103,7 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
                                                 row_kdnr.getCell(2).value = parseInt(row.KONTAKT_KUNDENNUMMER)
 
                                                 // row_datum same row as KV Nummer B11
-                                                row_datum.getCell(2).value = parseInt(String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/').substring(0,5))
+                                                row_datum.getCell(2).value = parseInt(String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/').substring(0,6))
                                                 row_datum.getCell(9).value = row.AUSTELLUNGSDATUM
 
                                                 //row_kvnummer.getCell(9).value = String(row.KV_NUMMER).replace(/\s/g,'').replace('-','/')
@@ -4228,7 +4228,7 @@ async function saveXLS(p_offert_uid, p_kz_initialCreate="")
 
                                     sheet.mergeCells('B7:G8')
                                     //sheet.mergeCells('H8:I8')
-                                    addExcelrow_header(sheet,7,String(kvNummer).slice(0,5),row.ERSTELLT_AM,kvNummer)
+                                    addExcelrow_header(sheet,7,String(kvNummer).slice(0,6),row.ERSTELLT_AM,kvNummer)
                                     
                                     sheet.getRow(9).height = 20
                                     addExcelrow_offertData(sheet,9,'Kontaktperson: ')
@@ -4714,12 +4714,14 @@ function createFileStructureKV(folderName)
     images_dir = _filepath + "KVData\\"+folderName+"\\Bilder"
     rechnungen_dir = _filepath + "KVData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KVData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
     createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
 }
 
 function createALLKVFileStructure()
@@ -4736,7 +4738,7 @@ function createALLKVFileStructure()
 
             rows.forEach((row) => 
             {
-                str_kvNummer = String(row.KV_NUMMER).slice(0,5)
+                str_kvNummer = String(row.KV_NUMMER).slice(0,6)
 
                 console.log('create structure for: ' + str_kvNummer)
                 createFileStructureKV(str_kvNummer)

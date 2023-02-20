@@ -154,6 +154,7 @@ const _filepath = "C:\\temp\\"
 
 sqliteSYNC.connect(dbPath)
 
+
 window.$ = window.jQuery = require('./src/js/jquery.min.js');
 //window.$ = window.jQuery = require('./src/js/jquery-1.12.4.min.js');
 //window.$ = window.jQuery = require('./src/js/jquery-ui.js');
@@ -166,6 +167,7 @@ var connectToDB = require('./src/js/modules/db/db.js');
 var async_DBMODULE = require('./src/js/modules/db/async_db.js');
 const { SSL_OP_EPHEMERAL_RSA } = require('constants');
 const { resolve } = require('dns');
+const { con } = require('sqlite-sync');
 
 const BrowserWindow = app.BrowserWindow;
 var pdf_filepath = path.join(__dirname, '../print1.pdf'); 
@@ -271,8 +273,8 @@ jQuery(document).ready(function($)
   $(".navigation #welcome").css("background-color","#003c6c")
   $("#wrapperMenu").hide();
 
-  $('#offerte #alle')[0].innerHTML = 'NOfferte ' + new Date().getFullYear().toString()
-  $('#projekte #alle')[0].innerHTML = 'NProjekte ' + new Date().getFullYear().toString()
+  $('#offerte #alle')[0].innerHTML = 'Offerte ' + new Date().getFullYear().toString()
+  $('#projekte #alle')[0].innerHTML = 'Projekte' // + new Date().getFullYear().toString()
 
   $('.a_action_icon_preview').on('click',function(e) 
   { 
@@ -411,7 +413,8 @@ jQuery(document).ready(function($)
     $(".navigation #offerte").css("border-left","6px solid orange") 
     $(".navigation #offerte").css("background-color","#003c6c")
 
-    refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString()) 
+    //refreshDataTableOffert('offertTable',0,1,new Date().getFullYear().toString()) 
+    refreshDataTableOffert('offertTable',0,1,0) 
 
     $(".topbar_title").html('Offerte')
     $("#wrapperMenu").hide()
@@ -419,6 +422,7 @@ jQuery(document).ready(function($)
 
   $(".navEntry_projekte").click(function(evt) 
   { 
+    //$('.offertFormOverlayIndex').css('display','flex')
     hideAllSections()    
     $("#wrapper #projekte").show()       
 
@@ -517,7 +521,7 @@ jQuery(document).ready(function($)
       tempTable_importData = rc_fillDataTable
       console.log(tempTable_importData)       
     })        
-    
+        
   });      
 
   $(document).on('click','#import-button-check', function (event)     
@@ -917,7 +921,7 @@ jQuery(document).ready(function($)
 
         $('.pdfFilesRow#'+dirID).append(blob_html)    
         
-        destPath = _filepath + "KVData\\KV" + String(kvNum).slice(0,5) + "\\" + dirID + "\\" + file.name
+        destPath = _filepath + "KVData\\KV" + String(kvNum).slice(0,6) + "\\" + dirID + "\\" + file.name
         fs.copyFileSync(file.path,destPath)
 
         //ipcRenderer.send('send-data-to-attachment-window',[p_row])
@@ -975,7 +979,7 @@ jQuery(document).ready(function($)
   $(document).on('click','.pdfFilesRow', function (event)  
   {
       var subDir = $(this).attr('id')
-      kvNum = String($(this).attr('data-kvNum')).slice(0,5)
+      kvNum = String($(this).attr('data-kvNum')).slice(0,6).replace('_','')
       kvFolder = 'KV' + kvNum
       pdfPath = _filepath + "KVData\\" + kvFolder + "\\" + subDir
       
@@ -1003,17 +1007,412 @@ jQuery(document).ready(function($)
 
   })
 
+  // $(document).on('click','.offertFormOverlayIndex', function (event)     
+  // { 
+  //     $('.offertFormOverlayIndex').css('display','none')
+  // })
+
+  oldBezeichnung = ''
+  oldDatum = ''
+  oldKZHaupt = 0
+
+  function checkKZHaupt(projektUID, maxCount)
+  {
+      selectSql = "SELECT count(*) as aktAnzahl FROM projekt_schluesselwort WHERE PROJEKT_UID = ? AND KZ_HAUPT = 1"
+
+      rows_aktAnzahl = sqliteSYNC.run(selectSql,[projektUID])
+
+      if (rows_aktAnzahl.length == 0)
+      {
+        console.log('Fehler Count aktAnzahl')
+      }
+      else
+      {
+        console.log('rows_aktAnzahl: ' + rows_aktAnzahl[0].aktAnzahl)
+
+        if (rows_aktAnzahl[0].aktAnzahl >= maxCount)
+        {           
+           return 0 
+        }
+        else
+        {
+           return 1
+        }
+      }
+  }
+
+  $(document).on('click','.editProjektbezeichnung', function (event)     
+  { 
+      console.log('editProjektbezeichnung')
+
+      projektNummer = $('.projektDetailsRow')[0].innerText
+      projektBez = $('.projektDetailsRowTitle')[0].innerText
+
+      //projektTit = projektNummer + ' - Projektbezeichnung ändern'
+      projektTit = 'Projektbezeichnung ändern<br>' + projektNummer + ' - ' + projektBez
+
+      $('.EditProjektbezeichnungTitle').html(projektTit)
+      $('#editProjektzeichnungValue').val(projektBez)
+
+      $('.offertFormOverlayIndex').css('display','flex')
+
+  })  
+
+  $(document).on('click','.projektAktivitaetenControlsSave', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsSave')
+
+      pUID = $(this).parent().attr('id')
+
+      aktRow = $('.projektAktivitaetenRow[id="' + pUID + '"]')
+      
+      aktDatum = $('.aktivitaetDatum').val()
+      aktBezeichnung = $('.aktivitaetTitle').val()
+
+      if ($('.projektAktivitaetenRow[id="' + pUID + '"] .schluesselwortKZHaupt:checked').val() == 'on')
+      {
+          pKZHaupt = 1          
+          if (!checkKZHaupt($('.projektEntrySelected').attr('id'), 5))
+          { 
+              alert('Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+              return
+          }  
+          aktRow.addClass('projektAktivitaetenRowHaupt')
+      }
+      else
+      {
+          pKZHaupt = 0
+          aktRow.removeClass('projektAktivitaetenRowHaupt')
+      }
+      
+      udpateSql = "UPDATE projekt_schluesselwort SET DATUM = ?, SCHLUESSELWORT = ?, KZ_HAUPT = ? WHERE UID = ?"
+      console.log('udpateSql: ' + udpateSql)
+      update_pUID = sqliteSYNC.run(udpateSql, [aktDatum, aktBezeichnung, pKZHaupt, pUID])  
+      
+      aktRow.empty()
+
+      if (pKZHaupt == 1)
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+      }
+      else
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+      }
+
+      editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+      deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+      htmlBlock =     '<div class="projektAktivitaetenControlsEdit">' +
+                          editIcon +
+                      '</div>' +
+                      '<div class="projektAktivitaetenControlsDel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="projektAktivitaetenDatum">' +
+                           aktDatum +
+                      '</div>' +
+                      '<div class="projektAktivitaetenTitle">' +
+                           aktBezeichnung + 
+                      '</div>' +
+                      '<div class="projektAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' 
+                  
+      aktRow.append(htmlBlock)      
+
+  })
+
+  $(document).on('click','.projektAktivitaetenControlsCancelSave', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsCancelSave')
+
+      pUID = $(this).parent().attr('id')
+
+      aktRow = $('.projektAktivitaetenRow[id="' + pUID + '"]')
+      
+      aktDatum = oldDatum
+      aktBezeichnung = oldBezeichnung
+
+      if (oldKZHaupt == 1)
+      {
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'          
+      }
+      else
+      {
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+      }
+
+      aktRow.empty()
+
+      editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+      deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+      htmlBlock =     '<div class="projektAktivitaetenControlsEdit">' +
+                          editIcon +
+                      '</div>' +
+                      '<div class="projektAktivitaetenControlsDel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="projektAktivitaetenDatum">' +
+                           aktDatum +
+                      '</div>' +
+                      '<div class="projektAktivitaetenTitle">' +
+                           aktBezeichnung + 
+                      '</div>' +
+                      '<div class="projektAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' 
+                  
+      aktRow.append(htmlBlock)          
+  })  
+
+  $(document).on('click','.projektAktivitaetenControlsAdd', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsAdd')
+
+      pUID = $('.projektEntrySelected').attr('id')
+      pDatum = $('.aktivitaetDatum').val()
+      pAktivitaet = $('.aktivitaetTitle').val()
+      pKZHaupt = 0
+
+      if ($('.projektAktivitaetenRow[id="-1"] .schluesselwortKZHaupt:checked').val() == 'on')
+      {
+          pKZHaupt = 1
+
+          if (!checkKZHaupt(pUID, 5))
+          { 
+              alert('Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+              return
+          }          
+      }
+      else
+      {
+          pKZHaupt = 0
+      }
+
+
+      insertSql = "INSERT INTO projekt_schluesselwort (PROJEKT_UID, DATUM, SCHLUESSELWORT, KZ_HAUPT) VALUES (?,?,?,?)"
+      console.log('insertSql: ' + insertSql)
+      new_pUID = sqliteSYNC.run(insertSql, [pUID, pDatum, pAktivitaet, pKZHaupt])  
+      console.log('new_pUID: ' + new_pUID)
+
+      conAktivitaet = $('.projektAktivitaetenContainer')
+      $('.projektAktivitaetenRow[id="-1"]').remove()
+
+      if (pKZHaupt == 1)
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+        htmlBlockBegin = '<div class="projektAktivitaetenRow projektAktivitaetenRowHaupt" id="' + new_pUID + '">'
+      }
+      else
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+        htmlBlockBegin = '<div class="projektAktivitaetenRow" id="' + new_pUID + '">'
+      }
+
+      editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+      deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+      htmlBlock = htmlBlockBegin +
+                      '<div class="projektAktivitaetenControlsEdit">' +
+                          editIcon +
+                      '</div>' +
+                      '<div class="projektAktivitaetenControlsDel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="projektAktivitaetenDatum">' +
+                          pDatum +
+                      '</div>' +
+                      '<div class="projektAktivitaetenTitle">' +
+                          pAktivitaet + 
+                      '</div>' +
+                      '<div class="projektAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' +      
+                  '</div>'
+
+      conAktivitaet.append(htmlBlock)
+
+      $('#add_projektAktivitaet').prop('disabled',false)
+  })    
+
+  $(document).on('click','.projektAktivitaetenControlsEdit', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsEdit')
+
+      pUID = $(this).parent().attr('id')
+
+      aktRow = $('.projektAktivitaetenRow[id="' + pUID + '"]')
+      
+      aktDatum = $('.projektAktivitaetenRow[id="' + pUID + '"] .projektAktivitaetenDatum')[0].innerText
+      oldDatum = $('.projektAktivitaetenRow[id="' + pUID + '"] .projektAktivitaetenDatum')[0].innerText
+
+      aktBezeichnung = $('.projektAktivitaetenRow[id="' + pUID + '"] .projektAktivitaetenTitle')[0].innerText
+      oldBezeichnung = $('.projektAktivitaetenRow[id="' + pUID + '"] .projektAktivitaetenTitle')[0].innerText
+
+      aktKZHaupt = 0
+      oldKZHaupt = 0
+      if ($('.projektAktivitaetenRow[id="' + pUID + '"] .schluesselwortKZHaupt:checked').val() == 'on')
+      {
+          aktKZHaupt = 1
+          oldKZHaupt = 1
+
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked/>'
+      }
+      else
+      {
+          aktKZHaupt = 0
+          oldKZHaupt = 0
+
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt"/>'
+      }
+      aktRow.empty()
+
+      saveIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2-all" viewBox="0 -2 16 16"><path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0l7-7zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0z"/><path d="m5.354 7.146.896.897-.707.707-.897-.896a.5.5 0 1 1 .708-.708z"/></svg>'
+      cancelIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'      
+
+      htmlBlock =     '<div class="projektAktivitaetenControlsSave">' +
+                          saveIcon +
+                      '</div>' +
+                      '<div class="projektAktivitaetenControlsCancelSave">' +
+                          cancelIcon +
+                      '</div>' +                            
+                      '<div class="projektAktivitaetenDatum">' +
+                          '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
+                      '</div>' +
+                      '<div class="projektAktivitaetenTitle">' +
+                          '<input type="text" name="aktivitaetTitle" class="aktivitaetTitle" value="' + aktBezeichnung + '">' +
+                      '</div>' +
+                      '<div class="projektAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' 
+                  
+      aktRow.append(htmlBlock)
+
+  })    
+
+  $(document).on('click','.projektAktivitaetenControlsDel', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsDel')
+      pUID = $(this).parent().attr('id')
+      pBez = $(this).parent().find('.projektAktivitaetenTitle')[0].innerText
+
+      confirmValue = confirm('Sind sie sicher das sie das Schlüsselwort "' + pBez + '" löschen wollen?')
+
+      if (confirmValue)
+      {
+          deleteSql = "DELETE FROM projekt_schluesselwort WHERE UID = " + pUID
+          console.log('deleteSql: ' + deleteSql)
+          sqliteSYNC.run(deleteSql)          
+          $('.projektAktivitaetenRow[id="' + pUID + '"]').remove()
+      }      
+  })   
+  
+  $(document).on('click','.projektAktivitaetenControlsCancel', function (event)     
+  { 
+      console.log('projektAktivitaetenControlsCancel')
+
+      $('.projektAktivitaetenRow[id="-1"]').remove()
+      $('#add_projektAktivitaet').prop('disabled',false)
+  }) 
+
+  
+
+  
+  $(document).on('click','#save-action-editProjektbezeichnung', function (event)     
+  { 
+      console.log('save-action-editProjektbezeichnung')
+
+      pUID = $('.projektEntrySelected').attr('id')
+      pBezeichnung = $('#editProjektzeichnungValue').val()
+
+      updateSql = "UPDATE projekt SET projektbezeichnung = '" + pBezeichnung + "' WHERE UID = " + pUID
+
+      console.log('updateSql: ' + updateSql)
+      sqliteSYNC.run(updateSql)
+
+      $('.projektDetailsRowTitle').html(pBezeichnung)
+      $('.projektEntrySelected .dokEntry_Row_Value_titel')[0].innerText = pBezeichnung
+
+      $('.offertFormOverlayIndex').css('display','none')
+      
+      refreshProjekteTableDetails(pUID)
+  })  
+
+  function updateProjektbezeichnung()
+  {
+
+
+    //sqliteSYNC
+  }
+
+  $(document).on('click','#close-me-button-editProjektbezeichnung', function (event)     
+  { 
+      console.log('close-me-button-editProjektbezeichnung')
+
+      $('.offertFormOverlayIndex').css('display','none')
+  })  
+
+  $(document).on('click','#add_projektAktivitaet', function (event)     
+  { 
+      console.log('add_projektAktivitaet')
+
+      var d = new Date();
+
+      var month = d.getMonth()+1;
+      var day = d.getDate();
+      
+      // var output = d.getFullYear() + '/' +
+      //     ((''+month).length<2 ? '0' : '') + month + '/' +
+      //     ((''+day).length<2 ? '0' : '') + day;
+
+      var aktDatum = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+      
+      $('#add_projektAktivitaet').prop('disabled',true)
+      //$('.offertFormOverlayIndex').css('display','flex')
+
+      cont = $('.projektAktivitaetenContainer')
+
+      addIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg>'
+      deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+      cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt">'
+
+      htmlBlock = '<div class="projektAktivitaetenRow" id="-1">' +
+                      '<div class="projektAktivitaetenControlsAdd">' +
+                          addIcon +
+                      '</div>' +
+                      '<div class="projektAktivitaetenControlsCancel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="projektAktivitaetenDatum">' +
+                          '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
+                      '</div>' +
+                      '<div class="projektAktivitaetenTitle">' +
+                          '<input type="text" name="aktivitaetTitle" class="aktivitaetTitle">' +
+                      '</div>' +
+                      '<div class="projektAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' +      
+                  '</div>'
+
+      cont.append(htmlBlock)
+  })  
+
+
   $(document).on('click','.excelIconProjekt', function (event)     
   { 
       console.log('öffne projektexcel')
 
-      projektNum = $(this).attr('data-proejektnum')      
-      projektBez = $(this).attr('data-proejektbez')      
+      projektartKuerzel = $(this).attr('data-projektartKuerzel')      
+      projektNum = $(this).attr('data-projektnum')      
+      projektBez = $(this).attr('data-projektbez')      
 
-      folderPath = projektNum + ' (' + projektBez + ')\\Sonstiges\\'
+      folderPath = projektartKuerzel + ' ' + projektNum + ' (' + projektBez + ')\\Sonstiges\\'
 
       fpath = _filepath + 'ProjektData\\' + folderPath
-      fName = projektNum + '__(' + projektBez + ').xlsx'
+      fName = projektartKuerzel + '_' + projektNum + '__(' + projektBez + ').xlsx'
 
       console.log('open excel: ' + fpath + fName)
       openExcelFile(String(fpath) + fName)
@@ -1025,7 +1424,7 @@ jQuery(document).ready(function($)
       // get first 2 charactes for year < 22 old offerts display
       nachname = $(this).attr('data-nachname')
       jahr = parseInt(String(kvNum).substring(0,2))
-      num = parseInt(String(kvNum).substring(2,5))
+      num = parseInt(String(kvNum).substring(2,6))
       kn = $(this).attr('data-kundennummer')
       filename = $(this).attr('data-filename')
 
@@ -1082,7 +1481,7 @@ jQuery(document).ready(function($)
       filename = $(this).attr('data-filename')
       //alert(filename)
       jahr = parseInt(String(kvNum).substring(0,2))
-      num = parseInt(String(kvNum).substring(2,5))
+      num = parseInt(String(kvNum).substring(2,6))
       spl_filename = String(filename).split(' ')
 
       if (jahr < 22)
@@ -1398,6 +1797,8 @@ jQuery(document).ready(function($)
       ipcRenderer.send('open-document-window','');
       ipcRenderer.send('send-data-to-document-window', [row]);  
     })
+
+    p_db.close()
 
   });  
 
@@ -3365,8 +3766,10 @@ function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p
   else
   {
       $('.p_containerRight').hide()
-      $('.p_containerRight').css('margin-left','400px')
+      // $('.p_containerRight').css('margin-left','400px')
   }
+
+  
 
   getAllProjekte(db, p_kz_all, p_jahr, p_projektart, p_num, p_art_id).then(function(obj_projekte)
   {
@@ -3375,7 +3778,7 @@ function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p
           fillDataTableProjekte(p_datatable_id,json_data).then(function(rc_fillDataTable)
           {     
             console.log('TABLE PROJEKTE FILLED')
-
+            //$('.offertFormOverlayIndex').css('display','none')
           })
     })
   },
@@ -4305,8 +4708,9 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                             $('.pdfFilesRow').remove()
                             
-                            kvFolder = 'KV' + String(o_str).slice(0,5)
+                            kvFolder = 'KV' + String(o_str).slice(0,6)
                             kvPath = _filepath + 'KVData\\' + kvFolder 
+                            kvPath = kvPath.trim()
         
                             j=0
                             try
@@ -4353,7 +4757,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                                       $('.divoffertBodyR').append(pdfHTML)
 
-                                      f_path = _filepath + "KVData\\KV" + String(kvnummer).slice(0,5) + "\\" + String(dir)
+                                      f_path = _filepath + "KVData\\KV" + String(kvnummer).slice(0,6).trim() + "\\" + String(dir)
                                       
 
                                       fs.readdir(f_path, (err, files) => 
@@ -5645,18 +6049,20 @@ function fillDataTableProjekte(datatable_id, json_data)
                         
         "columns" : [
           { "data" : "UID", "visible":  false },
+          { "data" : "Jahr", className: "pTableHeader_Jahr", "visible":  true },          
+          { "data" : "ProjektartKuerzel", className: "pTableHeader_ProjektArt", "visible":  true },                        
+          { "data" : "Projektnummer", className: "pTableHeader_Nummer", "visible":  true },          
           { "data" : "_dynamicContent_","visible": true },
           { "data" : "Projektart", "visible":  false },
-          { "data" : "Projektnummer", "visible":  false },
-          { "data" : "Jahr", "visible":  false },
           { "data" : "Nummer", "visible":  false },
           { "data" : "Projektbezeichnung", "visible":  false },
-          { "data" : "Excel_Dateiname", "visible":  false }
+          { "data" : "Excel_Dateiname", "visible":  false },
+          { "data" : "Suche_Schluesselwort", "visible":  false }
       ],    
 
       "bDestroy": true,
       "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
-      "order": [[ 2, "desc" ]],        
+      "order": [[ 3, "desc" ]],        
       "bPaginate": true,
       "pagingType": "full",
       "deferRender": true,
@@ -5666,8 +6072,11 @@ function fillDataTableProjekte(datatable_id, json_data)
       "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
       "stripeClasses": [],
 
-      "dom": '<flp<t>i>'
-      //"dom": '<"top"i>rt<"bottom"flp><"clear">',
+      //"dom": '<"top"i>rt<"bottom"flp><"clear">'
+      //"dom": '<flip<t>>',
+      //"dom": '<"top"flip>rt<"bottom"><"clear">'
+      //"dom": '<"top"flip>t'
+      "dom": 'f<"twrapperhead"li><"twrapper"p><t>'
     });
 
     resolve(1);
@@ -6623,6 +7032,7 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
   
     if (p_kz_all == 1)
     {
+      console.log('p0 --------------------------------------')
       sql = 'SELECT * FROM v_projekte'
     }
     else
@@ -6631,10 +7041,12 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
         {
           if (p_projektart == 0)
           {
+            console.log('p1 --------------------------------------')
             sql = 'SELECT * FROM v_projekte'
           }
           else
           {
+            console.log('p2 --------------------------------------')
             sql = 'SELECT * FROM v_projekte WHERE PROJEKTART_UID = ' + p_projektart
           }
         }
@@ -6642,10 +7054,12 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
         {
           if (p_projektart == 0)
           {
+            console.log('p3 --------------------------------------')
             sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr)
           }
           else
           {
+            console.log('p4 --------------------------------------')
             sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr) + ' AND PROJEKTART_UID = ' + p_projektart
           }
         }
@@ -6662,8 +7076,8 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
           mR = {};
 
           mR._dynamicContent_ = '<div class="projektEntry" id="' + row.UID + '">' +                               
-                                    getDatarowDocHTML(' <span class="label_projektprojektart">' + row.PROJEKTART_KUERZEL + '</span>' + row.PROJEKTNUMMER + ' <span class="label_projektbezeichnung">' + row.PROJEKTBEZEICHNUNG + '</span>','','titel') +
-                                    '<div class="excelIconProjekt" id="'+ String(row.UID) +'" data-proejektnum="'+ String(row.PROJEKTNUMMER) +'" data-proejektbez="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +
+                                    getDatarowDocHTML(' <span class="label_projektprojektart">' + row.PROJEKTART_KUERZEL + '</span>' + row.PROJEKTNUMMER,row.PROJEKTBEZEICHNUNG,'titel') +
+                                    '<div class="excelIconProjekt" id="'+ String(row.UID) +'" data-projektartKuerzel="'+ String(row.PROJEKTART_KUERZEL) +'" data-projektnum="'+ String(row.PROJEKTNUMMER) +'" data-projektbez="'+ String(row.PROJEKTBEZEICHNUNG) +'">' +
                                         '<img src="./src/images/excelIcon.png" title="'+ String(row.EXCELFILENAME) +' öffnen" width="20px" height="20px">' +                                     
                                     '</div>' +   
                                     '<div class="folderIconProjekt" id="'+ String(row.PROJEKTNUMMER) +'" data-projektbezeichnung="'+ String(row.PROJEKTBEZEICHNUNG) +'" data-projektart_kuerzel="'+ String(row.PROJEKTART_KUERZEL) +'">' +                       
@@ -6677,8 +7091,10 @@ function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art
           mR.Jahr = row.P0_JAHR
           mR.Nummer = row.P1_NUMMER
           mR.Projektart = row.P2_ART
+          mR.ProjektartKuerzel = row.PROJEKTART_KUERZEL
           mR.Projektbezeichnung = row.PROJEKTBEZEICHNUNG
           mR.Excel_Dateiname = row.EXCELFILENAME
+          mR.Suche_Schluesselwort = row.SUCHE_SCHLUESSELWORT
                         
           console.log(mR)
           data_mR.push(mR)                
@@ -6832,18 +7248,18 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
 
               mR._dynamicContent_ = '<div class="offertEntry">' +    
                                         '<input type="hidden" id="hiddenOffertUID" value=' + row.UID + ' />' +
-                                        '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + row.IMPORT_EXCELFILENAME + '">' +
+                                        '<div class="excelIcon" id="'+ String(row.KV_NUMMER).slice(0,6) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + row.IMPORT_EXCELFILENAME + '">' +
                                             str_excelAText + 
                                             '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
                                            // '<span class="excelIconAText">A</span>' +
                                         '</div>' +
                                         getDatarowDocHTML('<p class="excel_offert_kv">' + excelkvText + '</p><p class="excel_offert_titel">' + pName + '</p>','','offert_titel') +  
-                                        '<div class="excelIconB" id="'+ String(row.KV_NUMMER).slice(0,5) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + String(row.IMPORT_EXCELFILENAME).replace('KV ','') + '">' +
+                                        '<div class="excelIconB" id="'+ String(row.KV_NUMMER).slice(0,6) +'" data-nachname="' + row.KONTAKT_NACHNAME + '" data-kundennummer="' + row.KONTAKT_KUNDENNUMMER + '" data-filename="' + String(row.IMPORT_EXCELFILENAME).replace('KV ','') + '">' +
                                             str_excelBText + 
                                           '<img src="./src/images/excelIcon.png" title="'+ String(row.IMPORT_EXCELFILENAME) +' öffnen" width="20px">' +
                                           // '<span class="excelIconBText">B</span>' +
                                         '</div>' +   
-                                        '<div class="folderIcon" id="'+ String(row.KV_NUMMER).slice(0,5) +'">' +                       
+                                        '<div class="folderIcon" id="'+ String(row.KV_NUMMER).slice(0,6) +'">' +                       
                                           '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
                                             '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
                                           '</svg>' +                  
@@ -6882,7 +7298,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
               {
                   mR._dynamicContent_ = '<div class="offertVariantEntryEmpty"></div>'
                   mR.KV_Nummer_B = '<div class="offertVariantEntry" id="' + row.UID + '">' +  
-                                      getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +  
+                                      getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(4,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +  
                                       //getDatarowDocHTML(String(row.KV_NUMMER_B),'','offert_titel') +                    
                                           '<div class="offertVariantEntryButtonContainer">' + 
                                           '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
@@ -6914,7 +7330,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
               else
               {
                   mR._dynamicContent_ = '<div class="offertVariantEntry" id="' + row.UID + '">' +   
-                                          getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - A','','offert_titel') +                                               
+                                          getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(4,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - A','','offert_titel') +                                               
 
                                               '<div class="offertVariantEntryButtonContainer">' + 
                                               '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID +'" data-uid="'+row.UID+'" id="open-offertPreviewWindow-button" href="#">' +
@@ -6946,7 +7362,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
                   if (row.UID_B != null)
                   {
                     mR.KV_Nummer_B = '<div class="offertVariantEntry" id="' + row.UID_B + '">' +   
-                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(3,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +                                               
+                                        getDatarowDocHTML(String(row.KV_0_JAHR).substring(2,4) + ' ' + String(row.KV_1_NUMMER).padStart(4,'0') + ' / ' + row.VARIANTE_KUERZEL + ' / ' + row.KV_2_TEIL  + aufstellung + ' - B','','offert_titel') +                                               
     
                                         '<div class="offertVariantEntryButtonContainer">' + 
                                         '<a id="a_action_icon_preview" class="navEntry_preview_offert_' + row.UID_B +'" data-uid="'+row.UID_B+'" id="open-offertPreviewWindow-button" href="#">' +
@@ -7711,19 +8127,23 @@ function createFileStructureKontakt(folderName)
     images_dir = _filepath + "KontaktData\\"+folderName+"\\Bilder"
     rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
-    createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
 }
 
 
 function refreshProjekteTableDetails(projekt_uid)
 {
+  sqliteSYNC.connect(dbPath)
   rows = sqliteSYNC.run("SELECT * FROM v_projekte WHERE UID = " + projekt_uid)
         
+  $('.projektAktivitaetenRow').remove()
+
   if (rows.length == 0)
   {
       alert('Fehler!')
@@ -7731,18 +8151,83 @@ function refreshProjekteTableDetails(projekt_uid)
   else
   {           
 
-    details_projektTitel = rows[0].PROJEKTART_KUERZEL + ' ' + rows[0].PROJEKTNUMMER
+    pencil =  '<span class="editProjektbezeichnung">' +
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-vector-pen" viewBox="0 0 16 16">' +
+                      '<path fill-rule="evenodd" d="M10.646.646a.5.5 0 0 1 .708 0l4 4a.5.5 0 0 1 0 .708l-1.902 1.902-.829 3.313a1.5 1.5 0 0 1-1.024 1.073L1.254 14.746 4.358 4.4A1.5 1.5 0 0 1 5.43 3.377l3.313-.828L10.646.646zm-1.8 2.908-3.173.793a.5.5 0 0 0-.358.342l-2.57 8.565 8.567-2.57a.5.5 0 0 0 .34-.357l.794-3.174-3.6-3.6z"></path>' +
+                      '<path fill-rule="evenodd" d="M2.832 13.228 8 9a1 1 0 1 0-1-1l-4.228 5.168-.026.086.086-.026z"></path>' +
+                    '</svg>' +
+               '</span>'
+
+    details_projektTitel = pencil + rows[0].PROJEKTART_KUERZEL + ' ' + rows[0].PROJEKTNUMMER 
+
     details_projektBezeichnung = rows[0].PROJEKTBEZEICHNUNG
 
     $('.projektDetailsRow').html(details_projektTitel)
     $('.projektDetailsRowTitle').html(details_projektBezeichnung)    
+
+    conAktivitaet = $('.projektAktivitaetenContainer')
+    editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+    deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+    rows_schluesselwort = sqliteSYNC.run("SELECT * FROM v_projekt_schluesselwoerter WHERE PROJEKT_UID = " + projekt_uid)
+
+    if (rows_schluesselwort.length == 0)
+    {
+        console.log('Keine Schlüsselwörter vorhanden')
+    }
+    else
+    {       
+      for (i = 0; i < rows_schluesselwort.length; ++i) 
+      {
+        //Datum
+        //Schlueselwort
+        //KZ_HAUPT
+
+        console.log('i: ' + rows_schluesselwort[i].UID)
+
+        if (rows_schluesselwort[i].KZ_HAUPT == 1)
+        {
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+          htmlBlockBegin = '<div class="projektAktivitaetenRow projektAktivitaetenRowHaupt" id="' + rows_schluesselwort[i].UID + '">'
+        }
+        else
+        {
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+          htmlBlockBegin = '<div class="projektAktivitaetenRow" id="' + rows_schluesselwort[i].UID + '">'
+        }
+
+        htmlBlock = htmlBlockBegin +
+                        '<div class="projektAktivitaetenControlsEdit">' +
+                            editIcon +
+                        '</div>' +
+                        '<div class="projektAktivitaetenControlsDel">' +
+                            deleteIcon +
+                        '</div>' +                            
+                        '<div class="projektAktivitaetenDatum">' +
+                            rows_schluesselwort[i].DATUM +
+                        '</div>' +
+                        '<div class="projektAktivitaetenTitle">' +
+                            rows_schluesselwort[i].SCHLUESSELWORT +
+                        '</div>' +
+                        '<div class="projektAktivitaetenKZHaupt">' +
+                           cbHaupt +
+                        '</div>' +      
+                     '</div>'
+
+        conAktivitaet.append(htmlBlock)
+
+      }
+    }
+
   }   
 
+  //sqliteSYNC.close()
 }
 
 
 $(document).on('click','.projektEntry', function (event) 
 {
+    //$('.offertFormOverlayIndex').css('display','flex')
 
     $('.projektEntry').each(function(i)
     {
@@ -7757,17 +8242,68 @@ $(document).on('click','.projektEntry', function (event)
     refreshProjekteTableDetails(p_uid)
 
     $('.p_containerRight').show()
+    //$('.offertFormOverlayIndex').css('display','none')
 })
 
+$(document).on('change','#selectProjektJahr', function (event) 
+{
+  var y = $('#selectProjektJahr').find(":selected").val()
+  var p = $('input[name="projektArt"]:checked').val()
 
+  console.log('filter y change: ' + y)
+  console.log('filter p change: ' + p)
+
+  if (y == 0 && p == 0)
+  {
+    refreshDataTableProjekt('projektTable',0,1,0,p)   
+  }
+  else
+  {
+    refreshDataTableProjekt('projektTable',0,0,y,p)   
+  }
+})
+
+function refreshProjektTable()
+{
+  var y = $('#selectProjektJahr').find(":selected").val()
+  var p = $('input[name="projektArt"]:checked').val()
+
+  if (y == 0 && p == 0)
+  {
+    refreshDataTableProjekt('projektTable',0,1,0,p)   
+  }
+  else
+  {
+    refreshDataTableProjekt('projektTable',0,0,y,p)   
+  }
+}
 
 $(document).on('click','input[name="projektArt"]', function (event) 
 {
-  var v = $('input[name="projektArt"]:checked').val()
+  var y = $('#selectProjektJahr').find(":selected").val()
+  var p = $('input[name="projektArt"]:checked').val()
 
-  console.log('filter change: ' + v)
+  console.log('filter y change: ' + y)
+  console.log('filter p change: ' + p)
 
-  refreshDataTableProjekt('projektTable',0,0,new Date().getFullYear().toString(),v)   
+  if (y == 0 && p == 0)
+  {
+    refreshDataTableProjekt('projektTable',0,1,0,p)   
+  }
+  else
+  {
+    refreshDataTableProjekt('projektTable',0,0,y,p)   
+  }
+  
+  
+})
+
+
+$(document).on('click','#printProjekte', function (event)     
+{   
+  console.log('click printProjekte')
+
+  ipcRenderer.send('open-projekt-preview-window','')
 })
 
 

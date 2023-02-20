@@ -55,7 +55,7 @@ ipcRenderer.on('create-pdf-offert', (event, arg) =>
         {
             pdfBlob = new Blob([new Uint8Array(pdfData, 0, pdfData.length)])
             filename = String(arg[1]).replace(/\s/g,'').replace(/\//g,'_')
-            folder = "KV"+String(filename).slice(0,5)
+            folder = "KV"+String(filename).slice(0,6)
 
             dir = _filepath + 'KVData\\'+folder+'\\PDF'
 
@@ -627,7 +627,7 @@ jQuery(document).ready(function($)
 
         kvnummer = $('.print_offert_details_header_kv').text()
         kvnummer = String(kvnummer).replace(/\s/g,'').replace(/\//g,'_')
-        kvfolder = "KV"+String(kvnummer).slice(0,5)
+        kvfolder = "KV"+String(kvnummer).slice(0,6)
 
         dir = _filepath + "KVData\\"+kvfolder
 
