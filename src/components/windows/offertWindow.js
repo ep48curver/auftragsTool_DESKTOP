@@ -6,8 +6,10 @@ console.log('init offertWindow...');
 
 const {ipcRenderer} = require('electron')
 const ExcelJS = require('exceljs')
-const _filepath = "C:\\temp\\"
-//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
+
+const _filepath = "C:\\Software\\"
+
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -4714,7 +4716,8 @@ function createFileStructureKV(folderName)
     images_dir = _filepath + "KVData\\"+folderName+"\\Bilder"
     rechnungen_dir = _filepath + "KVData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KVData\\"+folderName+"\\Sonstiges"
-    mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
+    mails_dir = _filepath + "KVData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "KVData\\"+folderName+"\\Verwaltung"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
@@ -4722,6 +4725,7 @@ function createFileStructureKV(folderName)
     createDirectory(rechnungen_dir)
     createDirectory(sonstiges_dir)
     createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
 }
 
 function createALLKVFileStructure()

@@ -5,12 +5,12 @@ const path = require('path')
 //              ///
 //      _DEV_     ///
 //              ///
-const dbPath = path.resolve(__dirname, '../../../test1.db');
+const dbPath = path.resolve(__dirname, '../../../auftraege.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../../../../test1.db');
+//const dbPath = path.resolve(__dirname, '../../../../auftraege.db');
 
 var sqliteSYNC = require("sqlite-sync")
 sqliteSYNC.connect(dbPath)
@@ -33,8 +33,8 @@ require('../../js/ipc')
 require('../../js/modules/dateFunctions')
 //require('../../js/modules/excelFunctions')
 
-const _filepath = "C:\\temp\\"
-//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+const _filepath = "C:\\Software\\"
+
 
 jQuery(document).ready(function($)
 {

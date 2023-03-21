@@ -35,7 +35,8 @@ function createWindow ()
     resizable: true,
     webPreferences: {
       nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js
-      preload: path.join(__dirname, 'preload.js')
+      preload: path.join(__dirname, 'preload.js'),
+      enableRemoteModule: true
     }
   })
 

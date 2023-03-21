@@ -3,8 +3,11 @@ window.$ = window.jQuery = require('../../js/jquery.min.js');
 console.log('init kundenWindow...');
 
 const {ipcRenderer, ipcMain} = require('electron')
-const _filepath = "C:\\temp\\"
-//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
+
+const _filepath = "C:\\Software\\"
+
+
 
 
 require('../../js/menu')
@@ -293,6 +296,7 @@ function createFileStructureKV(folderName)
     rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
     mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "KontaktData\\"+folderName+"\\Verwaltung"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
@@ -300,6 +304,7 @@ function createFileStructureKV(folderName)
     createDirectory(rechnungen_dir)
     createDirectory(sonstiges_dir)
     createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
 }
 
 

@@ -19,9 +19,10 @@ var app = require('electron').remote;
 var dialog = app.dialog;
 var fs = require('fs');
 
-var filePaths;
 
 var sqliteSYNC = require("sqlite-sync")
+
+//var testGlobal = app.getGlobal('G_filePath')
 
 const csv = require('csv-parser');
 
@@ -35,7 +36,6 @@ require('./src/components/objects/buchung')
 
 var tempTable_importData = []
 var importData = initKunde()
-
 var objBuchung = initBuchung()
 
 var material_csv_fields = {
@@ -140,17 +140,19 @@ var google_contact_csv_fields = {
 
 
 var data_kundenCSV;
+
+const _filepath = "C:\\Software\\"
+
 //              ///
 //      _DEV_     ///
 //              ///
-const dbPath = path.resolve(__dirname, './test1.db');
-const _filepath = "C:\\temp\\"
+const dbPath = path.resolve(__dirname, './auftraege.db');
+
 
 //              ///
 //      _BUILD_   ///
 //              ///
-// const dbPath = path.resolve(__dirname, '../test1.db');
-// const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+//const dbPath = path.resolve(__dirname, '../auftraege.db');
 
 sqliteSYNC.connect(dbPath)
 
@@ -165,6 +167,7 @@ require( 'datatables.net' )( window, $ );
 
 var connectToDB = require('./src/js/modules/db/db.js');
 var async_DBMODULE = require('./src/js/modules/db/async_db.js');
+
 const { SSL_OP_EPHEMERAL_RSA } = require('constants');
 const { resolve } = require('dns');
 const { con } = require('sqlite-sync');
@@ -235,6 +238,7 @@ ipcRenderer.on('draw-table-dokument-positionen', (event, arg) =>
 ipcRenderer.on('draw-table-projekte', (event, arg) => 
 {
   console.log('--- index.js ON draw-table-projekte UID: ' + arg)
+  //console.log('testGlobal: ' + testGlobal)
 
   refreshDataTableProjekt('projektTable',arg)
   refreshProjekteFilter()
@@ -407,6 +411,7 @@ jQuery(document).ready(function($)
   $(".navEntry_offerte").click(function(evt) 
   { 
     hideAllSections()    
+    // $('div#offerte.navigation_entry').hide()
     $("#wrapper #offerte").show()       
 
     displayActiveMenuEntry()
@@ -502,7 +507,7 @@ jQuery(document).ready(function($)
   $(document).on('click','#import_kunde', function (event)     
   { 
     tempTable_importData = []
-    sqliteSYNC.connect(dbPath)
+    //sqliteSYNC.connect(dbPath)
 
     $('#import_rowCounter').hide()
     $('#import_rowCounter').html('')
@@ -1343,7 +1348,6 @@ jQuery(document).ready(function($)
   function updateProjektbezeichnung()
   {
 
-
     //sqliteSYNC
   }
 
@@ -1791,14 +1795,15 @@ jQuery(document).ready(function($)
     id = $(this).parent().attr('id')
     console.log('id: ' + id)
 
-    var p_db = connectToDB();
-    getDokument(p_db,id).then(function(row)
+    // var p_db = connectToDB();
+    // getDokument(p_db,id).then(function(row)
+    getDokument(db,id).then(function(row)
     {
       ipcRenderer.send('open-document-window','');
       ipcRenderer.send('send-data-to-document-window', [row]);  
     })
 
-    p_db.close()
+    //p_db.close()
 
   });  
 
@@ -2104,7 +2109,7 @@ function readMaterialCSV()
 
   var mat_path = 'C:\\_privat\\Privat\\Teuschl\\Datenimporte\\Material_edited_decimalPoint2.csv'
 
-  var db = connectToDB();
+  //var db = connectToDB();
 
   fs.createReadStream(mat_path)
   .pipe(csv())
@@ -3460,7 +3465,7 @@ function refreshDataTable(p_datatable_id, p_kontakt_art)
 
   $('#loaderAnimation').show()
 
-  getDBObject().then(function(db)
+  //getDBObject().then(function(db)
   {
     getAllKontakte(db, p_kontakt_art).then(function(obj_kontakte)
     {
@@ -3492,11 +3497,12 @@ function refreshDataTable(p_datatable_id, p_kontakt_art)
     {
       console.err('refreshDataTable - getAllKontakte: ' + err);
     })    
-  },
-  function(err)  
-  {
-    console.err('refreshDataTable - getDBObject: ' + err);
-  })
+  }
+  // ,
+  // function(err)  
+  // {
+  //   console.err('refreshDataTable - getDBObject: ' + err);
+  // })
 
 }
 
@@ -3753,6 +3759,8 @@ function getinfoContainerHTML(p_label, p_value, right_align=0)
 
 function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
 {
+  //$('div#projekte.navigation_entry').hide()
+
   $("#"+p_datatable_id).hide();
 
   var t = $("#"+p_datatable_id).DataTable();
@@ -3778,6 +3786,7 @@ function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p
           fillDataTableProjekte(p_datatable_id,json_data).then(function(rc_fillDataTable)
           {     
             console.log('TABLE PROJEKTE FILLED')
+            //$('div#projekte.navigation_entry').show()
             //$('.offertFormOverlayIndex').css('display','none')
           })
     })
@@ -3841,6 +3850,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
   // console.log('selectUID: ' + p_kz_selectUID)
 
+ 
+
   $("#"+p_datatable_id).hide();
 
   var t = $("#"+p_datatable_id).DataTable();
@@ -3851,6 +3862,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
       $('.containerLeft').css('left','30px')
       $('.containerMiddle').hide()
       $('.containerRight').hide()
+      //$('div#offerte.navigation_entry').hide()
   }
   else
   {
@@ -5161,13 +5173,11 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       })
 
 
-                  }
-
-              
+                  }              
               }
                 
-
               $("#"+p_datatable_id).show() 
+              //$('div#offerte.navigation_entry').show()
             },
             function (err){
       
@@ -5250,7 +5260,7 @@ function refreshDataTableBelegkreise(p_datatable_id, p_select)
 
   // $(".header_positionen").html('Positionen zum Dokument: ' + p_dokument_uid)
 
-  getDBObject().then(function(db)
+  //getDBObject().then(function(db)
   {
     getAllBelegkreise(db).then(function(obj_data)
     {
@@ -5307,11 +5317,12 @@ function refreshDataTableBelegkreise(p_datatable_id, p_select)
     {
       console.err('refreshDataTableBelegkreise - getAllBelegkreise: ' + err);
     })    
-  },
-  function(err)  
-  {
-    console.err('refreshDataTableBelegkreise - getDBObject: ' + err);
-  })
+  }
+  // ,
+  // function(err)  
+  // {
+  //   console.err('refreshDataTableBelegkreise - getDBObject: ' + err);
+  // })
 
 }
 
@@ -5373,9 +5384,8 @@ function drawDataTableKollektionen(p_kz_alle)
   
   $('#loaderAnimation').show()
 
-  getDBObject().then(function(db)
-  {
-        console.log('getdbobject..' + db);
+  //getDBObject().then(function(db)
+  {        
         //alert('p_kz_aktuell2: ' + p_kz_aktuell)
 
         getAllKollektionen(db, p_kz_alle).then(function(rc2)
@@ -5411,11 +5421,11 @@ function drawDataTableKollektionen(p_kz_alle)
         
         //db.close();
         //console.log('----------------------------------- DB - DISCONNECTED')
-  },
-
-  function(err) { 
-    console.log('error: ' + err);
-  });
+  }
+  // ,
+  // function(err) { 
+  //   console.log('error: ' + err);
+  // });
 
 }
 
@@ -8128,12 +8138,15 @@ function createFileStructureKontakt(folderName)
     rechnungen_dir = _filepath + "KontaktData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KontaktData\\"+folderName+"\\Sonstiges"
     mails_dir = _filepath + "KontaktData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "KontaktData\\"+folderName+"\\Verwaltung"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
     createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
 }
 
 

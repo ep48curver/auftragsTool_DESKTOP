@@ -5,12 +5,12 @@ const path = require('path')
 //              ///
 //      _DEV_     ///
 //              ///
-const dbPath = path.resolve(__dirname, '../../../test1.db');
+const dbPath = path.resolve(__dirname, '../../../auftraege.db');
 
 //              ///
 //      _BUILD_   ///
 //              ///
-//const dbPath = path.resolve(__dirname, '../../../../test1.db');
+//const dbPath = path.resolve(__dirname, '../../../../auftraege.db');
 
 var sqliteSYNC = require("sqlite-sync")
 sqliteSYNC.connect(dbPath)
@@ -19,8 +19,10 @@ console.log('init projektWindow...');
 
 const {ipcRenderer} = require('electron')
 const ExcelJS = require('exceljs')
-const _filepath = "C:\\temp\\"
-//const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
+const _filepath = "C:\\Software\\"
+
+
 
 var app = require('electron').remote; 
 var dialog = app.dialog;
@@ -222,12 +224,15 @@ function createFileStructureProjekt(folderName)
     rechnungen_dir = _filepath + "ProjektData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "ProjektData\\"+folderName+"\\Sonstiges"
     mails_dir = _filepath + "ProjektData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "ProjektData\\"+folderName+"\\Verwaltung"
 
     createDirectory(main_dir)
     createDirectory(pdf_dir)
     createDirectory(images_dir)
     createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
     createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
 }
 
 function createNewProjektExcel(p_projektNummer, p_projektBezeichnung, p_projektKuerzel)
@@ -237,7 +242,7 @@ function createNewProjektExcel(p_projektNummer, p_projektBezeichnung, p_projektK
     //alert('create: ' + p_kvNummer)
     new_filename = p_projektKuerzel + '_' + p_projektNummer + '__(' + p_projektBezeichnung + ')'
 
-    fs.copyFile(_filepath + 'Projektvorlage.xlsx', _filepath + 'ProjektData\\' + fPath + '\\Sonstiges\\' + new_filename+'.xlsx', (err) => 
+    fs.copyFile(_filepath + 'Projektvorlage.xlsx', _filepath + 'ProjektData\\' + fPath + '\\Verwaltung\\' + new_filename+'.xlsx', (err) => 
     {
         if (err) throw err;
         console.log('Projektvorlage kopiert: ' + new_filename);        

@@ -4,7 +4,6 @@ console.log('init kollektionWindow...');
 
 const {ipcRenderer, ipcMain} = require('electron')
 
-
 require('../../js/menu')
 require('../../js/ipc')
 require('../../js/modules/dateFunctions')

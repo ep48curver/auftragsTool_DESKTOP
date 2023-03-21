@@ -1012,7 +1012,8 @@ f_createKundeNEW = function(p_sqliteDB, o_kunde, p_kontaktart, p_status)
 
         for (let t3_adresse of o_kunde.adressen)
         {    
-            if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && /*t3_adresse.art.value != "" && */t3_adresse.art.value !== undefined)
+            //if (t3_adresse.strasse.value != "" && t3_adresse.strasse.value !== undefined && /*t3_adresse.art.value != "" && */t3_adresse.art.value !== undefined)
+            //if (t3_adresse.art.value !== undefined)
             {
                 ins_adresse_query = 'INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")'
                 a = p_sqliteDB.run(ins_adresse_query)

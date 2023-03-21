@@ -15,7 +15,7 @@ require('../objects/dokument');
 
 var DateTimePicker = require('../../js/date-time-picker.min.js')
 
-var connectToDB = require('../../js/modules/db/db');
+//var connectToDB = require('../../js/modules/db/db');
 
 var db = connectToDB();
 

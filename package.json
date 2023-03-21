@@ -1,7 +1,7 @@
 {
   "name": "auftrags-tool",
   "productName": "AuftragsTool",
-  "version": "5.0.3",
+  "version": "5.2.0",
   "description": "",
   "main": "main.js",
   "scripts": {
@@ -37,7 +37,7 @@
   },
   "build": {
     "extraResources": [
-      "./test1.db",
+      "./auftraege.db",
       "./src/**.*"
     ]
   }

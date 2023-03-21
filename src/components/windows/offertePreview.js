@@ -1,7 +1,5 @@
 window.$ = window.jQuery = require('../../js/jquery.min.js');
 
-console.log('init offertWindow...');
-
 const { SSL_OP_NO_SESSION_RESUMPTION_ON_RENEGOTIATION } = require('constants');
 const {ipcRenderer, ipcMain} = require('electron')
 
@@ -13,8 +11,10 @@ const path = require('path');
 // Importing BrowserWindow from Main
 const BrowserWindow = app.BrowserWindow;
 
-const _filepath = "C:\\temp\\"
+//const _filepath = "C:\\temp\\"
+const _filepath = "C:\\Software\\"
 //const _filepath = "F:\\Privat Polsterer ORIGINAL 211105\\Software\\"
+
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
@@ -598,7 +598,7 @@ function fillOffertPreviewByUID(offert_uid)
 
 jQuery(document).ready(function($)
 {
-    console.log('-- offertePreview ready')
+    //console.log('-- offertePreview ready')
     //fillOffertPreviewByUID(24)
 
      $(document).on('click','.buttonPrintContainer',function (event)     
