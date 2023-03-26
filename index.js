@@ -430,6 +430,7 @@ jQuery(document).ready(function($)
     //$('.offertFormOverlayIndex').css('display','flex')
     hideAllSections()    
     $("#wrapper #projekte").show()       
+    $('#add_projektAktivitaet').prop('disabled',false)
 
     displayActiveMenuEntry()
     $(".navigation #projekte").css("border-left","6px solid orange") 
@@ -1413,7 +1414,7 @@ jQuery(document).ready(function($)
       projektNum = $(this).attr('data-projektnum')      
       projektBez = $(this).attr('data-projektbez')      
 
-      folderPath = projektartKuerzel + ' ' + projektNum + ' (' + projektBez + ')\\Sonstiges\\'
+      folderPath = projektartKuerzel + ' ' + projektNum + ' (' + projektBez + ')\\Verwaltung\\'
 
       fpath = _filepath + 'ProjektData\\' + folderPath
       fName = projektartKuerzel + '_' + projektNum + '__(' + projektBez + ').xlsx'
@@ -2869,7 +2870,7 @@ function importContactRow(element)
 
     //
     // Adressen
-    if (element[27] != "")                 
+    //if (element[27] != "")            // Strasse muss nicht mehr befüllt sein
     {                
       g_kunde.adressen[0].strasse.value = element[27]
       g_kunde.adressen[0].art.value = element[28]
@@ -5944,16 +5945,18 @@ function fillDataTable(datatable_id, json_data)
                           
           "columns" : [
             { "data" : "_actions_" },
-            { "data" : "uid" },
-            { "data" : "googleGuid" },
-            { "data" : "kundennummer" },
+            { "data" : "uid", className: "kTableHeader_UID" },            
+            // { "data" : "Projektnummer", className: "pTableHeader_Nummer", "visible":  true },        
+            { "data" : "googleGuid", className: "kTableHeader_Google" },
+            { "data" : "kundennummer", className: "kTableHeader_Kundennummer"  },
             { "data" : "organisation" },
-            { "data" : "name" },
+            { "data" : "name", "visible":  false },
             { "data" : "namePrefix", "visible":  false },
             { "data" : "vorname" },
             { "data" : "nachname" },
             { "data" : "nameSuffix", "visible":  false },
             { "data" : "notizen", "visible":  false },
+            { "data" : "sucheSchluesselwort", className: "kTableHeader_Schluesselwoerter"  },
             { "data" : "groupMembership" }
 
         ],    
@@ -6558,6 +6561,7 @@ function getAllKontakte(db, p_kontakt_art)
           mR.nachname = row.NACHNAME;
           mR.nameSuffix = row.NAME_SUFFIX;
           mR.notizen = row.NOTIZEN;
+          mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + row.SUCHE_SCHLUESSELWORT + '</div'
 
           tmp = row.GROUP_MEMBERSHIP;
 

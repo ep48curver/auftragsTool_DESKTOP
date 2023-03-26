@@ -1017,7 +1017,11 @@ f_createKundeNEW = function(p_sqliteDB, o_kunde, p_kontaktart, p_status)
             {
                 ins_adresse_query = 'INSERT INTO kontakt_adresse (fk_kontakt_uid, adress_art, adresse_formatiert, strasse, ort, stadt, plz, adresse_erweitert) VALUES ('+kunde_uid+',"'+t3_adresse.art.value+'","'+t3_adresse.adresse_formatiert.value+'","'+t3_adresse.strasse.value+'","'+t3_adresse.ort.value+'","'+t3_adresse.stadt.value+'","'+t3_adresse.plz.value+'","'+t3_adresse.adresse_erweitert.value+'")'
                 a = p_sqliteDB.run(ins_adresse_query)
-                console.log('adresse inserted: ' + t3_adresse.adresse_formatiert.value)
+                console.log('adresse_formatiert inserted: ' + t3_adresse.adresse_formatiert.value)
+                console.log('adresse_strasse inserted: ' + t3_adresse.strasse.value)
+                console.log('adresse_ort inserted: ' + t3_adresse.ort.value)
+                console.log('adresse_stadt inserted: ' + t3_adresse.stadt.value)
+                console.log('adresse_plz inserted: ' + t3_adresse.plz.value)
             }
         }           
 

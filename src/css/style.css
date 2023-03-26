@@ -136,6 +136,7 @@ body
     color: #f7b63f;
     font-weight: 800;
     border-bottom: 1px solid #f7b63f !important;
+    text-align: left;
 }
 
 #dokumentTable 
@@ -465,17 +466,21 @@ body
 #edit_sidebar
 {
     left: 0;
-    line-height: 3.5em;
+    line-height: 35px;
     overflow: hidden;
-    padding: 0;
-    text-align: center;
+    padding: 5px;
+    padding-top: 10px;
+    text-align: left;
     top: 0;
     width: 100%;
-    font-size: 15px;
-    background-color: #033c73;
+    font-size: 22px;
+    background-color: rgb(0, 72, 129);
     color: white;
     position: fixed;
-    z-index: 9;    
+    z-index: 9;
+    margin-left: 20px;
+    /* margin-top: 15px; */
+    border-bottom: 1px solid orange;
 }
 
 #edit_footer
@@ -568,6 +573,8 @@ body
     color: black;
     background-color: #66afe91f !important; 
     color: white !important;
+    border-color: #00182b !important;
+    font-size: 18px !important;
 }
 
 .inner_kontakt
@@ -739,21 +746,23 @@ body
 
 .p_telefon_header
 {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
-    margin-top: 30px;
+    margin-top: 10px;
     background-color: #033c73;
-    padding: 10px;    
+    padding: 7px;
+    margin-bottom: 0px;
 }
 
 
 .p_adresse_header
 {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
-    margin-top: 30px;
+    margin-top: 10px;
     background-color: #033c73;
-    padding: 10px;    
+    padding: 7px;
+    margin-bottom: 0px;
 }
 
 
@@ -842,10 +851,11 @@ body
 
 .p_emails_header
 {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     background-color: #033c73;
-    padding: 10px;    
+    padding: 7px;
+    margin-bottom: 0px;
 }
 
 .edit_material_select
@@ -862,6 +872,15 @@ label
     margin: 0 !important;
     font-size: 14px;
     text-transform: capitalize;
+    /* width: 200px; */
+}
+
+.kundenFormLabel
+{
+    margin: 0 !important;
+    font-size: 14px;
+    text-transform: capitalize;
+    width: 200px; 
 }
 
 #edit_material
@@ -875,11 +894,9 @@ label
 
 #edit_kunde
 {
-    margin-top: 7.0em;
+    margin-top: 70px;
+    margin-left: 35px;
     margin-bottom: 7.0em;
-    margin-left: auto;
-    margin-right: auto;
-    max-width: 1250px;
 }
 
 .action_icon_show
@@ -1123,7 +1140,7 @@ label
 .kundentableContainer
 {
     margin: 20px;
-    margin-top: 50px;
+    /* margin-top: 50px; */
 }
 
 .kundentableContainer label

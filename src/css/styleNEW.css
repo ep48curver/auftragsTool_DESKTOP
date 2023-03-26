@@ -235,7 +235,9 @@ table.dataTable.no-footer
 
 .inner_kunde
 {
-    display: block;
+    display: flex;
+    padding: 10px;
+    flex-wrap: wrap;
 }
 
 .inner_kontakt
@@ -250,45 +252,59 @@ table.dataTable.no-footer
 
 .inner_kontakt_email
 {    
-    text-align: left;
-    width: 450px;
-    margin: 20px;    
+    /* text-align: left; */
+    /* width: 450px; */
+    /* margin: 20px; */
     font-size: 13px;
-    margin-bottom: 20px;    
+    /* margin-bottom: 20px; */
+    display: flex;
+    flex-direction: column;
+    min-width: 630px;
 }
 
 .inner_left 
 {
-    display: inline-block;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .inner_right 
 {
-    display: inline-block;
     vertical-align: top;  
-    margin-top: 12px;
+    margin-left: auto;
+    margin-right: auto;
+    flex-grow: 2;
 }
 
 .inner_formDiv
 {
     display: inline-block;
-    width: 550px;
+    min-width: 650px;
 }
 
 .inner_kontakt_telefon
 {    
-    width: 450px;
-    margin: 20px;    
+    /* width: 450px; */    
     font-size: 13px;
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
+    display: flex;
+    flex-direction: column;
 }
 
 .inner_kontakt_adresse
 {
-    width: 450px;
-    margin: 20px;
+    /* width: 450px; */
     font-size: 13px;
-    margin-bottom: 20px;
+    /* margin-bottom: 20px; */
+    display: flex;
+    flex-direction: column;
+}
+
+.inner_kontakt_schluesselwoerter
+{
+    margin-left: 15px;
+    /* margin-top: 40px; */
+    margin-right: 15px;
 }
 
 .positionTable
@@ -2751,7 +2767,15 @@ input::-webkit-inner-spin-button
 
 .row_100
 {
-    flex: 100%;
+    flex: 50%;
+    flex-direction: row;
+    display: flex;
+    align-items: baseline;
+}
+
+.row_100_offert
+{
+    flex: 50%;
 }
 
 .wrapper_form_edit_projekt fieldset
@@ -4927,6 +4951,15 @@ table.dataTable thead th
     border-radius: 7px;
   }
 
+  #add_kontaktAktivitaet
+  {
+    height: 30px;
+    line-height: 24px;
+    margin-bottom: 10px;
+    background: #46940aad;
+    border-radius: 7px;
+  }
+
   .projektAktivitaetenRow
   {
     display: flex;
@@ -4944,6 +4977,27 @@ table.dataTable thead th
     color: orange;
     font-weight: bold;
   }  
+
+  .kontaktAktivitaetenContainer
+  {
+    display: flex;
+    margin-top: 10px;
+    border-top: 1px solid black;
+    font-size: 16px;
+    flex-direction: column;
+  }
+
+  .kontaktAktivitaetenRow
+  {
+    display: flex;
+    margin: 3px;
+    width: 100%;
+    margin-top: 5px;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
 
   .projektAktivitaetenContainer
   {
@@ -4971,9 +5025,41 @@ table.dataTable thead th
     word-break: break-all;
     align-items: center;
     display: flex;
+    word-break: break-word;
   }
 
   .projektAktivitaetenKZHaupt
+  {
+    flex: 3;
+    max-width: 30px;
+    text-align: center;
+    align-items: baseline;
+    justify-content: center;
+    display: flex;
+  }
+
+  .kontaktAktivitaetenDatum
+  {
+    flex: 3;
+    max-width: 100px;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+  }
+
+  .kontaktAktivitaetenTitle
+  {
+    flex: 4;
+    /* max-width: 500px; */
+    word-break: break-all;
+    align-items: center;
+    display: flex;
+    padding: 3px;
+    word-break: break-word;
+  }
+
+  .kontaktAktivitaetenKZHaupt
   {
     flex: 3;
     max-width: 30px;
@@ -5052,6 +5138,10 @@ table.dataTable thead th
     text-align: left;
     font-size: 18px;
     margin-top: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #033c73;
+    padding: 10px;
 }
 
 .deleteProjektSchluesselwort
@@ -5068,11 +5158,56 @@ table.dataTable thead th
     line-height: 32px;
 }
 
+.kontaktAktivitaetenControlsCancel
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.kontaktAktivitaetenControlsCancel:hover
+{
+    background-color: #ff4500c2;
+}
+
+.kontaktAktivitaetenControlsCancelSave
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.kontaktAktivitaetenControlsCancelSave:hover
+{
+    background-color: #ff4500c2;
+}
+
 .projektAktivitaetenControlsCancel
 {
     flex: 2;
     /* max-width: 80px; */
     /* border: 1px solid #ff450087; */
+    min-width: 26px;
     max-width: 26px;
     height: 26px;
     text-align: center;
@@ -5112,6 +5247,28 @@ table.dataTable thead th
     background-color: #ff4500c2;
 }
 
+.kontaktAktivitaetenControlsDel
+{
+    flex: 2;
+    /* max-width: 80px; */
+    /* border: 1px solid #ff450087; */
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #ff450087;
+    color: #000000c9;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.kontaktAktivitaetenControlsDel:hover
+{
+    background-color: #ff4500c2;
+}
+
 .projektAktivitaetenControlsDel
 {
     flex: 2;
@@ -5134,7 +5291,52 @@ table.dataTable thead th
     background-color: #ff4500c2;
 }
 
+.kontaktAktivitaetenControlsSave
+{
+    flex: 1;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #13b81399;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.kontaktAktivitaetenControlsSave:hover
+{
+
+    background-color: #13b813;
+}
+
+
 .projektAktivitaetenControlsSave
+{
+    flex: 1;
+    min-width: 26px;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #13b81399;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.projektAktivitaetenControlsSave:hover
+{
+
+    background-color: #13b813;
+}
+
+.kontaktAktivitaetenControlsAdd
 {
     flex: 1;
     max-width: 26px;
@@ -5149,7 +5351,7 @@ table.dataTable thead th
     cursor: pointer;
 }
 
-.projektAktivitaetenControlsSave:hover
+.kontaktAktivitaetenControlsAdd:hover
 {
     background-color: #13b813;
 }
@@ -5172,6 +5374,26 @@ table.dataTable thead th
 .projektAktivitaetenControlsAdd:hover
 {
     background-color: #13b813;
+}
+
+.kontaktAktivitaetenControlsEdit
+{
+    flex: 1;
+    max-width: 26px;
+    height: 26px;
+    text-align: center;
+    background-color: #b77213d4;
+    color: #000000;
+    border-radius: 20px;
+    line-height: 32px;
+    margin-left: 2px;
+    margin-right: 2px;
+    cursor: pointer;
+}
+
+.kontaktAktivitaetenControlsEdit:hover
+{
+    background-color: #b77213;
 }
 
 .projektAktivitaetenControlsEdit
@@ -5198,6 +5420,51 @@ table.dataTable thead th
 {
     width: 18px !important;
     height: 18px !important;
+}
+
+.aktivitaetDatumKontakt
+{
+    flex: 3;
+    max-width: 100px;
+    text-align: center;
+    align-items: flex-end;
+    justify-content: center;
+    display: flex;
+    margin-right: 0px !important;
+    line-height: 18px !important;
+    font-size: 16px !important;
+    height: 20px;
+    background-color: rgba(255,255,255,.15);
+    width: 500px !important;
+    border: none;
+    margin-right: 20px;
+    line-height: 23px;
+    border-radius: 3px;
+    font-size: 22px;
+    padding: 5px;
+    color: orange;
+}
+
+.aktivitaetTitleKontakt
+{
+    flex: 4;
+    /* max-width: 500px; */
+    word-break: break-all;
+    align-items: flex-end;
+    display: flex;
+    margin-left: 5px;
+    line-height: 18px !important;
+    font-size: 16px !important;
+    height: 20px;
+    background-color: rgba(255,255,255,.15);
+    width: 500px !important;
+    border: none;
+    margin-right: 20px;
+    line-height: 23px;
+    border-radius: 3px;
+    font-size: 22px;
+    padding: 5px;
+    color: orange;
 }
 
 .aktivitaetDatum
@@ -5248,6 +5515,30 @@ table.dataTable thead th
     font-weight: 600;
 }
 
+.kTableHeader_UID
+{
+    text-align: right;
+    max-width: 50px;
+}
+
+.kTableHeader_Google
+{
+    text-align: right;
+    max-width: 60px;
+}
+
+.kTableHeader_Kundennummer
+{
+    text-align: right;
+    max-width: 60px;
+}
+
+.kTableHeader_Schluesselwoerter
+{
+    max-width: 600px;    
+    word-break: break-word;
+}
+
 /* .pTableHeader_Jahr .sorting_asc
 {
     width: 0px;
@@ -5265,7 +5556,7 @@ table.dataTable thead .sorting:before
 table.dataTable thead .sorting:after
 {
     right: 2px !important;    
-    top: 0.1em !important;
+    bottom: 0.1em !important;
     font-size: 18px !important;
 }
 
@@ -5279,7 +5570,7 @@ table.dataTable thead .sorting_asc:before
 table.dataTable thead .sorting_asc:after
 {
     right: 2px !important;    
-    top: 0.1em !important;
+    bottom: 0.1em !important;
     font-size: 18px !important;
 }
 
@@ -5293,7 +5584,7 @@ table.dataTable thead .sorting_desc:before
 table.dataTable thead .sorting_desc:after
 {
     right: 2px !important;    
-    top: 0.1em !important;
+    bottom: 0.1em !important;
     font-size: 18px !important;
 }
 
@@ -5324,4 +5615,13 @@ table.dataTable thead .sorting_desc:after
     margin-left: 10px;
     font-size: 14px;
     font-weight: 800;
+}
+
+.popoutWindow
+{
+    top: 10px;
+    position: absolute;
+    right: 10px;
+    z-index: 999;
+    cursor: pointer;
 }
