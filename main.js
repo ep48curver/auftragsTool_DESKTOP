@@ -14,6 +14,7 @@ let kollektionWindow
 let materialWindow
 let contactWindow
 let kundenWindow
+let kundenWindowPopout
 let documentWindow
 let offertWindow
 let offertPreviewWindow
@@ -243,6 +244,41 @@ function createWindow ()
   //   mainWindow.webContents.focus();    
   // });
   /*OffertExcel Window *********************************************************************/
+
+  /*BearbeiteKunde PopoutWindow *********************************************************************/
+  kundenWindowPopout = new BrowserWindow({frame: false,
+    width: 1500,
+    height: 950,
+    //minWidth: 1800,
+    //minHeight: 900,
+    resizable: true,
+    frame: true,
+    backgroundColor: '#312450',
+    show: false,
+    //icon: path.join(__dirname, 'assets/icons/png/64x64.png'),
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true
+    }
+  })
+
+  kundenWindowPopout.loadFile('./src/components/popouts/kundenWindowPopout.html');
+  kundenWindowPopout.removeMenu();
+
+  if (C_SHOW_DEV_TOOLS)
+  kundenWindowPopout.webContents.openDevTools();
+  //materialWindow.show();
+
+  // for closing with default Windows UI (when its shown)
+  kundenWindowPopout.on('close', function(e)
+  {  
+    e.preventDefault();
+    kundenWindowPopout.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /*BearbeiteKunde PopoutWindow *********************************************************************/
 
   /*BearbeiteKunde Window *********************************************************************/
   kundenWindow = new BrowserWindow({frame: false,
@@ -505,6 +541,14 @@ document_addPosWindow.on('close', function(e)
   /*                                                                                                                                          */                                      
   /********************************************************************************************************************************************/
 
+
+  ipcMain.on('show-loadingAnimation', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- show-loadingAnimation: ' + arg);
+    
+    event.sender.send('show-loadingAnimation','') 
+  });
+
   ipcMain.on('show-devTools-index',  (event, arg) => 
   {
     console.log('main-js -- ipcMain.on -- show-devTools-index');
@@ -584,6 +628,12 @@ document_addPosWindow.on('close', function(e)
     // event.sender.send('draw-table', arg);       
   });    
   
+  ipcMain.on('open-kunden-popoutWindow', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- open-kunden-popoutWindow [arg]: ' + arg);
+    
+    kundenWindowPopout.show();    
+  });
 
   ipcMain.on('open-kunden-window', (event, arg) => 
   {

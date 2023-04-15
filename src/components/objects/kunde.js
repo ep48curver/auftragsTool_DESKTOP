@@ -2,7 +2,7 @@ const { exists } = require("fs");
 const { resolve } = require("path");
 
 
-var async_DBMODULE = require('./../../js/modules/db/async_db.js');
+//var async_DBMODULE = require('./../../js/modules/db/async_db.js');
 
 
 var Kunde = {
@@ -318,15 +318,8 @@ module.exports = f_kundeExists;
 //kundeExists = function(p_db, p_obj)
 
 
-kundeExists2 = function(p_obj)
-{
-    async_DBMODULE.findContactByGOOGLEGUID(p_obj[1]).then(function(rc) {    
-        return rc
-    })
-}
 
-
-kundeExists = function(p_obj)
+kundeExists = function(asyncDB, p_obj)
 {
     return new Promise(function(resolve, reject) {
 
@@ -341,16 +334,9 @@ kundeExists = function(p_obj)
         var uid = -1;
         var rc = -100;
 
-        var sql_query = "SELECT uid FROM kontakt WHERE google_guid = '" + p_obj[1] + "' LIMIT 1";
-    
-        //var kundeEx = async_DBMODULE.findContactByGOOGLEGUID(p_obj[1])
-        //console.log('kundeEX: ' + kundeEx)        
+        var sql_query = "SELECT uid FROM kontakt WHERE google_guid = '" + p_obj[1] + "' LIMIT 1";    
 
-        // async_DBMODULE.findContactByGOOGLEGUID(p_obj[1]).then(kundeEx => {
-        //     console.log('kundeEX: ' + kundeEx)        
-        // })
-
-        async_DBMODULE.findContactByGOOGLEGUID(p_obj[1]).then(function(rc) {
+        asyncDB.findContactByGOOGLEGUID(p_obj[1]).then(function(rc) {
     
             resolve(rc)
 

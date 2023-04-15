@@ -568,8 +568,7 @@ body
 
 .edit_kunde_field
 {
-    text-align: left !important;    
-    margin-bottom: 15px;
+    text-align: left !important;        
     color: black;
     background-color: #66afe91f !important; 
     color: white !important;
@@ -1520,8 +1519,8 @@ label
 
 .offertetableContainer .containerLeft
 {
-    max-width: 350px; 
-    min-width: 350px;
+    max-width: 360px; 
+    min-width: 360px;
     margin: 10px;
     margin-top: 5px;
     display: flex;
@@ -1549,6 +1548,7 @@ label
 {
     /* max-width: 350px;  */
     min-width: 350px;
+    max-width: 540px;
     margin: 10px;
     margin-top: 5px;
     display: flex;

@@ -39,8 +39,6 @@ require('../objects/projekt');
 require('../../js/modules/dateFunctions')
 //require('../../js/modules/excelFunctions')
 
-var async_DBMODULE = require('../../js/modules/db/async_db.js'); 
-
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
 
@@ -193,7 +191,9 @@ function addProjekt()
 
     projekt_sql = "INSERT INTO projekt (PROJEKTNUMMER,P0_JAHR,P1_NUMMER,P2_ART,PROJEKTBEZEICHNUNG,EXCELFILENAME) VALUES(?,?,?,?,?,?)"
 
-    var id_rows_projekt = sqliteSYNC.run(projekt_sql,[_projekt.projektnummer.value,_projekt.p0_jahr.value,_projekt.p1_nummer.value,_projekt.p2_art.value,_projekt.projektbezeichnung.value,''])
+    var id_rows_projekt = -1
+    sqliteSYNC.connect(dbPath)
+    id_rows_projekt = sqliteSYNC.run(projekt_sql,[_projekt.projektnummer.value,_projekt.p0_jahr.value,_projekt.p1_nummer.value,_projekt.p2_art.value,_projekt.projektbezeichnung.value,''])
 
     console.log('projekt angelegt: ' + id_rows_projekt)
 

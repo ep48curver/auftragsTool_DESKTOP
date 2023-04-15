@@ -188,7 +188,7 @@ var pdf_options = {
 
 ipcRenderer.on('show-loadingAnimation', (event, arg) => 
 {
-  alert('show loading...')
+   //$('.offertFormOverlayIndex').show()
 });
 
 ipcRenderer.on('read-file', (event, arg) => 
@@ -269,9 +269,20 @@ ipcRenderer.on('draw-table-offerte', (event, arg) =>
 });
 
 
+auftragstoolVersion = '5.3.5'
+
+G_kundenMenuClicked = 0
+
+function showDashboard()
+{  
+  $('.dashboardText').html('update')
+}
+
 jQuery(document).ready(function($)
 {
   console.log('ready');
+  
+  //$('.gradient-box').html('tba')
 
   $(".navigation #welcome").css("border-left","6px solid orange")
   $(".navigation #welcome").css("background-color","#003c6c")
@@ -338,6 +349,7 @@ jQuery(document).ready(function($)
     $("#wrapper #dashboard").show()    
 
     displayActiveMenuEntry()
+    showDashboard()
 
     $(".navigation #welcome").css("border-left","6px solid orange")
     $(".navigation #welcome").css("background-color","#003c6c")
@@ -365,21 +377,47 @@ jQuery(document).ready(function($)
 
   $(".navEntry_kundenliste").click(function(evt) 
   {     
-    hideAllSections()   
-    $("#wrapper #kunden").show()       
+    console.log('click')
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Kontakte...')
+    
+    setTimeout(function() 
+    {
+      hideAllSections()   
+      $("#wrapper #kunden").show()       
+  
+      displayActiveMenuEntry()
+  
+      $(".navigation #kontakte").css("border-left","6px solid orange")   
+      $(".navigation #kontakte").css("background-color","#003c6c")
+  
+      $(".topbar_title").html('Kontakte')
+      $("#wrapperMenu").show()
 
-    displayActiveMenuEntry()
+      refreshDataTable('kontaktTable',0).then(function()
+      {
+        console.log('refreshDataTable finished.....')
+        refreshOverlay()
+      
+      })
 
-    $(".navigation #kontakte").css("border-left","6px solid orange")   
-    $(".navigation #kontakte").css("background-color","#003c6c")
-    refreshDataTable('kontaktTable',0)
+      evt.stopImmediatePropagation()
+      evt.preventDefault()
+    },1)
 
-    $(".topbar_title").html('Kontakte')
-    $("#wrapperMenu").show()
   });
+
+
+  function refreshOverlay()
+  {
+    console.log('HIDE')
+    $('.loadingOverlay').hide()       
+  }
 
   $(".navEntry_kollektionen").click(function(evt) 
   { 
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Kollektionen...')
     hideAllSections()    
     $("#wrapper #kollektion").show()       
 
@@ -395,6 +433,9 @@ jQuery(document).ready(function($)
 
   $(".navEntry_materialliste").click(function(evt) 
   { 
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Materialliste...')
+
     hideAllSections()    
     $("#wrapper #material").show()       
 
@@ -409,7 +450,10 @@ jQuery(document).ready(function($)
   });
 
   $(".navEntry_offerte").click(function(evt) 
-  { 
+  {     
+    console.log('offerte Click')
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Offerte...')
     hideAllSections()    
     // $('div#offerte.navigation_entry').hide()
     $("#wrapper #offerte").show()       
@@ -426,27 +470,43 @@ jQuery(document).ready(function($)
   });  
 
   $(".navEntry_projekte").click(function(evt) 
-  { 
-    //$('.offertFormOverlayIndex').css('display','flex')
-    hideAllSections()    
-    $("#wrapper #projekte").show()       
-    $('#add_projektAktivitaet').prop('disabled',false)
+  {     
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Projekte...')
 
-    displayActiveMenuEntry()
-    $(".navigation #projekte").css("border-left","6px solid orange") 
-    $(".navigation #projekte").css("background-color","#003c6c")
+    setTimeout(function() 
+    {
+          hideAllSections()    
+          $("#wrapper #projekte").show()       
+          $('#add_projektAktivitaet').prop('disabled',false)
 
-    refreshDataTableProjekt('projektTable',0,1,new Date().getFullYear().toString()) 
-    refreshProjekteFilter()
+          displayActiveMenuEntry()
+          $(".navigation #projekte").css("border-left","6px solid orange") 
+          $(".navigation #projekte").css("background-color","#003c6c")
 
-    $('.p_containerRight').hide()
 
-    $(".topbar_title").html('Projekte')
-    $("#wrapperMenu").hide()
+          refreshDataTableProjekt('projektTable',0,1,new Date().getFullYear().toString()).then(function()
+          {
+            console.log('refreshDataTableProjekt finished')
+            refreshProjekteFilter()
+            refreshOverlay()
+            
+          })
+          
+
+          $('.p_containerRight').hide()
+
+          $(".topbar_title").html('Projekte')
+          $("#wrapperMenu").hide()
+    },1)
   });    
 
   $(".navEntry_termine").click(function(evt) 
   { 
+    console.log('ol show')
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Termine...')
+
     hideAllSections()    
     $("#wrapper #termine").show()       
 
@@ -454,12 +514,64 @@ jQuery(document).ready(function($)
     $(".navigation #termine").css("border-left","6px solid orange") 
     $(".navigation #termine").css("background-color","#003c6c")
 
-    drawDataTable(1,0,0);    
+    function1(1).then(function()
+    {      
+      refreshTermine()
+       
+    })
+
+    //drawDataTable(1,0,0);    
 
     $(".topbar_title").html('Termine')
     $("#wrapperMenu").hide()
+
+    console.log('click finsih')
   });  
   
+  function refreshTermine()
+  {
+  
+     console.log('refresh terine')
+     $('.loadingOverlay').hide()
+
+
+  }
+
+  function function1(param, callback) 
+  {
+    
+    return new Promise(function (resolve, reject)
+    {
+
+      setTimeout(function() 
+      {
+        sqliteSYNC.connect(dbPath)
+        rows_kontakte = sqliteSYNC.run('SELECT * FROM v_kontakte')
+
+        if (rows_kontakte.length == 0)
+        {
+          console.log('Fehler Count aktAnzahl')
+        }
+        else
+        {
+          console.log('Anzahl Kontakte: ' + rows_kontakte.length)
+  
+          for (i = 0; i < rows_kontakte.length; ++i) 
+          {
+            console.log('UID: ' + rows_kontakte[i].UID)
+          }
+
+          resolve(1)
+        }
+
+        sqliteSYNC.close()
+        
+      },20)
+
+    
+    })
+  } 
+
   $(".navEntry_buchhaltung").on('click',function(evt) 
   {     
     hideAllSections()
@@ -634,19 +746,19 @@ jQuery(document).ready(function($)
     // Kontakt Firma 7
     // Kontakt Nachname 
     // Kontakt Vorname 9
-    // Austellungsdatum
+    // Austellungsdatum 10
     // Betreff
     // Anfrage Datum
     // Anfrage Art
     // mögl. Umsetzung
-    // gepl. Umsetzung
+    // gepl. Umsetzung 15
     // gepl. Fertigstellung                      
     // Arbeitspositionen
     // Summe Arbeit (h)
     // Summe Arbeit (€)
-    // Materialpositionen
+    // Materialpositionen 20
     // Summe Material (€)
-    // Gesamtsumme (€)
+    // Gesamtsumme (€) 22
 
     // Erstellt am
     // Geändert am
@@ -663,8 +775,7 @@ jQuery(document).ready(function($)
           console.log(table.column(i).data())
           if 
             (
-              i == 1 ||
-              i == 4 || i == 5 || i == 6 || i == 7 || i == 8
+              i == 1 || i == 6 || i == 8 || i == 9 || i == 10 || i == 23
             )
             {
               table.column(i).visible(true)
@@ -1093,6 +1204,7 @@ jQuery(document).ready(function($)
       
       udpateSql = "UPDATE projekt_schluesselwort SET DATUM = ?, SCHLUESSELWORT = ?, KZ_HAUPT = ? WHERE UID = ?"
       console.log('udpateSql: ' + udpateSql)
+      sqliteSYNC.connect(dbPath)
       update_pUID = sqliteSYNC.run(udpateSql, [aktDatum, aktBezeichnung, pKZHaupt, pUID])  
       
       aktRow.empty()
@@ -1200,6 +1312,7 @@ jQuery(document).ready(function($)
 
       insertSql = "INSERT INTO projekt_schluesselwort (PROJEKT_UID, DATUM, SCHLUESSELWORT, KZ_HAUPT) VALUES (?,?,?,?)"
       console.log('insertSql: ' + insertSql)
+      sqliteSYNC.connect(dbPath)
       new_pUID = sqliteSYNC.run(insertSql, [pUID, pDatum, pAktivitaet, pKZHaupt])  
       console.log('new_pUID: ' + new_pUID)
 
@@ -1336,6 +1449,7 @@ jQuery(document).ready(function($)
       updateSql = "UPDATE projekt SET projektbezeichnung = '" + pBezeichnung + "' WHERE UID = " + pUID
 
       console.log('updateSql: ' + updateSql)
+      sqliteSYNC.connect(dbPath)
       sqliteSYNC.run(updateSql)
 
       $('.projektDetailsRowTitle').html(pBezeichnung)
@@ -1344,6 +1458,8 @@ jQuery(document).ready(function($)
       $('.offertFormOverlayIndex').css('display','none')
       
       refreshProjekteTableDetails(pUID)
+
+      sqliteSYNC.close()
   })  
 
   function updateProjektbezeichnung()
@@ -1815,9 +1931,9 @@ jQuery(document).ready(function($)
     id = $(this).parent().attr('id')
     console.log('id: ' + id)
     
-    var p_db = connectToDB();
+    //var p_db = connectToDB();
 
-    getDokument(p_db,id).then(function(row)
+    getDokument(db,id).then(function(row)
     {
       ipcRenderer.send('open-attachment-window',[id]);
       ipcRenderer.send('send-data-to-attachment-window',[row])
@@ -2021,7 +2137,7 @@ jQuery(document).ready(function($)
 
     console.log(offertUID);
     
-    r = confirm(offertUID + ' wirklich löschen?1');
+    r = confirm(offertUID + ' wirklich löschen?');
 
     if (r)
       deleteOffert(offertUID);                                                    
@@ -2918,6 +3034,7 @@ function importContactRow(element)
 
     createFileStructureKontakt(str_googleGuid)
 
+    sqliteSYNC.connect(dbPath)
     f_createKundeNEW(sqliteSYNC, g_kunde, listKontaktarten, rowStatus)
 
 }
@@ -2946,7 +3063,7 @@ function readKundenCSV()
         return;
 
       var googleGuid; 
-      var db = connectToDB();
+      //var db = connectToDB();
       
       // loaderAnimation.show();
       // alert('show');
@@ -2986,7 +3103,8 @@ function readKundenCSV()
 
         
         // falls der Kunde existiert wird UID zurückgeliefert anosnsten -1 
-        kundeExists(db, googleGuid)
+        //kundeExists(db, googleGuid)
+        kundeExists(async_DBMODULE, googleGuid)
           .then(function (new_contact) 
           {
 
@@ -3457,55 +3575,30 @@ function showContacts()
 
 
 
-function refreshDataTable(p_datatable_id, p_kontakt_art)
+function refreshDataTable(p_datatable_id, p_kontakt_art, callback)
 {
-  $("#"+p_datatable_id).hide();
-
-  var t = $("#"+p_datatable_id).DataTable();
-  t.destroy();
-
-  $('#loaderAnimation').show()
-
-  //getDBObject().then(function(db)
+  return new Promise(function (resolve, reject)
   {
-    getAllKontakte(db, p_kontakt_art).then(function(obj_kontakte)
-    {
-      getJSONFromObject(obj_kontakte).then(function(json_kontakte)
-      {                    
-            fillDataTable(p_datatable_id,json_kontakte).then(function(rc_fillDataTable)
-            {                                          
+      var t = $("#"+p_datatable_id).DataTable()
+      t.destroy()
 
-              $('#loaderAnimation').hide()
-              $("#"+p_datatable_id).show();
-              /*
-              $(".toggleButton [type='checkbox']").each(function() {
+      getAllKontakte(p_kontakt_art).then(function(obj_kontakte)
+      {
+        json_data = JSON.stringify(obj_kontakte)
+      }).then(function()
+      {
+        fillDataTable(p_datatable_id,json_data).then(function(rc_f)
+        {
+          console.log('NACH fillDataTable')
 
-                $(this).prop('checked', true).change();
-
-              })
-              */                                            
-
-            },
-            function (err){
-      
-            });                
-      },
-      function (err){
-
-      });
-    },
-    function(err)  
-    {
-      console.err('refreshDataTable - getAllKontakte: ' + err);
-    })    
-  }
-  // ,
-  // function(err)  
-  // {
-  //   console.err('refreshDataTable - getDBObject: ' + err);
-  // })
+          resolve(1)
+        })
+        
+      })
+  })
 
 }
+
 
 function refreshDataTableDoc(p_datatable_id, p_dokument_art)
 {
@@ -3518,7 +3611,7 @@ function refreshDataTableDoc(p_datatable_id, p_dokument_art)
   t2.destroy();   
 
   $('.dokumentetableContainer').hide()
-  $('#loaderAnimation').show()
+  //$('#loaderAnimation').show()
   $(".containerRight").css("display","none")
 
   getDBObject().then(function(db)
@@ -3760,41 +3853,44 @@ function getinfoContainerHTML(p_label, p_value, right_align=0)
 
 function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
 {
-  //$('div#projekte.navigation_entry').hide()
-
-  $("#"+p_datatable_id).hide();
-
-  var t = $("#"+p_datatable_id).DataTable();
-  t.destroy();
-
-  if (p_kz_all == 1)
+  return new Promise(function (resolve, reject)
   {
-      //$('.containerLeft').css('left','30px')      
-      $('.p_containerRight').show()
-  }
-  else
-  {
-      $('.p_containerRight').hide()
-      // $('.p_containerRight').css('margin-left','400px')
-  }
+        var t = $("#"+p_datatable_id).DataTable();
+        t.destroy();
 
+        if (p_kz_all == 1)
+        {   
+            $('.p_containerRight').show()
+        }
+        else
+        {
+            $('.p_containerRight').hide()         
+        }
+
+        // console.log('VOR')
+        // objProjekte = getAllProjekteSYNC(db, p_kz_all, p_jahr, p_projektart, p_num, p_art_id)
+        // console.log('NACH')
+        // jsonObjProjekte = getJSONFromObjectSYNC(objProjekte)
+        // console.log('NACH2' + jsonObjProjekte)
+        // fillDataTableProjekteSYNC(p_datatable_id,jsonObjProjekte)
+        // console.log('TABLE PROJEKTE FILLED')
+
+
+        console.log('Getting projekte')
+        getAllProjekteSYNC(db, p_kz_all, p_jahr, p_projektart, p_num, p_art_id).then(function(objProjekte) 
+        {
+            json_data = JSON.stringify(objProjekte)
+        }).then(function()
+        {
+          fillDataTableProjekteSYNC(p_datatable_id,json_data).then(function(rc_f)
+          {
+            console.log('NACH fillDataTableProjekteSYNC')
   
-
-  getAllProjekte(db, p_kz_all, p_jahr, p_projektart, p_num, p_art_id).then(function(obj_projekte)
-  {
-    getJSONFromObject(obj_projekte).then(function(json_data)
-    {                    
-          fillDataTableProjekte(p_datatable_id,json_data).then(function(rc_fillDataTable)
-          {     
-            console.log('TABLE PROJEKTE FILLED')
-            //$('div#projekte.navigation_entry').show()
-            //$('.offertFormOverlayIndex').css('display','none')
+            resolve(1)
           })
-    })
-  },
-  function(err)  
-  {
-    console.err('refreshDataTableProjekt - getAllProjekte: ' + err);
+          
+        })
+
   })
 
 }
@@ -3802,6 +3898,7 @@ function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p
 
 function refreshProjekteFilter()
 {
+  sqliteSYNC.connect(dbPath)
   var rows = sqliteSYNC.run("SELECT * FROM v_ddl_projektarten")
         
   if (rows.length == 0)
@@ -3836,6 +3933,7 @@ function refreshProjekteFilter()
   }     
 
   console.log('CHOICE FILTER FILLED')
+  sqliteSYNC.close()
 
 }
 
@@ -3851,7 +3949,6 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
   // console.log('selectUID: ' + p_kz_selectUID)
 
- 
 
   $("#"+p_datatable_id).hide();
 
@@ -3869,9 +3966,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   {
       $('.containerMiddle').hide()
       $('.containerMiddle').css('margin-left','370px')
-  }
-
-  $('#loaderAnimation').show()
+  }  
 
   // getDBObject().then(function(db)
   // {
@@ -3881,8 +3976,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
       {                    
             fillDataTableOfferte(p_datatable_id,json_offerte, p_kz_all).then(function(rc_fillDataTableOfferte)
             {                                     
-                   
-              $('#loaderAnimation').hide()
+     
+              $('.loadingOverlay').hide()
 
               $('.vbody th').css('display','none')        
               $('.vbody .dataTables_filter').css('display','none')   
@@ -3933,6 +4028,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   // prüfen ob V0, V1, V2 vorkommt damit select_offert_row auch von den anderen Tabellen entfernt wird
                   if (p_datatable_id.indexOf("V") >= 0)
                   {
+                    console.log('if')
+
                     $('.variant').each(function()
                     {
                         $("#offertTableV"+$(this)[0].id+" tbody tr").removeClass('selected_offert_row')
@@ -4082,7 +4179,11 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                   }
                   else
-                  {                                 
+                  {                            
+                    console.log('else')
+                    $('.loadingOverlay').show()
+                    $('.loadingOverlayText').html('Lade Offertdetails...')
+                    
                     $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
 
                     offertGallery = $('.offertGallery')
@@ -4341,6 +4442,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                           // {
                           //   console.log('index0: ' + tableUID)                    
                           // }
+
+                          $('.loadingOverlay').hide()
 
                           refreshDataTableOffert('offertTableV'+variantUID,0,0,tableJahr,tableKVNummer,variantUID)
                           
@@ -5383,50 +5486,39 @@ function drawDataTableKollektionen(p_kz_alle)
   $("#kollektionTable").empty()
   t.destroy();
   
-  $('#loaderAnimation').show()
 
-  //getDBObject().then(function(db)
-  {        
-        //alert('p_kz_aktuell2: ' + p_kz_aktuell)
+  getAllKollektionen(db, p_kz_alle).then(function(rc2)
+  {
 
-        getAllKollektionen(db, p_kz_alle).then(function(rc2)
-        {
+        getJSONFromObject(rc2).then(function(rc3)
+        {                    
+              //fillMaterialTable(rc3).then(function(rc4)
+              fillKollektionTable(rc3).then(function(rc4)
+              {                                          
 
-              getJSONFromObject(rc2).then(function(rc3)
-              {                    
-                    //fillMaterialTable(rc3).then(function(rc4)
-                    fillKollektionTable(rc3).then(function(rc4)
-                    {                                          
+                $(".toggleButton [type='checkbox']").each(function() {
 
-                      $(".toggleButton [type='checkbox']").each(function() {
+                  $(this).prop('checked', true).change();
 
-                        $(this).prop('checked', true).change();
-
-                      })                      
-                      
-                      $('#loaderAnimation').hide()
-                      $('#kollektionTable').show();
-                    },
-                    function (err){
-              
-                    });                
+                })                      
+                
+                $('.loadingOverlay').hide()
+                $('#kollektionTable').show()
               },
               function (err){
-
-              });
+        
+              });                
         },
         function (err){
 
         });
+  },
+  function (err){
+
+  });
 
         
-        //db.close();
-        //console.log('----------------------------------- DB - DISCONNECTED')
-  }
-  // ,
-  // function(err) { 
-  //   console.log('error: ' + err);
-  // });
+
 
 }
 
@@ -5440,55 +5532,46 @@ function drawDataTable(p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
   $('#materialTable').hide();
 
   var t = $("#materialTable").DataTable();
-  $("#materialTable").off()
-  $("#materialTable").empty()
+  // $("#materialTable").off()
+  // $("#materialTable").empty()
   t.destroy();
   
-  $('#loaderAnimation').show()
+  // $('.loadingOverlay').show()
 
-  getDBObject().then(function(db)
+
+  console.log('getdbobject..' + db);
+  //alert('p_kz_aktuell2: ' + p_kz_aktuell)
+
+  getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell).then(function(rc2)
   {
-        console.log('getdbobject..' + db);
-        //alert('p_kz_aktuell2: ' + p_kz_aktuell)
+        //console.log('rc2: ' + rc2);
 
-        getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell).then(function(rc2)
-        {
-              //console.log('rc2: ' + rc2);
+        getJSONFromObject(rc2).then(function(rc3)
+        {                    
+              fillMaterialTable(rc3).then(function(rc4)
+              {                                          
 
-              getJSONFromObject(rc2).then(function(rc3)
-              {                    
-                    fillMaterialTable(rc3).then(function(rc4)
-                    {                                          
+                $(".toggleButton [type='checkbox']").each(function() {
 
-                      $(".toggleButton [type='checkbox']").each(function() {
+                  $(this).prop('checked', true).change();
 
-                        $(this).prop('checked', true).change();
-
-                      })                      
-                      
-                      $('#loaderAnimation').hide()
-                      $('#materialTable').show();
-                    },
-                    function (err){
-              
-                    });                
+                })                      
+                
+                $('.loadingOverlay').hide()
+                $('#materialTable').show()
               },
               function (err){
-
-              });
+        
+              });                
         },
         function (err){
 
         });
-
-        
-        //db.close();
-        //console.log('----------------------------------- DB - DISCONNECTED')
   },
+  function (err){
 
-  function(err) { 
-    console.log('error: ' + err);
   });
+
 
 }
 
@@ -5928,7 +6011,50 @@ function fillDataTableBuchungenBelegkreis(datatable_id, json_data)
   })
 }
 
-function fillDataTable(datatable_id, json_data)
+function fillDataTableSYNC(datatable_id, json_data)
+{  
+    console.log('fillDataTableSYNC');
+    //console.log('json_data: ' + json_data);
+
+      var t = $('#'+datatable_id).DataTable({});    
+      t.destroy();    
+    
+      t = $('#'+datatable_id).DataTable( {
+
+        data: JSON.parse(json_data),
+                        
+        "columns" : [
+          { "data" : "_actions_" },
+          { "data" : "uid", className: "kTableHeader_UID" },            
+          // { "data" : "Projektnummer", className: "pTableHeader_Nummer", "visible":  true },        
+          { "data" : "googleGuid", className: "kTableHeader_Google" },
+          { "data" : "kundennummer", className: "kTableHeader_Kundennummer"  },
+          { "data" : "organisation" },
+          { "data" : "name", "visible":  false },
+          { "data" : "namePrefix", "visible":  false },
+          { "data" : "vorname" },
+          { "data" : "nachname" },
+          { "data" : "nameSuffix", "visible":  false },
+          { "data" : "notizen", "visible":  false },
+          { "data" : "sucheSchluesselwort", className: "kTableHeader_Schluesselwoerter"  },
+          { "data" : "groupMembership" }
+
+      ],    
+
+      "bDestroy": true,
+      "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+      "order": [[ 2, "desc" ]],        
+      "stripeClasses": [],
+      "bPaginate": true,
+      "info": true,
+      "searching": true,
+      "language": { "search": "" },
+      //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+    })
+
+}
+
+function fillDataTable(datatable_id, json_data,callback)
 {  
     console.log('fillDataTable');
     //console.log('json_data: ' + json_data);
@@ -6000,6 +6126,7 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
             { "data" : "KV_Nummer_B", "visible":  showColumnB },
             { "data" : "RechnungsNr", "visible":  false },
             { "data" : "Excel_Filename", "visible":  false },
+            { "data" : "Suche_Schluesselwort", "visible":  true },
             { "data" : "Kontakt", "visible":  false },  
             { "data" : "Kontakt_Firma", "visible":  false },  
             { "data" : "Kontakt_Nachname", "visible":  false },  
@@ -6038,7 +6165,6 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
         "searching": true,
         "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
         "stripeClasses": [],
-
         "dom": '<flp<t>i>'
         //"dom": '<"top"i>rt<"bottom"flp><"clear">',
       });
@@ -6046,6 +6172,58 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
       resolve(1);
     })
 };
+
+function fillDataTableProjekteSYNC(datatable_id, json_data)
+{
+  return new Promise(function (resolve, reject)
+  {
+
+  console.log('fillDataTableProjekteSYNC')
+
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+                          
+          "columns" : [
+            { "data" : "UID", "visible":  false },
+            { "data" : "Jahr", className: "pTableHeader_Jahr", "visible":  true },          
+            { "data" : "ProjektartKuerzel", className: "pTableHeader_ProjektArt", "visible":  true },                        
+            { "data" : "Projektnummer", className: "pTableHeader_Nummer", "visible":  true },          
+            { "data" : "_dynamicContent_","visible": true },
+            { "data" : "Projektart", "visible":  false },
+            { "data" : "Nummer", "visible":  false },
+            { "data" : "Projektbezeichnung", "visible":  false },
+            { "data" : "Excel_Dateiname", "visible":  false },
+            { "data" : "Suche_Schluesselwort", "visible":  false }
+        ],    
+
+        "bDestroy": true,
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
+        "order": [[ 3, "desc" ]],        
+        "bPaginate": true,
+        "pagingType": "full",
+        "deferRender": true,
+        "deferLoading": true,
+        "info": true,
+        "searching": true,
+        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
+        "stripeClasses": [],
+
+        //"dom": '<"top"i>rt<"bottom"flp><"clear">'
+        //"dom": '<flip<t>>',
+        //"dom": '<"top"flip>rt<"bottom"><"clear">'
+        //"dom": '<"top"flip>t'
+        "dom": 'f<"twrapperhead"li><"twrapper"p><t>'
+      })
+
+      resolve(1)
+  })
+
+
+}
 
 function fillDataTableProjekte(datatable_id, json_data)
 {
@@ -6232,7 +6410,12 @@ function fillMaterialTable(json_data)
 };
 
 
+function getJSONFromObjectSYNC(data)
+{
+    var json = JSON.stringify(data);
 
+    return json
+}
 
 function getJSONFromObject(data)
 {
@@ -6496,10 +6679,9 @@ function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
 
 }
 
-function getAllKontakte(db, p_kontakt_art)
+//getAllKontakteSYNC = function(p_kontakt_art)
+function getAllKontakteSYNC(p_kontakt_art)
 {
-  return new Promise(function(resolve, reject)
-  {
     var mR = {};    
     var data_mR = [];    
   
@@ -6524,20 +6706,171 @@ function getAllKontakte(db, p_kontakt_art)
 
     var tmp
 
-    db.all(sql, [], (err, rows) => 
+    sqliteSYNC.connect(dbPath)
+    rows_kontakte = sqliteSYNC.run(sql)
+
+    if (rows_kontakte.length == 0)
     {
-  
-      if (err) 
+        console.log('Keine Schlüsselwörter vorhanden')
+    }
+    else
+    {       
+      for (i = 0; i < rows_kontakte.length; ++i) 
       {
-        console.log('error - getAllKontakte: ' + err)
-      }
-  
-      rows.forEach((row) => 
-      {
-                
-          mR = {};
+        //console.log(rows_kontakte[i].UID)
+
+        mR = {};
           
-          mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt_' + row.UID +'" id="open-kundenWindow-button" href="#">' +
+        mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
+                      '<div class="action_icon_edit">' +
+                         '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                            '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                            '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                         '</svg>' +
+                       '</div>' +
+                       '</a>' +
+                       '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
+                       '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                         '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                       '</svg>' +                  
+                     '</div>'                               
+              
+        mR.uid = rows_kontakte[i].UID;                         
+        mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
+        mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
+        mR.organisation = rows_kontakte[i].ORGANISATION;
+        mR.name = rows_kontakte[i].NAME;
+        mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
+        mR.vorname = rows_kontakte[i].VORNAME;
+        mR.nachname = rows_kontakte[i].NACHNAME;
+        mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
+        mR.notizen = rows_kontakte[i].NOTIZEN;
+        mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+
+        tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+
+        mR.groupMembership = ""
+        if (tmp.indexOf('Lieferanten') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
+        }
+
+        if (tmp.indexOf('Kunden') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
+        }
+
+        if (tmp.indexOf('Sonstiges') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
+        }     
+        
+        if (tmp.indexOf('Privat') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
+        }          
+        
+        if (tmp.indexOf('Kollegen') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
+        }        
+        
+        if (tmp.indexOf('Shows4Kids') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
+        }           
+        
+        if (tmp.indexOf('Ärzte') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
+        }  
+        
+        if (tmp.indexOf('Behörden') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
+        }            
+
+        if (tmp.indexOf('Restaurants') > -1) 
+        {
+          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
+        }            
+                  
+        if (mR.groupMembership == "")
+        {
+          mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
+        }
+                  
+        data_mR.push(mR);
+
+        // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
+        //   console.log('click open kontakt window');
+        //   ipcRenderer.send('open-contact-window','');                 
+        //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
+        // });
+      
+    
+        //console.log('anzahl: ' + data_mR.length)
+    
+    
+      }
+
+
+      return data_mR
+
+    }
+
+    sqliteSYNC.close()
+
+    
+};
+
+function getAllKontakte(p_kontakt_art, callback)
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql 
+
+    switch (p_kontakt_art)
+    {
+      case 0: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
+      case 6: sql = 'SELECT * FROM v_sub_lieferanten ORDER BY GOOGLE_GUID DESC'; break;
+      case 7: sql = 'SELECT * FROM v_sub_kunden ORDER BY GOOGLE_GUID DESC'; break;
+      case 8: sql = 'SELECT * FROM v_sub_sonstige ORDER BY GOOGLE_GUID DESC'; break;
+      case 9: sql = 'SELECT * FROM v_sub_private ORDER BY GOOGLE_GUID DESC'; break;
+      case 10: sql = 'SELECT * FROM v_sub_kollegen ORDER BY GOOGLE_GUID DESC'; break;
+      case 11: sql = 'SELECT * FROM v_sub_shows4kids ORDER BY GOOGLE_GUID DESC'; break;
+      case 12: sql = 'SELECT * FROM v_sub_familie ORDER BY GOOGLE_GUID DESC'; break;
+      case 13: sql = 'SELECT * FROM v_sub_aerzte ORDER BY GOOGLE_GUID DESC'; break;
+      case 14: sql = 'SELECT * FROM v_sub_restaurants ORDER BY GOOGLE_GUID DESC'; break;
+      case 15: sql = 'SELECT * FROM v_sub_behoerden ORDER BY GOOGLE_GUID DESC'; break;
+      default: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
+    }
+  
+    console.log('vor db.all');
+
+    var tmp
+
+    sqliteSYNC.connect(dbPath)
+    rows_kontakte = sqliteSYNC.run(sql)
+
+    sqliteSYNC.runAsync(sql,[],function()
+    {
+      if (rows_kontakte.length == 0)
+      {
+          console.log('Keine Schlüsselwörter vorhanden')
+      }
+      else
+      {       
+        for (i = 0; i < rows_kontakte.length; ++i) 
+        {
+          //console.log(rows_kontakte[i].UID)
+  
+          mR = {};
+            
+          mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
                         '<div class="action_icon_edit">' +
                            '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
                               '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
@@ -6545,37 +6878,37 @@ function getAllKontakte(db, p_kontakt_art)
                            '</svg>' +
                          '</div>' +
                          '</a>' +
-                         '<div class="folderIconContact" id="'+ String(row.GOOGLE_GUID) +'" data-name="' + row.NAME + '">' +                       
+                         '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
                          '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
                            '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
                          '</svg>' +                  
                        '</div>'                               
                 
-          mR.uid = row.UID;                         
-          mR.googleGuid = row.GOOGLE_GUID;
-          mR.kundennummer = row.KUNDENNUMMER;
-          mR.organisation = row.ORGANISATION;
-          mR.name = row.NAME;
-          mR.namePrefix = row.NAME_PREFIX;
-          mR.vorname = row.VORNAME;
-          mR.nachname = row.NACHNAME;
-          mR.nameSuffix = row.NAME_SUFFIX;
-          mR.notizen = row.NOTIZEN;
-          mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + row.SUCHE_SCHLUESSELWORT + '</div'
-
-          tmp = row.GROUP_MEMBERSHIP;
-
+          mR.uid = rows_kontakte[i].UID;                         
+          mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
+          mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
+          mR.organisation = rows_kontakte[i].ORGANISATION;
+          mR.name = rows_kontakte[i].NAME;
+          mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
+          mR.vorname = rows_kontakte[i].VORNAME;
+          mR.nachname = rows_kontakte[i].NACHNAME;
+          mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
+          mR.notizen = rows_kontakte[i].NOTIZEN;
+          mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+  
+          tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+  
           mR.groupMembership = ""
           if (tmp.indexOf('Lieferanten') > -1) 
           {
             mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
           }
-
+  
           if (tmp.indexOf('Kunden') > -1) 
           {
             mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
           }
-
+  
           if (tmp.indexOf('Sonstiges') > -1) 
           {
             mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
@@ -6605,7 +6938,7 @@ function getAllKontakte(db, p_kontakt_art)
           {
             mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
           }            
-
+  
           if (tmp.indexOf('Restaurants') > -1) 
           {
             mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
@@ -6613,28 +6946,37 @@ function getAllKontakte(db, p_kontakt_art)
                     
           if (mR.groupMembership == "")
           {
-            mR.groupMembership = row.GROUP_MEMBERSHIP;
+            mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
           }
                     
           data_mR.push(mR);
   
-          $(document).on("click",'.open_kontakt_' + row.UID, function() {
-            console.log('click open kontakt window');
-            ipcRenderer.send('open-contact-window','');            
-            //ipcRenderer.send('send-data-to-kunde-window', [row.uid, row.google_guid, row.name_prefix, row.vorname, row.nachname, row.name_suffix]);
-            ipcRenderer.send('send-data-to-kunde-window', [row]);
-          });
-
-
+          // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
+          //   console.log('click open kontakt window');
+          //   ipcRenderer.send('open-contact-window','');                 
+          //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
+          // });
         
+      
+          //console.log('anzahl: ' + data_mR.length)
+      
+      
+        }
+  
+  
+        resolve(data_mR)
+  
+      }
 
-        });
-      
-        console.log('anzahl: ' + data_mR.length);
-      
-        resolve(data_mR);  
-      });  
+
     })
+
+
+
+    sqliteSYNC.close()
+
+
+  })
 };
 
 
@@ -7034,6 +7376,97 @@ function getAllOffertVarianten(db)
 }
 
 
+function getAllProjekteSYNC(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
+{
+  return new Promise(function (resolve, reject)
+  {
+      console.log('Inside getAllProjekteSYNC');
+      
+        var mR = {}  
+        var data_mR = []
+        let sql
+      
+        if (p_kz_all == 1)
+        {
+          console.log('p0 --------------------------------------')
+          sql = 'SELECT * FROM v_projekte'
+        }
+        else
+        {
+            if (p_jahr == 0)
+            {
+              if (p_projektart == 0)
+              {
+                console.log('p1 --------------------------------------')
+                sql = 'SELECT * FROM v_projekte'
+              }
+              else
+              {
+                console.log('p2 --------------------------------------')
+                sql = 'SELECT * FROM v_projekte WHERE PROJEKTART_UID = ' + p_projektart
+              }
+            }
+            else
+            {
+              if (p_projektart == 0)
+              {
+                console.log('p3 --------------------------------------')
+                sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr)
+              }
+              else
+              {
+                console.log('p4 --------------------------------------')
+                sql = 'SELECT * FROM v_projekte WHERE P0_JAHR = ' + parseInt(p_jahr) + ' AND PROJEKTART_UID = ' + p_projektart
+              }
+            }
+        }
+                  
+        sqliteSYNC.connect(dbPath)
+        rows_projekte = sqliteSYNC.run(sql)
+        
+
+        if (rows_projekte.length == 0)
+        {
+            console.log('Keine Schlüsselwörter vorhanden')
+        }
+        else
+        {       
+          for (i = 0; i < rows_projekte.length; ++i) 
+          {
+            console.log(rows_projekte[i].UID)
+
+              mR = {};
+
+              mR._dynamicContent_ = '<div class="projektEntry" id="' + rows_projekte[i].UID + '">' +                               
+                                        getDatarowDocHTML(' <span class="label_projektprojektart">' + rows_projekte[i].PROJEKTART_KUERZEL + '</span>' + rows_projekte[i].PROJEKTNUMMER,rows_projekte[i].PROJEKTBEZEICHNUNG,'titel') +
+                                        '<div class="excelIconProjekt" id="'+ String(rows_projekte[i].UID) +'" data-projektartKuerzel="'+ String(rows_projekte[i].PROJEKTART_KUERZEL) +'" data-projektnum="'+ String(rows_projekte[i].PROJEKTNUMMER) +'" data-projektbez="'+ String(rows_projekte[i].PROJEKTBEZEICHNUNG) +'">' +
+                                            '<img src="./src/images/excelIcon.png" title="'+ String(rows_projekte[i].EXCELFILENAME) +' öffnen" width="20px" height="20px">' +                                     
+                                        '</div>' +   
+                                        '<div class="folderIconProjekt" id="'+ String(rows_projekte[i].PROJEKTNUMMER) +'" data-projektbezeichnung="'+ String(rows_projekte[i].PROJEKTBEZEICHNUNG) +'" data-projektart_kuerzel="'+ String(rows_projekte[i].PROJEKTART_KUERZEL) +'">' +                       
+                                            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                                              '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                                            '</svg>' +                  
+                                        '</div>' +    
+                                  '</div>'
+              mR.UID = rows_projekte[i].UID
+              mR.Projektnummer = rows_projekte[i].PROJEKTNUMMER
+              mR.Jahr = rows_projekte[i].P0_JAHR
+              mR.Nummer = rows_projekte[i].P1_NUMMER
+              mR.Projektart = rows_projekte[i].P2_ART
+              mR.ProjektartKuerzel = rows_projekte[i].PROJEKTART_KUERZEL
+              mR.Projektbezeichnung = rows_projekte[i].PROJEKTBEZEICHNUNG
+              mR.Excel_Dateiname = rows_projekte[i].EXCELFILENAME
+              mR.Suche_Schluesselwort = rows_projekte[i].SUCHE_SCHLUESSELWORT
+                            
+              console.log(mR)
+              data_mR.push(mR)              
+          }
+          sqliteSYNC.close()
+          resolve(data_mR)
+        }
+    })
+}
+
 function getAllProjekte(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
 {
   console.log('Inside getAllProjekte');
@@ -7419,6 +7852,8 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
             mR.UID_B = row.UID_B;
             mR.KV_Nummer = row.KV_NUMMER;
             mR.Excel_Filename = row.IMPORT_EXCELFILENAME;
+
+            mR.Suche_Schluesselwort = row.SUCHE_SCHLUESSELWORT
 
             //mR.KV_Nummer_B = row.KV_NUMMER;
             mR.KV_0_Jahr = row.KV_0_JAHR;
@@ -8238,7 +8673,7 @@ function refreshProjekteTableDetails(projekt_uid)
 
   }   
 
-  //sqliteSYNC.close()
+  sqliteSYNC.close()
 }
 
 
@@ -8316,11 +8751,43 @@ $(document).on('click','input[name="projektArt"]', function (event)
 })
 
 
+$(document).on('click','.popoutWindow#kunde', function (event) 
+{
+  console.log('popout')
+
+  ipcRenderer.send('open-kunden-popoutWindow','')
+})
+
+
 $(document).on('click','#printProjekte', function (event)     
 {   
   console.log('click printProjekte')
 
   ipcRenderer.send('open-projekt-preview-window','')
+})
+
+$(document).on('click','.open_kontakt', function (event)     
+{   
+  kUID = $(this).attr('data-uid')
+  kTable = $('#kontaktTable').DataTable()
+
+  console.log('click open kontakt window: ' + kUID)
+
+  sqliteSYNC.connect(dbPath)
+  rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte WHERE UID = ?',[kUID])
+
+  if (rows_kontakt.length == 0)
+  {
+    console.log('Fehler Kein Kontakt gefunden')
+  }
+  else
+  {
+    ipcRenderer.send('open-contact-window','')      
+    ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])
+  }
+
+  sqliteSYNC.close()
+
 })
 
 

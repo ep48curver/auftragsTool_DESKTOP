@@ -585,6 +585,7 @@ jQuery(document).ready(function($)
   
         insertSql = "INSERT INTO kontakt_schluesselwort (FK_KONTAKT_UID, DATUM, SCHLUESSELWORT, KZ_HAUPT) VALUES (?,?,?,?)"
         console.log('insertSql: ' + insertSql)
+        sqliteSYNC.connect(dbPath)
         new_pUID = sqliteSYNC.run(insertSql, [kUID, pDatum, pAktivitaet, pKZHaupt])  
         console.log('new_pUID: ' + new_pUID)
   
@@ -708,6 +709,7 @@ jQuery(document).ready(function($)
         
         udpateSql = "UPDATE kontakt_schluesselwort SET DATUM = ?, SCHLUESSELWORT = ?, KZ_HAUPT = ? WHERE UID = ?"
         console.log('udpateSql: ' + udpateSql)
+        sqliteSYNC.connect(dbPath)
         update_kUID = sqliteSYNC.run(udpateSql, [aktDatum, aktBezeichnung, pKZHaupt, kUID])  
         
         aktRow.empty()

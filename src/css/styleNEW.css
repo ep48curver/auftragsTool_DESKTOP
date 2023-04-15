@@ -21,6 +21,19 @@ body
 }
 
 
+.versionBox
+{
+    position: absolute;
+    height: 50px;
+    width: 100%;
+    /* border: 1px solid white; */
+    bottom: 0;
+    left: 0;
+    background: #00182b;
+    font-size: 14px;
+    text-align: center;
+}
+
 .topbar_form 
 {
     position: fixed;
@@ -3027,6 +3040,7 @@ fieldset > legend + *
     flex-direction: row;
     align-items: center;
     padding: 5px;
+    min-width: 316px;
 }
 
 .offertCount
@@ -3344,6 +3358,28 @@ fieldset > legend + *
     align-items: center;   
 }
 
+.loadingOverlay
+{
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    right: 0px;
+    bottom: 0px;
+    background: rgba(0,0,0,0.85);
+    z-index: 9;
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    align-items: center;   
+    padding: 30px;
+}
+
+.loadingOverlayText
+{
+    font-size: 22px;
+    text-align: center;
+    color: orange;
+}
 
 .dialogSwitch
 {
@@ -5537,6 +5573,12 @@ table.dataTable thead th
 {
     max-width: 600px;    
     word-break: break-word;
+    min-width: 250px;
+}
+
+#offertTable_wrapper
+{
+    overflow-x: hidden;
 }
 
 /* .pTableHeader_Jahr .sorting_asc
