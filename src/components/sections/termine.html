@@ -1,49 +1,590 @@
 <template class="section-template">
-    <section id="termine" class="wrapper style3" style="display:none">
+    <section id="termine" class="wrapper style3 sectionTermine" style="display:none">
       
-      <div class="inner">
+      <div id="wrapperMenu">
+        <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="termin">Termine</div>
+        <div class="wrapperMenu_entry" id="protokoll">Protokolle</div>
+        <div class="wrapperMenu_entry" id="terminProtokoll">Termine & Protokolle</div>
+        <div class="wrapperMenu_entry" id="archiv">Terminarchiv</div>
+      </div>  
 
-          <!-- <div class="tableContainer">
+      <div class="inner sectionTermine">
 
-            <div class="add_button">
-              <button id="add_termin" type="button" class="btn btn-primary btn-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
-                  <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
-                </svg>
-                <span class="button_label">Termin hinzufügen</span></button>                            
-            </div>            
+        <div class="add_button">
+          <button id="add_termin" type="button" class="btn btn-primary btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+            </svg>
+            <span class="button_label">Neuen Termin erstellen</span>
+          </button>      
+          <button id="add_protocol" type="button" class="btn btn-primary btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+            </svg>
+            <span class="button_label">Neues Protokoll erstellen</span>
+          </button>                                 
+        </div> 
 
-            <table id="materialTable" class="table table-responsive table-striped">
-              <thead>
-                  <tr>
-                      <th style='min-width: 70px'></th>
-                      <th>Aktuell</th>
-                      <th>letzter Einkauf</th>
-                      <th>Artikelname</th>
-                      <th>Artikelnummer</th>
-                      <th>fk_kontakt_uid</th>
-                      <th>Lieferant</th>
-                      <th>Material Einheit</th>
-                      <th>Einheit</th>
-                      <th>fortl. Nummer</th>                      
-                      <th>Verkaufs Preis</th>        
-                      <th>Freundschafts Preis</th>
-                      <th>Einstands Preis</th>
-                      <th>Einkaufs Preis</th>
-                  </tr>
-              </thead>            
-            </table>
+        <div class="terminetableContainer"> 
 
-          </div> -->
-  
-        </div>
+            <div class="p_containerLeft">
 
-        <div id='loaderAnimation'>
+              <!-- <div class="printContainer">
+
+                <button type="button" id="printProjekte" class="btn btn-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
+                          <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"></path>
+                          <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"></path>
+                        </svg>
+                        <span class="btnPrintPListeLabel">Projektliste drucken</span>
+                </button>
+                
+              </div> -->
+
+              <div class="hideFilterTermine">
+                  <span class="hideFilterTermine_Text">
+                    
+                  </span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-bar-left svgClass" viewBox="0 0 16 16" style="transform: rotate(90deg);">
+                    <path fill-rule="evenodd" d="M12.5 15a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 1 0v13a.5.5 0 0 1-.5.5zM10 8a.5.5 0 0 1-.5.5H3.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L3.707 7.5H9.5a.5.5 0 0 1 .5.5z"></path>
+                  </svg>
+              </div>
+
+              <div class="erwSucheTermine">
+
+                  <div class="filterMainuser">
+
+                      <fieldset id="filterTermineRadioGroup">
+                        <legend>Mainuser (Modul):</legend>
+                    
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_alle" name="modulArt" value="0">
+                          <label for="mu_alle" class="labelOffert">Alle</label>
+                        </div>  
+
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_offert" name="modulArt" value="3">
+                          <label for="mu_offert" class="labelOffert">Offert</label>
+                        </div>                      
+
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_projekt" name="modulArt" value="1">
+                          <label for="mu_projekt" class="labelProjekt">Projekt</label>
+                        </div>
+                    
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_kontakt" name="modulArt" value="2">
+                          <label for="mu_kontakt" class="labelKontakt">Kontakt</label>
+                        </div>
+
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_aquise" name="modulArt" value="4">
+                          <label for="mu_aquise" class="labelKontakt">Aquise</label>
+                        </div>       
+                        
+                        <div class="radiobuttonTermine">
+                          <input type="radio" id="mu_divKunden" name="modulArt" value="5">
+                          <label for="mu_divKunden" class="labelKontakt">div. Kunden</label>
+                        </div>                           
+                                        
+                        <div class="selectMainuserContainer">
+                          <select id="selectMainuser" name="selectMainuser">
+                            <option value="0">Bitte auswählen...</option>
+                          </select>
+                        </div>    
+                  
+                    </fieldset>
+                
+                  </div>
+
+                  <div class="filterSwitchAND_OR">
+                    <div class="toggle-switch switch-vertical">
+                      <input id="toggle-a" type="radio" name="switch" val="1" checked="checked" />
+                      <label id="toggleUND" for="toggle-a">UND</label>
+                      <input id="toggle-b" type="radio" name="switch" val="2" />
+                      <label id="toggleODER" for="toggle-b">ODER</label>
+                      <span class="toggle-outside">
+                        <span class="toggle-inside"></span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="filterBeziehungen">
+
+                    <fieldset id="filterTermineRadioGroupBez">
+                      <legend>Beziehungen:</legend>
+                  
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_alle" name="modulArtBez" value="0">
+                        <label for="muBez_alle" class="labelOffert">Alle</label>
+                      </div>  
+
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_offert" name="modulArtBez" value="3">
+                        <label for="muBez_offert" class="labelOffert">Offert</label>
+                      </div>                      
+
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_projekt" name="modulArtBez" value="1">
+                        <label for="muBez_projekt" class="labelProjekt">Projekt</label>
+                      </div>
+                  
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_kontakt" name="modulArtBez" value="2">
+                        <label for="muBez_kontakt" class="labelKontakt">Kontakt</label>
+                      </div>
+
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_aquise" name="modulArtBez" value="4">
+                        <label for="muBez_aquise" class="labelKontakt">Aquise</label>
+                      </div>           
+                      
+                      <div class="radiobuttonTermineBez">
+                        <input type="radio" id="muBez_divKunden" name="modulArtBez" value="5">
+                        <label for="muBez_divKunden" class="labelKontakt">div. Kunden</label>
+                      </div>                       
+                                      
+                      <div class="selectBeziehungContainer">
+                        <select id="selectBeziehung" name="selectBeziehung">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                
+                  </fieldset>
+              
+                  </div>
+
+                  <div class="filterZeitraum">
+                    <fieldset id="filterZeitraum">
+
+                      <legend>Zeitraum (Datum ab):</legend>
+                    
+                      <div class="filterZeitraumContainer">
+                          <div class="zeitraumVon">
+                            <label for="inputZeitraumVon">Von: </label>
+                            <input type="date" id="inputZeitraumVon" name="inputZeitraumVon">
+                          </div>
+                          <div class="zeitraumBis">
+                            <label for="inputZeitraumBis">Bis: </label>
+                            <input type="date" id="inputZeitraumBis" name="inputZeitraumBis">
+                          </div>
+                      </div>                       
+
+                    </fieldset>     
+                  </div>      
+                  
+                  <div class="buttonContainer_zeitraum_termine">
+                    <button id="add2MonthsToBis" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Addiert 2 Monate zum Bis-Datumsfilter">
+                      <span class="button_label">+ 2 Monate</span>
+                    </button>   
+                    <button id="add1YearToBis" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Addiert 1 Jahr zum Bis-Datumsfilter">
+                      <span class="button_label">+ 1 Jahr</span>
+                    </button>  
+                    <button id="addMaxDateToBis_termine" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Setzt Bis-Datum auf Maximumr">
+                      <span class="button_label">max Datum</span>
+                    </button>                      
+                  </div>
+
+                  <div class="buttonContainer_zeitraum_protokolle">
+                    <button id="subtract2MonthsToBis" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Subtrahiert 2 Monate zum Bis-Datumsfilter">
+                      <span class="button_label">- 2 Monate</span>
+                    </button>   
+                    <button id="subtractYearToBis" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Subtrahiert 1 Jahr zum Bis-Datumsfilter">
+                      <span class="button_label">- 1 Jahr</span>
+                    </button>  
+                    <button id="addMaxDateToBis_protokolle" type="button" class="btn btn-warning btn-sm timeButton_deactivated" title="Setzt Bis-Datum auf Maximumr">
+                      <span class="button_label">max Datum</span>
+                    </button>                      
+                  </div>
+
+                  <div class="buttonContainer_add">
+                    <button id="add6MonthsToBis" type="button" class="btn btn-warning btn-sm" title="Addiert 6 Monate zum Bis-Datumsfilter">
+                      <span class="button_label">+ 6 Monate / Datum bis</span>
+                    </button>   
+                  </div>   
+
+                  <div class="buttonContainer_filter">
+
+                    <button id="filter_refresh_datumGleich" type="button" class="btn btn-success btn-sm" title="Neuladen der Dropdowns Module / Beziehungen (Termine / Protokolle)">
+                      <span class="button_label">Refresh Datum gleich</span>
+                    </button>                       
+
+                    <button id="filter_reset" type="button" class="btn btn-success btn-sm" title="Löschung der Filter Mainuser und Beziehungen">
+                      <span class="button_label">Filter löschen</span>
+                    </button>   
+
+                    <button id="filter_termine" type="button" class="btn btn-success btn-sm">
+                      <span class="button_label">Daten filtern</span>
+                    </button>
+                  </div>        
+
+              </div>
+
+              <table id="terminTable">
+                <thead>
+                    <tr>
+                        <th>Aktionen</th>
+                        <th>UID</th>                                                          
+                        <th>Menü</th>               
+                        <th>Mainuser</th>    
+                        <th>Text Beziehungen</th>                                                       
+                        <th>Termin ab</th>
+                        <th>KW</th>
+                        <th>Zeit von</th>
+                        <th>Zeit bis</th>
+                        <th>Termin bis</th>                                                
+                        <th>Prio 1</th>
+                        <th>Prio 2</th>                      
+                        <th>Prio 3</th>        
+                        <!-- <th>Prio Kommentar</th> -->
+                        <th>Art 1</th>
+                        <th>Art 2</th>
+                        <th>Art 3</th>
+                        <th>Freitext</th>
+                        <th>Empf./Abs.</th>
+                        <th>Letzte Änderung</th>                        
+                        <th>Text Kalender</th>      
+                        <!-- <th>Eingabedatum</th> -->               
+                    </tr>
+                </thead>            
+              </table>
+
+            </div>  
+
+            <div class="p_containerRight">
+
+              <div class="detailsTable">
+
+                <input type="hidden" name="selectedTerminUID" id="selectedTerminUID" value="0">
+
+                <div class="terminDetails">
+                   <div class="terminBeziehungenHeader">
+                      <div class="terminBeziehungenHeaderLabel">
+                        Termindetails
+                      </div>
+                  </div>
+                  <div class="terminDetailsForm">
+
+                      <div class="tDF_row Eingabedatum">
+                          <div class="tDF_row_label">
+                              Eingabedatum
+                          </div>
+                          <div class="tDF_row_control">
+                              <!-- <input type="date" onchange="formatDateDDMMYYYY('eingabeDatum');" class="form-control edit_offert_field_right datumOffert" name="eingabeDatum">
+                              <input type="text" class="eingabeDatumText" name="eingabeDatumText"> -->
+                              <input id="tDF_rowEingabedatum_val" type="date" disabled/>
+                              <input id="tDF_rowEingabedatumtime_val" type="time" disabled/>
+                          </div>
+                      </div>
+          
+                      <div class="tDF_row Mainuser">
+                          <div class="tDF_row_label">
+                              Mainuser
+                          </div>
+                          <div class="tDF_row_control">
+                              <div class="select_MainuserContainer">
+                                  <select id="addDF_selectMainuser" name="add_selectBeziehung">
+                                    <option value="0">Bitte auswählen...</option>
+                                  </select>
+                                </div>    
+                          </div>
+                      </div>            
+          
+                      <div class="tDF_row Freitext">
+                          <div class="tDF_row_label_kalendertext">
+                              Freitext
+                          </div>
+                          <div class="tDF_row_control">
+                              <!-- <input id="tDF_rowFreitext_val" type="text"/> -->
+                              <textarea id="tDF_rowFreitext_val" rows="5" cols="40">
+                          </textarea>
+                          </div>
+                      </div>
+
+                      <div class="tDF_row Termintext">
+                        <div class="tDF_row_label">
+                            Empf./Abs.
+                        </div>
+                        <div class="tDF_row_control">
+                            <input id="tDF_rowTermintext_val" type="text" />
+                        </div>
+                      </div>                      
+          
+                      <div class="tDF_row Kalenderwoche">
+                          <div class="tDF_row_label">
+                              Kalenderwoche
+                          </div>
+                          <div class="tDF_row_control">
+                              <input id="tDF_rowKW_val" type="text"/>
+                          </div>
+                      </div>            
+          
+                      <div class="tDF_row DatumAb">
+                          <div class="tDF_row_label">
+                              Datum ab / bis
+                          </div>
+                          <div class="tDF_row_control">
+                              <input id="tDF_rowDatumAb_val" type="date" class="flatpickr"/>
+                              <input id="tDF_rowDatumAb_day" type="text" class="flatpickr_day"/>
+                              <input id="tDF_rowDatumBis_val" type="date" class="flatpickr"/>
+                              <input id="tDF_rowDatumBis_day" type="text" class="flatpickr_day"/>
+                          </div>                       
+                      </div>            
+          
+                      <div class="tDF_row ZeitVon">
+                          <div class="tDF_row_label">
+                              Zeit von / bis
+                          </div>
+                          <div class="tDF_row_control">
+                              <input id="tDF_rowZeitVon_val" type="time"/>
+                              <input id="tDF_rowZeitBis_val" type="time"/>
+                          </div>                   
+                      </div>              
+                      
+                      <!-- <div class="tDF_row ZeitBis">
+                          <div class="tDF_row_label">
+                              Zeit bis
+                          </div>
+                          <div class="tDF_row_control">
+                              <input id="tDF_rowZeitBis_val" type="time"/>
+                          </div>
+                      </div>                -->
+          
+                      <!-- <div class="tDF_row DatumBis">
+                          <div class="tDF_row_label">
+                              Datum bis
+                          </div>
+                      </div>                -->
+          
+                      <div class="tDF_row Prio1">
+                          <div class="tDF_row_label">
+                              Prioritäten
+                          </div>
+                          <div class="tDF_row_control">
+                              <div class="selectDF_Prio1Container">
+                                  <select id="addDF_selectPrio1" name="addDF_selectPrio1">
+                                    <option value="0">Bitte auswählen...</option>
+                                  </select>
+                               </div>    
+                               <div class="selectDF_Prio2Container">
+                                  <select id="addDF_selectPrio2" name="addDF_selectPrio2">
+                                    <option value="0">Bitte auswählen...</option>
+                                  </select>
+                              </div>         
+                              <div class="selectDF_Prio3Container">
+                                <select id="addDF_selectPrio3" name="addDF_selectPrio3">
+                                  <option value="0">Bitte auswählen...</option>
+                                </select>
+                              </div>                                                          
+                          </div>
+                      </div>               
+          
+                      <!-- <div class="tDF_row Prio2">
+                          <div class="tDF_row_label">
+                              Priorität 2
+                          </div>
+                          <div class="tDF_row_control">
+
+                          </div>
+                      </div>             
+                      
+                      <div class="tDF_row Prio3">
+                          <div class="tDF_row_label">
+                              Priorität 3
+                          </div>
+                          <div class="tDF_row_control">
+     
+                          </div>
+                      </div>             -->
+                      
+                      <!-- <div class="tDF_row PrioKommentar">
+                          <div class="tDF_row_label">tF_row PrioKommentar
+                              Prio Kommentar
+                          </div>
+                          <div class="tDF_row_control">
+                              <input id="tDF_rowPrioKommentar_val" type="text"/>
+                          </div>
+                      </div>             -->
+          
+                      <div class="tDF_row Terminart1">
+                          <div class="tDF_row_label">
+                              Terminarten
+                          </div>
+                          <div class="tDF_row_control">
+                                <div class="selectDF_TerminArtContainer">
+                                  <select id="addDF_selectTerminart1" name="addDF_selectTerminart1">
+                                    <option value="-1">Bitte auswählen...</option>
+                                  </select>
+                                </div>    
+                                <div class="selectDF_TerminArtContainer">
+                                  <select id="addDF_selectTerminart2" name="addDF_selectTerminart2">
+                                    <option value="-1">Bitte auswählen...</option>
+                                  </select>
+                                </div>   
+                                <div class="selectDF_TerminArtContainer">
+                                  <select id="addDF_selectTerminart3" name="addDF_selectTerminart3">
+                                    <option value="-1">Bitte auswählen...</option>
+                                  </select>
+                                </div>                                                                
+                          </div>
+                      </div>   
+
+                    <div class="tDF_row Kalendertext">
+                      <div class="tDF_row_label_kalendertext">
+                          Kalendertext
+                          <!-- <div class="calendarIcon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-calendar2-plus-fill" viewBox="0 0 16 16">
+                              <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M2 3.5v1c0 .276.244.5.545.5h10.91c.3 0 .545-.224.545-.5v-1c0-.276-.244-.5-.546-.5H2.545c-.3 0-.545.224-.545.5m6.5 5a.5.5 0 0 0-1 0V10H6a.5.5 0 0 0 0 1h1.5v1.5a.5.5 0 0 0 1 0V11H10a.5.5 0 0 0 0-1H8.5z"/>
+                            </svg>
+                          </div> -->
+                      </div>
+                      <div class="tDF_row_control">                          
+                          <textarea id="tDF_rowKalendertext_val" rows="3" cols="40" disabled>
+                          </textarea>
+                      </div>
+                  </div>                    
+          
+                      <!-- <div class="tDF_row Terminart2">
+                          <div class="tDF_row_label">
+                              Terminart 2
+                          </div>
+                          <div class="tDF_row_control">
+   
+                          </div>
+                      </div>                -->
+          
+                  </div>
+                 
+                  <!-- <div class="terminButtonRowProtocol">
+                    <button id="save-action-insertProtocol" type="button" class="btn btn-success">Protokoll erstellen</button>
+                  </div>                   -->
+
+                  <div class="terminButtonRow">
+                    <button id="save-action-insertTermin" type="button" class="btn btn-success">Änderungen speichern</button>
+                  </div>
+                </div>
+
+                <div class="terminBeziehungen">
+                   <div class="terminBeziehungenHeader">
+                      <div class="terminBeziehungenHeaderLabel">
+                        Beziehungen
+                      </div>
+                      <div class="terminBeziehungenHeaderAddButton">
+                        <div class="add_button">
+                          <button id="add_terminbeziehung" type="button" class="btn btn-primary btn-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                            </svg>
+                            <!-- <span class="button_label">Beziehung hinzufügen</span></button>                             -->
+                        </div>
+                      </div>
+                   </div>
+
+                   <div class="terminBeziehungInsertRow">
+                    <div class="insert_selectBeziehungContainer">
+                      <select id="insert_selectBeziehung" name="insert_selectBeziehung">
+                        <option value="0">Bitte auswählen...</option>
+                      </select>
+                    </div>    
+                    <div class="terminBeziehungControlsAdd"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg></div>
+                    <div class="terminBeziehungControlsCancel"><svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg></div>
+                   </div>
+
+                   <div class="terminBeziehungenTable">
+
+                    <table id="terminBeziehungenTable" class="table table-responsive table-striped">
+                      <thead>
+                          <tr>
+                            <th></th>
+                            <th>UID</th>
+                            <th>FK_TERMIN_UID</th>
+                            <th>Art</th>
+                            <th>Bezeichnung</th>                    
+                          </tr>
+                      </thead>            
+                    </table> 
+
+                  </div>                     
+
+                </div>
+
+                <div class="terminKassen">
+                    <div class="terminKassenHeader">
+                        <div class="terminKassenHeaderLabel">
+                           Budget
+                        </div>
+                        <div class="terminKassenHeaderAddButton">
+                          <div class="add_button">
+                            <button id="add_terminkassa" type="button" class="btn btn-primary btn-sm">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                              </svg>
+                              <!-- <span class="button_label">Betrag hinzufügen</span></button>                             -->
+                          </div>
+                        </div>                        
+                    </div>
+
+                    <div class="terminKassaInsertRow">
+                      <input type="hidden" id="updateTerminKassa" val="0">
+                      <input type="hidden" id="updateTerminKassaUID" val="0">
+                      <div class="insert_selectArtContainer" title="Auswahl der Transaktionsart">
+                        <select id="insert_selectArt" name="insert_selectArt">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>  
+                      <div class="insert_transaktionsDatum" title="Datum der Transaktion">
+                        <input id="kassa_transaktionsDatum" class="flatpickr_budget" name="kassa_transaktionsDatum" type="date">
+                        <input id="kassa_transaktionsDatum_Tag" type="text" class="flatpickr_day_budget">
+                      </div>
+                      <div class="insert_transaktionsBetrag" title="Betrag in €">
+                        <input id="kassa_transaktionsBetrag" name="kassa_transaktionsBetrag" type="text" placeholder="Betrag">
+                      </div>           
+                      <div class="insert_transaktionsGrund" title="Grund der Transaktion">
+                        <input id="kassa_transaktionsGrund" name="kassa_transaktionsGrund" type="text" placeholder="Transaktionstext">
+                      </div>                                   
+                      <div class="terminKassaControlsAdd"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg></div>
+                      <div class="terminKassaControlsCancel"><svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg></div>
+                     </div>
+
+                    <div class="terminKassenTable">
+
+                      <table id="terminKassenTable" class="table table-responsive table-striped">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>UID</th>
+                                <th>FK_TERMIN_UID</th>
+                                <th>Art</th>
+                                <th>Datum</th>     
+                                <th>Betrag</th>     
+                                <th>Grund</th>     
+                            </tr>
+                        </thead>            
+                      </table> 
+ 
+                   </div>    
+                </div>
+
+                
+              </div>
+              
+            </div>                
+
+        </div>          
+
+      </div>
+
+
+
+      <div id='loaderAnimation'>
           <div class='import-loader'>
             
           </div>
       </div>
 
-      </section>
+    </section>
 </template>

@@ -1,5 +1,6 @@
 // Modules to control application life and create native browser window
 const {app, BrowserWindow, ipcMain, webContents, globalShortcut} = require('electron');
+
 const { dialog } = require('electron')
 const path = require('path');
 const { create } = require('domain');
@@ -7,9 +8,14 @@ var fs = require('fs');
 
 const window = require('electron').BrowserWindow;
 
+global.sharedObject = {prop1: process.argv}
+
 const C_SHOW_DEV_TOOLS = true;
 
+let mainWindows = new Set()
+
 let mainWindow
+let mainWindow2
 let kollektionWindow
 let materialWindow
 let contactWindow
@@ -34,6 +40,7 @@ function createWindow ()
     height: 1080,
     frame: false,
     resizable: true,
+    icon: path.join(__dirname, './src/images/appLogo.ico'),
     webPreferences: {
       nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js
       preload: path.join(__dirname, 'preload.js'),
@@ -41,16 +48,18 @@ function createWindow ()
     }
   })
 
-  
-
   mainWindow.removeMenu();
-
   // and load the index.html of the app.
   mainWindow.loadFile('./index.html')
 
   // Open the DevTools.
   if (C_SHOW_DEV_TOOLS)
+  {
     mainWindow.webContents.openDevTools()
+    //mainWindow2.webContents.openDevTools()
+  }
+
+  //mainWindows.add(mainWindow)
 
 
   /*ProjektBearbeiten Window *********************************************************************/
@@ -84,6 +93,36 @@ function createWindow ()
   });
   /*ProjektBearbeiten Window *********************************************************************/
 
+  /* Mainwindow2 Window *********************************************************************/
+  mainWindow2 = new BrowserWindow({
+    width: 1900,
+    height: 950,
+    frame: false,
+    resizable: true,
+    show: false,
+    parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js
+      // preload: path.join(__dirname, 'preload.js'),
+      // enableRemoteModule: true
+    }
+  })
+  
+  mainWindow2.loadFile('./index.html');
+  mainWindow2.removeMenu()
+
+  if (C_SHOW_DEV_TOOLS)
+    mainWindow2.webContents.openDevTools();
+  
+  mainWindow2.on('close', function(e)
+  {  
+    e.preventDefault();
+    mainWindow2.hide();  
+    
+    mainWindow.focusOnWebView();
+    mainWindow.webContents.focus();    
+  });
+  /* Mainwindow2 Window *********************************************************************/
 
   /*BearbeitenOffert Window *********************************************************************/
   offertWindow = new BrowserWindow({frame: false,
@@ -667,8 +706,49 @@ document_addPosWindow.on('close', function(e)
   {
     console.log('main.js -- ipcMain.on --- open-projekt-window [arg]: ' + arg);
     
-    projektWindow.show();    
+    projektWindow.show();       
   });  
+
+  ipcMain.on('show-termin', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- show-termin [arg]: ' + arg[0] + ' ' + arg[1]);
+        
+    var newWindow = createNewMainWindow(arg, "termin")   
+    console.log('newWindow id: ' + newWindow.id)
+  });  
+
+  ipcMain.on('show-project', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- show-project [arg]: ' + arg[0] + ' ' + arg[1]);
+        
+    var newWindow = createNewMainWindow(arg, "projekt")   
+    console.log('newWindow id: ' + newWindow.id)
+  });  
+
+  ipcMain.on('show-offert', (event, arg) => 
+    {
+      console.log('main.js -- ipcMain.on --- show-offert [arg]: ' + arg[0] + ' ' + arg[1]);
+          
+      var newWindow = createNewMainWindow(arg, "offert")   
+      console.log('newWindow id: ' + newWindow.id)
+  });    
+
+  ipcMain.on('show-aquise', (event, arg) => 
+    {
+      console.log('main.js -- ipcMain.on --- show-aquise [arg]: ' + arg[0] + ' ' + arg[1]);
+          
+      var newWindow = createNewMainWindow(arg, "aquise")   
+      console.log('newWindow id: ' + newWindow.id)
+  });      
+
+  ipcMain.on('show-divKunden', (event, arg) => 
+    {
+      console.log('main.js -- ipcMain.on --- show-divKunden [arg]: ' + arg[0] + ' ' + arg[1]);
+          
+      var newWindow = createNewMainWindow(arg, "divKunden")   
+      console.log('newWindow id: ' + newWindow.id)
+  });  
+
 
   ipcMain.on('open-projekt-preview-window', (event, arg) => 
   {
@@ -707,7 +787,15 @@ document_addPosWindow.on('close', function(e)
     //event.sender.send('create-pdf-offert', arg);    
   });  
  
+  ipcMain.on('enable-input-controls', (event, arg) => 
+  {
+    console.log('main.js -- ipcMain.on --- enable-input-controls [arg]: ' + arg);
+    
+    kundenWindow.webContents.send('enable-input-controls', arg)
+    event.sender.send('enable-input-controls', ''); 
+  });
   
+
   ipcMain.on('open-contact-window', (event, arg) => 
   {
     console.log('main.js -- ipcMain.on --- open-contact-window [arg]: ' + arg);
@@ -952,8 +1040,15 @@ document_addPosWindow.on('close', function(e)
 
     mainWindow.focusOnWebView();
     mainWindow.webContents.focus();
+
+    mainWindow.webContents.send('show-Overlay',arg);
+    event.sender.send('show-Overlay', arg);    
+
+    mainWindow.webContents.send('draw-table-kunden',arg);
+    event.sender.send('draw-table-kunden', arg);    
   });
 
+  
 
   ipcMain.on('close-dokument-window', (event, arg) => 
   {      
@@ -966,9 +1061,64 @@ document_addPosWindow.on('close', function(e)
     mainWindow.webContents.focus();
   });
 
+  // createNewMainWindow(0, "termin") 
+
  } // function createWindow
 
- 
+function createNewMainWindow(arg, shownModule="")
+{
+  mainWindow2 = new BrowserWindow({
+    width: 1900,
+    height: 950,
+    frame: false,
+    resizable: true,
+    show: true,
+    //parent: mainWindow,
+    webPreferences: {
+      nodeIntegration: true,  // ganz wichtig für den Zugriff auf die node_modules im renderer.js
+      // preload: path.join(__dirname, 'preload.js'),
+      // enableRemoteModule: true
+    }
+  })
+  
+  global.sharedObject.prop1 = []
+
+  mainWindow2.loadFile('./index.html');
+  mainWindow2.removeMenu()
+
+  if (C_SHOW_DEV_TOOLS)
+    mainWindow2.webContents.openDevTools();
+
+  webContentsString = ""
+  switch(shownModule)
+  {
+    case "termin": webContentsString = 'show-termin-nw'
+      break
+
+    case "projekt": webContentsString = 'show-project-nw'
+      break
+
+    case "offert": webContentsString = 'show-offert-nw'
+      break
+
+    case "aquise": webContentsString = 'show-aquise-nw'
+      break      
+
+    case "divKunden": webContentsString = 'show-divKunden-nw'
+      break
+  }
+
+    setTimeout(function() 
+    {
+      mainWindow2.webContents.send(webContentsString,arg);
+      console.log('webContents send termin: ' + arg)
+
+    },5000)
+
+  mainWindows.add(mainWindow2)
+  
+  return mainWindow2
+}
 
 
 // This method will be called when Electron has finished
@@ -977,9 +1127,9 @@ document_addPosWindow.on('close', function(e)
 app.whenReady().then(() => {
 
   app.allowRendererProcessReuse = false; // GANZ WICHTIG für die Benutzung sqlite3 
-  app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
+  app.commandLine.appendSwitch('js-flags', '--max-old-space-size=8192');  
   
-  createWindow()
+  createWindow()  
   
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the

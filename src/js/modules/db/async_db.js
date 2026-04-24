@@ -398,11 +398,11 @@ db.getMaxKVNummerJahr = async function(kvJahr, kvVariantUID=0)
 {
     if (kvVariantUID == 3 || kvVariantUID == 4)
     {
-        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4)"
+        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_3_VARIANTE IN (3,4) AND KV_1_NUMMER < 9999"
     }
     else
     {
-        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr
+        var query_max_kvNummer = "SELECT SUBSTR('000' || CAST (IFNULL(MAX(KV_1_NUMMER),0)+1 as text), -4, 4) max_kvNummer FROM offert WHERE kv_0_jahr = " +  kvJahr + " AND KV_1_NUMMER < 9999"
     }
 
     const kvNummer = await db.get(query_max_kvNummer)

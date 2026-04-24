@@ -29,6 +29,7 @@ var async_DBMODULE = require('../../js/modules/db/async_db.js');
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
+console.log('1 connectToDB 22')
 
 var windowTitle = $('#edit_sidebar .inner h2');
 
@@ -224,10 +225,10 @@ function emptyFields()
     $('.arbeitsaufwandTable').empty()
     $('.materialaufwandTable').empty()
 
-    $('#gesArbeitsaufwandStd').val(0,00)
-    $('#gesArbeitsaufwandPrEin').val(0,00)
-    $('#sumMaterialaufwandNetto').val(0,00)
-    $('#sumMaterialaufwand').val(0,00)
+    $('#gesArbeitsaufwandStd').val('0,00')
+    $('#gesArbeitsaufwandPrEin').val('0,00')
+    $('#sumMaterialaufwandNetto').val('0,00')
+    $('#sumMaterialaufwand').val('0,00')
 
 }
 
@@ -355,10 +356,10 @@ function emptyFieldsVariant(p_args)
     $('.arbeitsaufwandTable').empty()
     $('.materialaufwandTable').empty()
 
-    $('#gesArbeitsaufwandStd').val(0,00)
-    $('#gesArbeitsaufwandPrEin').val(0,00)
-    $('#sumMaterialaufwandNetto').val(0,00)
-    $('#sumMaterialaufwand').val(0,00)
+    $('#gesArbeitsaufwandStd').val('0,00')
+    $('#gesArbeitsaufwandPrEin').val('0,00')
+    $('#sumMaterialaufwandNetto').val('0,00')
+    $('#sumMaterialaufwand').val('0,00')
 }
 
 ipcRenderer.on('empty-input-fields-offert-variant', (event, arg) => 
@@ -1535,23 +1536,20 @@ function addMaterialPosition(matUID)
 }
 
 function createNewKVExcel(p_kvNummer, p_nachname, p_kundenNummer, p_betreff)
-{
-    //alert('create: ' + p_kvNummer)
+{    
     new_filename = p_kvNummer + '_' + p_nachname + '_' + p_kundenNummer + '__(' + p_betreff + ')'
 
     fs.copyFile(_filepath + 'KV22A.xlsx', _filepath + 'KV\\KV'+new_filename+'.xlsx', (err) => 
     {
         if (err) throw err;
-        console.log('!!!!!!File A was copied to destination!!!!!!!');
-        //alert('copy')
+        // console.log('!!!!!!File A was copied to destination!!!!!!!');
 
         fs.copyFile(_filepath + 'KV22B.xlsx', _filepath + 'KV\\B\\'+new_filename+'.xlsx', (err) => 
         {
             if (err) throw err;
-            console.log('!!!!!!File B was copied to destination!!!!!!!');
-            //alert('copy')
-        });
-    });
+            // console.log('!!!!!!File B was copied to destination!!!!!!!');            
+        })
+    })
 }
 
 
@@ -4714,6 +4712,13 @@ function createFileStructureKV(folderName)
     main_dir = _filepath + "KVData\\"+folderName
     pdf_dir = _filepath + "KVData\\"+folderName+"\\PDF"
     images_dir = _filepath + "KVData\\"+folderName+"\\Bilder"
+    images_pkbs_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PKBS"
+    images_plik_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PLIK"
+    images_pmea_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PMEA"
+    images_puma_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PUMA"
+    images_pvbn_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PVBN"
+    images_pvbv_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PVBV"    
+
     rechnungen_dir = _filepath + "KVData\\"+folderName+"\\Rechnungen"
     sonstiges_dir = _filepath + "KVData\\"+folderName+"\\Sonstiges"
     mails_dir = _filepath + "KVData\\"+folderName+"\\Mails"
@@ -4726,6 +4731,13 @@ function createFileStructureKV(folderName)
     createDirectory(sonstiges_dir)
     createDirectory(mails_dir)
     createDirectory(verwaltungs_dir)
+
+    createDirectory(images_pkbs_dir)
+    createDirectory(images_plik_dir)
+    createDirectory(images_pmea_dir)
+    createDirectory(images_puma_dir)
+    createDirectory(images_pvbn_dir)
+    createDirectory(images_pvbv_dir)    
 }
 
 function createALLKVFileStructure()

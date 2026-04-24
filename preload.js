@@ -7,6 +7,16 @@
 
 require('module').globalPaths.push(__dirname + '/node_modules');
 
+const initSqlJs = require('sql.js');
+
+window.initSql = async function() {
+  return initSqlJs({
+    locateFile: file => `node_modules/sql.js/dist/${file}`,
+    INITIAL_MEMORY: 256 * 1024 * 1024,
+    ALLOW_MEMORY_GROWTH: true
+  });
+};
+
 window.addEventListener('DOMContentLoaded', () => {
   const replaceText = (selector, text) => {
     const element = document.getElementById(selector)

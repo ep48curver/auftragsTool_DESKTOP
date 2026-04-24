@@ -8,6 +8,14 @@
 
 const path = require('path');
 
+// window.Module = {
+//   INITIAL_MEMORY: 268435456,
+// onRuntimeInitialized() {
+//     console.log("memory:", Module.HEAPU8.buffer.byteLength);
+//   }  
+// };
+
+
 const sqlite = require('sqlite3').verbose();
 const electron = require('electron')
 const {ipcRenderer, Accelerator} = require('electron')
@@ -18,11 +26,18 @@ const ExcelJS = require('exceljs')
 var app = require('electron').remote; 
 var dialog = app.dialog;
 var fs = require('fs');
-
+var fs_extra = require('fs-extra')
 
 var sqliteSYNC = require("sqlite-sync")
-
+var moment = require('moment')
+require('moment/locale/de')
+console.log('moment/locale: ' + moment.locale())
+console.log('moment/locales: ' + moment.locales())
 //var testGlobal = app.getGlobal('G_filePath')
+
+// moment.updateLocale('en', {
+//   weekdaysShort : ["Son", "Mon", "Die", "Mit", "Don", "Fre", "Sam"]
+// });
 
 const csv = require('csv-parser');
 
@@ -31,7 +46,7 @@ require('./src/components/objects/kunde_email')
 require('./src/components/objects/lieferant')
 require('./src/components/objects/dokument')
 require('./src/components/objects/offert')
-require('./src/components/windows/offertePreview')
+//require('./src/components/windows/offertePreview')
 require('./src/components/objects/buchung')
 
 var tempTable_importData = []
@@ -57,24 +72,24 @@ var material_csv_fields = {
 var google_contact_csv_fields = {
 
   // CustomFields for GUID, Kundennummer 
-  "CF1_T": "Custom Field 1 - Type",
+  "CF1_T": "Custom Field 1 - Label",
   "CF1_V": "Custom Field 1 - Value",       
-  "CF2_T": "Custom Field 2 - Type",
+  "CF2_T": "Custom Field 2 - Label",
   "CF2_V": "Custom Field 2 - Value",       
 
-  "Organization": "Organization 1 - Name",
+  "Organization": "Organization Name",
 
-  "GroupMembership": "Group Membership",    // Labels von Google zum Auslesen der Kontaktart (Lieferant, Kunde, ...)
+  "GroupMembership": "Labels",    // Labels von Google zum Auslesen der Kontaktart (Lieferant, Kunde, ...)
   "Name": "Name",                        // kompletter Name mit Pre/suffix
   
   "AdditionalName": "Additional Name",
   "BillingInformation": "Billing Information",
   "Birthday": "Birthday",
 
-  "OrganizationName": "Organization 1 - Name",
-  "FamilyName": "Family Name",
+  "OrganizationName": "Organization Name",
+  "FamilyName": "Last Name",
   "Gender": "Gender",
-  "GivenName": "Given Name",
+  "GivenName": "First Name",
   "GivenNameYomi": "Given Name Yomi",
   "NamePrefix": "Name Prefix",
   "NameSuffix": "Name Suffix",
@@ -82,7 +97,7 @@ var google_contact_csv_fields = {
   "Notes": "Notes",
 
   // complete adresse with street zip city country
-  "AddressTypeA1": "Address 1 - Type",
+  "AddressTypeA1": "Address 1 - Label",
   "AddressA1": "Address 1 - Formatted",
   "CityA1": "Address 1 - City",
   "CountryA1": "Address 1 - Country",
@@ -91,7 +106,7 @@ var google_contact_csv_fields = {
   "RegionA1": "Address 1 - Region",
   "StreetA1": "Address 1 - Street",
 
-  "AddressTypeA2": "Address 2 - Type",
+  "AddressTypeA2": "Address 2 - Label",
   "AddressA2": "Address 2 - Formatted",
   "CityA2": "Address 2 - City",
   "CountryA2": "Address 2 - Country",
@@ -100,7 +115,7 @@ var google_contact_csv_fields = {
   "RegionA2": "Address 2 - Region",
   "StreetA2": "Address 2 - Street",
 
-  "AddressTypeA3": "Address 3 - Type",
+  "AddressTypeA3": "Address 3 - Label",
   "AddressA3": "Address 3 - Formatted",
   "CityA3": "Address 3 - City",
   "CountryA3": "Address 3 - Country",
@@ -109,7 +124,7 @@ var google_contact_csv_fields = {
   "RegionA3": "Address 3 - Region",
   "StreetA3": "Address 3 - Street",  
 
-  "AddressTypeA4": "Address 4 - Type",
+  "AddressTypeA4": "Address 4 - Label",
   "AddressA4": "Address 4 - Formatted",
   "CityA4": "Address 4 - City",
   "CountryA4": "Address 4 - Country",
@@ -118,22 +133,22 @@ var google_contact_csv_fields = {
   "RegionA4": "Address 4 - Region",
   "StreetA4": "Address 4 - Street",    
 
-  "Email1Type": "E-mail 1 - Type",
+  "Email1Type": "E-mail 1 - Label",
   "Email1Value": "E-mail 1 - Value",
-  "Email2Type": "E-mail 2 - Type",
+  "Email2Type": "E-mail 2 - Label",
   "Email2Value": "E-mail 2 - Value",  
-  "Email3Type": "E-mail 3 - Type",
+  "Email3Type": "E-mail 3 - Label",
   "Email3Value": "E-mail 3 - Value",  
-  "Email4Type": "E-mail 4 - Type",
+  "Email4Type": "E-mail 4 - Label",
   "Email4Value": "E-mail 4 - Value",    
 
-  "Phone1Type": "Phone 1 - Type",
+  "Phone1Type": "Phone 1 - Label",
   "Phone1Value": "Phone 1 - Value",
-  "Phone2Type": "Phone 2 - Type",
+  "Phone2Type": "Phone 2 - Label",
   "Phone2Value": "Phone 2 - Value",  
-  "Phone3Type": "Phone 3 - Type",
+  "Phone3Type": "Phone 3 - Label",
   "Phone3Value": "Phone 3 - Value",
-  "Phone4Type": "Phone 3 - Type",
+  "Phone4Type": "Phone 3 - Label",
   "Phone4Value": "Phone 3 - Value"
   
 }
@@ -141,7 +156,8 @@ var google_contact_csv_fields = {
 
 var data_kundenCSV;
 
-const _filepath = "C:\\Software\\"
+//const _filepath = "C:\\Software\\"
+var _filepath = '..\\'
 
 //              ///
 //      _DEV_     ///
@@ -157,7 +173,8 @@ const dbPath = path.resolve(__dirname, './auftraege.db');
 sqliteSYNC.connect(dbPath)
 
 
-window.$ = window.jQuery = require('./src/js/jquery.min.js');
+//window.$ = window.jQuery = require('./src/js/jquery.min.js');
+window.$ = window.jQuery = require('./src/js/jquery-3.7.1.js');
 //window.$ = window.jQuery = require('./src/js/jquery-1.12.4.min.js');
 //window.$ = window.jQuery = require('./src/js/jquery-ui.js');
 
@@ -171,10 +188,12 @@ var async_DBMODULE = require('./src/js/modules/db/async_db.js');
 const { SSL_OP_EPHEMERAL_RSA } = require('constants');
 const { resolve } = require('dns');
 const { con } = require('sqlite-sync');
+const { start } = require('repl');
 
 const BrowserWindow = app.BrowserWindow;
 var pdf_filepath = path.join(__dirname, '../print1.pdf'); 
   
+console.log('1 connectToDB')
 var db = connectToDB()
 
 var pdf_options = {
@@ -198,7 +217,6 @@ ipcRenderer.on('read-file', (event, arg) =>
   readKundenCSV().then(function(rc_fillDataTable)
   {
     console.log('readKundenCSV finished')
-    //alert('finished')
   })
 });
 
@@ -247,6 +265,35 @@ ipcRenderer.on('draw-table-projekte', (event, arg) =>
   $(".notificationbar").fadeOut(6000)
 });
 
+ipcRenderer.on('show-Overlay', (event, arg) => 
+{
+  console.log('--- index.js ON show-Overlay ')
+
+  $('.loadingOverlay').show()
+  $('.loadingOverlayText').html('Lade Kontakte...')
+})
+
+ipcRenderer.on('draw-table-kunden', (event, arg) => 
+{
+  console.log('--- index.js ON draw-table-kunden:' + arg)
+
+  setTimeout(function() 
+  {
+
+    // $('.loadingOverlay').show()
+    // $('.loadingOverlayText').html('Lade Kontakte...')
+
+    refreshDataTable('kontaktTable',0).then(function()
+    {
+      console.log('refreshDataTable finished.....')
+      refreshOverlay()
+    
+    })
+
+  },1)
+
+});
+
 
 ipcRenderer.on('draw-table-offerte', (event, arg) => 
 {
@@ -269,7 +316,114 @@ ipcRenderer.on('draw-table-offerte', (event, arg) =>
 });
 
 
-auftragstoolVersion = '5.3.5'
+ipcRenderer.on('show-termin-nw', (event, arg) => 
+{
+  console.log('--- index.js ON show-termin-nw UID: ' + arg)
+  
+  $('.navEntry_termine').click()
+
+  if (arg[0] == 0)
+  { 
+    wrapperEntry = "protokoll"
+  }
+  else
+  {
+    wrapperEntry = "termin"
+  }
+
+  setTimeout(function() 
+  {
+    $('.wrapperMenu_entry[id="' + wrapperEntry + '"]').click()
+    // var t = $("#terminTable").DataTable()
+    // t.search(arg[2]).draw()
+
+    setTimeout(function()
+    {
+      $('.terminEntry[id="' + arg[1] + '"]').parent().parent().trigger('click')  
+    },50)
+    
+  },400)
+
+});
+
+ipcRenderer.on('show-project-nw', (event, arg) => 
+{
+    console.log('--- index.js ON show-project-nw UID: ' + arg)
+
+    $('.navEntry_projekte').click()
+
+    setTimeout(function()
+    {
+      var t = $("#projektTable").DataTable()
+      t.search(arg[1]).draw()
+      setTimeout(function()
+      {
+        $('.projektEntry[id="' + arg[0] + '"]').trigger('click')  
+      },50)
+
+    },150)
+
+})
+
+ipcRenderer.on('show-offert-nw', (event, arg) => 
+{
+    console.log('--- index.js ON show-offert-nw UID: ' + arg)
+
+    $('.navEntry_offerte').click()
+
+    setTimeout(function()
+    {
+      var t = $("#offertTable").DataTable()
+      t.search(arg[1]).draw()
+      setTimeout(function()
+      {
+           $('.offertEntry').parents('tr').trigger('click')
+      },50)
+
+    },150)
+
+})
+
+ipcRenderer.on('show-aquise-nw', (event, arg) => 
+{
+    console.log('--- index.js ON show-aquise-nw UID: ' + arg)
+
+    $('.navEntry_aquise').click()
+
+    setTimeout(function()
+    {
+      var t = $("#aquiseTable").DataTable()
+      t.search(arg[1]).draw()
+      setTimeout(function()
+      {
+           $('.aquiseEntry').parents('tr').trigger('click')
+      },50)
+
+    },150)
+
+})
+
+ipcRenderer.on('show-divKunden-nw', (event, arg) => 
+{
+    console.log('--- index.js ON show-divKunden-nw UID: ' + arg)
+
+    $('.navEntry_divKunden').click()
+
+    setTimeout(function()
+    {
+      var t = $("#divKundenTable").DataTable()
+      t.search(arg[1]).draw()
+      setTimeout(function()
+      {
+           $('.divKundenEntry').parents('tr').trigger('click')
+      },50)
+
+    },150)
+
+})
+
+
+auftragstoolVersion = '6.0.8'
 
 G_kundenMenuClicked = 0
 
@@ -278,28 +432,107 @@ function showDashboard()
   $('.dashboardText').html('update')
 }
 
+function refreshOverlay()
+{
+  console.log('HIDE')
+  $('.loadingOverlay').hide()       
+}
+
 jQuery(document).ready(function($)
 {
-  console.log('ready');
+  console.log('ready');     
   
   //$('.gradient-box').html('tba')
 
   $(".navigation #welcome").css("border-left","6px solid orange")
   $(".navigation #welcome").css("background-color","#003c6c")
+  $('.navigation_entry[id="kollektionen"]').hide()
+  $('.navigation_entry[id="dokumente"]').hide()
+  $('.navigation_entry[id="buchhaltung"]').hide()
+  $('.navigation_entry[id="materialliste"]').hide()
+  //$('.navigation_entry[id="divKunden"]').hide()
   $("#wrapperMenu").hide();
 
   $('#offerte #alle')[0].innerHTML = 'Offerte ' + new Date().getFullYear().toString()
   $('#projekte #alle')[0].innerHTML = 'Projekte' // + new Date().getFullYear().toString()
+
+  fp_tDF_rowDatumAb_val = flatpickr("#tDF_rowDatumAb_val", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }
+  });
+
+  fp_tDF_rowDatumBis_val = flatpickr("#tDF_rowDatumBis_val", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }    
+  });  
+
+  fp_tF_rowEingabedatum_val = flatpickr("#tF_rowEingabedatum_val", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }    
+  });    
+
+  fp_tF_rowDatumAb_val = flatpickr("#tF_rowDatumAb_val", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }    
+  });    
+
+  fp_tF_rowDatumBis_val = flatpickr("#tF_rowDatumBis_val", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }    
+  });      
+
+  fp_tF_BetragDatum_val = flatpickr("#kassa_transaktionsDatum", {
+    altInput: true,
+    altFormat: "ymd",
+    dateFormat: "Y-m-d",
+    weekNumbers: true,
+    allowInput: true,
+    locale: {
+        firstDayOfWeek: 1
+    }    
+  });      
+
+
+
+  // flatpickr("#tDF_rowDatumBis_val", {});
 
   $('.a_action_icon_preview').on('click',function(e) 
   { 
      e.preventDefault()
      e.stopPropagation()  
 
-     alert('offerte preview')
   });  
-
-
+  
   $("#minimize-dok").on('click',function(e) 
   { 
      e.preventDefault()
@@ -340,8 +573,6 @@ jQuery(document).ready(function($)
     window.close();
  });
 
-
-
   /***************************** MENÜPUNKTE *************************************/
   $(".navEntry_dashboard").on('click',function(evt) 
   { 
@@ -357,6 +588,26 @@ jQuery(document).ready(function($)
     $(".topbar_title").html('Dashboard')
     $("#wrapperMenu").hide();
   });
+
+  $(".navEntry_suche").click(function(evt) 
+  {     
+    console.log('suche click')
+
+    // $('.loadingOverlay').show()
+    // $('.loadingOverlayText').html('Lade Offerte...')
+    hideAllSections()        
+    $("#wrapper #suche").show()       
+    $('#wrapperMenu #suche').addClass('wrapperMenu_entry_selected')
+
+    displayActiveMenuEntry()
+    $(".navigation #suche").css("border-left","6px solid orange") 
+    $(".navigation #suche").css("background-color","#003c6c")
+    
+    refreshSuche('sucheTable')
+
+    $(".topbar_title").html('Suche')
+    //$("#wrapperMenu").hide()    
+  });  
 
   $(".navEntry_dokumentenbibliothek").on('click',function(evt) 
   {     
@@ -401,18 +652,12 @@ jQuery(document).ready(function($)
       
       })
 
-      evt.stopImmediatePropagation()
-      evt.preventDefault()
     },1)
 
   });
 
 
-  function refreshOverlay()
-  {
-    console.log('HIDE')
-    $('.loadingOverlay').hide()       
-  }
+
 
   $(".navEntry_kollektionen").click(function(evt) 
   { 
@@ -449,14 +694,69 @@ jQuery(document).ready(function($)
     $("#wrapperMenu").show()
   });
 
+  $(".navEntry_aquise").click(function(evt) 
+  {    
+    console.log('aquise click')
+
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Kundenaquise...')
+    hideAllSections()    
+    $("#wrapper #aquise").show()       
+    $('#aquise .wrapperMenu_entry').removeClass('wrapperMenu_entry_selected')  
+    $('#wrapperMenu #aktiv').addClass('wrapperMenu_entry_selected')
+
+    displayActiveMenuEntry()
+    $(".navigation #aquise").css("border-left","6px solid orange") 
+    $(".navigation #aquise").css("background-color","#003c6c")    
+    $('.protokollContainer').empty()
+
+    refreshDataTableAquise('aquiseTable',0).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })    
+
+    $(".topbar_title").html('Kundenaquise')
+    //$("#wrapperMenu").hide()        
+  })
+
+  $(".navEntry_divKunden").click(function(evt) 
+  {    
+    console.log('divKunden click')
+
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade diverse Kunden ...')
+    hideAllSections()    
+    $("#wrapper #divKunden").show()       
+    $('#divKunden .wrapperMenu_entry').removeClass('wrapperMenu_entry_selected')  
+    $('#wrapperMenu #aktiv').addClass('wrapperMenu_entry_selected')
+
+    displayActiveMenuEntry()
+    $(".navigation #divKunden").css("border-left","6px solid orange") 
+    $(".navigation #divKunden").css("background-color","#003c6c")    
+    $('.protokollContainer').empty()
+
+    refreshDataTableDivKunden('divKundenTable',0).then(function()
+    {
+      console.log('refreshDataTableDivKunden finished')
+      refreshOverlay()      
+    })    
+
+    $(".topbar_title").html('diverse Kunden')
+    //$("#wrapperMenu").hide()        
+  })  
+
   $(".navEntry_offerte").click(function(evt) 
   {     
-    console.log('offerte Click')
+    console.log('offerte click')
+
     $('.loadingOverlay').show()
     $('.loadingOverlayText').html('Lade Offerte...')
     hideAllSections()    
     // $('div#offerte.navigation_entry').hide()
-    $("#wrapper #offerte").show()       
+    $("#wrapper #offerte").show()     
+    $('#offerte .wrapperMenu_entry').removeClass('wrapperMenu_entry_selected')  
+    $('#wrapperMenu #uv').addClass('wrapperMenu_entry_selected')
 
     displayActiveMenuEntry()
     $(".navigation #offerte").css("border-left","6px solid orange") 
@@ -466,7 +766,7 @@ jQuery(document).ready(function($)
     refreshDataTableOffert('offertTable',0,1,0) 
 
     $(".topbar_title").html('Offerte')
-    $("#wrapperMenu").hide()
+    //$("#wrapperMenu").hide()    
   });  
 
   $(".navEntry_projekte").click(function(evt) 
@@ -477,13 +777,13 @@ jQuery(document).ready(function($)
     setTimeout(function() 
     {
           hideAllSections()    
-          $("#wrapper #projekte").show()       
+          $("#wrapper #projekte").show()   
+          $('#wrapperMenu #alle').addClass('wrapperMenu_entry_selected')    
           $('#add_projektAktivitaet').prop('disabled',false)
 
           displayActiveMenuEntry()
           $(".navigation #projekte").css("border-left","6px solid orange") 
           $(".navigation #projekte").css("background-color","#003c6c")
-
 
           refreshDataTableProjekt('projektTable',0,1,new Date().getFullYear().toString()).then(function()
           {
@@ -493,84 +793,849 @@ jQuery(document).ready(function($)
             
           })
           
-
-          $('.p_containerRight').hide()
-
+          $('.projektetableContainer .p_containerRight').hide()
           $(".topbar_title").html('Projekte')
           $("#wrapperMenu").hide()
     },1)
   });    
 
   $(".navEntry_termine").click(function(evt) 
-  { 
-    console.log('ol show')
+  {     
+    deactivate_timButtons()    
     $('.loadingOverlay').show()
-    $('.loadingOverlayText').html('Lade Termine...')
+    $('.loadingOverlayText').html('Lade Termine / Protokolle ...')
+    
+    setTimeout(function() 
+    {   
+      hideAllSections()    
+      $("#wrapper #termine").show()     
+      $('#termine .wrapperMenu_entry').removeClass('wrapperMenu_entry_selected')  
+      $('#wrapperMenu #termin').addClass('wrapperMenu_entry_selected')  
+  
+      $('#add_protocol').hide()
+      $('.buttonContainer_zeitraum_protokolle').hide()
+      $('.terminBeziehungInsertRow').hide()
+      $('.terminKassaInsertRow').hide()
+      $('.terminetableContainer .p_containerRight').hide()
+      // $('#add_terminbeziehung').prop('disabled',true)
 
-    hideAllSections()    
-    $("#wrapper #termine").show()       
+      displayActiveMenuEntry()
+      $(".navigation #termine").css("border-left","6px solid orange") 
+      $(".navigation #termine").css("background-color","#003c6c")
 
-    displayActiveMenuEntry()
-    $(".navigation #termine").css("border-left","6px solid orange") 
-    $(".navigation #termine").css("background-color","#003c6c")
+      radios = $('input[name="modulArt"]')
+      radios.get(0).setAttribute('checked',true)
 
-    function1(1).then(function()
-    {      
-      refreshTermine()
-       
-    })
+      radiosBez = $('input[name="modulArtBez"]')
+      radiosBez.get(0).setAttribute('checked',true)
+
+      d = new Date()
+      d.setDate(d.getDate() - 1)
+      month = d.getMonth()+1
+      day = d.getDate()
+      todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      $('#inputZeitraumVon').val(todayDate)
+
+      //dBis = new Date(Date.now() + 12096e5)
+      dBis = new Date()
+      dBis.setDate(d.getDate() + 21)
+      monthBis = dBis.getMonth()+1
+      dayBis = dBis.getDate()      
+      bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+      $('#inputZeitraumBis').val(bisDate)      
+
+      fillDDMainuser('modulArt','selectMainuser')
+      fillDDMainuser('modulArtBez','selectBeziehung')
+      fillDD_TerminForm_AddTerminBeziehung('add_selectMainuser')
+      fillDD_TerminForm_AddTerminBeziehung('addDF_selectMainuser')
+
+      $("#mu_alle").prop("checked", true)
+      $("#muBez_alle").prop("checked", true)
+      $("#toggle-a").prop("checked", true)
+
+      $('#selectMainuser').val(-1)
+      $('#selectMainuser').trigger('change')
+
+      $('#selectBeziehung').val(-1)
+      $('#selectBeziehung').trigger('change')   
+
+      termineParams = getTermineFilter()
+
+      refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+        // refreshTermineKassen("terminKassenTable").then(function() {
+        //   refreshTermineBeziehungen("terminBeziehungenTable")
+
+        // })
+      })
+      //refreshTermineKassen("terminKassenTable")
+    },1)
 
     //drawDataTable(1,0,0);    
 
-    $(".topbar_title").html('Termine')
+    $(".topbar_title").html('Termine / Protokolle')
     $("#wrapperMenu").hide()
 
-    console.log('click finsih')
   });  
-  
-  function refreshTermine()
-  {
-  
-     console.log('refresh terine')
-     $('.loadingOverlay').hide()
 
+
+  $(".navEntry_budget").click(function(evt) 
+  {     
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Budget...')
+    
+    setTimeout(function() 
+    {  
+
+      hideAllSections()    
+      $("#wrapper #budget").show()    
+
+      displayActiveMenuEntry()
+      $(".navigation #budget").css("border-left","6px solid orange") 
+      $(".navigation #budget").css("background-color","#003c6c")    
+
+      getBudgetTable('budgetTable').then(function()
+      {
+          
+      })    
+
+    },1)
+  })
+
+  // $(".navEntry_protocol").click(function(evt) 
+  // {     
+  //   //$('.loadingOverlay').show()
+  //   $('.loadingOverlayText').html('Lade Protokolle...')
+
+  //   hideAllSections()    
+  //   $("#wrapper #protocol").show()    
+
+  //   displayActiveMenuEntry()
+  //   $(".navigation #protocol").css("border-left","6px solid orange") 
+  //   $(".navigation #protocol").css("background-color","#003c6c")    
+
+  //   refreshProtkolle('protocolTable')
+  // })  
+  
+
+  function getDistinctKassaArten()
+  {
+      return new Promise(function (resolve, reject)
+      {
+          kassaArtenSql = "select DISTINCT(kassa_art) as kassa_art, kassa_art_uid as kassa_art_uid from v_termine_kassen order by kassa_reihenfolge"
+
+          sqliteSYNC.connect(dbPath)
+          row_kassaArten = sqliteSYNC.run(kassaArtenSql)
+          sqliteSYNC.close()
+
+          resolve(row_kassaArten)
+      })
+  }
+
+  function getDistinctKassaArtenSaldos()
+  {
+      return new Promise(function (resolve, reject)
+      {
+          kassaArtenSaldoSql = "select DISTINCT(kassa_art) as kassa_art, kassa_art_uid as kassa_art_uid, sum(betrag) as saldo from v_termine_kassen group by kassa_art order by kassa_reihenfolge"
+
+          sqliteSYNC.connect(dbPath)
+          row_kassaArtenSaldo = sqliteSYNC.run(kassaArtenSaldoSql)
+          sqliteSYNC.close()
+
+          resolve(row_kassaArtenSaldo)
+      })
+  }
+
+  function getDistinctDays()
+  {
+      return new Promise(function (resolve, reject)
+      {
+          daysSql = "SELECT DISTINCT(vorraus_transaktionsdatum) as datum FROM termin_kassa ORDER BY 1 ASC"
+
+          sqliteSYNC.connect(dbPath)
+          row_days = sqliteSYNC.run(daysSql)
+          sqliteSYNC.close()
+
+          resolve(row_days)
+      })
+  }  
+
+  function getDistinctTerminPerDay(p_datum)
+  {
+      return new Promise(function (resolve, reject)
+      {
+          termineSql = "SELECT DISTINCT(fk_termin_uid) as fk_termin_uid, vorraus_transaktionsdatum as datum FROM v_termine_kassen WHERE vorraus_transaktionsdatum = '" + p_datum + "' order by vorraus_transaktionsdatum asc, fk_termin_uid asc, kassa_art_uid asc"
+
+          sqliteSYNC.connect(dbPath)
+          rows_termine = sqliteSYNC.run(termineSql)
+          sqliteSYNC.close()
+
+          resolve(rows_termine)
+      })
+  }  
+
+  function getTerminKassaPerDayAndTermin(p_datum, p_termin_uid)
+  {
+      return new Promise(function (resolve, reject)
+      {          
+          daysSql = "SELECT DISTINCT(v.KASSA_ART_UID), count(v.uid) as ANZAHL, v.UID, v.fk_termin_uid, v.kassa_art, v.VORRAUS_TRANSAKTIONSDATUM, sum(v.betrag) as BETRAG, v.GRUND_TRANSAKTION, (SELECT BEZIEHUNG_BEZEICHNUNG FROM v_termine_budget WHERE UID = v.FK_TERMIN_UID) as terminBezeichnung,(SELECT TEXT_BEZIEHUNGEN FROM v_termine_budget WHERE UID = v.FK_TERMIN_UID) as textBeziehungen FROM v_termine_kassen v WHERE v.vorraus_transaktionsdatum = '" + p_datum + "' and v.fk_termin_uid = '" + p_termin_uid + "' group by KASSA_ART_UID order by vorraus_transaktionsdatum asc, fk_termin_uid asc, kassa_art_uid asc"
+
+          sqliteSYNC.connect(dbPath)
+          row_days = sqliteSYNC.run(daysSql)
+          sqliteSYNC.close()
+
+          resolve(row_days)
+      })
+  }  
+
+  function getBudgetTable(p_datatable_id)
+  {
+      console.log('getBudgetTable')
+      //$('.loadingOverlay').hide()
+
+      var aktDate = new Date()
+      let aktDay = aktDate.getDate().toString()
+      let aktMonth = (aktDate.getMonth()+1).toString()
+      let aktYear = aktDate.getFullYear().toString()        
+      let currentDate = aktYear.toString().substring(2,4) + pad(aktMonth,2) + pad(aktDay,2)
+
+      if ($("#"+p_datatable_id) !== undefined)
+      {
+          var t = $("#"+p_datatable_id).DataTable()
+          t.destroy()
+
+          $("#"+p_datatable_id).remove()
+      }      
+
+      arrayKassaArten = []
+      budgetTableHTML = '<table id="budgetTable" class="display">'
+
+      return new Promise(function (resolve, reject)
+      {    
+          budgetTableHeader = ''
+
+          getBudgetTableHeader().then(function(rc_tableheader)
+          {              
+              arrayKassaArten = rc_tableheader[0]              
+              budgetTableHTML += rc_tableheader[1]
+
+              budgetTableHTML += '<tbody></tbody>'
+              budgetTableHTML += '</table>'
+              $('.budgettableContainer').append(budgetTableHTML)
+
+              refreshBudgetGetRowPerDatumAndTermin().then(function()
+              {
+                  getDistinctKassaArtenSaldos().then(function(rc_saldos) 
+                  {
+                      $('.loadingOverlay').hide()
+                      gesSaldo = 0
+                      budgetTableSaldoHTML = '<tfoot><tr><th></th><th></th>'
+
+                      for(i=0;i<rc_saldos.length;++i)
+                      {
+                          gesSaldo += parseFloat(rc_saldos[i].saldo)
+                          if (parseFloat(rc_saldos[i].saldo) > 0)
+                          {
+                              classN = "greenBackground"
+                          }
+                          else
+                          {
+                              classN = "redBackground"
+                          }
+                          budgetTableSaldoHTML += '<th colspan="3" class="budgetTable_saldofooter ' + classN + '">€ ' + parseFloat(rc_saldos[i].saldo).toFixed(2).replace('.',',') + '</th>'
+                      }
+
+                      budgetTableSaldoHTML += '<th>€ ' + parseFloat(gesSaldo).toFixed(2).replace('.',',') + '</th></tr></tfoot>'
+                      
+                      $('#budgetTable').append(budgetTableSaldoHTML)
+                      //$('#budgetTable tbody').append(budgetTableSaldoHTML)
+
+                      t = $('#'+p_datatable_id).DataTable( 
+                        {            
+                            fixedColumns: 
+                            {
+                              start: 2,
+                              end: 1
+                            },              
+                            fixedHeader: 
+                            {
+                                header: true
+                            },
+                            paging: false,
+                            scrollX: true,
+                            scrollY: "770px",
+                            scrollCollapse: true, 
+                            // buttons: ['excel'],
+                            buttons: [
+                                {
+                                    extend: 'excelHtml5',
+                                    title: currentDate + '_Budget'
+                                }
+                            ],    
+                            layout: {
+                              topStart: 'buttons',
+                              topEnd: 'search'
+                            },
+                            "info": false,
+                            "language": { "search": "" }, 
+                            columnDefs: [{ targets: [0], className: 'budgetTable_Date', width: '100px',render: DataTable.render.datetime('YYMMDD,ddd','de') },
+                                         { targets: [1], className: 'budgetTable_TerminBez', width: '250px'}]
+                        })   
+                  })
+
+        
+              })
+
+                  
+          })
+
+      })
+  }
+
+  function getBudgetTableHeader()
+  {
+      return new Promise(function (resolve, reject)
+      {    
+          budgetBlockHTML = '<th data-dt-order="disable" class="budgetTable_HeaderText">Betrag</th><th class="budgetTable_HeaderText">Text</th><th class="budgetTable_HeaderText">Saldo</th>'
+          budgetTableHeaderHTML = '' 
+          arrayKassaart = []
+
+          getDistinctKassaArten().then(function(rows_kassa)
+          {
+              budgetTableHeaderHTML = '<thead>' +
+                                        '<tr>' +
+                                            '<th rowspan="2">Datum</th>' +    
+                                            '<th class="budgetTable_terminBez" rowspan="2">Terminbezeichnung</th>'                        
+              maxColumns = rows_kassa.length
+
+              // KassaArt - 1st level header
+              for (i = 0; i < rows_kassa.length; ++i) 
+              {
+                  arrayKassaart.push(rows_kassa[i].kassa_art_uid)
+                  budgetTableHeaderHTML += '<th colspan="3" class="dt-center budgetTable_kassaArt">' + rows_kassa[i].kassa_art + '</th>'
+              }
+              budgetTableHeaderHTML += '<th rowspan="2" class="dt-right budgetTable_gesamt">Gesamt</th>' +                                      
+                                  '</tr><tr>' 
+
+              // Detailblock for each KassaArt - 2nd level header                     
+              for (i = 0; i < rows_kassa.length; ++i) 
+              {
+                  budgetTableHeaderHTML += budgetBlockHTML
+              }                                   
+
+              budgetTableHeaderHTML += '</tr></thead>'
+            
+              resolve([arrayKassaart,budgetTableHeaderHTML])
+          })
+
+      })
+  }
+
+  function refreshBudgetGetRowPerDatumAndTermin()
+  {
+      return new Promise(function (resolve, reject)
+      {  
+          saldos_kassaArt = []
+          gesamtsaldo = 0
+
+          budgetTableHTML = '<table id="budgetTable" class="display">'
+          budgetTableBodyHTML = '<tbody>'
+
+          getBudgetTableHeader().then(function(rc_tableheader)
+          {
+              console.log('rc_tableheader: ' + rc_tableheader)
+              budgetTableHTML += rc_tableheader[1]
+
+              for(m=0;m<rc_tableheader[0].length;++m)
+              {
+                  saldos_kassaArt.push(0)
+              }
+
+              getDistinctDays().then(function(rc_distinctDays) 
+              {
+                  for(i=0;i<rc_distinctDays.length;++i)
+                  {
+                      //console.log('datum: ' + rc_distinctDays[i].datum)
+
+                      getDistinctTerminPerDay(rc_distinctDays[i].datum).then(function(rc_distinctTermine)
+                      {                                                          
+                          for(j=0;j<rc_distinctTermine.length;++j)
+                          {
+                              //console.log('termin uid: ' + rc_distinctTermine[j].fk_termin_uid)
+                              console.log('datum: ' + rc_distinctTermine[j].datum)
+
+                              getTerminKassaPerDayAndTermin(rc_distinctTermine[j].datum, rc_distinctTermine[j].fk_termin_uid).then(function(rc_termineKassen)
+                              {
+                                  budgetTableBodyHTML_Row = '<tr>'
+
+                                  gesamtsaldo = 0
+                                  // loop max columns
+                                  for (l=0;l<rc_tableheader[0].length;++l)
+                                  {
+                                      entryFound = 0
+
+                                      // loop for every kassaart per day
+                                      for (k=0;k<rc_termineKassen.length;++k)
+                                      {            
+                                          if (k==0 && l==0)                     
+                                          {
+                                            budgetTableBodyHTML_Row += '<td>' + rc_termineKassen[k].VORRAUS_TRANSAKTIONSDATUM + '</td>'  
+                                            budgetTableBodyHTML_Row += '<td id="' + rc_termineKassen[k].FK_TERMIN_UID + '"><span class="budgettextBezeichnung">' + rc_termineKassen[k].terminBezeichnung + '</span><br><span class="budgettextBeziehungen">' + String(rc_termineKassen[k].textBeziehungen).replace(/\,/g,'<br/>').replace('null','') + "</span>" + '</td>'           
+                                          }                                                
+
+                                          if (rc_termineKassen[k].KASSA_ART_UID == rc_tableheader[0][l])
+                                          {
+                                              saldos_kassaArt[l] += parseFloat(rc_termineKassen[k].BETRAG)
+
+                                              if (parseFloat(saldos_kassaArt[l]) > 0)
+                                              {                                                 
+                                                 classSaldo = 'greenBackground'
+                                              }
+                                              else
+                                              { 
+                                                 classSaldo = 'redBackground'
+                                              }
+
+                                              if (parseFloat(rc_termineKassen[k].BETRAG) > 0)
+                                              {                                                 
+                                                  classBetrag = 'greenCurrency'
+                                              }
+                                              else
+                                              { 
+                                                  classBetrag = 'redCurrency'
+                                              }
+  
+                                              if (rc_termineKassen[k].ANZAHL > 1)
+                                              {
+                                                  multiple = '(+) '
+                                              }
+                                              else
+                                              {
+                                                  multiple = ''
+                                              }
+                                              // fill td
+                                              budgetTableBodyHTML_Row += '<td class="' + classBetrag + '">' + multiple + '€ ' + parseFloat(rc_termineKassen[k].BETRAG).toFixed(2).replace('.',',') + '</td>' 
+                                              budgetTableBodyHTML_Row += '<td class="budgetTable_grund">' + rc_termineKassen[k].GRUND_TRANSAKTION + '</td>'
+                                              budgetTableBodyHTML_Row += '<td class="' + classSaldo + '">€ ' + parseFloat(saldos_kassaArt[l]).toFixed(2).replace('.',',') + '</td>'         
+                                              entryFound = 1                                   
+                                          }       
+                                          else
+                                          {
+                                              // empty td
+                                              // budgetTableBodyHTML += '<td></td>'
+                                              // budgetTableBodyHTML += '<td></td>'
+                                              // budgetTableBodyHTML += '<td></td>'                                          
+                                          }                                                                            
+                                      }
+
+                                      if (entryFound == 0)
+                                      {
+                                          budgetTableBodyHTML_Row += '<td class="budgetTable_betrag"></td>'
+                                          budgetTableBodyHTML_Row += '<td></td>'
+                                          budgetTableBodyHTML_Row += '<td></td>'
+                                      }
+
+                                      if (l==(rc_tableheader[0].length-1) && k==(rc_termineKassen.length)) 
+                                      {
+                                          saldos_kassaArt.forEach(function(itemdata, itemindex)
+                                          {
+                                              gesamtsaldo += parseFloat(itemdata)
+                                          })
+
+                                          budgetTableBodyHTML_Row += '<td>€ ' + parseFloat(gesamtsaldo).toFixed(2).replace('.',',') + '</td>'
+                                          budgetTableBodyHTML_Row += '</tr>'    
+                                          //console.log(budgetTableBodyHTML_Row)                                                             
+                                          console.log('end')
+                                          $('#budgetTable tbody').append(budgetTableBodyHTML_Row)
+                                          resolve(1)
+                                      }
+                                  }
+                                  
+                                  //console.log(budgetTableBodyHTML)
+
+                              }) // getTerminKassaPerDayAndTermin
+                          }
+                          
+                      }) //getDistinctTerminPerDay
+
+                  }
+
+              })
+
+          })                           
+          
+      })
 
   }
 
-  function function1(param, callback) 
+  function refreshSuche(p_datatable_id)
   {
-    
+    console.log('refresh suche')
+
     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+   
+        getAllSuche().then(function(obj_suche)
+        {
+          json_data = JSON.stringify(obj_suche)
+                   
+           fillDataTableSuche(p_datatable_id,json_data).then(function(rc_f)
+           {          
+             resolve(1)
+           })           
+        })
+      })    
+  }
+
+  function refreshTermine(p_datatable_id, p_filter_Mainuserart=0, p_filterMainuserUID=0, p_filter_Beziehungart=0, p_filter_BeziehungartUID=0, p_logicalOperator=0, p_filter_datumAb='', p_filter_datumBis='', p_filter_archiv=0, p_filter_terminProtokoll=0)
+  {
+     console.log('refresh termine')
+     $('.terminetableContainer .p_containerRight').hide()
+     $('.loadingOverlay').hide()
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+   
+        getAllTermine(p_filter_Mainuserart, p_filterMainuserUID, p_filter_Beziehungart, p_filter_BeziehungartUID, p_logicalOperator, p_filter_datumAb, p_filter_datumBis, p_filter_archiv,p_filter_terminProtokoll).then(function(obj_termine)
+        {
+          json_data = JSON.stringify(obj_termine)
+                   
+           fillDataTableTermine(p_datatable_id,json_data,p_filter_terminProtokoll).then(function(rc_f)
+           {          
+             resolve(1)
+           })           
+        })
+      })
+  }
+
+  function refreshTerminDetails(p_termin_uid)
+  {
+    console.log('refreshTerminDetails')
+    //fillDD_TerminForm_AddTerminBeziehung('addDF_selectMainuser')
+
+    fillDD_TerminForm_AddTerminPrioritaet('addDF_selectPrio1')
+    fillDD_TerminForm_AddTerminPrioritaet('addDF_selectPrio2')
+    fillDD_TerminForm_AddTerminPrioritaet('addDF_selectPrio3')
+
+    fillDD_TerminForm_AddTerminArt('addDF_selectTerminart1')
+    fillDD_TerminForm_AddTerminArt('addDF_selectTerminart2')
+    fillDD_TerminForm_AddTerminArt('addDF_selectTerminart3')
+
+    let sql 
+    let form_eingabeDatum, form_mainuserUID, form_freitext, form_kw, form_datumAb, form_zeitVon, form_zeitBis, form_datumBis
+    let form_prio1, form_prio2, form_prio3, form_prioKommentar, form_art1, form_art2, form_art3
+
+    //sql = "SELECT * FROM v_termine_protokolle WHERE UID = " + p_termin_uid
+    sql = "SELECT * FROM mv_termine_alle_details WHERE UID = " + p_termin_uid
+    saldoSql = "SELECT saldo as saldo FROM v_termine_kassensaldo WHERE FK_TERMIN_UID = " + p_termin_uid
+
+    sqliteSYNC.connect(dbPath)
+    row_saldo = sqliteSYNC.run(saldoSql)
+
+    $('.terminKassenHeaderLabel')[0].innerHTML = 'Budget '
+
+    for (i = 0; i < row_saldo.length; ++i) 
+    {     
+        $('.terminKassenHeaderLabel')[0].innerHTML = 'Budget € ' + parseFloat(row_saldo[i].saldo).toFixed(2).replace('.',',')
+    }
+
+    rows_termine = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_termine.length; ++i) 
+    {         
+        form_eingabeDatum = rows_termine[i].EINGABEDATUM
+        split_eingabedatum = form_eingabeDatum.split(' ')
+
+        form_eingabeDatum = split_eingabedatum[0]
+        form_eingabeDatumtime = split_eingabedatum[1]
+
+        switch (rows_termine[i].FK_TERMINBEZIEHUNGART_UID)
+        {
+          case 1: form_mainuserUID = rows_termine[i].FK_TERMINBEZIEHUNGART_UID + '_' + rows_termine[i].FK_PROJEKT_UID
+            break
+
+          case 2: form_mainuserUID = rows_termine[i].FK_TERMINBEZIEHUNGART_UID + '_' + rows_termine[i].FK_KONTAKT_UID
+            break
+
+          case 3: form_mainuserUID = rows_termine[i].FK_TERMINBEZIEHUNGART_UID + '_' + rows_termine[i].FK_OFFERT_UID
+            break
+
+          case 4: form_mainuserUID = rows_termine[i].FK_TERMINBEZIEHUNGART_UID + '_' + rows_termine[i].FK_AQUISE_UID
+            break      
+            
+          case 5: form_mainuserUID = rows_termine[i].FK_TERMINBEZIEHUNGART_UID + '_' + rows_termine[i].FK_DIVKUNDEN_UID
+            break              
+        }
+
+        form_freitext = rows_termine[i].FREITEXT
+        form_kw = rows_termine[i].KW
+
+        form_datumAb = rows_termine[i].TERMIN_AB
+        form_zeitVon = rows_termine[i].VON
+        form_zeitBis = rows_termine[i].BIS
+        form_datumBis = rows_termine[i].TERMIN_BIS
+
+        form_prio1 = rows_termine[i].FK_PRIORITAET_1
+        form_prio2 = rows_termine[i].FK_PRIORITAET_2
+        form_prio3 = rows_termine[i].FK_PRIORITAET_3
+
+        form_prioKommentar = rows_termine[i].PRIO_KOMMENTAR
+
+        form_art1 = rows_termine[i].FK_TERMINART_1
+        form_art2 = rows_termine[i].FK_TERMINART_2
+        form_art3 = rows_termine[i].FK_TERMINART_3
+
+        form_terminText = rows_termine[i].TERMINTEXT
+        form_kalenderText = rows_termine[i].TEXT_KALENDER
+    }
+
+    $('#tDF_rowEingabedatum_val').val(form_eingabeDatum)
+    $('#tDF_rowEingabedatumtime_val').val(form_eingabeDatumtime)
+    $('#addDF_selectMainuser').val(form_mainuserUID).trigger('change')
+
+    $('#tDF_rowFreitext_val').val(form_freitext)  
+    $('#tDF_rowKW_val').val(form_kw)  
+
+    //$('#tDF_rowDatumAb_val').val(form_datumAb)
+    fp_tDF_rowDatumAb_val.setDate(form_datumAb, true)
+    $('#tDF_rowZeitVon_val').val(form_zeitVon)    
+    $('#tDF_rowZeitBis_val').val(form_zeitBis)    
+    //$('#tDF_rowDatumBis_val').val(form_datumBis)
+    fp_tDF_rowDatumBis_val.setDate(form_datumBis, true)
+
+    $('#addDF_selectPrio1').val(form_prio1).trigger('change')
+    $('#addDF_selectPrio2').val(form_prio2).trigger('change')
+    $('#addDF_selectPrio3').val(form_prio3).trigger('change')
+
+    $('#tDF_rowPrioKommentar_val').val(form_prioKommentar)
+
+    $('#addDF_selectTerminart1').val(form_art1).trigger('change')
+    $('#addDF_selectTerminart2').val(form_art2).trigger('change')
+    $('#addDF_selectTerminart3').val(form_art3).trigger('change')
+
+    if (form_terminText != 'undefined')
     {
-
-      setTimeout(function() 
-      {
-        sqliteSYNC.connect(dbPath)
-        rows_kontakte = sqliteSYNC.run('SELECT * FROM v_kontakte')
-
-        if (rows_kontakte.length == 0)
-        {
-          console.log('Fehler Count aktAnzahl')
-        }
-        else
-        {
-          console.log('Anzahl Kontakte: ' + rows_kontakte.length)
-  
-          for (i = 0; i < rows_kontakte.length; ++i) 
-          {
-            console.log('UID: ' + rows_kontakte[i].UID)
-          }
-
-          resolve(1)
-        }
-
-        sqliteSYNC.close()
-        
-      },20)
-
+      $('#tDF_rowTermintext_val').val(form_terminText)
+    }
     
-    })
-  } 
+    if (form_kalenderText != null)
+    {
+      form_kalenderText = form_kalenderText.replace(/[\n\r]+/g, '').replace(/\s{2,10}/g, ' ')    
+      $('#tDF_rowKalendertext_val').val(form_kalenderText)
+    }
+
+    sqliteSYNC.close()
+    console.log('refreshTerminDetails END...')
+  }
+
+  function refreshTermineKassen(p_datatable_id, p_termin_uid)
+  { 
+     $('.loadingOverlay').hide()
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+   
+        getAllTermineKassen(p_termin_uid).then(function(obj_kassen)
+        {
+          json_data = JSON.stringify(obj_kassen)
+   
+        }).then(function()
+        {          
+           fillDataTableTermineKassen(p_datatable_id,json_data).then(function(rc_f)
+           {   
+             resolve(1)
+           })
+           
+         })
+
+     })
+
+  }
+
+  function refreshTermineKassen(p_datatable_id, p_termin_uid)
+  { 
+     console.log('refreshTermineKassen')
+     $('.loadingOverlay').hide()
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+   
+        getAllTermineKassen(p_termin_uid).then(function(obj_kassen)
+        {
+          json_data = JSON.stringify(obj_kassen)
+      
+           fillDataTableTermineKassen(p_datatable_id,json_data).then(function(rc_f)
+           {   
+            console.log('refreshTermineKassen RESOLVE...')
+             resolve(1)
+           })          
+
+         })
+      })
+  }
+
+  // function refreshTermineBeziehungen(p_datatable_id, p_termin_uid)
+  // {    
+  //    $('.loadingOverlay').hide()
+
+  //    return new Promise(function (resolve, reject)
+  //    {
+  //        var t = $("#"+p_datatable_id).DataTable()
+  //        t.destroy()
+   
+  //       getAllTermineBeziehungen(p_termin_uid).then(function(obj_beziehungen)
+  //       {
+  //         json_data = JSON.stringify(obj_beziehungen)
+    
+  //       }).then(function()
+  //       {          
+  //          fillDataTableTermineBeziehungen(p_datatable_id,json_data).then(function(rc_f)
+  //          {       
+  //            resolve(1)
+  //          })
+           
+  //        })
+
+  //    })
+
+  // }
+
+  function refreshTermineBeziehungen(p_datatable_id, p_termin_uid)
+  {    
+     console.log('refreshTermineBeziehungen')
+     $('.loadingOverlay').hide()
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+   
+        getAllTermineBeziehungen(p_termin_uid).then(function(obj_beziehungen)
+        {
+          json_data = JSON.stringify(obj_beziehungen)
+          
+           fillDataTableTermineBeziehungen(p_datatable_id,json_data).then(function(rc_f)
+           {       
+            console.log('refreshTermineBeziehungen RESOLVE...')
+             resolve(1)
+           })
+           
+         })
+
+     })
+
+  }  
+
+  $(document).on('click','#divKundenTable tbody tr', function (event) 
+  {   
+    divKunden_uid = $(this).find('.divKundenEntry').attr('id')
+    console.log(divKunden_uid)
+
+    $('#divKundenTable tr td').removeClass('aquiseEntrySelected')
+    $(this).children().addClass('aquiseEntrySelected')    
+   
+    getDivKundenProtocols(divKunden_uid)
+  })
+
+
+  $(document).on('click','#aquiseTable tbody tr', function (event) 
+  {   
+    aquise_uid = $(this).find('.aquiseEntry').attr('id')
+    console.log(aquise_uid)
+
+    $('#aquiseTable tr td').removeClass('aquiseEntrySelected')
+    $(this).children().addClass('aquiseEntrySelected')    
+
+    getAquiseProtocols(aquise_uid)
+  })
+
+  $(document).on('click','#terminTable tbody tr', function (event) 
+  {    
+    beziehung_uid = $(this).children().first().children().attr('id')
+    console.log(beziehung_uid)
+
+    $('#terminTable tr td').removeClass('terminEntrySelected')
+    $(this).children().addClass('terminEntrySelected')
+    $('#selectedTerminUID').val(beziehung_uid)
+    $('.terminetableContainer .p_containerRight').css('display','flex')
+    //$('.p_containerRight').show()
+    // $('#add_terminbeziehung').prop('disabled',false)
+
+    if ($(this).children().first().children().hasClass('protocol'))
+    {
+        $('.terminKassen').hide()
+        // $('.tDF_row.Mainuser').hide()
+        // $('.tDF_row.Kalenderwoche').hide()
+        // $('.tDF_row.DatumAb').hide()
+        // $('.tDF_row.ZeitVon').hide()
+        // $('.tDF_row.Prio1').hide()
+        // $('.tDF_row.PrioKommentar').hide()
+        // $('.tDF_row.Terminart1').hide()
+        // $('.tDF_row.Termintext').hide()
+
+        $(".terminBeziehungenHeaderLabel")[0].innerText = 'Protokolldetails'
+      
+        // refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid)
+        // refreshTerminDetails(beziehung_uid)      
+
+        // erheblicher Performanceschub bei Promise.all() !?!?!
+        $('.terminetableContainer .p_containerRight').css('filter','blur(0px)')
+        $('.tDF_row.Terminart1 .tDF_row_label')[0].innerText = 'Protokollarten'
+        $('.tDF_row.Prio1').hide()
+        $('.tDF_row.Kalendertext').hide()
+        //$('#addDF_selectTerminart3').parent().css('display','flex')
+
+        console.log('promise all start');
+        Promise.all([refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid), refreshTerminDetails(beziehung_uid)])
+        .then((values) => {
+          console.log('promise all done');
+          //$('.terminetableContainer .p_containerRight').css('filter','blur(0px)')
+        })
+        .catch((err) => {
+          console.log("promise all error", err);
+        })
+    }
+    else
+    {
+        $('.terminKassen').css('display','flex')
+        $('.tDF_row.Mainuser').css('display','flex')
+        $('.tDF_row.Kalenderwoche').css('display','flex')
+        $('.tDF_row.DatumAb').css('display','flex')
+        $('.tDF_row.ZeitVon').css('display','flex')
+        $('.tDF_row.Prio1').css('display','flex')
+        $('.tDF_row.PrioKommentar').css('display','flex')
+        $('.tDF_row.Terminart1').css('display','flex')
+        $('.tDF_row.Termintext').css('display','flex')
+        $('.tDF_row.Kalendertext').css('display','flex')
+        //$('#addDF_selectTerminart3').parent().hide()
+
+        $(".terminBeziehungenHeaderLabel")[0].innerText = 'Termindetails'
+
+        // refreshTermineKassen("terminKassenTable", beziehung_uid).then(function() {
+        //   refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid)
+        //   refreshTerminDetails(beziehung_uid)
+        // })
+
+        $('.terminetableContainer .p_containerRight').css('filter','blur(0px)')
+        $('.tDF_row.Terminart1 .tDF_row_label')[0].innerText = 'Terminarten'
+        console.log('promise all termine start');
+        Promise.all([refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid), refreshTerminDetails(beziehung_uid), refreshTermineKassen("terminKassenTable", beziehung_uid)])
+        .then((values) => {
+          console.log('promise all termine done');
+        })
+        .catch((err) => {
+          console.log("promise all termine error", err);
+        })        
+    }
+  })
+
 
   $(".navEntry_buchhaltung").on('click',function(evt) 
   {     
@@ -616,6 +1681,27 @@ jQuery(document).ready(function($)
     ipcRenderer.send('open-kunden-window','');
     ipcRenderer.send('empty-fields-kunde-window','');      
   });  
+
+  $(document).on('click','#create_kunde', function (event)     
+  {     
+     ipcRenderer.send('open-contact-window','')      
+     //ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])     
+     ipcRenderer.send('empty-fields-kunde-window','')
+        
+     sqliteSYNC.connect(dbPath)
+     rows_newGUID = sqliteSYNC.run('SELECT MAX(GOOGLE_GUID)+1 AS NEW_GUID FROM kontakt',[])
+   
+     if (rows_newGUID.length == 0)
+     {
+       console.log('Fehler beim ermitteln der nächsten GOOGLE GUID')
+     }
+     else
+     {        
+       ipcRenderer.send('enable-input-controls',[rows_newGUID[0]])   
+     }
+   
+     sqliteSYNC.close()
+  })
 
   $(document).on('click','#import_kunde', function (event)     
   { 
@@ -708,6 +1794,7 @@ jQuery(document).ready(function($)
     ipcRenderer.send('empty-fields-offert-window','')  
   });  
 
+
   $(document).on( "mouseover",'.excelIcon', function(e)   
   {   
     console.log('------------ ON MOUSE OVER excelIcon SHOW TOOLTIP ----------------')
@@ -790,7 +1877,7 @@ jQuery(document).ready(function($)
      else
      {
 
-        $('.offertetableContainer .containerLeft').css('max-width','300px')
+        //$('.offertetableContainer .containerLeft').css('max-width','300px')
 
         table.columns().every(function(i) 
         { 
@@ -837,8 +1924,6 @@ jQuery(document).ready(function($)
 
   $(document).on( "change",'#vspalte', function(e)   
   {     
-    //alert($(this).val())
-
     v = $(this).val()
 
     containerMiddle = $('.containerMiddle')
@@ -891,57 +1976,11 @@ jQuery(document).ready(function($)
         }
     }
 
-    // //allEntries = $('.galEntry .galEntryRowHeader')
-    // allEntries = $('.galEntry')
-
-    // allEntries.each(function(index)
-    // {
-    //     //alert($(this)[0].innerHTML)
-    //     h = String($(this)[0].innerHTML)
-
-    //     c = $(this)
-
-    //     // beide Varianten
-    //     if (v == 1)
-    //     {
-    //       c.show()
-    //     }
-    //     else
-    //     {
-    //       if (v == 2)
-    //       {
-    //         if (h.indexOf("- A") >= 0)
-    //         {
-    //            c.show()
-    //         }
-    //         else
-    //         {
-    //           c.hide()
-    //         }
-    //       }
-    //       else
-    //       {
-    //         if (h.indexOf("- A") >= 0)
-    //         {
-    //            c.hide()
-    //         }
-    //         else
-    //         {
-    //           c.show()
-    //         }          
-    //       }
-    //     }
-    // })
-
-
-
-    //$('#offertTable .selected_offert_row').trigger('click')
   })
   
   $(document).on( "change",'#spalte', function(e)   
   {     
-    alert($(this).val())
-    
+    showMessageBox('info',$(this).val())    
   })
 
 
@@ -976,9 +2015,6 @@ jQuery(document).ready(function($)
 
     folder = $(this).parent().attr('id')
     docName = $(this)[0].innerText
-    //$(this).addClass('dragging');
-    // alert('Folder:: ' + folder)
-    // alert('Name: ' + docName)
 
     pathFile = _filepath + "KVData\\"
 
@@ -990,7 +2026,6 @@ jQuery(document).ready(function($)
     event.stopPropagation();
 
     $(this).addClass('dragging');
-    //alert("dragover!");
   });
 
   $(document).on("dragleave", ".pdfFilesRow", function(event) {
@@ -998,7 +2033,6 @@ jQuery(document).ready(function($)
     event.stopPropagation();
 
     $(this).removeClass('dragging');
-    //alert("dragover!");
   });  
 
   $(document).on("drop", ".pdfFilesRow", function(event) {    
@@ -1158,6 +2192,31 @@ jQuery(document).ready(function($)
       }
   }
 
+  function checkKZHauptOffert(offertUID, maxCount)
+  {
+      selectSql = "SELECT count(*) as aktAnzahl FROM offert_schluesselwort WHERE FK_OFFERT_UID = ? AND KZ_HAUPT = 1"
+
+      rows_aktAnzahl = sqliteSYNC.run(selectSql,[offertUID])
+
+      if (rows_aktAnzahl.length == 0)
+      {
+        console.log('Fehler Count aktAnzahl')
+      }
+      else
+      {
+        console.log('rows_aktAnzahl: ' + rows_aktAnzahl[0].aktAnzahl)
+
+        if (rows_aktAnzahl[0].aktAnzahl >= maxCount)
+        {           
+           return 0 
+        }
+        else
+        {
+           return 1
+        }
+      }
+  }  
+
   $(document).on('click','.editProjektbezeichnung', function (event)     
   { 
       console.log('editProjektbezeichnung')
@@ -1175,10 +2234,79 @@ jQuery(document).ready(function($)
 
   })  
 
+  $(document).on('click','.offertAktivitaetenControlsSave', function (event)     
+  { 
+     console.log('offertAktivitaetenControlsSave')
+
+     sqliteSYNC.connect(dbPath)
+     pUID = $(this).parent().attr('id')
+
+     aktRow = $('.offertAktivitaetenRow[id="' + pUID + '"]')
+     
+     aktDatum = $('.aktivitaetDatum').val()
+     aktBezeichnung = $('.aktivitaetTitle').val()
+
+     if ($('.offertAktivitaetenRow[id="' + pUID + '"] .schluesselwortKZHaupt:checked').val() == 'on')
+     {
+         pKZHaupt = 1          
+         if (!checkKZHaupt($('.offertEntrySelected').attr('id'), 5))
+         { 
+             showMessageBox('info','Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+             return
+         }  
+         aktRow.addClass('offertAktivitaetenRowHaupt')
+     }
+     else
+     {
+         pKZHaupt = 0
+         aktRow.removeClass('offertAktivitaetenRowHaupt')
+     }     
+
+     udpateSql = "UPDATE offert_schluesselwort SET DATUM = ?, SCHLUESSELWORT = ?, KZ_HAUPT = ? WHERE UID = ?"
+     console.log('udpateSql: ' + udpateSql)
+     
+     update_pUID = sqliteSYNC.run(udpateSql, [aktDatum, aktBezeichnung, pKZHaupt, pUID])  
+     
+     aktRow.empty()     
+
+     if (pKZHaupt == 1)
+     {
+       cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+     }
+     else
+     {
+       cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+     }
+
+     editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+     deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+     htmlBlock =     '<div class="offertAktivitaetenControlsEdit">' +
+                         editIcon +
+                     '</div>' +
+                     '<div class="offertAktivitaetenControlsDel">' +
+                         deleteIcon +
+                     '</div>' +                            
+                     '<div class="offertAktivitaetenDatum">' +
+                          aktDatum +
+                     '</div>' +
+                     '<div class="offertAktivitaetenTitle">' +
+                          aktBezeichnung + 
+                     '</div>' +
+                     '<div class="offertAktivitaetenKZHaupt">' +
+                         cbHaupt +
+                     '</div>' 
+                 
+     aktRow.append(htmlBlock)      
+     
+     sqliteSYNC.close()
+  })
+
   $(document).on('click','.projektAktivitaetenControlsSave', function (event)     
   { 
       console.log('projektAktivitaetenControlsSave')
 
+      sqliteSYNC.connect(dbPath)
       pUID = $(this).parent().attr('id')
 
       aktRow = $('.projektAktivitaetenRow[id="' + pUID + '"]')
@@ -1191,7 +2319,7 @@ jQuery(document).ready(function($)
           pKZHaupt = 1          
           if (!checkKZHaupt($('.projektEntrySelected').attr('id'), 5))
           { 
-              alert('Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+              showMessageBox('info','Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
               return
           }  
           aktRow.addClass('projektAktivitaetenRowHaupt')
@@ -1204,7 +2332,7 @@ jQuery(document).ready(function($)
       
       udpateSql = "UPDATE projekt_schluesselwort SET DATUM = ?, SCHLUESSELWORT = ?, KZ_HAUPT = ? WHERE UID = ?"
       console.log('udpateSql: ' + udpateSql)
-      sqliteSYNC.connect(dbPath)
+      
       update_pUID = sqliteSYNC.run(udpateSql, [aktDatum, aktBezeichnung, pKZHaupt, pUID])  
       
       aktRow.empty()
@@ -1239,6 +2367,52 @@ jQuery(document).ready(function($)
                   
       aktRow.append(htmlBlock)      
 
+      sqliteSYNC.close()
+
+  })
+
+  $(document).on('click','.offertAktivitaetenControlsCancelSave', function (event)     
+  { 
+    console.log('offertAktivitaetenControlsCancelSave')
+
+    pUID = $(this).parent().attr('id')
+
+    aktRow = $('.offertAktivitaetenRow[id="' + pUID + '"]')
+    
+    aktDatum = oldDatum
+    aktBezeichnung = oldBezeichnung
+
+    if (oldKZHaupt == 1)
+    {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'          
+    }
+    else
+    {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+    }
+
+    aktRow.empty()
+
+    editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+    deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+    htmlBlock =     '<div class="offertAktivitaetenControlsEdit">' +
+                        editIcon +
+                    '</div>' +
+                    '<div class="offertAktivitaetenControlsDel">' +
+                        deleteIcon +
+                    '</div>' +                            
+                    '<div class="offertAktivitaetenDatum">' +
+                         aktDatum +
+                    '</div>' +
+                    '<div class="offertAktivitaetenTitle">' +
+                         aktBezeichnung + 
+                    '</div>' +
+                    '<div class="offertAktivitaetenKZHaupt">' +
+                        cbHaupt +
+                    '</div>' 
+                
+    aktRow.append(htmlBlock)       
   })
 
   $(document).on('click','.projektAktivitaetenControlsCancelSave', function (event)     
@@ -1285,9 +2459,86 @@ jQuery(document).ready(function($)
       aktRow.append(htmlBlock)          
   })  
 
+  $(document).on('click','.offertAktivitaetenControlsAdd', function (event)     
+  { 
+     console.log('offertAktivitaetenControlsAdd')
+     
+     sqliteSYNC.connect(dbPath)
+
+     pUID = $('.selected_offert_row #hiddenOffertUID').val()
+     pDatum = $('.offertetableContainer .aktivitaetDatum').val()
+     pAktivitaet = $('.offertetableContainer .aktivitaetTitle').val()
+     pKZHaupt = 0
+
+     if ($('.offertAktivitaetenRow[id="-1"] .schluesselwortKZHaupt:checked').val() == 'on')
+     {
+         pKZHaupt = 1
+
+         if (!checkKZHauptOffert(pUID, 5))
+         { 
+             showMessageBox('info','Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+             return
+         }          
+     }
+     else
+     {
+         pKZHaupt = 0
+     }
+
+     insertSql = "INSERT INTO offert_schluesselwort (FK_OFFERT_UID, DATUM, SCHLUESSELWORT, KZ_HAUPT) VALUES (?,?,?,?)"
+     console.log('insertSql: ' + insertSql)
+     
+     new_pUID = sqliteSYNC.run(insertSql, [pUID, pDatum, pAktivitaet, pKZHaupt])  
+     console.log('new_pUID: ' + new_pUID)
+
+     conAktivitaet = $('.offertAktivitaetenContainer')
+     $('.offertAktivitaetenRow[id="-1"]').remove()
+
+     if (pKZHaupt == 1)
+     {
+       cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+       htmlBlockBegin = '<div class="offertAktivitaetenRow offertAktivitaetenRowHaupt" id="' + new_pUID + '">'
+     }
+     else
+     {
+       cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+       htmlBlockBegin = '<div class="offertAktivitaetenRow" id="' + new_pUID + '">'
+     }     
+
+     editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+     deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+     htmlBlock = htmlBlockBegin +
+                     '<div class="offertAktivitaetenControlsEdit">' +
+                         editIcon +
+                     '</div>' +
+                     '<div class="offertAktivitaetenControlsDel">' +
+                         deleteIcon +
+                     '</div>' +                            
+                     '<div class="offertAktivitaetenDatum">' +
+                         pDatum +
+                     '</div>' +
+                     '<div class="offertAktivitaetenTitle">' +
+                         pAktivitaet + 
+                     '</div>' +
+                     '<div class="offertAktivitaetenKZHaupt">' +
+                         cbHaupt +
+                     '</div>' +      
+                 '</div>'
+
+     conAktivitaet.prepend(htmlBlock)
+
+     $('#add_offertAktivitaet').prop('disabled',false)     
+
+     sqliteSYNC.close()
+
+  })
+
   $(document).on('click','.projektAktivitaetenControlsAdd', function (event)     
   { 
       console.log('projektAktivitaetenControlsAdd')
+
+      sqliteSYNC.connect(dbPath)
 
       pUID = $('.projektEntrySelected').attr('id')
       pDatum = $('.aktivitaetDatum').val()
@@ -1300,7 +2551,7 @@ jQuery(document).ready(function($)
 
           if (!checkKZHaupt(pUID, 5))
           { 
-              alert('Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
+              showMessageBox('info','Es dürfen maximal 5 Hauptschlüsselwörter angelegt werden!')
               return
           }          
       }
@@ -1312,7 +2563,7 @@ jQuery(document).ready(function($)
 
       insertSql = "INSERT INTO projekt_schluesselwort (PROJEKT_UID, DATUM, SCHLUESSELWORT, KZ_HAUPT) VALUES (?,?,?,?)"
       console.log('insertSql: ' + insertSql)
-      sqliteSYNC.connect(dbPath)
+      
       new_pUID = sqliteSYNC.run(insertSql, [pUID, pDatum, pAktivitaet, pKZHaupt])  
       console.log('new_pUID: ' + new_pUID)
 
@@ -1351,10 +2602,68 @@ jQuery(document).ready(function($)
                       '</div>' +      
                   '</div>'
 
-      conAktivitaet.append(htmlBlock)
+      conAktivitaet.prepend(htmlBlock)
 
       $('#add_projektAktivitaet').prop('disabled',false)
+
+      sqliteSYNC.close()
   })    
+
+  $(document).on('click','.offertAktivitaetenControlsEdit', function (event)     
+  { 
+      console.log('offertAktivitaetenControlsEdit')
+
+      pUID = $(this).parent().attr('id')
+
+      aktRow = $('.offertAktivitaetenRow[id="' + pUID + '"]')
+      
+      aktDatum = $('.offertAktivitaetenRow[id="' + pUID + '"] .offertAktivitaetenDatum')[0].innerText
+      oldDatum = $('.offertAktivitaetenRow[id="' + pUID + '"] .offertAktivitaetenDatum')[0].innerText
+
+      aktBezeichnung = $('.offertAktivitaetenRow[id="' + pUID + '"] .offertAktivitaetenTitle')[0].innerText
+      oldBezeichnung = $('.offertAktivitaetenRow[id="' + pUID + '"] .offertAktivitaetenTitle')[0].innerText
+
+      aktKZHaupt = 0
+      oldKZHaupt = 0
+
+      if ($('.offertAktivitaetenRow[id="' + pUID + '"] .schluesselwortKZHaupt:checked').val() == 'on')
+      {
+          aktKZHaupt = 1
+          oldKZHaupt = 1
+
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked/>'
+      }
+      else
+      {
+          aktKZHaupt = 0
+          oldKZHaupt = 0
+
+          cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt"/>'
+      }
+      aktRow.empty()      
+
+      saveIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2-all" viewBox="0 -2 16 16"><path d="M12.354 4.354a.5.5 0 0 0-.708-.708L5 10.293 1.854 7.146a.5.5 0 1 0-.708.708l3.5 3.5a.5.5 0 0 0 .708 0l7-7zm-4.208 7-.896-.897.707-.707.543.543 6.646-6.647a.5.5 0 0 1 .708.708l-7 7a.5.5 0 0 1-.708 0z"/><path d="m5.354 7.146.896.897-.707.707-.897-.896a.5.5 0 1 1 .708-.708z"/></svg>'
+      cancelIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'      
+
+      htmlBlock =     '<div class="offertAktivitaetenControlsSave">' +
+                          saveIcon +
+                      '</div>' +
+                      '<div class="offertAktivitaetenControlsCancelSave">' +
+                          cancelIcon +
+                      '</div>' +                            
+                      '<div class="offertAktivitaetenDatum">' +
+                          '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
+                      '</div>' +
+                      '<div class="offertAktivitaetenTitle">' +
+                          '<input type="text" name="aktivitaetTitle" tabindex="-1" class="aktivitaetTitle" value="' + aktBezeichnung + '">' +
+                      '</div>' +
+                      '<div class="offertAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' 
+                  
+      aktRow.append(htmlBlock)      
+
+  })
 
   $(document).on('click','.projektAktivitaetenControlsEdit', function (event)     
   { 
@@ -1372,6 +2681,7 @@ jQuery(document).ready(function($)
 
       aktKZHaupt = 0
       oldKZHaupt = 0
+
       if ($('.projektAktivitaetenRow[id="' + pUID + '"] .schluesselwortKZHaupt:checked').val() == 'on')
       {
           aktKZHaupt = 1
@@ -1401,7 +2711,7 @@ jQuery(document).ready(function($)
                           '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
                       '</div>' +
                       '<div class="projektAktivitaetenTitle">' +
-                          '<input type="text" name="aktivitaetTitle" class="aktivitaetTitle" value="' + aktBezeichnung + '">' +
+                          '<input type="text" name="aktivitaetTitle" tabindex="-1" class="aktivitaetTitle" value="' + aktBezeichnung + '">' +
                       '</div>' +
                       '<div class="projektAktivitaetenKZHaupt">' +
                           cbHaupt +
@@ -1413,19 +2723,59 @@ jQuery(document).ready(function($)
 
   $(document).on('click','.projektAktivitaetenControlsDel', function (event)     
   { 
+      sqliteSYNC.connect(dbPath)
       console.log('projektAktivitaetenControlsDel')
       pUID = $(this).parent().attr('id')
       pBez = $(this).parent().find('.projektAktivitaetenTitle')[0].innerText
 
-      confirmValue = confirm('Sind sie sicher das sie das Schlüsselwort "' + pBez + '" löschen wollen?')
+      confirmValue = showMessageBox('question','Sind sie sicher das sie das Schlüsselwort "' + pBez + '" löschen wollen?')
 
-      if (confirmValue)
+      if (!confirmValue)
       {
           deleteSql = "DELETE FROM projekt_schluesselwort WHERE UID = " + pUID
           console.log('deleteSql: ' + deleteSql)
           sqliteSYNC.run(deleteSql)          
           $('.projektAktivitaetenRow[id="' + pUID + '"]').remove()
       }      
+      sqliteSYNC.close()
+  })   
+
+  $(document).on('click','.offertAktivitaetenControlsDel', function (event)     
+  {       
+      sqliteSYNC.connect(dbPath)
+      console.log('offertAktivitaetenControlsDel')
+      pUID = $(this).parent().attr('id')
+      pBez = $(this).parent().find('.offertAktivitaetenTitle')[0].innerText
+
+      stdHeight = parseInt($('.offerteSchluesselwortBox').css('height'))
+      //alert(stdHeight)
+
+      confirmValue = showMessageBox('question','Sind sie sicher das sie das Schlüsselwort "' + pBez + '" löschen wollen?')
+
+      if (!confirmValue)
+      {
+          deleteSql = "DELETE FROM offert_schluesselwort WHERE UID = " + pUID
+          console.log('deleteSql: ' + deleteSql)
+          sqliteSYNC.run(deleteSql)          
+          $('.offertAktivitaetenRow[id="' + pUID + '"]').remove()
+
+          if ($('.offertAktivitaetenRow').length <= 7)
+          {            
+            stdHeight = parseInt($('.offerteSchluesselwortBox').css('height'))
+            stdHeight -= 33
+            console.log('stdHeight: ' + stdHeight)
+            $('.offerteSchluesselwortBox').css('height',stdHeight+'px')      
+            stdMargin = parseInt($('.offertetableContainer .containerMiddle').css('margin-top'))
+            stdMargin -= 33
+            console.log('stdMargin: ' + stdMargin)
+      
+            //DEV
+            stdMargin = 650
+            $('.offertetableContainer .containerMiddle').css('margin-top',stdMargin+'px')
+            $('.offertetableContainer .containerRight').css('margin-top',stdMargin+'px')
+          }
+      }      
+      sqliteSYNC.close()
   })   
   
   $(document).on('click','.projektAktivitaetenControlsCancel', function (event)     
@@ -1434,6 +2784,29 @@ jQuery(document).ready(function($)
 
       $('.projektAktivitaetenRow[id="-1"]').remove()
       $('#add_projektAktivitaet').prop('disabled',false)
+  }) 
+
+  $(document).on('click','.offertAktivitaetenControlsCancel', function (event)     
+  { 
+      console.log('offertAktivitaetenControlsCancel')
+
+      $('.offertAktivitaetenRow[id="-1"]').remove()
+      $('#add_offertAktivitaet').prop('disabled',false)
+
+      if ($('.offertAktivitaetenRow').length <= 7)
+      {
+        stdHeight = parseInt($('.offerteSchluesselwortBox').css('height'))
+        stdHeight -= 33
+        $('.offerteSchluesselwortBox').css('height',stdHeight+'px')
+
+        stdMargin = parseInt($('.offertetableContainer .containerMiddle').css('margin-top'))
+        stdMargin -= 33
+      }
+
+      //DEV
+      stdMargin = 650
+      $('.offertetableContainer .containerMiddle').css('margin-top',stdMargin+'px')
+      $('.offertetableContainer .containerRight').css('margin-top',stdMargin+'px')
   }) 
 
   
@@ -1511,16 +2884,78 @@ jQuery(document).ready(function($)
                           '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
                       '</div>' +
                       '<div class="projektAktivitaetenTitle">' +
-                          '<input type="text" name="aktivitaetTitle" class="aktivitaetTitle">' +
+                          '<input type="text" name="aktivitaetTitle" tabindex="-1" class="aktivitaetTitle">' +
                       '</div>' +
                       '<div class="projektAktivitaetenKZHaupt">' +
                           cbHaupt +
                       '</div>' +      
                   '</div>'
 
-      cont.append(htmlBlock)
+      cont.prepend(htmlBlock)
   })  
 
+
+  $(document).on('click','#add_offertAktivitaet', function (event)     
+  {     
+      console.log('add')
+
+      if ($('.offertAktivitaetenRow').length <= 7)
+      {
+        $('.offertAktivitaetenContainer').scrollTop(0)
+
+        stdHeight = parseInt($('.offerteSchluesselwortBox').css('height'))
+        stdHeight += 33
+        console.log('stdHeight: ' + stdHeight)
+        $('.offerteSchluesselwortBox').css('height',stdHeight+'px')
+  
+        stdMargin = parseInt($('.offertetableContainer .containerMiddle').css('margin-top'))
+        stdMargin -= 60
+        console.log('stdMargin: ' + stdMargin)
+  
+        // stdMargin -= 90
+  
+        //DEV
+        stdMargin = 650
+        $('.offertetableContainer .containerMiddle').css('margin-top',stdMargin+'px')
+        $('.offertetableContainer .containerRight').css('margin-top',stdMargin+'px')        
+      }
+
+      var d = new Date();
+
+      var month = d.getMonth()+1;
+      var day = d.getDate();
+      
+      var aktDatum = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+      
+      $('#add_offertAktivitaet').prop('disabled',true)
+      
+      cont = $('.offertAktivitaetenContainer')
+
+      addIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg>'
+      deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+      cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt">'
+
+      htmlBlock = '<div class="offertAktivitaetenRow" id="-1">' +
+                      '<div class="offertAktivitaetenControlsAdd">' +
+                          addIcon +
+                      '</div>' +
+                      '<div class="offertAktivitaetenControlsCancel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="offertAktivitaetenDatum">' +
+                          '<input type="text" name="aktivitaetDatum" class="aktivitaetDatum" value="' + aktDatum + '">' +
+                      '</div>' +
+                      '<div class="offertAktivitaetenTitle">' +
+                          '<input type="text" name="aktivitaetTitle" tabindex="-1" class="aktivitaetTitle">' +
+                      '</div>' +
+                      '<div class="offertAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' +      
+                  '</div>'
+
+      cont.prepend(htmlBlock)      
+  })
 
   $(document).on('click','.excelIconProjekt', function (event)     
   { 
@@ -1674,6 +3109,22 @@ jQuery(document).ready(function($)
     event.preventDefault()
   })
   
+  $(document).on('click','.folderIconDivKunden', function (event)     
+  {    
+    kvFolder = $(this).attr('data-divKundenbezeichnung')
+    console.log('kvFolder to open: ' + kvFolder)
+
+    shell.openPath(_filepath + 'DivKundenData\\KV' + kvFolder)
+  })
+
+  $(document).on('click','.folderIconAquise', function (event)     
+  {    
+    kvFolder = $(this).attr('data-aquisebezeichnung')
+    console.log('kvFolder to open: ' + kvFolder)
+
+    shell.openPath(_filepath + 'KVAquiseData\\KV' + kvFolder)
+  })
+
   $(document).on('click','.folderIconProjekt', function (event)     
   {     
     projektNum = $(this).attr('id')
@@ -1714,7 +3165,7 @@ jQuery(document).ready(function($)
         $('.offertetableContainer .hideContainerIcon svg').css('transform','rotate(0deg)')
         $('.offertetableContainer .containerLeft').css('left','30px')
 
-        $('.offertetableContainer .containerMiddle').css('margin-left','370px')
+        $('.offertetableContainer .containerMiddle').css('margin-left','380px')
       }
 
   })
@@ -1774,13 +3225,54 @@ jQuery(document).ready(function($)
 
     switch(p)
     {
+      case 'aquise':
+
+            switch($(this).attr('id'))
+            {
+              case 'aktiv': kz_abgeschlossen = 0
+                break;
+
+              case 'inaktiv': kz_abgeschlossen = 1
+                break;
+            }
+
+            $('.protokollContainer').empty()
+            refreshDataTableAquise('aquiseTable',kz_abgeschlossen).then(function()
+            {
+              console.log('refreshDataTableAquise finished')
+              refreshOverlay()      
+            })
+
+      break;
+
+      case 'divKunden':
+
+            switch($(this).attr('id'))
+            {
+              case 'aktiv': kz_abgeschlossen = 0
+                break;
+
+              case 'inaktiv': kz_abgeschlossen = 1
+                break;
+            }
+
+            $('.protokollContainer').empty()
+            refreshDataTableDivKunden('divKundenTable',kz_abgeschlossen).then(function()
+            {
+              console.log('refreshDataTableDivKunden finished')
+              refreshOverlay()      
+            })
+
+      break;      
+
+
+
       case 'material':
 
             var kz_alle = 0
             var kz_aktuell = 0 
             var kz_moebelstoff = 0
             
-
             switch($(this).attr('id'))
             {
               case 'kz_alle_true': kz_alle = 1
@@ -1808,7 +3300,7 @@ jQuery(document).ready(function($)
             switch($(this).attr('id'))
             {
               
-              case "alle": kontakt_art = 0;
+              case "Alle": kontakt_art = 0;
                 break;
               case "Lieferanten": kontakt_art = 6;
                 break;
@@ -1891,7 +3383,120 @@ jQuery(document).ready(function($)
             }  
             
 
-      break;
+        break;
+
+        case 'termine':
+
+        switch_terminProtokoll = 0
+        termin_abgeschlossen = 0
+        deactivate_timButtons()
+
+            switch($(this).attr('id'))
+            {
+              case "termin": termin_abgeschlossen = 0 
+                             switch_terminProtokoll = 0
+                             $('.terminKassen').css('display','flex')
+                             $('.terminetableContainer .p_containerRight').hide()
+                             $('#add_termin').show()
+                             $('#add_protocol').hide()
+                             $('.buttonContainer_zeitraum_termine').show()
+                             $('.buttonContainer_zeitraum_protokolle').hide()
+
+                             d = new Date()
+                             d.setDate(d.getDate() - 1)
+                             month = d.getMonth()+1
+                             day = d.getDate()
+                             todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+                             $('#inputZeitraumVon').val(todayDate)
+
+                             //dBis = new Date(Date.now() + 12096e5)
+                             dBis = new Date()
+                             dBis.setDate(d.getDate() + 21)
+                             monthBis = dBis.getMonth()+1
+                             dayBis = dBis.getDate()      
+                             bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+                             $('#inputZeitraumBis').val(bisDate)                             
+                break;
+              case "protokoll": termin_abgeschlossen = 0
+                                switch_terminProtokoll = 1                          
+                                $('.terminKassen').hide()
+                                $('.terminetableContainer .p_containerRight').hide()
+                                $('#add_termin').hide()
+                                $('#add_protocol').show()       
+                                $('.buttonContainer_zeitraum_termine').hide()
+                                $('.buttonContainer_zeitraum_protokolle').show()                                       
+                                
+                                d = new Date()
+                                d.setDate(d.getDate() - 28)
+                                month = d.getMonth()+1
+                                day = d.getDate()
+                                todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+                                $('#inputZeitraumVon').val(todayDate)
+
+                                //dBis = new Date(Date.now() + 12096e5)
+                                dBis = new Date()
+                                dBis.setDate(d.getDate())
+                                monthBis = dBis.getMonth()+1
+                                dayBis = dBis.getDate()      
+                                bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+                                $('#inputZeitraumBis').val(bisDate)                                    
+
+                break;
+              case "terminProtokoll": termin_abgeschlossen = 0 
+                                      switch_terminProtokoll = 2                           
+                                      $('.terminKassen').css('display','flex')
+                                      $('.terminetableContainer .p_containerRight').hide()
+                                      $('#add_termin').show()
+                                      $('#add_protocol').show()      
+                                      $('.buttonContainer_zeitraum_termine').show()
+                                      $('.buttonContainer_zeitraum_protokolle').show()                                                                               
+                break;
+              case "archiv": termin_abgeschlossen = 1 
+                             switch_terminProtokoll = 0                        
+                             $('.terminKassen').css('display','flex')
+                             $('.terminetableContainer .p_containerRight').hide()
+                             $('#add_termin').show()
+                             $('#add_protocol').show()             
+                              $('.buttonContainer_zeitraum_termine').show()
+                              $('.buttonContainer_zeitraum_protokolle').show()                                                     
+                break;
+            }
+        
+            $('.loadingOverlay').show()
+            $('.loadingOverlayText').html('Lade Termine / Protokolle ...')
+
+            setTimeout(function() 
+            {  
+              // d = new Date()
+              // d.setDate(d.getDate() - 3)
+              // month = d.getMonth()+1
+              // day = d.getDate()
+              // todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+              // $('#inputZeitraumVon').val(todayDate)
+
+              // //dBis = new Date(Date.now() + 12096e5)
+              // dBis = new Date()
+              // dBis.setDate(d.getDate() + 21)
+              // monthBis = dBis.getMonth()+1
+              // dayBis = dBis.getDate()      
+              // bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+              // $('#inputZeitraumBis').val(bisDate)
+
+              $("#mu_alle").prop("checked", true)
+              $("#muBez_alle").prop("checked", true)
+              $("#toggle-a").prop("checked", true)
+
+              $('#selectMainuser').val(-1)
+              $('#selectMainuser').trigger('change')
+
+              $('#selectBeziehung').val(-1)
+              $('#selectBeziehung').trigger('change')   
+
+              termineParams = getTermineFilter()
+              refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])                 
+            },1)
+            
+        break;
 
     }
 
@@ -2144,7 +3749,513 @@ jQuery(document).ready(function($)
 
   });     
 
+  
+  $(document).on('click','.hideFilterTermine', function (event) 
+  {   
+    console.log('hide termineFilter')
 
+    displayVal = $('.erwSucheTermine').css('display')
+
+    if (displayVal == 'none')
+    {
+      $(this).css('height','0px')
+      $('.erwSucheTermine').css('display','flex')
+      //$('.hideFilterTermine_Text').html('Filter ausblenden')
+      $(this).find('svg').css('transform','rotate(90deg)',)
+    }
+    else
+    {
+      $(this).css('height','25px')
+      $('.erwSucheTermine').css('display','none')
+      //$('.hideFilterTermine_Text').html('Filter einblenden')
+      $(this).find('svg').css('transform','rotate(-90deg)',)
+    }
+
+    return false
+  })
+
+  $(document).on('click','.terminHistory_closeBar_icon', function (event) 
+  {   
+    $('.sideBar_TerminHistory').css('display','none')
+
+    return false
+  })
+
+  $(document).on('click','.historyIcon', function (event) 
+  {   
+    terminUID = $(this).parent().attr('id')
+    console.log('history ' + terminUID)
+
+    istTermin = $(this).attr('data-termin')
+    console.log('istTermin: ' + istTermin)
+
+    if (istTermin == 1)
+    {
+      $('.terminHistory_header').html('Terminverlauf')
+    }
+    else
+    {
+      $('.terminHistory_header').html('Protokollverlauf')
+    }
+
+    fillTerminHistory(terminUID)
+    $('.sideBar_TerminHistory').css('display','flex')
+
+    //return false
+  })
+
+  $(document).on('click','.copyIconP', function (event) 
+  {   
+    terminUID = $(this).parent().attr('id')
+    console.log('copy protocol' + terminUID)
+
+    $('#copyTerminBeziehungen').val(terminUID)
+
+    showProtocolForm()
+
+    $('#hiddenVal_terminUID').val(terminUID)
+    refreshTerminDetails(terminUID)
+
+    $('.sideBar_addTermin').css('display','flex')
+    $('#cb3-8')[0].checked = true
+
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio1')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio2')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio3')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart1')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart2')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart3')    
+
+    var d = new Date()
+
+    var month = d.getMonth()+1
+    var day = d.getDate()      
+    //var todayDate = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+    var todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+    var actualTime = pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2)
+
+    console.log(todayDate)
+    $('#tF_rowEingabedatum_val').val(todayDate)
+    $('#tF_rowEingabedatumtime_val').val(actualTime)    
+
+    $('#add_selectMainuser').val($('#addDF_selectMainuser').val())
+    $('#add_selectMainuser').trigger('change')
+    $('#tF_rowFreitext_val').val($('#tDF_rowFreitext_val').val())
+    $('#tF_rowKW_val').val($('#tDF_rowKW_val').val())
+    $('#tF_rowDatumAb_val').val($('#tDF_rowDatumAb_val').val())
+    $('#tF_rowZeitVon_val').val($('#tDF_rowZeitVon_val').val())
+    $('#tF_rowZeitBis_val').val($('#tDF_rowZeitBis_val').val())
+    $('#tF_rowDatumBis_val').val($('#tDF_rowDatumBis_val').val())
+    $('#add_selectPrio1').val($('#addDF_selectPrio1').val())
+    $('#add_selectPrio1').trigger('change')
+    $('#add_selectPrio2').val($('#addDF_selectPrio2').val())
+    $('#add_selectPrio2').trigger('change')
+    $('#add_selectPrio3').val($('#addDF_selectPrio3').val())
+    $('#add_selectPrio3').trigger('change')
+    $('#tF_rowPrioKommentar_val').val($('#tDF_rowPrioKommentar_val').val())
+    $('#add_selectTerminart1').val($('#addDF_selectTerminart1').val())
+    $('#add_selectTerminart1').trigger('change')
+    $('#add_selectTerminart2').val($('#addDF_selectTerminart2').val())
+    $('#add_selectTerminart2').trigger('change')
+    $('#add_selectTerminart3').val($('#addDF_selectTerminart3').val())
+    $('#add_selectTerminart3').trigger('change')      
+    $('#tF_rowTermintext_val').val($('#tDF_rowTermintext_val').val())    
+  })
+
+  $(document).on('click','.copyIconT', function (event) 
+  {   
+    terminUID = $(this).parent().attr('id')
+    console.log('copy termin' + terminUID)
+
+    $('#copyTerminBeziehungen').val(terminUID)
+
+    showTerminForm()
+
+    $('#hiddenVal_terminUID').val(terminUID)
+    refreshTerminDetails(terminUID)
+
+    $('.sideBar_addTermin').css('display','flex')
+    $('#cb3-8')[0].checked = false
+
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio1')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio2')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio3')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart1')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart2')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart3')       
+
+    var d = new Date()
+    var month = d.getMonth()+1
+    var day = d.getDate()
+    
+    //var todayDate = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+    var todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+    var actualTime = pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2)
+
+    console.log(todayDate)
+    //$('#tF_rowEingabedatum_val').val(todayDate)
+    fp_tF_rowEingabedatum_val.setDate(todayDate,true)
+    $('#tF_rowEingabedatumtime_val').val(actualTime)    
+
+    $('#add_selectMainuser').val($('#addDF_selectMainuser').val())
+    $('#add_selectMainuser').trigger('change')
+    $('#tF_rowFreitext_val').val($('#tDF_rowFreitext_val').val())
+    $('#tF_rowKW_val').val($('#tDF_rowKW_val').val())
+    //$('#tF_rowDatumAb_val').val($('#tDF_rowDatumAb_val').val())
+    fp_tF_rowDatumAb_val.setDate($('#tDF_rowDatumAb_val').val(),true)
+    $('#tF_rowZeitVon_val').val($('#tDF_rowZeitVon_val').val())
+    $('#tF_rowZeitBis_val').val($('#tDF_rowZeitBis_val').val())
+    $('#tF_rowDatumBis_val').val($('#tDF_rowDatumBis_val').val())
+    fp_tF_rowDatumBis_val.setDate($('#tDF_rowDatumBis_val').val(),true)
+    $('#add_selectPrio1').val($('#addDF_selectPrio1').val())
+    $('#add_selectPrio1').trigger('change')
+    $('#add_selectPrio2').val($('#addDF_selectPrio2').val())
+    $('#add_selectPrio2').trigger('change')
+    $('#add_selectPrio3').val($('#addDF_selectPrio3').val())
+    $('#add_selectPrio3').trigger('change')
+    $('#tF_rowPrioKommentar_val').val($('#tDF_rowPrioKommentar_val').val())
+    $('#add_selectTerminart1').val($('#addDF_selectTerminart1').val())
+    $('#add_selectTerminart1').trigger('change')
+    $('#add_selectTerminart2').val($('#addDF_selectTerminart2').val())
+    $('#add_selectTerminart2').trigger('change')
+    $('#add_selectTerminart3').val($('#addDF_selectTerminart3').val())
+    $('#add_selectTerminart3').trigger('change')    
+    $('#tF_rowTermintext_val').val($('#tDF_rowTermintext_val').val())    
+  })
+
+  $(document).on('click','.delIconP', function (event) 
+  {   
+    event.stopPropagation()
+
+    if (!showMessageBox('question','Sind Sie sicher das sie das Protokoll endgültig löschen wollen?'))
+    {
+      terminUID = $(this).parent().attr('id')
+      console.log('delete protocol' + terminUID)
+
+      deleteProtocol(terminUID)
+
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)            
+    }
+
+  })
+
+  $(document).on('click','.tDF_row.Kalendertext', function (event) 
+  {   
+    console.log('cal click')
+
+    $('.loadingOverlay').show()
+    copyToClipboard($('#tDF_rowKalendertext_val').val())
+
+    setTimeout(function()
+    {
+      $('.loadingOverlay').hide()
+        
+    },50)        
+  })  
+
+  function copyToClipboard(p_text)
+  {
+      navigator.clipboard.writeText(p_text).then(function()
+      {
+        // setTimeout(function()
+        // {
+        //   alert('[' + p_text + '] - in die Zwischenablage kopiert!')
+          console.log('[' + p_text + '] - in die Zwischenablage kopiert!')
+        // },500)     
+      })
+
+       
+  }
+
+
+  $(document).on('click','.archiveIcon', function (event) 
+  {   
+    terminUID = $(this).parent().attr('id')
+  
+    r = showMessageBox('question','Sind Sie sicher das Sie den Termin archivieren wollen?')
+    console.log(r)
+
+    if (!r)
+    {
+      console.log('archiviere: ' + terminUID)
+
+      sqliteSYNC.connect(dbPath)
+      var rows = sqliteSYNC.run("SELECT * FROM termin_kassa WHERE FK_TERMIN_UID = " + terminUID)
+      sqliteSYNC.close()
+            
+      if (rows.length == 0)
+      {
+          archiviereTermin(terminUID)
+          showMessageBox('info','Termin wurde archiviert!')
+
+          termineParams = getTermineFilter()
+          refreshTermine('terminTable',termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])          
+      }
+      else
+      {
+          confirmValue = showMessageBox('question','Vorsicht es sind bei diesem Termin Budgeteinträge vorhanden! Sind sie sicher das den Termin archivieren wollen?')
+          if (!confirmValue)
+          {
+            archiviereTermin(terminUID)
+            showMessageBox('info','Termin wurde archiviert!')
+
+            termineParams = getTermineFilter()
+            refreshTermine('terminTable',termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])            
+          }
+          else
+          {
+            console.log('cancel')
+          }
+      }
+    }
+    else
+    {
+      console.log('cancel ')
+    }
+
+    return false
+  })
+
+  $(document).on('click','.dearchiveIcon', function (event) 
+  {   
+    terminUID = $(this).parent().attr('id')
+  
+    r = showMessageBox('question','Sind Sie sicher das Sie den Termin wieder aktivieren wollen?')
+
+    if (!r)
+    {
+      console.log('archive ' + terminUID)
+      dearchiviereTermin(terminUID)
+      showMessageBox('info','Termin wurde wieder aktiviert!')
+
+      termineParams = getTermineFilter()
+      refreshTermine('terminTable',termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])
+    }
+    else
+    {
+      console.log('cancel ')
+    }
+
+    return false
+  })
+
+  $(document).on('click','.protocolIcon', function (event) 
+  {
+    terminUID = $(this).parent().attr('id')
+    console.log('protocol ' + terminUID)
+
+    $('#copyTerminBeziehungen').val(0)
+
+    showProtocolForm()
+
+    $('#hiddenVal_terminUID').val(terminUID)
+    refreshTerminDetails(terminUID)
+
+    $('.sideBar_addTermin').css('display','flex')
+    $('#cb3-8')[0].checked = true
+
+    //fillDD_TerminForm_AddTerminBeziehung('add_selectMainuser')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio1')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio2')
+    fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio3')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart1')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart2')
+    fillDD_TerminForm_AddTerminArt('add_selectTerminart3')
+
+    //$('#tF_rowEingabedatum_val').val($('#tDF_rowEingabedatum_val').val())
+    fp_tF_rowEingabedatum_val.setDate($('#tDF_rowEingabedatum_val').val(),true)
+    $('#tF_rowEingabedatumtime_val').val($('#tDF_rowEingabedatumtime_val').val())
+
+    $('#add_selectMainuser').val($('#addDF_selectMainuser').val())
+    $('#add_selectMainuser').trigger('change')
+    $('#tF_rowFreitext_val').val($('#tDF_rowFreitext_val').val())
+    $('#tF_rowKW_val').val($('#tDF_rowKW_val').val())
+    //$('#tF_rowDatumAb_val').val($('#tDF_rowDatumAb_val').val())
+    fp_tF_rowDatumAb_val.setDate($('#tDF_rowDatumAb_val').val(),true)
+    $('#tF_rowZeitVon_val').val($('#tDF_rowZeitVon_val').val())
+    $('#tF_rowZeitBis_val').val($('#tDF_rowZeitBis_val').val())    
+    //$('#tF_rowDatumBis_val').val($('#tDF_rowDatumBis_val').val())
+    fp_tF_rowDatumBis_val.setDate($('#tDF_rowDatumBis_val').val(),true)
+    $('#add_selectPrio1').val($('#addDF_selectPrio1').val())
+    $('#add_selectPrio1').trigger('change')
+    $('#add_selectPrio2').val($('#addDF_selectPrio2').val())
+    $('#add_selectPrio2').trigger('change')
+    $('#add_selectPrio3').val($('#addDF_selectPrio3').val())
+    $('#add_selectPrio3').trigger('change')
+    $('#tF_rowPrioKommentar_val').val($('#tDF_rowPrioKommentar_val').val())
+    $('#add_selectTerminart1').val($('#addDF_selectTerminart1').val())
+    $('#add_selectTerminart1').trigger('change')
+    $('#add_selectTerminart2').val($('#addDF_selectTerminart2').val())
+    $('#add_selectTerminart2').trigger('change')
+    $('#add_selectTerminart3').val($('#addDF_selectTerminart3').val())
+    $('#add_selectTerminart3').trigger('change')    
+    $('#tF_rowTermintext_val').val($('#tDF_rowTermintext_val').val())
+
+    //return false
+  })  
+
+  $(document).on( "click",'.protocolRow', function(e) 
+  {
+      terminUID = $(this).attr('data-termin-uid')
+      terminBezeichnung = $(this).find('div.protocolRowKTerminBezeichnung')[0].innerText
+      console.log('show protocol: ' + terminUID)
+      ipcRenderer.send('show-termin',[0,terminUID,terminBezeichnung])
+  })
+
+  $(document).on( "click",'.budgetTable_TerminBez ', function(e) 
+  {
+      terminUID = $(this).attr('id')      
+      console.log('show termin: ' + terminUID)
+      ipcRenderer.send('show-termin',[1,terminUID])
+  })
+
+  $(document).on( "click",'table#terminTable .artIconProjekt', function(e) 
+  {
+     console.log('öffne beziehung projekt')
+     projektUID = $(this).parent().parent().children().first().children().attr('data-terminbez-uid')
+     projektBezeichnung = $(this).parent().parent().children()[2].innerText
+     ipcRenderer.send('show-project',[projektUID, projektBezeichnung])
+  })
+
+  $(document).on( "click",'table#sucheTable .artIconProjekt', function(e) 
+  {
+     console.log('öffne beziehung projekt suche')
+     projektUID = $(this).parent().first().children().attr('data-suche-uid')
+     projektBezeichnung = $(this).parent().first().children().attr('data-suche-bez')
+     ipcRenderer.send('show-project',[projektUID, projektBezeichnung])
+  })  
+
+  $(document).on( "click",'table#terminBeziehungenTable .artIconProjekt', function(e) 
+  {
+     console.log('öffne unterbeziehung projekt')
+     projektUID = $(this).parent().parent().children().first().find('div.terminBeziehungEntry').attr('id')
+     projektBezeichnung = $(this).parent().parent().children()[2].innerText
+     ipcRenderer.send('show-project',[projektUID, projektBezeichnung])
+  })  
+
+  $(document).on( "click",'table#terminTable .artIconKontakt', function(e) 
+  {
+     console.log('öffne beziehung kontakt')
+     kontaktUID = $(this).parent().parent().children().first().children().attr('data-terminbez-uid')
+
+     ipcRenderer.send('open-contact-window','')   
+
+     sqliteSYNC.connect(dbPath)
+     rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte_edit WHERE UID = ?',[kontaktUID])
+   
+     if (rows_kontakt.length == 0)
+     {
+       console.log('Fehler Kein Kontakt gefunden')
+     }
+     else
+     {
+       //ipcRenderer.send('open-contact-window','')      
+       ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])
+     }
+   
+     sqliteSYNC.close()
+  })
+
+  $(document).on( "click",'table#sucheTable .artIconKontakt', function(e) 
+  {
+     console.log('öffne kontakt suche')
+     kontaktUID = $(this).parent().first().children().attr('data-suche-uid')
+
+     ipcRenderer.send('open-contact-window','')   
+
+     sqliteSYNC.connect(dbPath)
+     rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte_edit WHERE UID = ?',[kontaktUID])
+   
+     if (rows_kontakt.length == 0)
+     {
+       console.log('Fehler Kein Kontakt gefunden')
+     }
+     else
+     {
+       //ipcRenderer.send('open-contact-window','')      
+       ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])
+     }
+   
+     sqliteSYNC.close()
+  })  
+  
+  $(document).on( "click",'table#terminBeziehungenTable .artIconKontakt', function(e) 
+  {
+     console.log('öffne beziehung kontakt')
+     kontaktUID = $(this).parent().parent().children().first().find('div.terminBeziehungEntry').attr('id')
+
+     ipcRenderer.send('open-contact-window','')   
+
+     sqliteSYNC.connect(dbPath)
+     rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte_edit WHERE UID = ?',[kontaktUID])
+   
+     if (rows_kontakt.length == 0)
+     {
+       console.log('Fehler Kein Kontakt gefunden')
+     }
+     else
+     {
+       //ipcRenderer.send('open-contact-window','')      
+       ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])
+     }
+   
+     sqliteSYNC.close()
+  })
+
+  $(document).on( "click",'table#terminTable .artIconOffert', function(e) 
+  {
+     console.log('öffne beziehung offert')
+     offertUID = $(this).parent().parent().children().first().children().attr('data-terminbez-uid')
+     offertBezeichnung = $(this).parent().parent().children()[2].innerText
+     ipcRenderer.send('show-offert',[offertUID, offertBezeichnung])
+  })  
+
+  $(document).on( "click",'table#sucheTable .artIconOffert', function(e) 
+  {
+     console.log('öffne beziehung offert suche')
+     offertUID = $(this).parent().first().children().attr('data-suche-uid')
+     offertBezeichnung = $(this).parent().first().children().attr('data-suche-bez')
+     ipcRenderer.send('show-offert',[offertUID, offertBezeichnung])
+  })    
+
+  $(document).on( "click",'table#terminBeziehungenTable .artIconOffert', function(e) 
+  {
+     console.log('öffne beziehung offert')
+     offertUID = $(this).parent().parent().children().first().find('div.terminBeziehungEntry').attr('id')
+     offertBezeichnung = $(this).parent().parent().children()[2].innerText
+     ipcRenderer.send('show-offert',[offertUID, offertBezeichnung])
+  })    
+
+  $(document).on( "click",'table#terminTable .artIconAquise', function(e) 
+  {
+     console.log('öffne beziehung aquise')
+     aquiseUID = $(this).parent().parent().children().first().children().attr('data-terminbez-uid')
+     aquiseBezeichnung = $(this).parent().parent().children()[2].innerText
+
+     split_aquiseBez = aquiseBezeichnung.split(' ')
+
+     ipcRenderer.send('show-aquise',[aquiseUID, split_aquiseBez[0].substr(2)])
+  }) 
+
+  $(document).on( "click",'table#terminTable .artIconDivKunden', function(e) 
+  {
+     console.log('öffne beziehung aquise')
+     divKundenUID = $(this).parent().parent().children().first().children().attr('data-terminbez-uid')
+     divKundenBezeichnung = $(this).parent().parent().children()[2].innerText
+
+     console.log('divKundenUID: ' + divKundenUID)
+     console.log('divKundenBezeichnung: ' + divKundenBezeichnung)
+
+     split_divKundenBez = divKundenBezeichnung.split(' ')
+     ipcRenderer.send('show-divKunden',[divKundenUID, split_divKundenBez[0].substr(2)])
+  })   
 
   $(document).on( "click",'.toggle-vis-cb', function(e) 
   {
@@ -2158,21 +4269,2591 @@ jQuery(document).ready(function($)
     column.visible( ! column.visible() );
   });    
 
+  $(document).on('click','.archiveDivKundenIcon', function (event) 
+  {   
+      divKundenUID = $(this).parent().attr('id')
+      console.log('archive aquise: ' + divKundenUID)
+
+      if (!showMessageBox('question','Sind Sie sicher das sie den diversen Kunden inaktiv setzen wollen?'))
+      {
+          archiveDivKunden(divKundenUID)
+      }
+  })
+
+  $(document).on('click','.archiveAquiseIcon', function (event) 
+  {   
+      aquiseUID = $(this).parent().attr('id')
+      console.log('archive aquise: ' + aquiseUID)
+
+      if (!showMessageBox('question','Sind Sie sicher das sie die Aquise inaktiv setzen wollen?'))
+      {
+          archiveAquise(aquiseUID)
+      }
+  })
+
+  $(document).on('click','.transferIconDivKunden', function (event) 
+  {   
+    console.log('click..')
+
+    $('.sideBar_addDivKunden').css('display','flex')
+    $('#hiddenVal_editDivKunden_KontaktUID').val($(this).parent().attr('id'))
+
+    d = new Date()
+    y = d.getFullYear().toString().substr(2,2)
+
+    clicked_KVNummer = $(this).parent().parent().parent().children()[1].innerText
+    clicked_googleGuid = $(this).parent().parent().parent().children()[2].innerText
+    clicked_fkKontaktUID = $(this).parent().attr('data-kontaktUID')
+
+    $("#add_selectKontaktDivKunden").select2()
+    fillSelect('#add_selectKontaktDivKunden','v_ddl_kontakte','Kontakt auswählen...')
+
+    setTimeout(function()
+    {
+      $('#add_selectKontaktDivKunden').val(clicked_fkKontaktUID)
+      $('#add_selectKontaktDivKunden').trigger('change')
+    },2000)
+
+    clicked_vorname = $(this).parent().parent().parent().children()[3].innerText
+    clicked_nachname = $(this).parent().parent().parent().children()[4].innerText
+    clicked_email = $(this).parent().parent().parent().children()[5].innerText
+    clicked_tel = $(this).parent().parent().parent().children()[6].innerText
+    clicked_adresse = $(this).parent().parent().parent().children()[7].innerText
+    clicked_ort = $(this).parent().parent().parent().children()[8].innerText
+    clicked_status = $(this).parent().parent().parent().children()[9].innerText
+    clicked_notiz = $(this).parent().parent().parent().children()[10].innerText
+
+    $('.divKundenForm_KVNummer').html(clicked_KVNummer)
+    $('#dkF_rowNachname_val').val('')
+    $('#dkF_rowVorname_val').val('')
+    $('#dkF_rowEmail_val').val('')
+    $('#dkF_rowTelefon_val').val('')
+    $('#dkF_rowAdresse_val').val('')
+    $('#dkF_rowKundennummer_val').val('')
+    $('#dkF_rowOrt_val').val('')
+    $('#dkF_rowStatus_val').val('')
+    $('#dkF_rowNotiztext_val').val('')
+
+    $('#dkF_rowNachname_val').val(clicked_nachname)
+    $('#dkF_rowVorname_val').val(clicked_vorname)
+    $('#dkF_rowEmail_val').val(clicked_email)
+    $('#dkF_rowTelefon_val').val(clicked_tel)
+    $('#dkF_rowAdresse_val').val(clicked_adresse)
+    $('#dkF_rowKundennummer_val').val(clicked_googleGuid)
+    $('#dkF_rowOrt_val').val(clicked_ort)
+    $('#dkF_rowStatus_val').val(clicked_status)
+    $('#dkF_rowNotiztext_val').val(clicked_notiz)
+
+    $('#save-action-addDivKunden').hide()
+    $('#save-action-updateDivKunden').show()
+
+    // if (clicked_googleGuid == "")
+    // {
+    //   $('.KontaktFehlt').html('Sie müssen noch einen Kontakt auswählen.')
+    //   $('.KontaktFehlt').css('color','#ff4e4e')
+    // }
+    // else
+    // {
+    //   $('.KontaktFehlt').html('Kontakt schon vorausgefüllt.')
+    //   $('.KontaktFehlt').css('color','#13b813')
+    // }
+
+  })
+
+  $(document).on('click','.transferIcon', function (event) 
+  {   
+    console.log('click..')
+
+    $('.sideBar_transformAquise').css('display','flex')
+
+    $("#add_selecttransformKontaktAquise").select2()
+    fillSelect('#add_selecttransformKontaktAquise','v_ddl_kontakte','Kontakt auswählen...')
+    setTimeout(function()
+    {
+      $('#add_selecttransformKontaktAquise').val(clicked_fkKontaktUID)
+      $('#add_selecttransformKontaktAquise').trigger('change')
+    },2000)
 
 
+    $('#hiddenVal_transformAquise_KontaktUID').val($(this).parent().attr('id'))
 
-  // $(window).focus(function(evt) 
-  // {
-  //   console.log('Focus');    
-  // });
+    d = new Date()
+    y = d.getFullYear().toString().substr(2,2)
+
+    clicked_KVNummer = $(this).parent().parent().parent().children()[1].innerText
+    clicked_googleGuid = $(this).parent().parent().parent().children()[2].innerText
+    clicked_fkKontaktUID = $(this).parent().attr('data-kontaktUID')
+
+    clicked_vorname = $(this).parent().parent().parent().children()[3].innerText
+    clicked_nachname = $(this).parent().parent().parent().children()[4].innerText
+    clicked_email = $(this).parent().parent().parent().children()[5].innerText
+    clicked_tel = $(this).parent().parent().parent().children()[6].innerText
+    clicked_adresse = $(this).parent().parent().parent().children()[7].innerText
+    clicked_ort = $(this).parent().parent().parent().children()[8].innerText
+    clicked_status = $(this).parent().parent().parent().children()[9].innerText
+    clicked_notiz = $(this).parent().parent().parent().children()[10].innerText
+
+    $('#aF_rowNachname_val').val(clicked_nachname)
+    $('#aF_rowVorname_val').val(clicked_vorname)
+    $('#aF_rowEmail_val').val(clicked_email)
+    $('#aF_rowTelefon_val').val(clicked_tel)
+    $('#aF_rowAdresse_val').val(clicked_adresse)
+    $('#aF_rowKundennummer_val').val(clicked_googleGuid)
+    $('#aF_rowOrt_val').val(clicked_ort)
+    $('#aF_rowStatus_val').val(clicked_status)
+    $('#aF_rowNotiztext_val').val(clicked_notiz)
+
+    if (clicked_googleGuid == "")
+    {
+      $('.KontaktFehlt').html('Sie müssen noch einen Kontakt auswählen.')
+      $('.KontaktFehlt').css('color','#ff4e4e')
+    }
+    else
+    {
+      $('.KontaktFehlt').html('Kontakt schon vorausgefüllt.')
+      $('.KontaktFehlt').css('color','#13b813')
+      //ssetTimeout()
+
+    }
+
+    async_DBMODULE.getMaxKVNummerJahr(d.getFullYear().toString()).then(function(result_kvNummer) 
+    {
+        async_DBMODULE.getMaxKVTeil(d.getFullYear().toString(), result_kvNummer).then(function(result_kvTeil) 
+        {
+            if (parseInt(result_kvTeil) <= 0)
+                result_kvTeil = 1
+
+            transformKVNummer = y + String(result_kvNummer).padStart(4,'0') + ' / U ' + ' / 1 - A'
+
+            $('.transform_auqiseForm_Header').html(clicked_KVNummer + ' --> KV' + transformKVNummer)
+
+            console.log('FERTIG')
+        })        
+    })   
+
+    
+
+  })
+
+  $(document).on('click','.reactivateIconDivKunden', function (event)     
+  {    
+    $('.sideBar_reactivateDivKunden').css('display','flex')
+
+    $('#hiddenVal_reactivate_divKundenUID').val($(this).parent().attr('id'))
+
+    clicked_KVNummer = $(this).parent().parent().parent().children()[1].innerText
+    $('.reactivate_divKundenForm_Header').html(clicked_KVNummer + ' reaktivieren ')
+
+    clicked_status = $(this).parent().parent().parent().children()[9].innerText
+    $('#aDKF_rowStatus_val').val(clicked_status)
+  })  
+
+  $(document).on('click','.reactivateIconAquise', function (event)     
+  {    
+    $('.sideBar_reactivateAquise').css('display','flex')
+
+    $('#hiddenVal_transformAquise_KontaktUID').val($(this).parent().attr('id'))
+
+    clicked_KVNummer = $(this).parent().parent().parent().children()[1].innerText
+    $('.reactivate_auqiseForm_Header').html(clicked_KVNummer + ' reaktivieren ')
+
+    clicked_status = $(this).parent().parent().parent().children()[9].innerText
+    $('#aRF_rowStatus_val').val(clicked_status)
+  })  
+
+  function archiviereTermin(terminUID)
+  {
+    console.log('archiviereTermin: ' + terminUID)
+    sql = 'UPDATE termin SET TERMIN_ABGESCHLOSSEN = 1 WHERE UID = ' + terminUID     
+
+    sqliteSYNC.connect(dbPath)     
+    rc_update = sqliteSYNC.run(sql)  
+    sqliteSYNC.close()    
+  }
+
+  function dearchiviereTermin(terminUID)
+  {
+    console.log('archiviereTermin: ' + terminUID)
+    sql = 'UPDATE termin SET TERMIN_ABGESCHLOSSEN = 0 WHERE UID = ' + terminUID     
+
+    sqliteSYNC.connect(dbPath)     
+    rc_update = sqliteSYNC.run(sql)  
+    sqliteSYNC.close()    
+  }  
+
+  function protocolTermin(terminUID)
+  {
+    console.log('protocolTermin: ' + terminUID)
+    var d = new Date()
+    var month = d.getMonth()+1
+    var day = d.getDate()    
+    //var todayDate = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+    var todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+    var actualTime = pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2)
+
+    datumVal = todayDate + ' ' + actualTime
+
+    insertSql = 'INSERT INTO protokoll (DATUM, TEXT) VALUES ("' + datumVal + '",(SELECT text_sonstiges FROM mv_termine WHERE UID = ' + terminUID + '))'
+    console.log(insertSql)
+
+    sqliteSYNC.connect(dbPath)     
+    rc_insert = sqliteSYNC.run(insertSql)  
+    sqliteSYNC.close()    
+  }  
+
+  function fillTerminHistory(terminUID)
+  {
+    sql = 'SELECT * FROM termin_historie WHERE FK_TERMIN_UID = ' + terminUID + ' ORDER BY DATUM ASC'
+    console.log('fillTerminHistory: ' + terminUID)
+
+    sqliteSYNC.connect(dbPath)     
+    rows_historie = sqliteSYNC.run(sql)  
+
+    $('.terminHistory_body').empty()
+
+    for (i = 0; i < rows_historie.length; ++i)   
+    {
+        actDate = new Date(rows_historie[i].DATUM)
+        var day = actDate.getDate()
+        var month = actDate.getMonth()+1        
+        dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+        weekday = getWeekday(dateWeekday)   
+        var actualTime = pad(actDate.getHours(),2) + ':' + pad(actDate.getMinutes(),2)    
+        forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ',' + weekday + '. ' + actualTime    
+
+        htmlRow = '<div class="terminHistory_body_Row">'
+         htmlRow += '<div class="terminHistory_body_Row_Datum">'
+           htmlRow += forDate
+         htmlRow += '</div>'
+         htmlRow += '<div class="terminHistory_body_Row_Ereignis">'
+           htmlRow += rows_historie[i].EREIGNIS
+         htmlRow += '</div>'
+        htmlRow += '</div>'
+
+        $('.terminHistory_body').append(htmlRow)
+    }
+
+    sqliteSYNC.close()    
+  }
+
+  function updateTermin()
+  {
+     terminUID = $('.terminEntrySelected .terminEntry').attr('id')
+     console.log('terminUID: ' + terminUID)
+
+     form_eingabeDatum = $('#tDF_rowEingabedatum_val').val() + ' ' + $('#tDF_rowEingabedatumtime_val').val()
+     //  form_eingabeDatum = formatDateforDB(form_eingabeDatum)
+     console.log('form_eingabeDatum: ' + form_eingabeDatum)
+
+     form_mainuser = $('#addDF_selectMainuser').val()
+     split_valMainuser = form_mainuser.split('_')
+
+     form_beziehungart_uid = split_valMainuser[0]
+     console.log('form_beziehungart_uid: ' + form_beziehungart_uid)
+
+     form_beziehung_uid = split_valMainuser[1]
+     console.log('form_beziehung_uid: ' + form_beziehung_uid)
+
+     updateColumn = ""
+     switch(form_beziehungart_uid)
+     {
+       case "1": updateColumn = ', FK_PROJEKT_UID = ?, FK_KONTAKT_UID = NULL, FK_OFFERT_UID = NULL, FK_AQUISE_UID = NULL, FK_DIVKUNDEN_UID = NULL'
+         break
+ 
+       case "2": updateColumn = ', FK_KONTAKT_UID = ?, FK_PROJEKT_UID = NULL, FK_OFFERT_UID = NULL, FK_AQUISE_UID = NULL, FK_DIVKUNDEN_UID = NULL'
+         break
+ 
+       case "3": updateColumn = ', FK_OFFERT_UID = ?, FK_PROJEKT_UID = NULL, FK_KONTAKT_UID = NULL, FK_AQUISE_UID = NULL, FK_DIVKUNDEN_UID = NULL'
+         break
+
+       case "4": updateColumn = ', FK_AQUISE_UID = ?, FK_OFFERT_UID = NULL, FK_PROJEKT_UID = NULL, FK_KONTAKT_UID = NULL, FK_DIVKUNDEN_UID = NULL'
+         break         
+
+       case "5": updateColumn = ', FK_DIVKUNDEN_UID = ?, FK_OFFERT_UID = NULL, FK_PROJEKT_UID = NULL, FK_KONTAKT_UID = NULL, FK_AQUISE_UID = NULL'
+         break
+     }
+
+     console.log('form_mainuser: ' + form_mainuser)
+     form_freitext = $('#tDF_rowFreitext_val').val()
+     console.log('form_freitext: ' + form_freitext)
+     form_kw = $('#tDF_rowKW_val').val()
+     console.log('form_kw: ' + form_kw)
+
+
+     form_datumAb = $('#tDF_rowDatumAb_val').val()
+     //form_datumAb = formatDateforDB(form_datumAb)
+     console.log('form_datumAb: ' + form_datumAb)
+
+     form_datumBis = $('#tDF_rowDatumBis_val').val()
+     //form_datumBis = formatDateforDB(form_datumBis)
+     console.log('form_datumBis: ' + form_datumBis)
+
+     check_datumAb = new Date(form_datumAb)
+     check_datumBis = new Date(form_datumBis)
+
+     if (check_datumAb > check_datumBis)
+     {
+        showMessageBox('info','Bis-Datum darf nicht kleiner als das Von-Datum sein!')
+        return 0
+     }
+
+     form_zeitVon = $('#tDF_rowZeitVon_val').val()
+     form_zeitBis = $('#tDF_rowZeitBis_val').val()
+
+     form_prio1 = $('#addDF_selectPrio1').val()
+     form_prio2 = $('#addDF_selectPrio2').val()
+     form_prio3 = $('#addDF_selectPrio3').val()
+
+     form_prioKommentar = $('#tDF_rowPrioKommentar_val').val()
+
+     form_art1 = $('#addDF_selectTerminart1').val()
+     form_art2 = $('#addDF_selectTerminart2').val()
+     form_art3 = $('#addDF_selectTerminart3').val()
+
+     from_terminText = $('#tDF_rowTermintext_val').val()
+
+     var d = new Date()
+     var month = d.getMonth()+1
+     var day = d.getDate()
+           
+     var todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+     var actualTime = pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2)
+     form_erstelltAm = todayDate + ' ' + actualTime
+
+     let updateSql = "UPDATE termin SET GEAENDERT_AM = ?, EINGABEDATUM = ?, FK_TERMINBEZIEHUNGART_UID = ?" + updateColumn + ", FREITEXT = ?, KW = ?, TERMIN_AB = ?, VON = ?, BIS = ?, TERMIN_BIS = ?, FK_PRIORITAET_1 = ?, FK_PRIORITAET_2 = ?, FK_PRIORITAET_3 = ?, PRIO_KOMMENTAR = ?, FK_TERMINART_1 = ?, FK_TERMINART_2 = ?, FK_TERMINART_3 = ?, TERMINTEXT = ? WHERE UID = ?"
+
+     console.log('updateSql: ' + updateSql)
+     sqliteSYNC.connect(dbPath)     
+     update_UID = sqliteSYNC.run(updateSql, [form_erstelltAm, form_eingabeDatum, form_beziehungart_uid, form_beziehung_uid, form_freitext, form_kw, form_datumAb, form_zeitVon, form_zeitBis, form_datumBis, form_prio1, form_prio2, form_prio3, form_prioKommentar, form_art1, form_art2, form_art3, from_terminText, terminUID])  
+
+     console.log('update erfolgreich: ' + update_UID)
+
+     sqliteSYNC.close()     
+
+     return 1
+  }
+
+  function deleteProtocol(protocolUID)
+  {
+    console.log('function deleteProtocol ... ' + protocolUID)
+
+    let deleteSql = "DELETE FROM termin WHERE uid = " + protocolUID
+    let deleteMVSql = "DELETE FROM mv_protokolle WHERE uid = " + protocolUID
+    let deleteBeziehungSql = "DELETE FROM termin_beziehung WHERE fk_termin_uid = " + protocolUID
+    let deleteHistorieSql = "DELETE FROM termin_historie WHERE fk_termin_uid = " + protocolUID
+    console.log('deleteSql: ' + deleteSql)
+
+    sqliteSYNC.connect(dbPath)
+    sqliteSYNC.run(deleteSql, [])    
+    sqliteSYNC.run(deleteMVSql, [])    
+    sqliteSYNC.run(deleteBeziehungSql, [])    
+    sqliteSYNC.run(deleteHistorieSql, [])    
+    sqliteSYNC.close()     
+
+    showMessageBox('info','Protokoll erfolgreich gelöscht!')
+
+    event.stopPropagation()
+  }
+
+  function getTermineFilter()
+  {
+    selectValue = $('input[name="modulArt"]:checked')[0].value
+    ddValue = $('#selectMainuser').val()    
+
+    if (parseInt(ddValue) == -1)
+      ddValue = 0
+
+    if (selectValue == 0 && ddValue != 0)
+    {
+      ddText = $('#selectMainuser').find(':selected')[0].innerText
+      firstTwoCharText = ddText.substring(0,2)
+
+      switch(firstTwoCharText)
+      {
+        case "GU": selectValue = 2
+          break
+
+        case "KV": selectValue = 3
+          break
+
+        case "XX": selectValue = 4
+          break
+        
+        case "DK": selectValue = 5
+          break
+
+        default: selectValue = 1
+          break
+      }
+    }
+    console.log('selectValue: ' + selectValue)
+    console.log('ddValue: ' + ddValue)
   
-  // $(window).blur(function() 
-  // {
-  //   console.log('Blur');
-  // });
+    selectValueBeziehung = $('input[name="modulArtBez"]:checked')[0].value    
+    ddValueBeziehung = $('#selectBeziehung').val()
+    
+    if (parseInt(ddValueBeziehung) == -1)
+      ddValueBeziehung = 0
 
+    if (selectValueBeziehung == 0 && ddValueBeziehung != 0)
+    {
+      ddTextBeziehung = $('#selectBeziehung').find(':selected')[0].innerText
+      firstTwoCharTextBeziehung = ddTextBeziehung.substring(0,2)
+
+      switch(firstTwoCharTextBeziehung)
+      {
+        case "GU": selectValueBeziehung = 2
+          break
+
+        case "KV": selectValueBeziehung = 3
+          break
+
+        case "XX": selectValueBeziehung = 4
+          break       
+          
+        case "DK": selectValueBeziehung = 5
+          break
+
+        default: selectValueBeziehung = 1
+          break
+      }
+    }   
+    console.log('selectValueBeziehung: ' + selectValueBeziehung)
+    console.log('ddValueBeziehung: ' + ddValueBeziehung)
+
+    logicalOperator = $('input[name="switch"]:checked').attr('val')
+    console.log('logicalOperator (1-und,2-oder): ' + logicalOperator)
+
+    val_datumAb = $('#inputZeitraumVon').val()
+    var d = new Date(val_datumAb)
+    var month = d.getMonth()+1
+    if (isNaN(month))
+    {     
+      val_datumAb = ''     
+      console.log('val_datumAb: NaN')
+    }
+    else
+    {
+      // var day = d.getDate()
+      // val_datumAb = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+      console.log('val_datumAb: ' + val_datumAb)
+    }    
+
+    val_datumBis = $('#inputZeitraumBis').val()
+    var d = new Date(val_datumBis)
+    var month = d.getMonth()+1
+    if (isNaN(month))
+    {     
+      val_datumBis = ''     
+      console.log('val_datumBis: NaN')
+    }
+    else
+    {
+      // var day = d.getDate()
+      // val_datumBis = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+      console.log('val_datumBis: ' + val_datumBis)
+    }            
+
+    // selected wrapperMenu
+    wrapperMenuId = $('section#termine .wrapperMenu_entry_selected').attr('id')
+
+    terminAbgeschlossen = 0
+    switchTerminProtokoll = 0
+
+    switch (wrapperMenuId)
+    {
+        case "termin": switchTerminProtokoll = 0
+          break;
+
+        case "protokoll": switchTerminProtokoll = 1
+          break;
+
+        case "terminProtokoll": switchTerminProtokoll = 2
+            break;          
+
+        case "archiv": terminAbgeschlossen = 1
+            break;            
+    }
+
+
+    params = new Array
+    params.push(selectValue, ddValue, selectValueBeziehung, ddValueBeziehung, logicalOperator, val_datumAb, val_datumBis, terminAbgeschlossen, switchTerminProtokoll)
+
+    return params
+  }
+
+  $(document).on('click','#save-action-insertTermin', function (event)     
+  {   
+      console.log('termin update!')
+
+      if ($('#termine .wrapperMenu_entry_selected')[0].innerText == 'Protokolle')
+      {
+          if (!showMessageBox('question','Sind Sie sicher das sie das Protokoll ändern wollen?'))
+          {
+            terminUID = $('.terminEntrySelected .terminEntry').attr('id')
+            
+            if (updateTermin())
+            {
+                termineParams = getTermineFilter()
+                refreshTermine('terminTable',termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+                  
+                  console.log('uid sollte tr selecten: ' + terminUID)
+                  $('.terminEntry[id="' + terminUID + '"]').parent().parent().trigger('click')             
+
+                  showMessageBox('info','Protokoll erfolgreich gespeichert!')
+                })
+            }
+
+          }
+      }
+      else
+      {
+            terminUID = $('.terminEntrySelected .terminEntry').attr('id')
+            
+            if (updateTermin())
+            {
+
+                termineParams = getTermineFilter()
+                refreshTermine('terminTable',termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+                  
+                  console.log('uid sollte tr selecten: ' + terminUID)
+                  $('.terminEntry[id="' + terminUID + '"]').parent().parent().trigger('click')
+
+                  showMessageBox('info','Termin erfolgreich gespeichert!')
+                })                      
+
+            }
+      }
+  })
+  
+  // $(document).on('change','#tF_rowEingabedatum_val', function (event)  
+  // {    
+  //     form_Eingabedatum = $('#tF_rowEingabedatum_val').val()
+  //     console.log('eingabedatum changed: ' + form_Eingabedatum)
+
+  //     dateWeek = getWeekNumber(new Date(form_Eingabedatum))
+  //     $('#tF_rowKW_val').val(dateWeek[1])
+  // })
+
+  $(document).on('change','#tF_rowEingabedatum_val', function (event)  
+  {    
+      form_Eingabedatum = $('#tF_rowEingabedatum_val').val()
+
+      actDate = new Date(form_Eingabedatum)
+      var day = actDate.getDate()
+      var month = actDate.getMonth()+1        
+      dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+      weekday = getWeekday(dateWeekday)   
+      $('#tF_rowEingabedatum_day').val(weekday)      
+  })  
+
+  $(document).on('change','#tF_rowDatumAb_val', function (event)  
+  {    
+      form_Eingabedatum = $('#tF_rowDatumAb_val').val()
+      console.log('datum_ab changed: ' + form_Eingabedatum)
+
+      $('#tF_rowDatumBis_val').val($('#tF_rowDatumAb_val').val()) 
+
+      dateWeek = getWeekNumber(new Date(form_Eingabedatum))
+      $('#tF_rowKW_val').val(dateWeek[1])
+
+      actDate = new Date(form_Eingabedatum)
+      var day = actDate.getDate()
+      var month = actDate.getMonth()+1        
+      dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+      weekday = getWeekday(dateWeekday)   
+      $('#tF_rowDatumAb_day').val(weekday)      
+
+      form_zeitVon = $('#tF_rowZeitVon_val').val()
+      form_zeitBis = $('#tF_rowZeitBis_val').val()      
+
+      if (form_zeitVon == '' && form_zeitBis == '')
+      {
+        console.log('Zeiten sind leer..')
+        fp_tF_rowDatumBis_val.setDate(form_Eingabedatum,true)
+      }      
+  })  
+
+  $(document).on('change','#tF_rowDatumBis_val', function (event)  
+  {    
+      from_Eingabedatum_von = $('#tF_rowDatumAb_val').val() 
+      form_Eingabedatum = $('#tF_rowDatumBis_val').val()
+      $('#tF_rowDatumBis_day').val('')
+
+      actDateVon = new Date(from_Eingabedatum_von)
+      actDate = new Date(form_Eingabedatum)
+
+      console.log('actDateVon: ' + actDateVon)
+      console.log('actDate: ' + actDate)
+
+      if (actDate < actDateVon)
+      {
+          showMessageBox('info','Bis-Datum darf nicht kleiner als das Von-Datum sein!')
+          return
+      }
+
+      var day = actDate.getDate()
+      var month = actDate.getMonth()+1        
+      dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+      weekday = getWeekday(dateWeekday)   
+      $('#tF_rowDatumBis_day').val(weekday)      
+
+      if (form_Eingabedatum != '')
+      {
+          $('#tF_rowZeitVon_val').val('')
+          $('#tF_rowZeitBis_val').val('')      
+      }      
+  })  
+
+  $(document).on('change','#tF_rowZeitVon_val', function (event)  
+  {    
+      var theTime
+      var newTime
+
+      form_Eingabedatum = $('#tF_rowDatumAb_val').val()
+      form_ZeitVon = $('#tF_rowZeitVon_val').val()
+      console.log('datum_ab changed: ' + form_ZeitVon)
+
+      val_switch = $('#cb3-8')[0].checked
+
+      if (!val_switch)
+      {
+          theTime = form_Eingabedatum + " " + form_ZeitVon
+          newTime = new Date(Date.parse(theTime) + 30*60*1000)          
+      }
+      else
+      {
+          theTime = form_Eingabedatum + " " + form_ZeitVon
+          newTime = new Date(Date.parse(theTime))
+      }
+
+      console.log('newTime changed: ' + newTime)
+
+      console.log('Von-Zeit: ' + form_ZeitVon)
+      console.log('Bis-Zeit: ' + form_Eingabedatum)
+      
+      if (form_ZeitVon == '')
+      {
+          $('#tF_rowZeitVon_val').val('')
+          $('#tF_rowZeitBis_val').val('')
+      }      
+      else
+      {
+          newHours = pad(newTime.getHours(),2)
+          newMinutes = pad(newTime.getMinutes(),2)
+
+          newTime_str = newHours + ':' + newMinutes
+          $('#tF_rowZeitBis_val').val(newTime_str)
+      }
+
+      if (form_ZeitVon != '')
+      {
+        fp_tF_rowDatumBis_val.setDate('',true)
+      }
+  }) 
+
+  
+
+  // $(document).on('change','#tDF_rowEingabedatum_val', function (event)  
+  // {    
+  //     form_Eingabedatum = $('#tDF_rowEingabedatum_val').val()
+  //     console.log('eingabedatum changed: ' + form_Eingabedatum)
+
+  //     dateWeek = getWeekNumber(new Date(form_Eingabedatum))
+  //     $('#tDF_rowKW_val').val(dateWeek[1])
+  // })  
+
+  $(document).on('change','#kassa_transaktionsDatum', function (event)  
+  {  
+      form_transaktionsDatum = $('#kassa_transaktionsDatum').val()
+
+      weekday = getWeekday(form_transaktionsDatum)
+      $('#kassa_transaktionsDatum_Tag').val(weekday)
+  })
+
+  $(document).on('change','#tDF_rowDatumAb_val', function (event)  
+  {    
+      form_Eingabedatum = $('#tDF_rowDatumAb_val').val()
+      console.log('eingabedatum changed: ' + form_Eingabedatum)
+      $('#tDF_rowDatumAb_day').val('')
+
+      dateWeek = getWeekNumber(new Date(form_Eingabedatum))
+      $('#tDF_rowKW_val').val(dateWeek[1])
+
+      actDate = new Date(form_Eingabedatum)
+      var day = actDate.getDate()
+      var month = actDate.getMonth()+1        
+      dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+      weekday = getWeekday(dateWeekday)   
+      $('#tDF_rowDatumAb_day').val(weekday)
+
+      form_zeitVon = $('#tDF_rowZeitVon_val').val()
+      form_zeitBis = $('#tDF_rowZeitBis_val').val()
+
+      if (form_zeitVon == '' && form_zeitBis == '')
+      {
+        console.log('Zeiten sind leer..')
+        fp_tDF_rowDatumBis_val.setDate(form_Eingabedatum,true)
+      }
+  })  
+
+  $(document).on('change','#tDF_rowDatumBis_val', function (event)  
+  {    
+      from_Eingabedatum_von = $('#tDF_rowDatumAb_val').val() 
+      form_Eingabedatum = $('#tDF_rowDatumBis_val').val()
+      $('#tDF_rowDatumBis_day').val('')
+
+      actDateVon = new Date(from_Eingabedatum_von)
+      actDate = new Date(form_Eingabedatum)
+
+      console.log('actDateVon: ' + actDateVon)
+      console.log('actDate: ' + actDate)
+
+      if (actDate < actDateVon)
+      {
+          showMessageBox('info','Bis-Datum darf nicht kleiner als das Von-Datum sein!')
+          return
+      }
+
+      var day = actDate.getDate()
+      var month = actDate.getMonth()+1        
+      dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+      weekday = getWeekday(dateWeekday)   
+      $('#tDF_rowDatumBis_day').val(weekday)
+
+      if (form_Eingabedatum != '')
+      {
+          $('#tDF_rowZeitVon_val').val('')
+          $('#tDF_rowZeitBis_val').val('')      
+      }
+  })    
+
+  $(document).on('change','#tDF_rowZeitVon_val', function (event)  
+  {    
+      form_Eingabedatum = $('#tDF_rowDatumAb_val').val()
+      form_ZeitVon = $('#tDF_rowZeitVon_val').val()
+      console.log('datum_ab changed: ' + form_ZeitVon)
+
+      var theTime = form_Eingabedatum + " " + form_ZeitVon
+      var newTime = new Date(Date.parse(theTime) + 30*60*1000)
+
+      console.log('newTime changed: ' + newTime)
+
+      console.log('Von-Zeit: ' + form_ZeitVon)
+      console.log('Bis-Zeit: ' + form_Eingabedatum)
+
+      if (form_ZeitVon == '')
+      {
+          $('#tDF_rowZeitVon_val').val('')
+          $('#tDF_rowZeitBis_val').val('')
+      }
+      else
+      {
+          newHours = pad(newTime.getHours(),2)
+          newMinutes = pad(newTime.getMinutes(),2)
+
+          newTime_str = newHours + ':' + newMinutes
+          $('#tDF_rowZeitBis_val').val(newTime_str)
+      }
+
+      if (form_ZeitVon != '')
+      {
+        fp_tDF_rowDatumBis_val.setDate('',true)
+      }
+  }) 
+  
+
+  // $(document).on('change','input[name="modulArt"]', function (event)     
+  // {   
+  //   // $('#add_terminbeziehung').prop('disabled',true)
+  //   $('.terminetableContainer .p_containerRight').hide()
+  //   fillDDMainuser('modulArt','selectMainuser')
+  
+  //   termineParams = getTermineFilter()
+  //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+  //     refreshTermineKassen("terminKassenTable").then(function() {
+  //       refreshTermineBeziehungen("terminBeziehungenTable")
+  //       fillDDMainuser('modulArt','selectMainuser')
+  //       fillDDMainuser('modulArtBez','selectBeziehung')
+  //     })
+  //   })
+  // })
+  
+  // $(document).on('change','input[name="modulArtBez"]', function (event)     
+  // {   
+  //   $('.terminetableContainer .p_containerRight').hide()
+  //   fillDDMainuser('modulArtBez','selectBeziehung')
+
+  //   termineParams = getTermineFilter()
+  //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])
+  // })
+  
+  // $(document).on('change','input[name="switch"]', function (event)     
+  // {   
+  //   $('.terminetableContainer .p_containerRight').hide()
+  //   console.log('switch change')
+
+  //   termineParams = getTermineFilter()
+  //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+  // })  
+  
+  // $(document).on('change','#selectMainuser', function (event)     
+  // {   
+  //   console.log('mainuser changed...')
+  
+  //   termineParams = getTermineFilter()
+  //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+  //     refreshTermineKassen("terminKassenTable").then(function() {
+  //       refreshTermineBeziehungen("terminBeziehungenTable")
+  //     })
+  //   })    
+  // })
+  
+  $(document).on('change','#add_selectKontaktDivKunden', function (event)  
+  {    
+      divKontaktUID = parseInt($('#add_selectKontaktDivKunden').val())
+      console.log('kontakt changed...: ' + divKontaktUID)
+
+      fillDivKundenform(divKontaktUID,0)
+  })  
+
+  $(document).on('change','#add_selectKontaktAquise', function (event)  
+  {    
+      aquiseKontaktUID = parseInt($('#add_selectKontaktAquise').val())
+      console.log('kontakt changed...: ' + aquiseKontaktUID)
+
+      fillAquiseform(aquiseKontaktUID,0)
+  })  
+
+  $(document).on('change','#add_selecttransformKontaktAquise', function (event)  
+  {    
+      aquiseKontaktUID = parseInt($('#add_selecttransformKontaktAquise').val())
+      console.log('transformKontakt changed...: ' + aquiseKontaktUID)
+
+      if (aquiseKontaktUID > 0)
+      {
+        $('.KontaktFehlt').html('Kontakt ausgefüllt.')
+        $('.KontaktFehlt').css('color','#13b813')
+      }
+      
+      fillAquiseform(aquiseKontaktUID,1)
+  })  
+
+  // $(document).on('change','#selectBeziehung', function (event)     
+  // {   
+  //     $('.terminetableContainer .p_containerRight').hide()
+  //     console.log('beziehung changed...')
+    
+  //     termineParams = getTermineFilter()
+  //     refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])
+  // })
+
+  // $(document).on('change','#inputZeitraumVon', function (event)     
+  // {   
+  //     $('.terminetableContainer .p_containerRight').hide()
+  //     console.log('zeitraum von changed...')
+
+  //     termineParams = getTermineFilter()
+  //     refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])
+  // })
+  
+  // $(document).on('change','#inputZeitraumBis', function (event)     
+  // {   
+  //     $('.terminetableContainer .p_containerRight').hide()
+  //     console.log('zeitraum bis changed...')
+
+  //     termineParams = getTermineFilter()
+  //     refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])
+  // })
+
+  // $(document).on('change','#cb3-8', function (event)     
+  // {         
+  //     console.log('Switch changed...')
+
+  //     val_switch = $('#cb3-8')[0].checked
+
+  //     if (!val_switch)
+  //     {
+  //         console.log('neuer Termin')
+  //         showTerminForm()
+  //     }
+  //     else
+  //     {
+  //         console.log('neues Protokoll')
+  //         showProtocolForm()
+  //     }
+  // })  
+  
+  $(document).on('click','#add_aquise', function (event)     
+  {   
+    console.log('click add aquise')
+
+    $('.sideBar_addAquise').css('display','flex')
+
+    neuAquiseNummer = getMaxAquiseNummer()
+    aktJahr = new Date().getFullYear()
+    neuKVNummer = aktJahr.toString().substring(2,4) + '9999 / ' + pad(neuAquiseNummer.toString(),4)
+
+    $("#add_selectKontaktAquise").select2()
+    fillSelect('#add_selectKontaktAquise','v_ddl_kontakte','Kontakt auswählen...')
+
+    $('.auqiseForm_KVNummer').html(neuKVNummer)
+
+    $('#tF_rowKundennummer_val').val('')
+    $('#tF_rowNachname_val').val('')
+    $('#tF_rowVorname_val').val('')
+    $('#tF_rowEmail_val').val('')
+    $('#tF_rowTelefon_val').val('')
+    $('#tF_rowAdresse_val').val('')
+    $('#tF_rowOrt_val').val('')
+    $('#tF_rowStatus_val').val('')
+    $('#tF_rowNotiztext_val').val('')
+
+  })
+
+  $(document).on('click','#add_divKunden', function (event)     
+  {   
+    console.log('click add divKunden')
+
+    $('.sideBar_addDivKunden').css('display','flex')
+    neuDivKundenNummer = getMaxDivKundenNummer()
+    aktJahr = new Date().getFullYear()
+    neuKVNummer = aktJahr.toString().substring(2,4) + '0001 / ' + pad(neuDivKundenNummer.toString(),4)    
+
+    $("#add_selectKontaktDivKunden").select2()
+    fillSelect('#add_selectKontaktDivKunden','v_ddl_kontakte','Kontakt auswählen...')    
+    $('#add_selectKontaktDivKunden').val()
+    $('#add_selectKontaktDivKunden').trigger('change')
+
+    $('#dkF_rowNachname_val').val('')
+    $('#dkF_rowVorname_val').val('')
+    $('#dkF_rowEmail_val').val('')
+    $('#dkF_rowTelefon_val').val('')
+    $('#dkF_rowAdresse_val').val('')
+    $('#dkF_rowKundennummer_val').val('')
+    $('#dkF_rowOrt_val').val('')
+    $('#dkF_rowStatus_val').val('')
+    $('#dkF_rowNotiztext_val').val('')
+
+    $('.divKundenForm_KVNummer').html(neuKVNummer)
+
+    $('#save-action-addDivKunden').show()
+    $('#save-action-updateDivKunden').hide()
+
+  })
+
+  function deactivate_timButtons()
+  {
+    $('#add2MonthsToBis').addClass('timeButton_deactivated')
+    $('#add1YearToBis').addClass('timeButton_deactivated')
+    $('#addMaxDateToBis_termine').addClass('timeButton_deactivated')
+
+    $('#subtract2MonthsToBis').addClass('timeButton_deactivated')
+    $('#subtractYearToBis').addClass('timeButton_deactivated')
+    $('#addMaxDateToBis_protokolle').addClass('timeButton_deactivated')
+  }
+
+  $(document).on('click','#add2MonthsToBis', function (event)     
+  {   
+      vonDate = '2001-01-01'
+      $('#inputZeitraumVon').val(vonDate)
+
+      //dBis = new Date(Date.now() + 12096e5)
+      dBis = new Date()
+      dBis.setDate(d.getDate())
+      dBis = new Date(dBis.setMonth(dBis.getMonth() + 2))
+      monthBis = dBis.getMonth()+1
+      dayBis = dBis.getDate()      
+      bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+      $('#inputZeitraumBis').val(bisDate)       
+
+      deactivate_timButtons()
+      $('#add2MonthsToBis').removeClass('timeButton_deactivated')
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })
+
+  $(document).on('click','#add1YearToBis', function (event)     
+  {    
+      vonDate = '2001-01-01'
+      $('#inputZeitraumVon').val(vonDate)
+      
+      dBis = new Date()
+      dBis.setDate(d.getDate())
+      monthBis = dBis.getMonth()+1
+      dayBis = dBis.getDate()      
+      bisDate = (dBis.getFullYear()+1) + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis       
+      $('#inputZeitraumBis').val(bisDate)        
+
+      deactivate_timButtons()
+      $('#add1YearToBis').removeClass('timeButton_deactivated')
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })  
+
+  $(document).on('click','#addMaxDateToBis_termine', function (event)     
+  {   
+      // d = new Date()
+      // d.setDate(d.getDate() - 1)
+      // month = d.getMonth()+1
+      // day = d.getDate()
+      // todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      vonDate = '2001-01-01'
+      $('#inputZeitraumVon').val(vonDate)
+      
+      maxDate = '9999-12-31'
+      $('#inputZeitraumBis').val(maxDate) 
+
+      deactivate_timButtons()
+      $('#addMaxDateToBis_termine').removeClass('timeButton_deactivated')
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })    
+  
+
+  $(document).on('click','#subtract2MonthsToBis', function (event)     
+  {   
+      d = new Date()
+      d.setDate(d.getDate() + 1)
+      month = d.getMonth()+1
+      day = d.getDate()
+      todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      $('#inputZeitraumBis').val(todayDate)
+
+      //dBis = new Date(Date.now() + 12096e5)
+      dBis = new Date()
+      dBis.setDate(d.getDate())
+      dBis = new Date(dBis.setMonth(dBis.getMonth() - 2))
+      monthBis = dBis.getMonth()+1
+      dayBis = dBis.getDate()      
+      bisDate = dBis.getFullYear() + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis 
+      $('#inputZeitraumVon').val(bisDate)         
+
+      deactivate_timButtons()
+      $('#subtract2MonthsToBis').removeClass('timeButton_deactivated')      
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })
+
+  $(document).on('click','#subtractYearToBis', function (event)     
+  {   
+      d = new Date()
+      d.setDate(d.getDate() + 1)
+      month = d.getMonth()+1
+      day = d.getDate()
+      todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      $('#inputZeitraumBis').val(todayDate)
+      
+      dBis = new Date()
+      dBis.setDate(d.getDate())
+      monthBis = dBis.getMonth()+1
+      dayBis = dBis.getDate()      
+      bisDate = (dBis.getFullYear()-1) + '-' + ((''+monthBis).length<2 ? '0' : '') + monthBis + '-' + ((''+dayBis).length<2 ? '0' : '') + dayBis       
+      $('#inputZeitraumVon').val(bisDate)     
+
+      deactivate_timButtons()
+      $('#subtractYearToBis').removeClass('timeButton_deactivated')      
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })  
+
+  $(document).on('click','#addMaxDateToBis_protokolle', function (event)     
+  {   
+      // d = new Date()
+      // d.setDate(d.getDate() + 1)
+      // month = d.getMonth()+1
+      // day = d.getDate()
+      // todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      vonDate = '2001-01-01'
+      $('#inputZeitraumVon').val(vonDate)
+      
+      maxDate = '9999-12-31'
+      $('#inputZeitraumBis').val(maxDate)     
+
+      deactivate_timButtons()
+      $('#addMaxDateToBis_protokolle').removeClass('timeButton_deactivated')      
+      $('.loadingOverlay').show()
+      $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      setTimeout(function() 
+      {  
+        termineParams = getTermineFilter()
+        refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      },1)          
+  })      
+
+
+  $(document).on('click','#add6MonthsToBis', function (event)     
+  {   
+    console.log('add6MonthsToBis')
+
+    filter_DatumBis = new Date($('#inputZeitraumBis').val())
+    new_DatumBis = new Date(filter_DatumBis.setMonth(filter_DatumBis.getMonth() + 6))
+
+    console.log('new_DatumBis: ' + new_DatumBis)
+
+    new_monthBis = new_DatumBis.getMonth()+1
+    new_dayBis = new_DatumBis.getDate()      
+    new_bisDate = new_DatumBis.getFullYear() + '-' + ((''+new_monthBis).length<2 ? '0' : '') + new_monthBis + '-' + ((''+new_dayBis).length<2 ? '0' : '') + new_dayBis     
+    $('#inputZeitraumBis').val(new_bisDate)
+
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+    setTimeout(function() 
+    {  
+      termineParams = getTermineFilter()
+      refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+    },1)    
+  })
+
+  $(document).on('click','#filter_termine', function (event)     
+  {   
+    console.log('filter_termine')
+
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Termine / Protokolle ...')
+    
+    setTimeout(function() 
+    {  
+      termineParams = getTermineFilter()
+      refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+    },1)
+  })
+
+  $(document).on('click','#filter_refresh_datumGleich', function (event)     
+  {   
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Termine / Protokolle ...')
+    
+    setTimeout(function() 
+    { 
+      fillDDMainuser('modulArt','selectMainuser')
+      fillDDMainuser('modulArtBez','selectBeziehung')
+      fillDD_TerminForm_AddTerminBeziehung('add_selectMainuser')
+      fillDD_TerminForm_AddTerminBeziehung('addDF_selectMainuser')      
+      
+      termineParams = getTermineFilter()
+      refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+    },1)
+  })
+
+  $(document).on('click','#filter_reset', function (event)     
+  {   
+    console.log('filter_reset')
+
+    $("#mu_alle").prop("checked", true)
+    $("#muBez_alle").prop("checked", true)
+    $("#toggle-a").prop("checked", true)
+
+    $('#selectMainuser').val(-1)
+    $('#selectMainuser').trigger('change')
+
+    $('#selectBeziehung').val(-1)
+    $('#selectBeziehung').trigger('change')    
+
+    $('.loadingOverlay').show()
+    $('.loadingOverlayText').html('Lade Termine / Protokolle ...')
+
+    setTimeout(function() 
+    {  
+      termineParams = getTermineFilter()
+      refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+    },1)    
+  })  
+
+
+
+  $(document).on('click','#add_termin', function (event)     
+  {   
+    console.log('click add termin')
+
+    $('.sideBar_addTermin').css('display','flex')
+
+    showTerminForm()
+    resetTerminProtocolForm()
+  })
+
+  $(document).on('click','#add_protocol', function (event)     
+  {   
+    console.log('click add_protocol')
+
+    $('.sideBar_addTermin').css('display','flex')
+
+    showProtocolForm()
+    resetTerminProtocolForm()
+  })
+
+  function showTerminForm()
+  {
+      val_istProtokoll = 0
+      $('#cb3-8')[0].checked = false      
+
+      $('.tF_row.Prio1').css('display','flex')
+      $('.tF_row.Prio2').css('display','flex')
+      $('.tF_row.Prio3').css('display','flex')
+      //$('.tF_row.Terminart3').hide()
+
+      $('.tF_row.Terminart1 > .tF_row_label')[0].innerText = 'Terminart'
+      $('.tF_row.Terminart2 > .tF_row_label')[0].innerText = 'Terminart'
+      $('.tF_row.Terminart3 > .tF_row_label')[0].innerText = 'Terminart'
+
+      $('.tF_row.Freitext > .tF_row_label')[0].innerText = 'Freitext'
+  }
+
+  function showProtocolForm()
+  {
+      val_istProtokoll = 1
+      $('#cb3-8')[0].checked = true
+
+      $('.tF_row.Prio1').hide()
+      $('.tF_row.Prio2').hide()
+      $('.tF_row.Prio3').hide()
+      $('.tF_row.Terminart3').css('display','flex')
+
+      $('.tF_row.Terminart1 > .tF_row_label')[0].innerText = 'Protokollart'
+      $('.tF_row.Terminart2 > .tF_row_label')[0].innerText = 'Protokollart'
+      $('.tF_row.Terminart3 > .tF_row_label')[0].innerText = 'Protokollart'
+
+      $('.tF_row.Freitext > .tF_row_label')[0].innerText = 'Protokolltext'
+  }  
+
+  function resetTerminProtocolForm()
+  {
+      $('#hiddenVal_terminUID').val(0)
+
+      fillDD_TerminForm_AddTerminBeziehung('add_selectMainuser')
+      fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio1')
+      fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio2')
+      fillDD_TerminForm_AddTerminPrioritaet('add_selectPrio3')
+      fillDD_TerminForm_AddTerminArt('add_selectTerminart1')
+      fillDD_TerminForm_AddTerminArt('add_selectTerminart2')
+      fillDD_TerminForm_AddTerminArt('add_selectTerminart3')
+
+      var d = new Date()
+
+      var month = d.getMonth()+1
+      var day = d.getDate()
+      
+      //var todayDate = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+      var todayDate = d.getFullYear() + '-' + ((''+month).length<2 ? '0' : '') + month + '-' + ((''+day).length<2 ? '0' : '') + day 
+      var actualTime = pad(d.getHours(),2) + ':' + pad(d.getMinutes(),2)
+
+      console.log(todayDate)
+      //$('#tF_rowEingabedatum_val').val(todayDate)
+      fp_tF_rowEingabedatum_val.setDate(todayDate, true)
+      $('#tF_rowEingabedatumtime_val').val(actualTime)
+      //$('#tF_rowDatumAb_val').val(todayDate)  
+      fp_tF_rowDatumAb_val.setDate(todayDate, true)
+
+      weekNum = getWeekNumber(new Date(todayDate))
+      $('#tF_rowKW_val').val(weekNum[1])
+
+      $('#tF_rowFreitext_val').val('')
+      // $('#tF_rowDatumAb_val').val('')
+      $('#tF_rowZeitVon_val').val('')
+      $('#tF_rowZeitBis_val').val('')
+      //$('#tF_rowDatumBis_val').val('')
+      fp_tF_rowDatumBis_val.setDate('',true)
+      $('#tF_rowDatumBis_day').val('')
+
+      $('#add_selectPrio1').val('-1')
+      $('#add_selectPrio1').trigger('change')
+      $('#add_selectPrio2').val('-1')
+      $('#add_selectPrio2').trigger('change')
+      $('#add_selectPrio3').val('-1')
+      $('#add_selectPrio3').trigger('change')
+      $('#tF_rowPrioKommentar_val').val('')
+      $('#tF_rowZeitVon_val').val('')
+      $('#add_selectTerminart1').val('-1')
+      $('#add_selectTerminart1').trigger('change')
+      $('#add_selectTerminart2').val('-1')
+      $('#add_selectTerminart2').trigger('change')    
+      $('#tF_rowTermintext_val').val('')    
+  }
+
+  function getWeekNumber(d) 
+  {
+    // Copy date so don't modify original
+    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    // Set to nearest Thursday: current date + 4 - current day number
+    // Make Sunday's day number 7
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+    // Get first day of year
+    var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    // Calculate full weeks to nearest Thursday
+    var weekNo = Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
+    // Return array of year and week number
+    return [d.getUTCFullYear(), weekNo];
+  }
+
+  function saveNewDivKunden()
+  {
+    console.log('saveNewDivKunden...')
+
+    val_KVNummer = $('.divKundenForm_KVNummer').html()
+    val_KVNummer_parts = val_KVNummer.toString().split('/')
+
+    val_jahr = new Date().getFullYear().toString()
+    val_nummer = parseInt(val_KVNummer_parts[1])
+    val_kontaktUID = $('#add_selectKontaktDivKunden').val()
+    if (val_kontaktUID == -1) val_kontaktUID = 'null'
+    val_googleGuid = $('#dkF_rowKundennummer_val').val()
+    if (val_googleGuid == "") val_googleGuid = 'null'
+    val_nachname = $('#dkF_rowNachname_val').val()
+    val_vorname = $('#dkF_rowVorname_val').val()
+    val_email = $('#dkF_rowEmail_val').val()
+    val_telefon = $('#dkF_rowTelefon_val').val()
+    val_adresse = $('#dkF_rowAdresse_val').val()
+    val_ort = $('#dkF_rowOrt_val').val()
+    val_status = $('#dkF_rowStatus_val').val()
+    val_notiz = $('#dkF_rowNotiztext_val').val()
+
+    insertSql = 'INSERT INTO diverseKunden (JAHR, NUMMER, FK_KONTAKT_UID, K_GOOGLE_GUID, K_VORNAME, K_NACHNAME, K_EMAIL , K_TELEFON, K_ADRESSE, K_ORT, NOTIZ, KZ_ABGESCHLOSSEN, STATUS) '
+    valuesSql = 'VALUES (' + val_jahr + ',' + val_nummer + ',' + val_kontaktUID + ',' + val_googleGuid + ',"' + val_vorname + '","' + val_nachname + '","' + val_email + '","' + val_telefon + '","' + val_adresse + '","' + val_ort + '","' + val_notiz + '",0,"' + val_status + '")'
+
+    addSql = insertSql + valuesSql
+    console.log('addSql: ' + addSql)
+
+    sqliteSYNC.connect(dbPath)
+    new_pUID = sqliteSYNC.run(addSql, [])  
+
+    sqliteSYNC.close()    
+
+    val_excelName = val_KVNummer_parts[0].toString().replace(' ','') + '_' + val_KVNummer_parts[1].toString().replace(' ','')
+    console.log('val_excelName: ' + val_excelName)
+
+    createFileStructureDivKunden(val_excelName)
+
+    createNewDivKundenKVExcel(val_excelName,val_nachname,val_notiz).then(function()
+    {
+      filenameExcel = val_excelName + '_' + val_nachname + '.xlsx' //+ '__(' + p_notiz + ')'
+
+      filename = _filepath + 'DivKunden\\KV' + filenameExcel
+      filenameB = _filepath + 'DivKunden\\B\\' + filenameExcel
+      writeDatatoExcel(10,val_excelName,filename,filenameB,val_googleGuid,val_vorname,val_nachname,val_email,val_telefon,val_adresse,val_ort)
+    })    
+
+    $('.sideBar_addDivKunden').hide()
+
+    refreshDataTableDivKunden('divKundenTable',0).then(function()
+    {
+      console.log('refreshDataTablDivKunden finished')
+      refreshOverlay()      
+    })      
+  }
+
+  function saveNewAquise()
+  {
+    console.log('saveNewAquise...')
+
+    val_KVNummer = $('.auqiseForm_KVNummer').html()
+    val_KVNummer_parts = val_KVNummer.toString().split('/')
+
+    val_jahr = new Date().getFullYear().toString()
+    val_nummer = parseInt(val_KVNummer_parts[1])
+    val_kontaktUID = $('#add_selectKontaktAquise').val()
+    if (val_kontaktUID == -1) val_kontaktUID = 'null'
+    val_googleGuid = $('#tF_rowKundennummer_val').val()
+    if (val_googleGuid == "") val_googleGuid = 'null'
+    val_nachname = $('#tF_rowNachname_val').val()
+    val_vorname = $('#tF_rowVorname_val').val()
+    val_email = $('#tF_rowEmail_val').val()
+    val_telefon = $('#tF_rowTelefon_val').val()
+    val_adresse = $('#tF_rowAdresse_val').val()
+    val_ort = $('#tF_rowOrt_val').val()
+    val_status = $('#tF_rowStatus_val').val()
+    val_notiz = $('#tF_rowNotiztext_val').val()
+
+    insertSql = 'INSERT INTO aquise (JAHR, NUMMER, FK_KONTAKT_UID, K_GOOGLE_GUID, K_VORNAME, K_NACHNAME, K_EMAIL , K_TELEFON, K_ADRESSE, K_ORT, NOTIZ, KZ_ABGESCHLOSSEN, STATUS) '
+    valuesSql = 'VALUES (' + val_jahr + ',' + val_nummer + ',' + val_kontaktUID + ',' + val_googleGuid + ',"' + val_vorname + '","' + val_nachname + '","' + val_email + '","' + val_telefon + '","' + val_adresse + '","' + val_ort + '","' + val_notiz + '",0,"' + val_status + '")'
+
+    addSql = insertSql + valuesSql
+    console.log('addSql: ' + addSql)
+
+    sqliteSYNC.connect(dbPath)
+    new_pUID = sqliteSYNC.run(addSql, [])  
+
+    sqliteSYNC.close()
+
+    val_excelName = val_KVNummer_parts[0].toString().replace(' ','') + '_' + val_KVNummer_parts[1].toString().replace(' ','')
+
+    createFileStructureKVAquise(val_excelName)
+
+    createNewAquiseKVExcel(val_excelName,val_nachname,val_notiz).then(function()
+    {
+      filenameExcel = val_excelName + '_' + val_nachname + '.xlsx' //+ '__(' + p_notiz + ')'
+
+      filename = _filepath + 'KVAquise\\KV' + filenameExcel
+      filenameB = _filepath + 'KVAquise\\B\\' + filenameExcel
+      writeDatatoExcel(10,val_excelName,filename,filenameB,val_googleGuid,val_vorname,val_nachname,val_email,val_telefon,val_adresse,val_ort)
+    })
+    
+    $('.sideBar_addAquise').hide()
+
+    refreshDataTableAquise('aquiseTable',0).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })    
+  }
+
+  function archiveDivKunden(p_divKundenUID)
+  {
+    console.log('archhive divKunden')
+
+    sqliteSYNC.connect(dbPath)
+
+    updateSql = 'UPDATE diverseKunden SET KZ_ABGESCHLOSSEN = 1 WHERE UID = ' + p_divKundenUID
+    console.log('updateSql: ' + updateSql)
+    update_UID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    refreshDataTableDivKunden('divKundenTable',0).then(function()
+    {
+      console.log('refreshDataTableDivKunden finished')
+      refreshOverlay()      
+    })       
+  }  
+
+
+  function archiveAquise(p_aquiseUID)
+  {
+    console.log('archhive Aquise')
+
+    sqliteSYNC.connect(dbPath)
+
+    updateSql = 'UPDATE aquise SET KZ_ABGESCHLOSSEN = 1 WHERE UID = ' + p_aquiseUID
+    console.log('updateSql: ' + updateSql)
+    update_UID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    refreshDataTableAquise('aquiseTable',0).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })       
+  }
+
+  function transformAquise(p_aquiseUID)
+  {
+    console.log('transformAquise...' + p_aquiseUID)
+
+    sqliteSYNC.connect(dbPath)
+    
+    // KV_NUMMER 25000
+
+    comb_KVNummer = $('.transform_auqiseForm_Header').html()
+    kvIndex = comb_KVNummer.indexOf('KV')
+
+    offert_KVNummer = comb_KVNummer.substring(kvIndex,comb_KVNummer.length+1).replace('  ',' ').replace('KV','')
+    offert_KVNummer_B = offert_KVNummer.replace(' A',' B')
+
+    console.log('KVNummer: ' + offert_KVNummer)
+
+    splitted_KVNummer = offert_KVNummer.split('/')
+    splitted_year = splitted_KVNummer[0].substring(0,2)
+
+    // 1. close aquise
+    updateSql = 'UPDATE aquise SET KZ_ABGESCHLOSSEN = 1, KV_NUMMER = "KV' + splitted_KVNummer[0] + '", ABGESCHLOSSEN_AM = datetime("now","localtime") WHERE UID = ' + p_aquiseUID
+    console.log('updateSql: ' + updateSql)
+    update_UID = sqliteSYNC.run(updateSql, [])  
+
+    offert_KZOffiziell = 1
+    offert_KZOffiziell_B = 0
+
+    offert_kv0jahr = '20' + splitted_year
+    offert_kv1nummer = parseInt(splitted_KVNummer[0].substring(2,6))
+    offert_kv2teil = 1
+    offert_kv3variante = 1 // immer U
+    offert_kv4aufstellung = 1
+
+    offert_kontaktUID = $('#add_selecttransformKontaktAquise').val()    
+
+    offert_kundennummer = $('#aF_rowKundennummer_val').val()
+    offert_nachname = $('#aF_rowNachname_val').val()
+    offert_vorname = $('#aF_rowVorname_val').val()
+    offert_email = $('#aF_rowEmail_val').val()
+    offert_telefon = $('#aF_rowTelefon_val').val()
+    offert_strasse = $('#aF_rowAdresse_val').val()
+    offert_ort = $('#aF_rowOrt_val').val()
+    offert_betreff = $('#aF_rowNotiztext_val').val()
+
+    offert_excelFileName = splitted_KVNummer[0].replace(' ','') + '_' + offert_nachname + '_' + offert_kundennummer + '__(' + offert_betreff + ').xlsx' 
+
+
+    addOffertSql = 'INSERT INTO offert (KV_NUMMER, KZ_OFFIZIELL, KV_0_JAHR, KV_1_NUMMER, KV_2_TEIL, KV_3_VARIANTE, KV_4_AUFSTELLUNG, FK_KONTAKT_UID, KONTAKT_FIRMA, ' +
+                                        'KONTAKT_VORNAME, KONTAKT_NACHNAME, KONTAKT_STRASSE, KONTAKT_ORT, KONTAKT_EMAIL, KONTAKT_KUNDENNUMMER, KONTAKT_TEL, BETREFF, IMPORT_EXCELFILENAME, FK_AQUISE_UID) '
+
+    addOffert_DataSql = 'VALUES("' + offert_KVNummer + '",' + offert_KZOffiziell + ',"' + offert_kv0jahr + '",' + offert_kv1nummer + ',' + offert_kv2teil + ',"' + offert_kv3variante + '", ' + 
+                                     offert_kv4aufstellung + ',' + offert_kontaktUID + ',"","' + offert_vorname + '","' + offert_nachname + '","' + offert_strasse + '","' + offert_ort + '","' +
+                                     offert_email + '","' + offert_kundennummer + '","' + offert_telefon + '","' + offert_betreff + '","KV' + offert_excelFileName + '",' + p_aquiseUID + ')'
+
+    addOffert_DataSql_B = 'VALUES("' + offert_KVNummer_B + '",' + offert_KZOffiziell_B + ',"' + offert_kv0jahr + '",' + offert_kv1nummer + ',' + offert_kv2teil + ',"' + offert_kv3variante + '", ' + 
+                                     offert_kv4aufstellung + ',' + offert_kontaktUID + ',"","' + offert_vorname + '","' + offert_nachname + '","' + offert_strasse + '","' + offert_ort + '","' +
+                                     offert_email + '","' + offert_kundennummer + '","' + offert_telefon + '","' + offert_betreff + '","' + offert_excelFileName + '",' + p_aquiseUID + ')'
+
+    addOffertSql_A = addOffertSql + addOffert_DataSql
+    addOffertSql_B = addOffertSql + addOffert_DataSql_B
+
+    console.log('addOffertSql_A: ' + addOffertSql_A)    
+    console.log('addOffertSql_B: ' + addOffertSql_B)
+
+    updateA_UID = sqliteSYNC.run(addOffertSql_A, [])  
+    updateB_UID = sqliteSYNC.run(addOffertSql_B, [])
+
+    sqliteSYNC.close()
+
+    //createFileStructureKV(splitted_KVNummer[0].replace(' ',''))
+
+    excelFileName = $('.transform_auqiseForm_Header').html().substring(0,11)    
+    copyAuqiseToOffertExcel(excelFileName,offert_excelFileName).then(function()
+    {
+      filename = _filepath + "KV\\KV" + offert_excelFileName
+      filenameB = _filepath + "KV\\B\\" + offert_excelFileName
+
+      writeDatatoExcel(11,offert_excelFileName.substr(0,6),filename,filenameB,offert_kundennummer,offert_vorname,offert_nachname,offert_email,offert_telefon,offert_strasse,offert_ort)
+
+      srcFolder = _filepath + "KVAquiseData\\KV" + comb_KVNummer.substring(0,11)
+      destFolder = _filepath + "KVData\\KV" + splitted_KVNummer[0].replace(' ','')
+      copyFolder(srcFolder, destFolder)
+
+      $('.sideBar_transformAquise').hide()
+
+      refreshDataTableAquise('aquiseTable',0).then(function()
+      {
+        console.log('refreshDataTableAquise finished')
+        refreshOverlay()      
+      })      
+    })
+  }
+
+  function updateDivKunden(p_divKundenUID)
+  {
+    console.log('updateDivKunden...' + p_divKundenUID)
+
+    val_kontaktUID = $('#add_selectKontaktDivKunden').val()
+    if (val_kontaktUID == -1) val_kontaktUID = 'null'
+    val_googleGuid = $('#dkF_rowKundennummer_val').val()
+    if (val_googleGuid == "") val_googleGuid = 'null'
+
+    val_nachname = $('#dkF_rowNachname_val').val()
+    val_vorname = $('#dkF_rowVorname_val').val()
+    val_email = $('#dkF_rowEmail_val').val()
+    val_telefon = $('#dkF_rowTelefon_val').val()
+    val_adresse = $('#dkF_rowAdresse_val').val()
+    val_ort = $('#dkF_rowOrt_val').val()
+    val_status = $('#dkF_rowStatus_val').val()
+    val_notiz = $('#dkF_rowNotiztext_val').val()
+
+    updateSql = 'UPDATE diverseKunden SET FK_KONTAKT_UID = ' + val_kontaktUID + 
+                                        ', K_GOOGLE_GUID = ' + val_googleGuid + 
+                                        ', K_VORNAME = "' + val_vorname + 
+                                        '", K_NACHNAME = "' + val_nachname + 
+                                        '", K_EMAIL = "' + val_email + 
+                                        '", K_TELEFON = "' + val_telefon + 
+                                        '", K_ADRESSE = "' + val_adresse + 
+                                        '", K_ORT = "' + val_ort + 
+                                        '", STATUS = "' + val_status +
+                                        '", NOTIZ = "' + val_notiz +                                        
+                                        '" WHERE UID = ' + p_divKundenUID 
+
+    console.log('updateSql: ' + updateSql)
+
+    sqliteSYNC.connect(dbPath)
+    update_pUID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    $('.sideBar_addDivKunden').hide()
+
+    refreshDataTableDivKunden('divKundenTable',0).then(function()
+    {
+      console.log('refreshDataTableDivKunden finished')
+      refreshOverlay()      
+    })        
+  }
+
+  function updateAquise(p_aquiseUID)
+  {
+    console.log('updateAquise...' + p_aquiseUID)
+
+    val_kontaktUID = $('#add_selecttransformKontaktAquise').val()
+    if (val_kontaktUID == -1) val_kontaktUID = 'null'
+    val_googleGuid = $('#aF_rowKundennummer_val').val()
+    if (val_googleGuid == "") val_googleGuid = 'null'
+
+    val_nachname = $('#aF_rowNachname_val').val()
+    val_vorname = $('#aF_rowVorname_val').val()
+    val_email = $('#aF_rowEmail_val').val()
+    val_telefon = $('#aF_rowTelefon_val').val()
+    val_adresse = $('#aF_rowAdresse_val').val()
+    val_ort = $('#aF_rowOrt_val').val()
+    val_status = $('#aF_rowStatus_val').val()
+    val_notiz = $('#aF_rowNotiztext_val').val()
+
+    // insertSql = 'INSERT INTO aquise (JAHR, NUMMER, FK_KONTAKT_UID, K_GOOGLE_GUID, K_VORNAME, K_NACHNAME, K_EMAIL , K_TELEFON, K_ADRESSE, K_ORT, NOTIZ) '
+    // valuesSql = 'VALUES (' + val_jahr + ',' + val_nummer + ',' + val_kontaktUID + ',' + val_googleGuid + ',"' + val_vorname + '","' + val_nachname + '","' + val_email + '","' + val_telefon + '","' + val_adresse + '","' + val_ort + '","' + val_notiz + '")'
+
+    updateSql = 'UPDATE aquise SET FK_KONTAKT_UID = ' + val_kontaktUID + 
+                                ', K_GOOGLE_GUID = ' + val_googleGuid + 
+                                ', K_VORNAME = "' + val_vorname + 
+                                '", K_NACHNAME = "' + val_nachname + 
+                                '", K_EMAIL = "' + val_email + 
+                                '", K_TELEFON = "' + val_telefon + 
+                                '", K_ADRESSE = "' + val_adresse + 
+                                '", K_ORT = "' + val_ort + 
+                                '", STATUS = "' + val_status +
+                                '", NOTIZ = "' + val_notiz +                                        
+                                '" WHERE UID = ' + p_aquiseUID 
+
+    console.log('updateSql: ' + updateSql)
+
+    sqliteSYNC.connect(dbPath)
+    update_pUID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    $('.sideBar_transformAquise').hide()
+
+    refreshDataTableAquise('aquiseTable',0).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })        
+  }
+
+  function udpateStatusAquise(p_aquiseUID)
+  {
+    console.log('udpateStatusAquise: ' + p_aquiseUID)
+
+    val_status = $('#aRF_rowStatus_val').val()
+
+    updateSql = 'UPDATE aquise SET STATUS = "' + val_status + '" WHERE UID = ' + p_aquiseUID 
+
+    console.log('updateSql: ' + updateSql)    
+
+    sqliteSYNC.connect(dbPath)
+    update_pUID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    $('.sideBar_reactivateAquise').hide()    
+
+    refreshDataTableAquise('aquiseTable',1).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })      
+  }
+
+  function reactivateDivKunden(p_divKundenUID)
+  {
+    console.log('reactivateDivKunden: ' + p_divKundenUID)
+
+    val_status = $('#aDKF_rowStatus_val').val()
+
+    updateSql = 'UPDATE diverseKunden SET STATUS = "' + val_status + '", KZ_ABGESCHLOSSEN = 0 WHERE UID = ' + p_divKundenUID 
+
+    console.log('updateSql: ' + updateSql)    
+
+    sqliteSYNC.connect(dbPath)
+    update_pUID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    $('.sideBar_reactivateDivKunden').hide()      
+
+    refreshDataTableDivKunden('divKundenTable',1).then(function()
+    {
+      console.log('refreshDataTableDivKunden finished')
+      refreshOverlay()      
+    })          
+  }  
+
+  function reactivateAquise(p_aquiseUID)
+  {
+    console.log('reactivateAquise: ' + p_aquiseUID)
+
+    val_status = $('#aRF_rowStatus_val').val()
+
+    updateSql = 'UPDATE aquise SET STATUS = "' + val_status + '", KZ_ABGESCHLOSSEN = 0 WHERE UID = ' + p_aquiseUID 
+
+    console.log('updateSql: ' + updateSql)    
+
+    sqliteSYNC.connect(dbPath)
+    update_pUID = sqliteSYNC.run(updateSql, [])  
+
+    sqliteSYNC.close()
+
+    $('.sideBar_reactivateAquise').hide()      
+
+    refreshDataTableAquise('aquiseTable',1).then(function()
+    {
+      console.log('refreshDataTableAquise finished')
+      refreshOverlay()      
+    })          
+  }  
+
+  function copyAuqiseToOffertExcel(p_fileName,p_offert_fileName)
+  {
+      return new Promise(function(resolve, reject)
+      {   
+        dir_A = _filepath + "KVAquise\\"
+        dir_KV_A = _filepath + "KV\\"
+        
+        findAquiseExcelByName(dir_A, 'KV'+p_fileName).then(function(file_A)
+        {
+          dir_B = _filepath + "KVAquise\\B\\"
+          dir_KV_B = _filepath + "KV\\B\\"
+
+          findAquiseExcelByName(dir_B, p_fileName).then(function(file_B)
+          {
+            srcexcel_filepath_A = dir_A + file_A
+            srcexcel_filepath_B = dir_B + file_B
+
+            destexcel_filepath_A = dir_KV_A + 'KV' + p_offert_fileName
+            destexcel_filepath_B = dir_KV_B + p_offert_fileName
+
+            console.log('srcexcel_filepath_A: ' + srcexcel_filepath_A)
+            console.log('srcexcel_filepath_B: ' + srcexcel_filepath_B) 
+            console.log('destexcel_filepath_A: ' + destexcel_filepath_A)
+            console.log('destexcel_filepath_B: ' + destexcel_filepath_B)
+            
+            fs.copyFile(srcexcel_filepath_A,destexcel_filepath_A, (err) =>           
+            {
+                if (err) throw err;
+                console.log('Aquiseexcel copied to Offert');
+
+                fs.copyFile(srcexcel_filepath_B,destexcel_filepath_B, (err) =>           
+                {
+                    if (err) throw err;
+                    console.log('Aquiseexcel B copied to Offert');
+
+                    resolve(1)
+                })
+
+            })
+          })      
+
+        })
+
+      })
+
+
+  
+
+    
+
+
+  }
+
+  function createNewDivKundenKVExcel(p_kvNummer, p_nachname, p_notiz)
+  {    
+     return new Promise(function (resolve, reject)
+     {
+        new_filename = p_kvNummer + '_' + p_nachname //+ '__(' + p_notiz + ')'
+    
+        fs.copyFile(_filepath + 'KV22A.xlsx', _filepath + 'DivKunden\\KV'+new_filename+'.xlsx', (err) => 
+        {
+            if (err) throw err;
+            console.log('!!!!!!File A was copied to destination!!!!!!!');
+    
+            fs.copyFile(_filepath + 'KV22B.xlsx', _filepath + 'DivKunden\\B\\'+new_filename+'.xlsx', (err) => 
+            {
+                if (err) throw err;
+                console.log('!!!!!!File B was copied to destination!!!!!!!');           
+                
+                resolve(1)
+            })
+        })
+      })
+  }
+
+  function createNewAquiseKVExcel(p_kvNummer, p_nachname, p_notiz)
+  {    
+     return new Promise(function (resolve, reject)
+     {
+        new_filename = p_kvNummer + '_' + p_nachname //+ '__(' + p_notiz + ')'
+    
+        fs.copyFile(_filepath + 'KV22A.xlsx', _filepath + 'KVAquise\\KV'+new_filename+'.xlsx', (err) => 
+        {
+            if (err) throw err;
+            console.log('!!!!!!File A was copied to destination!!!!!!!');
+    
+            fs.copyFile(_filepath + 'KV22B.xlsx', _filepath + 'KVAquise\\B\\'+new_filename+'.xlsx', (err) => 
+            {
+                if (err) throw err;
+                console.log('!!!!!!File B was copied to destination!!!!!!!');           
+                
+                resolve(1)
+            })
+        })
+      })
+  }
+  
+  function writeDatatoExcel(p_cellNumber, p_kvNummer, p_filename_A, p_filename_B, p_googleGuid, p_vorname, p_nachname, p_email, p_telefon, p_adresse, p_ort)
+  {
+
+      getExcel(p_filename_A).then(function(workbook)
+      {
+          workbook.eachSheet(function(worksheet, sheetId) 
+          {
+              console.log('WorksheetName: ' + worksheet.name)
+              console.log('sheedID: ' + sheetId)        
+
+              if (worksheet.name == 'Ohne KdNr.')
+              {
+                  // B4 Name
+                  row_name = worksheet.getRow(4)
+                  // 5 Straße
+                  row_strasse = worksheet.getRow(5)
+                  // 6 Ort
+                  row_ort = worksheet.getRow(6)
+                  // 7 Telefon
+                  row_telefon = worksheet.getRow(7)
+                  // 8 E-Mail
+                  row_email = worksheet.getRow(8)
+                  // 9 Kdnur
+                  row_kdnr = worksheet.getRow(9)
+
+                  // I 11 Datum
+                  row_datum = worksheet.getRow(p_cellNumber)
+                  // I 12 KV
+                  row_kvnummer = worksheet.getRow(12)
+
+                  row_name.getCell(2).value = p_nachname + ' ' + p_vorname
+                  row_strasse.getCell(2).value = p_adresse
+                  row_ort.getCell(2).value = p_ort
+                  row_telefon.getCell(2).value = p_telefon
+                  row_email.getCell(2).value = p_email
+                  row_kdnr.getCell(2).value = p_googleGuid
+
+                  // row_datum same row as KV Nummer B11
+                  row_datum.getCell(2).value = p_kvNummer
+
+                  row_kdnr.commit()
+                  row_name.commit()
+                  row_strasse.commit()
+                  row_ort.commit()
+                  row_telefon.commit()
+                  row_email.commit()
+
+                  row_datum.commit()
+                  row_kvnummer.commit()
+
+                  console.log('-------Writing Sheet "Ohne Kdnr.": ' + p_filename_A)
+                  workbook.xlsx.writeFile(p_filename_A)
+
+              }
+          })
+      })
+
+      getExcel(p_filename_B).then(function(workbook)
+      {
+          workbook.eachSheet(function(worksheet, sheetId) 
+          {
+              console.log('WorksheetName: ' + worksheet.name)
+              console.log('sheedID: ' + sheetId)        
+
+              if (worksheet.name == 'Ohne KdNr.')
+              {
+                  // B4 Name
+                  row_name = worksheet.getRow(4)
+                  // 5 Straße
+                  row_strasse = worksheet.getRow(5)
+                  // 6 Ort
+                  row_ort = worksheet.getRow(6)
+                  // 7 Telefon
+                  row_telefon = worksheet.getRow(7)
+                  // 8 E-Mail
+                  row_email = worksheet.getRow(8)
+                  // 9 Kdnur
+                  row_kdnr = worksheet.getRow(9)
+
+                  // I 11 Datum
+                  row_datum = worksheet.getRow(p_cellNumber)
+                  // I 12 KV
+                  row_kvnummer = worksheet.getRow(12)
+
+                  row_name.getCell(2).value = p_nachname + ' ' + p_vorname
+                  row_strasse.getCell(2).value = p_adresse
+                  row_ort.getCell(2).value = p_ort
+                  row_telefon.getCell(2).value = p_telefon
+                  row_email.getCell(2).value = p_email
+                  row_kdnr.getCell(2).value = p_googleGuid
+
+                  // row_datum same row as KV Nummer B11
+                  row_datum.getCell(2).value = p_kvNummer
+
+                  row_kdnr.commit()
+                  row_name.commit()
+                  row_strasse.commit()
+                  row_ort.commit()
+                  row_telefon.commit()
+                  row_email.commit()
+
+                  row_datum.commit()
+                  row_kvnummer.commit()
+
+                  console.log('-------Writing Sheet "Ohne Kdnr.": ' + p_filename_B)
+                  workbook.xlsx.writeFile(p_filename_B)
+
+              }
+          })
+      })
+
+  }
+
+  $(document).on('click','#save-action-addAquise', function (event)     
+  {   
+    console.log('save action aquise')
+
+    saveNewAquise()
+  })
+
+  $(document).on('click','#save-action-addDivKunden', function (event)     
+  {   
+    console.log('save action divKunden')
+
+    saveNewDivKunden()
+  })  
+
+  $(document).on('click','#save-action-addTermin', function (event)     
+  {   
+    var d = new Date()
+
+    val_switch = $('#cb3-8')[0].checked
+
+    if (!val_switch)
+    {
+        console.log('neuer Termin')
+        val_istProtokoll = 0
+    }
+    else
+    {
+        console.log('neues Protokoll')
+        val_istProtokoll = 1
+    }
+
+
+    val_eingabeDatum = $('#tF_rowEingabedatum_val').val() + ' ' + $('#tF_rowEingabedatumtime_val').val()
+    // var d = new Date(val_eingabeDatum)
+    // var month = d.getMonth()+1
+    // var day = d.getDate()
+    // val_eingabeDatum = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+    console.log('val_eingabeDatum: ' + val_eingabeDatum)
+
+    val_eingabeDatumTime = $('#tF_rowEingabedatum_val').val()
+    console.log('val_eingabeDatum: ' + val_eingabeDatum)
+
+    val_Mainuser = $('#add_selectMainuser').val()
+    console.log('val_Mainuser: ' + val_Mainuser)
+
+    if (val_Mainuser == -1)
+    {
+      alert('Mainuser muss ausgewählt werden!')
+      return
+    }
+
+    split_valMainuser = val_Mainuser.split('_')
+
+    val_beziehungart_uid = split_valMainuser[0]
+    console.log('val_beziehungart_uid: ' + val_beziehungart_uid)
+
+    insertColumn = ""
+    switch(val_beziehungart_uid)
+    {
+      case "1": insertColumn = 'FK_PROJEKT_UID'
+        break
+
+      case "2": insertColumn = 'FK_KONTAKT_UID'
+        break
+
+      case "3": insertColumn = 'FK_OFFERT_UID'
+        break
+
+      case "4": insertColumn = 'FK_AQUISE_UID'
+        break        
+
+      case "5": insertColumn = 'FK_DIVKUNDEN_UID'
+        break
+    }
+
+    val_beziehung_uid = split_valMainuser[1]
+    console.log('val_beziehung_uid: ' + val_beziehung_uid)
+
+    val_freitext = $('#tF_rowFreitext_val').val()
+    console.log('val_freitext: ' + val_freitext)
+
+    val_kalenderwoche = $('#tF_rowKW_val').val()
+    console.log('val_kalenderwoche: ' + val_kalenderwoche)
+
+    val_datumAb = $('#tF_rowDatumAb_val').val()
+    var d = new Date(val_datumAb)
+    var month = d.getMonth()+1
+    if (isNaN(month))
+    {     
+      val_datumAb = ''     
+    }
+    else
+    {
+      //var day = d.getDate()      
+      console.log('val_datumAb: ' + val_datumAb)
+    }    
+
+    val_zeitVon = $('#tF_rowZeitVon_val').val()
+    console.log('val_zeitVon: ' + val_zeitVon)
+    
+    val_zeitBis = $('#tF_rowZeitBis_val').val()
+    console.log('val_zeitBis: ' + val_zeitBis)
+
+    val_datumBis = $('#tF_rowDatumBis_val').val()
+    var d = new Date(val_datumBis)
+    var month = d.getMonth()+1
+    if (isNaN(month))
+    {     
+      val_datumBis = ''     
+    }
+    else
+    {
+      console.log('val_datumBis: ' + val_datumBis)
+    }
+
+    val_Mainuser = $('#add_selectMainuser').val()
+    console.log('val_Mainuser: ' + val_Mainuser)
+
+    val_prio1 = $('#add_selectPrio1').val()
+    if (val_prio1 == -1)
+      val_prio1 = ""
+    console.log('val_prio1: ' + val_prio1)
+
+    val_prio2 = $('#add_selectPrio2').val()
+    if (val_prio2 == -1)
+      val_prio2 = ""
+    console.log('val_prio2: ' + val_prio2)
+
+    val_prio3 = $('#add_selectPrio3').val()
+    if (val_prio3 == -1)
+      val_prio3 = ""
+    console.log('val_prio3: ' + val_prio3)
+
+    val_prioKommentar = $('#tF_rowPrioKommentar_val').val()
+    console.log('val_prioKommentar: ' + val_prioKommentar)
+
+    val_terminart1 = $('#add_selectTerminart1').val()
+    if (val_terminart1 == -1)
+      val_terminart1 = ""
+    console.log('val_terminart1: ' + val_terminart1)
+
+    val_terminart2 = $('#add_selectTerminart2').val()
+    if (val_terminart2 == -1)
+      val_terminart2 = ""
+    console.log('val_terminart2: ' + val_terminart2)
+
+    val_terminart3 = $('#add_selectTerminart3').val()
+    if (val_terminart3 == -1)
+      val_terminart3 = ""
+    console.log('val_terminart3 ' + val_terminart3)    
+
+    val_termintext = $('#tF_rowTermintext_val').val()
+
+    //insertSql = 'INSERT INTO termin (EINGABEDATUM, FK_TERMINBEZIEHUNGART_UID,' + insertColumn + ', FREITEXT, KW, TERMIN_AB, VON, BIS, TERMIN_BIS , PRIO_KOMMENTAR, TERMINTEXT, IST_PROTOKOLL'
+    insertSql = 'INSERT INTO termin (ERSTELLT_AM, GEAENDERT_AM, EINGABEDATUM, FK_TERMINBEZIEHUNGART_UID,' + insertColumn + ', FREITEXT, KW, TERMIN_AB, VON, BIS, TERMIN_BIS , PRIO_KOMMENTAR, TERMINTEXT, IST_PROTOKOLL'
+    //valuesSql = 'VALUES ("' + val_eingabeDatum + '",' + val_beziehungart_uid + ',' + val_beziehung_uid + ',"' + val_freitext + '",' + val_kalenderwoche + ',"' + val_datumAb + '","' + val_zeitVon + '","' + val_zeitBis + '","' + val_datumBis + '","' + val_prioKommentar + '","' + val_termintext + '",' + val_istProtokoll 
+    //valuesSql = 'VALUES ("' + val_eingabeDatum + '",' + val_beziehungart_uid + ',' + val_beziehung_uid + ',?,' + val_kalenderwoche + ',"' + val_datumAb + '","' + val_zeitVon + '","' + val_zeitBis + '","' + val_datumBis + '","' + val_prioKommentar + '","' + val_termintext + '",' + val_istProtokoll 
+    valuesSql = 'VALUES (datetime("now", "localtime"),datetime("now", "localtime"),"' + val_eingabeDatum + '",' + val_beziehungart_uid + ',' + val_beziehung_uid + ',?,' + val_kalenderwoche + ',"' + val_datumAb + '","' + val_zeitVon + '","' + val_zeitBis + '","' + val_datumBis + '","' + val_prioKommentar + '","' + val_termintext + '",' + val_istProtokoll 
+
+    if (val_prio1 != "")
+    {
+      insertSql += ', FK_PRIORITAET_1 '
+      valuesSql += ',' + val_prio1 
+    }
+
+    if (val_prio2 != "")
+    {
+      insertSql += ', FK_PRIORITAET_2 '
+      valuesSql += ',' + val_prio2 
+    }    
+
+    if (val_prio3 != "")
+    {
+      insertSql += ', FK_PRIORITAET_3 '
+      valuesSql += ',' + val_prio3 
+    }        
+
+    if (val_terminart1 != "")
+    {
+      insertSql += ', FK_TERMINART_1 '
+      valuesSql += ',' + val_terminart1 
+    }          
+
+    if (val_terminart2 != "")
+    {
+      insertSql += ', FK_TERMINART_2 '
+      valuesSql += ',' + val_terminart2 
+    }         
+
+    if (val_terminart3 != "")
+    {
+      insertSql += ', FK_TERMINART_3 '
+      valuesSql += ',' + val_terminart3
+    }      
+
+    insertSql += ')'
+    valuesSql += ')' 
+
+    console.log(insertSql)
+    console.log(valuesSql)
+
+    insertSql = insertSql + valuesSql
+    console.log(insertSql)
+
+    sqliteSYNC.connect(dbPath)
+    
+    new_pUID = sqliteSYNC.run(insertSql, [val_freitext])  
+    console.log('new_pUID: ' + new_pUID)
+
+    if ($('#hiddenVal_terminUID').val() != 0)
+    {
+      //beziehungCopySql = 'INSERT INTO protokoll_beziehung(FK_PROTOKOLL_UID, FK_BEZIEHUNG_ART_UID, FK_KONTAKT_UID, FK_PROJEKT_UID, FK_OFFERT_UID) SELECT ' + new_pUID + ', FK_TERMINBEZIEHUNG_ART_UID, FK_KONTAKT_UID, FK_PROJEKT_UID, FK_OFFERT_UID FROM termin_beziehung WHERE FK_TERMIN_UID = ' + $('#hiddenVal_terminUID').val()
+      beziehungCopySql = 'INSERT INTO termin_beziehung (ERSTELLT_AM, FK_TERMIN_UID, FK_TERMINBEZIEHUNG_ART_UID, FK_KONTAKT_UID, FK_PROJEKT_UID, FK_OFFERT_UID, FK_AQUISE_UID, FK_DIVKUNDEN_UID) SELECT datetime("now", "localtime"),' + new_pUID + ', FK_TERMINBEZIEHUNG_ART_UID, FK_KONTAKT_UID, FK_PROJEKT_UID, FK_OFFERT_UID, FK_AQUISE_UID, FK_DIVKUNDEN_UID FROM termin_beziehung WHERE FK_TERMIN_UID = ' + $('#hiddenVal_terminUID').val()
+      new_beziehungUID = sqliteSYNC.run(beziehungCopySql, [])  
+    }
+
+    sqliteSYNC.close()
+
+    $('.sideBar_addTermin').hide()
+
+    termineParams = getTermineFilter()
+    refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+      refreshTermineKassen("terminKassenTable").then(function() {
+        refreshTermineBeziehungen("terminBeziehungenTable")
+
+        $('.terminetableContainer .p_containerRight').hide()
+
+      })
+    })
+      
+  })  
+
+  $(document).on('click','#close-me-button-addDivKunden', function (event)     
+  {   
+    $('.sideBar_addDivKunden').hide()
+  })  
+
+  $(document).on('click','#save-action-updateDivKunden', function (event)     
+  {   
+    console.log('save-action-updateDivKunden')
+
+    divKundenUID = $('#hiddenVal_editDivKunden_KontaktUID').val()
+
+    updateDivKunden(divKundenUID)
+  })  
+
+  $(document).on('click','#close-me-button-addAquise', function (event)     
+  {   
+    $('.sideBar_addAquise').hide()
+  })  
+
+  $(document).on('click','#save-action-transformAquise', function (event)     
+  {   
+    console.log('save-action')
+
+    aquiseUID = $('#hiddenVal_transformAquise_KontaktUID').val()
+
+    updateAquise(aquiseUID)
+  })  
+
+  $(document).on('click','#save-action-reactivateDivKunden', function (event)     
+  {   
+    console.log('reactivate-action-divKunden')
+
+    divKundenUID = $('#hiddenVal_reactivate_divKundenUID').val()
+
+    reactivateDivKunden(divKundenUID)
+  })  
+
+  $(document).on('click','#save-action-reactivateAquise', function (event)     
+  {   
+    console.log('reactivate-action')
+
+    aquiseUID = $('#hiddenVal_transformAquise_KontaktUID').val()
+
+    udpateStatusAquise(aquiseUID)
+  })  
+
+  $(document).on('click','#transform-action-transformAquise', function (event)     
+  {   
+    console.log('transform-action')
+
+    aquiseUID = $('#hiddenVal_transformAquise_KontaktUID').val()
+
+    if ($('#add_selecttransformKontaktAquise').val() == null)
+    {
+      showMessageBox('warning','Kontakt darf nicht leer sein!')
+      return
+    }
+      
+    transformAquise(aquiseUID)
+  })    
+
+  $(document).on('click','#transform-action-reactivateAquise', function (event)     
+  {   
+    console.log('reactivate-action')
+
+    aquiseUID = $('#hiddenVal_transformAquise_KontaktUID').val()
+      
+    reactivateAquise(aquiseUID)
+  })      
+
+  $(document).on('click','#close-me-button-transformAquise', function (event)     
+  {   
+    $('.sideBar_transformAquise').hide()
+  })  
+
+  $(document).on('click','#close-me-button-reactivateAquise', function (event)     
+  {   
+    $('.sideBar_reactivateAquise').hide()
+  })    
+
+  $(document).on('click','#close-me-button-reactivateDivKunden', function (event)     
+  {   
+    $('.sideBar_reactivateDivKunden').hide()
+  })      
+
+  $(document).on('click','#close-me-button-addTermin', function (event)     
+  {   
+    $('.sideBar_addTermin').hide()
+  })  
+
+  $(document).on('click','#add_terminkassa', function (event)     
+  {   
+    console.log('click add kassa')
+
+    $('#updateTerminKassa').val(0)
+
+    fillDDAddTerminKassaArt()
+    fp_tF_BetragDatum_val.setDate('',true)
+    //$('#kassa_transaktionsDatum').val('')
+    $('#kassa_transaktionsDatum_Tag').val('')
+    $('#kassa_transaktionsBetrag').val('')
+    $('#kassa_transaktionsGrund').val('')
+    $('.terminKassaInsertRow').css('display','flex')
+  })
+
+  $(document).on('click','.deleteBeziehungEntry', function (event)     
+  {   
+    uid = $(this).attr('id')
+    console.log('click beziehung entry: ' + uid)
+
+    bezName = $(this).parent().parent().parent().find('.terminBeziehung_TH_bezeichnung')[0].innerText
+
+    confirmValue = showMessageBox('question','Sind sie sicher das sie die Beziehung zu ' + bezName +  ' löschen wollen?')
+
+    if (!confirmValue)
+    {
+      deleteSql = "DELETE FROM termin_beziehung WHERE UID = ?"
+      sqliteSYNC.connect(dbPath)
+    
+      confDel = sqliteSYNC.run(deleteSql, [uid])  
+      console.log('confDel: ' + confDel)
+  
+      sqliteSYNC.close()
+
+      refreshTermineBeziehungen("terminBeziehungenTable",$('#selectedTerminUID').val())
+      $('#save-action-insertTermin').trigger('click')
+
+      // $('.loadingOverlay').show()
+      // $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+      // setTimeout(function() 
+      // {  
+      //   termineParams = getTermineFilter()
+      //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8])    
+      // },1)          
+    }
+    else
+    {
+      console.log('cancel')
+    }
+  })
+
+  $(document).on('click','.editKassaEntry', function (event)     
+  {   
+    uid = $(this).attr('id')
+    console.log('click kassa entry edit: ' + uid)
+
+    $('#updateTerminKassa').val(1)
+    $('#updateTerminKassaUID').val(uid)
+
+    fillDDAddTerminKassaArt()
+    $('.terminKassaInsertRow').css('display','flex')
+    
+    // fill data
+    kassaKuerzel = $(this).parent().parent().parent().children().eq(1)[0].innerText
+    kassaDatum = $(this).parent().parent().parent().children().eq(2)[0].innerText
+    kassaBetrag = $(this).parent().parent().parent().find(':nth-child(4)')[0].innerText.replace(' €','')
+    kassaGrund = $(this).parent().parent().parent().find(':nth-child(5)')[0].innerText 
+    
+    $('#insert_selectArt option:contains("' + kassaKuerzel + '")').attr('selected','selected')
+    $('#insert_selectArt').trigger('change')
+
+    kassaDatum = kassaDatum.slice(0, -4);
+    console.log('kassaDatum: ' + kassaDatum)
+
+    tempYear = "20" + kassaDatum.substr(0,2)
+    console.log('tempYear: ' + tempYear)
+    tempMonth = kassaDatum.substr(2,2)
+    console.log('tempMonth: ' + tempMonth)
+    tempDay = kassaDatum.substr(4,2)
+    console.log('tempYetempDayar: ' + tempDay)
+
+    temp_kassaDatum = tempYear + "-" + tempMonth + "-" + tempDay
+    fp_tF_BetragDatum_val.setDate(temp_kassaDatum,true)
+    //$('#kassa_transaktionsDatum').val(formatDateNewFormatForDateField(kassaDatum))
+    $('#kassa_transaktionsBetrag').val(kassaBetrag)
+    $('#kassa_transaktionsGrund').val(kassaGrund)
+    
+  })
+
+  $(document).on('click','.deleteKassaEntry', function (event)     
+  {   
+    uid = $(this).attr('id')
+    console.log('click kassa entry: ' + uid)
+
+    kassaKuerzel = $(this).parent().parent().parent().children().eq(1)[0].innerText
+    kassaBetrag = $(this).parent().parent().parent().find(':nth-child(4)')[0].innerText
+    kassaGrund = $(this).parent().parent().parent().find(':nth-child(5)')[0].innerText
+
+    confirmText = kassaKuerzel + ' - ' + kassaGrund + ' über ' + kassaBetrag     
+    confirmValue = showMessageBox('question','Sind sie sicher das sie den Eintrag ' + confirmText + ' löschen wollen?')
+
+    if (!confirmValue)
+    {
+      deleteSql = "DELETE FROM termin_kassa WHERE UID = ?"
+      sqliteSYNC.connect(dbPath)
+    
+      confDel = sqliteSYNC.run(deleteSql, [uid])  
+      console.log('confDel: ' + confDel)
+  
+      sqliteSYNC.close()
+
+      refreshTermineKassen("terminKassenTable",$('#selectedTerminUID').val())
+    }
+    else
+    {
+      console.log('confirmValue 0')
+    }
+  })  
+  
+
+  $(document).on('click','#add_terminbeziehung', function (event)     
+  {   
+    console.log('click add beziehung')
+
+    fillDDAddTerminBeziehung()
+    $('.terminBeziehungInsertRow').css('display','flex')
+  })
+
+  $(document).on('click','.terminBeziehungControlsAdd', function (event)     
+  {   
+    console.log('insert beziehung db')
+
+    terminUID = $('#selectedTerminUID').val()
+    terminBeziehungartUID = ""
+    terminBeziehungUID = ""
+
+    insertSql = ""
+    insertColumn = ""
+
+    selVal = $('#insert_selectBeziehung').val()
+
+    split_selVal = selVal.split('_')
+
+    console.log('Kat: ' + split_selVal[0])
+    console.log('UID: ' + split_selVal[1])
+
+    terminBeziehungartUID = split_selVal[0]
+    terminBeziehungUID = split_selVal[1]
+
+    switch (split_selVal[0])
+    {
+      case "1": insertColumn = "FK_PROJEKT_UID"
+        break
+
+      case "2": insertColumn = "FK_KONTAKT_UID"
+          break        
+
+      case "3": insertColumn = "FK_OFFERT_UID"
+        break      
+        
+      case "4": insertColumn = "FK_AQUISE_UID"
+        break           
+
+      case "5": insertColumn = "FK_DIVKUNDEN_UID"
+        break
+    }
+
+    insertSql = "INSERT INTO termin_beziehung (ERSTELLT_AM, FK_TERMIN_UID, FK_TERMINBEZIEHUNG_ART_UID, " + insertColumn + ") VALUES (datetime('now', 'localtime')," + terminUID + "," + terminBeziehungartUID + "," + terminBeziehungUID + ")"
+    console.log(insertSql)
+
+    sqliteSYNC.connect(dbPath)
+    
+    new_pUID = sqliteSYNC.run(insertSql, [])  
+    console.log('new_pUID: ' + new_pUID)
+
+    sqliteSYNC.close()
+
+    refreshTermineBeziehungen("terminBeziehungenTable", terminUID)
+    $('#save-action-insertTermin').trigger('click')
+
+    $('.terminBeziehungInsertRow').hide()
+
+    // $('.loadingOverlay').show()
+    // $('.loadingOverlayText').html('Lade Termine / Protokolle ...')    
+
+    // setTimeout(function() 
+    // {  
+    //   termineParams = getTermineFilter()
+    //   refreshTermine("terminTable",termineParams[0],termineParams[1],termineParams[2],termineParams[3],termineParams[4],termineParams[5],termineParams[6],termineParams[7],termineParams[8]).then(function() {
+          
+    //       console.log('uid sollte tr selecten: ' + terminUID)
+    //       //$('#save-action-insertTermin').trigger('click')
+    //       $('.terminEntry[id="' + terminUID + '"]').parent().parent().trigger('click')
+    //   })
+    // ,1})          
+  })
+
+  $(document).on('click','.terminBeziehungControlsCancel', function (event)     
+  {   
+    $('.terminBeziehungInsertRow').hide()
+  })
+
+  $(document).on('click','.terminKassaControlsAdd', function (event)     
+  {   
+    console.log('insert kassa db')
+
+    insertUpdateSwitch = $('#updateTerminKassa').val()
+    terminKasseUID = $('#updateTerminKassaUID').val()
+
+    terminUID = $('#selectedTerminUID').val()
+    terminKassaArt = $('#insert_selectArt').val()
+    terminKassaDatum = $('#kassa_transaktionsDatum').val()
+    terminKassaBetrag = $('#kassa_transaktionsBetrag').val()
+    terminKassaGrund = $('#kassa_transaktionsGrund').val()
+
+    sqliteSYNC.connect(dbPath)
+    if (insertUpdateSwitch == 0)
+    {
+      insertSql = "INSERT INTO termin_kassa (FK_TERMIN_UID, KASSA_ART, VORRAUS_TRANSAKTIONSDATUM, BETRAG, GRUND_TRANSAKTION) VALUES (" + terminUID + "," + terminKassaArt + ",'" + terminKassaDatum + "','" + terminKassaBetrag.replace(',','.') + "','" + terminKassaGrund + "')"
+      console.log(insertSql)
+      
+      new_pUID = sqliteSYNC.run(insertSql, [])  
+      console.log('new_pUID: ' + new_pUID)
+    }
+    else
+    {
+      updateSql = "UPDATE termin_kassa SET KASSA_ART = " + terminKassaArt + ", VORRAUS_TRANSAKTIONSDATUM = '" + terminKassaDatum + "', BETRAG = '" + terminKassaBetrag.replace(',','.') + "', GRUND_TRANSAKTION = '" + terminKassaGrund + "' WHERE UID = " + terminKasseUID
+      console.log(updateSql)
+
+      updateUID = sqliteSYNC.run(updateSql, [])  
+      console.log('updateUID: ' + updateUID)      
+    }
+    sqliteSYNC.close()
+
+    refreshTermineKassen("terminKassenTable", terminUID)
+    refreshTerminDetails(terminUID)
+    $('.terminKassaInsertRow').hide()
+  })
+
+  $(document).on('click','.terminKassaControlsCancel', function (event)     
+  {   
+    $('.terminKassaInsertRow').hide()
+  })
+
+  startWindow()
 
 });
+
+
+function startWindow()
+{
+  var laufwerksBuchstabe
+
+  console.log('__dirname: ' + __dirname)
+
+  laufwerksBuchstabe = __dirname.substring(0,1)
+
+  console.log('laufwerksBuchstabe: ' + laufwerksBuchstabe)
+
+  _filepath = laufwerksBuchstabe + ":\\Software\\"
+  console.log('_filepath: ' + _filepath)
+
+  console.log(app.getGlobal('sharedObject').prop1)  
+  startupParam = app.getGlobal('sharedObject').prop1[2]
+  console.log('startupParam: '+ startupParam)
+
+  switch(startupParam)
+  {
+    case 'Offerte': $(".navEntry_offerte").trigger('click')
+      break;
+
+    case 'Projekte': $('.navEntry_projekte').trigger('click')
+      break;
+
+    case 'Kontakte': $(".navEntry_kundenliste").trigger('click')
+      break;
+
+    case 'Aquise': $(".navEntry_aquise").trigger('click')
+      break;
+
+    case 'Termine': $(".navEntry_termine").trigger('click')
+      break;      
+
+    case 'Budget': $(".navEntry_budget").trigger('click')
+      break;      
+      
+    case 'divKunden': $(".navEntry_divKunden").trigger('click')
+      break;       
+
+  }
+
+
+}
+
 
 function hideAllSections()
 {
@@ -2182,8 +6863,15 @@ function hideAllSections()
     $("#wrapper #dokumente").hide()
     $("#wrapper #dashboard").hide()
     $("#wrapper #buchhaltung").hide()
+    $("#wrapper #aquise").hide()
+    $("#wrapper #divKunden").hide()
     $("#wrapper #offerte").hide()
     $("#wrapper #projekte").hide()
+    $("#wrapper #termine").hide()
+    $("#wrapper #budget").hide()
+    $("#wrapper #protocol").hide()
+    $("#wrapper #suche").hide()
+
 }
 
 function displayActiveMenuEntry()
@@ -2192,11 +6880,26 @@ function displayActiveMenuEntry()
   $(".navigation #welcome").css("border-left","6px solid #004881")
   $(".navigation #welcome").css("background-color","#004881")
 
+  $(".navigation #suche").css("border-left","6px solid #004881")
+  $(".navigation #suche").css("background-color","#004881")  
+
   $(".navigation #kontakte").css("border-left","6px solid #004881")
   $(".navigation #kontakte").css("background-color","#004881")
 
   $(".navigation #termine").css("border-left","6px solid #004881")
   $(".navigation #termine").css("background-color","#004881")  
+
+  $(".navigation #budget").css("border-left","6px solid #004881")
+  $(".navigation #budget").css("background-color","#004881")    
+
+  $(".navigation #protocol").css("border-left","6px solid #004881")
+  $(".navigation #protocol").css("background-color","#004881")     
+
+  $(".navigation #aquise").css("border-left","6px solid #004881")
+  $(".navigation #aquise").css("background-color","#004881")  
+
+  $(".navigation #divKunden").css("border-left","6px solid #004881")
+  $(".navigation #divKunden").css("background-color","#004881")    
 
   $(".navigation #offerte").css("border-left","6px solid #004881")
   $(".navigation #offerte").css("background-color","#004881")  
@@ -2490,7 +7193,7 @@ function importCSVData()
 
           // KUNDENNUMMER CHECK
           //
-          if (data[google_contact_csv_fields.CF1_T] != 'Kundennummer')
+          if (data[google_contact_csv_fields.CF2_T] != 'Kundennummer')
           {
             console.log('broken_kundennummer')
             errorMessage = ' Text Kundennummer falsch!  | '
@@ -2500,7 +7203,7 @@ function importCSVData()
           else
           {
             // Check ob Kundennummer != 0 
-            if (data[google_contact_csv_fields.CF1_V] == '' || data[google_contact_csv_fields.CF1_V] === undefined)
+            if (data[google_contact_csv_fields.CF2_V] == '' || data[google_contact_csv_fields.CF2_V] === undefined)
             {
               console.log('broken_kundennummer null')
               errorMessage = ' Kundennummer darf nicht leer sein!  | '
@@ -2512,7 +7215,7 @@ function importCSVData()
           //
           // GUID CHECK
           //
-          if (data[google_contact_csv_fields.CF2_T] != 'GUID')
+          if (data[google_contact_csv_fields.CF1_T] != 'GUID')
           {
             errorMessage = errorMessage + ' Text GUID falsch!  | '
             broken_guid++
@@ -2520,7 +7223,7 @@ function importCSVData()
           }
           else
           {
-            if (data[google_contact_csv_fields.CF2_V] == '' || data[google_contact_csv_fields.CF2_V] === undefined) 
+            if (data[google_contact_csv_fields.CF1_V] == '' || data[google_contact_csv_fields.CF1_V] === undefined) 
             {
               errorMessage = errorMessage + ' GUID darf nicht leer sein!  | '
               broken_guid++
@@ -2553,7 +7256,7 @@ function importCSVData()
           if (valid == 1)
           {
 
-              div_row = '<div id="kontakt_row" class="kontakt_row_'+ data[google_contact_csv_fields.CF2_V] +'" data-uid="'+ data[google_contact_csv_fields.CF2_V] +'">'
+              div_row = '<div id="kontakt_row" class="kontakt_row_'+ data[google_contact_csv_fields.CF1_V] +'" data-uid="'+ data[google_contact_csv_fields.CF1_V] +'">'
 
               div_icon = '<div class="row_valid">' +
                             '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-square-fill" viewBox="0 0 16 16">' +
@@ -2564,21 +7267,21 @@ function importCSVData()
               if ((data[google_contact_csv_fields.OrganizationName] != '' && data[google_contact_csv_fields.OrganizationName] !== undefined) )
               {
                 div_content = '<div class="row_content">' +
-                                  ' Zeile: ' + i + ' GUID: ' + data[google_contact_csv_fields.CF2_V] + ' Firma: ' + data[google_contact_csv_fields.OrganizationName] 
+                                  ' Zeile: ' + i + ' GUID: ' + data[google_contact_csv_fields.CF1_V] + ' Firma: ' + data[google_contact_csv_fields.OrganizationName] 
                               '</div>'
               }
               else
               {
                 div_content = '<div class="row_content">' +
-                                  ' Zeile: ' + i + ' GUID: ' + data[google_contact_csv_fields.CF2_V] + ' Nachname: ' + data[google_contact_csv_fields.FamilyName] 
+                                  ' Zeile: ' + i + ' GUID: ' + data[google_contact_csv_fields.CF1_V] + ' Nachname: ' + data[google_contact_csv_fields.FamilyName] 
                               '</div>'
               }
               
-              arr_guid.push(parseInt(data[google_contact_csv_fields.CF2_V]))
+              arr_guid.push(parseInt(data[google_contact_csv_fields.CF1_V]))
 
               tempTable_importData.push( [ rowCounter, 
-                                          data[google_contact_csv_fields.CF2_V], // Google GUID 1
-                                          data[google_contact_csv_fields.CF1_V], // Kundenummer
+                                          data[google_contact_csv_fields.CF1_V], // Google GUID 1
+                                          data[google_contact_csv_fields.CF2_V], // Kundenummer
                                           data[google_contact_csv_fields.GroupMembership], // Kontaktart 3
                                           data[google_contact_csv_fields.Organization],
                                           data[google_contact_csv_fields.Name],
@@ -2722,13 +7425,15 @@ async function importCSVToDBNewMAP()
 
 function checkImportRow(element)
 {
-  g_guid = element[1]               
+  g_guid = element[1]             // 1  
   c_org = element[4]
   c_name = element[5]         
   c_vorname = element[7]
   c_nachname = element[8]            
 
   console.log('Checking: ' + element[1])
+
+  sqliteSYNC.connect(dbPath)
   var rows = sqliteSYNC.run("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?",[element[1]])
   
   rowStatus = 0
@@ -2770,6 +7475,8 @@ function checkImportRow(element)
 
   }
 
+  sqliteSYNC.close()
+
   t[0].innerHTML = t[0].innerText + ' -- Aktion: ' + aktionText
                       
   return g_guid
@@ -2803,6 +7510,7 @@ function importContactRow(element)
     c_nachname = element[8]            
 
     console.log('---------------------- Checking: ' + element[1] + '----------------------------------------------')
+    sqliteSYNC.connect(dbPath)
     var rows = sqliteSYNC.run("SELECT uid FROM kontakt WHERE GOOGLE_GUID = ?",[element[1]])
     
     rowStatus = 0
@@ -2842,7 +7550,7 @@ function importContactRow(element)
     }    
 
 
-
+    sqliteSYNC.close()
 
     //
     // FILLING CONTACT DATA
@@ -2876,7 +7584,8 @@ function importContactRow(element)
     g_kunde.kundennummer.value = element[2]
 
     g_kunde.organisation.value = element[4]
-    g_kunde.name.value = element[5]
+    //g_kunde.name.value = element[5]
+    g_kunde.name.value = element[7] + ' ' + element[8]
     g_kunde.name_prefix.value = element[6]
     g_kunde.vorname.value = element[7]
     g_kunde.nachname.value = element[8]
@@ -3030,8 +7739,9 @@ function importContactRow(element)
     // FILLING CONTACT DATA
     // 
 
-    str_googleGuid = String(element[1]) + ' (' + String(element[5]).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
+    str_googleGuid = String(element[1]) + ' (' + String(g_kunde.name.value).replace('"',' ').replace('"',' ').replace('/',' ') + ')'
 
+    console.log('___________IMPORTFEHLER: ' + str_googleGuid)
     createFileStructureKontakt(str_googleGuid)
 
     sqliteSYNC.connect(dbPath)
@@ -3585,8 +8295,10 @@ function refreshDataTable(p_datatable_id, p_kontakt_art, callback)
       getAllKontakte(p_kontakt_art).then(function(obj_kontakte)
       {
         json_data = JSON.stringify(obj_kontakte)
+        console.log('NACH getAllKontakte')
       }).then(function()
       {
+        console.log('NACH then??')
         fillDataTable(p_datatable_id,json_data).then(function(rc_f)
         {
           console.log('NACH fillDataTable')
@@ -3851,6 +8563,53 @@ function getinfoContainerHTML(p_label, p_value, right_align=0)
 }
 
 
+function refreshDataTableAquise(p_datatable_id, p_kz_abgeschlossen)
+{
+     console.log('refreshDataTableAquise...')        
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+
+         getAllAquise(p_kz_abgeschlossen).then(function(obj_aquise)
+         {
+            json_data = JSON.stringify(obj_aquise)
+
+            fillDataTableAquise(p_datatable_id,json_data,p_kz_abgeschlossen).then(function(rc_f)
+            {
+              resolve(1)  
+            })
+
+         })
+
+
+      })   
+}
+
+function refreshDataTableDivKunden(p_datatable_id, p_kz_abgeschlossen)
+{
+     console.log('refreshDataTableDivKunden...')        
+
+     return new Promise(function (resolve, reject)
+     {
+         var t = $("#"+p_datatable_id).DataTable()
+         t.destroy()
+
+         getAllDivKunden(p_kz_abgeschlossen).then(function(obj_divKunden)
+         {
+            json_data = JSON.stringify(obj_divKunden)
+
+            fillDataTableDivKunden(p_datatable_id,json_data,p_kz_abgeschlossen).then(function(rc_f)
+            {
+              resolve(1)  
+            })
+
+         })
+
+      })   
+}
+
 function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p_art_id=1)
 {
   return new Promise(function (resolve, reject)
@@ -3860,11 +8619,11 @@ function refreshDataTableProjekt(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p
 
         if (p_kz_all == 1)
         {   
-            $('.p_containerRight').show()
+            $('.projektetableContainer .p_containerRight').show()
         }
         else
         {
-            $('.p_containerRight').hide()         
+            $('.projektetableContainer .p_containerRight').hide()         
         }
 
         // console.log('VOR')
@@ -3960,12 +8719,14 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
       $('.containerLeft').css('left','30px')
       $('.containerMiddle').hide()
       $('.containerRight').hide()
+      $('.offerteSchluesselwortBox').hide()
+      $('.offertGallery').hide()
       //$('div#offerte.navigation_entry').hide()
   }
   else
   {
       $('.containerMiddle').hide()
-      $('.containerMiddle').css('margin-left','370px')
+      $('.containerMiddle').css('margin-left','390px')
   }  
 
   // getDBObject().then(function(db)
@@ -3993,7 +8754,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
 
                 //
                 // Click handler 
-                // 
+                // excelIcon
 
                 $("#"+p_datatable_id).on('click', 'tbody tr', function(tr_ev) 
                 {
@@ -4016,6 +8777,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
   
                   var containerRight  = $(".offertetableContainer .containerRight")
                   var containerMiddle = $(".offertetableContainer .containerMiddle")
+                  var schluesselwortContainer = $(".offerteSchluesselwortBox")
   
                   var infoContainer = $('.infoContainer')
                   var infoContainerLeft = $('.infoContainerLeft')
@@ -4182,8 +8944,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                   {                            
                     console.log('else')
                     $('.loadingOverlay').show()
-                    $('.loadingOverlayText').html('Lade Offertdetails...')
-                    
+                    $('.loadingOverlayText').html('Lade Offertdetails...')                                        
+
                     $("#"+p_datatable_id+" tbody tr").removeClass('selected_offert_row')
 
                     offertGallery = $('.offertGallery')
@@ -4199,6 +8961,8 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     $('.containerMiddle').prepend(switchHTML)
 
                     sortdirVal = $('#sortDir').val()
+
+                    //getOffertSchluesselwoerter(k_offertUID, kvBez)
 
                     //console.log('getH1')
                     getOffertHistory(db, k_offertUID, 2, sortdirVal).then(function(rc_offertHistory) 
@@ -4363,6 +9127,17 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                       tableUID = table.row(this).data().UID
                       tableJahr = table.row(this).data().KV_0_Jahr
                       tableKVNummer = table.row(this).data().KV_1_Nummer           
+
+                      splitExcelFilename = String(table.row(this).data().Excel_Filename).split('_')
+                      offertContainerHeader = splitExcelFilename[0] + ' ' + splitExcelFilename[1]                      
+
+                      getOffertProtokolle(k_offertUID)
+                      if (table.row(this).data().Aquisenummer != "" && table.row(this).data().Aquisenummer != null)
+                      {
+                        offertContainerHeader += ' - ' + table.row(this).data().Aquisenummer
+                      }                      
+                      getOffertSchluesselwoerter(k_offertUID,offertContainerHeader)
+                      
   
                       getAllOffertVarianten(db).then(function(rc_OffertVarianten) 
                       {
@@ -4630,6 +9405,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                     switchHTML = '<div class="variantSwitchV"><div class="vSwitchLabel">Varianten</div><div class="vSwitchDropdown">' + selectHTMLV + '</div></div>' +
                                  '<div class="variantSwitchC"><div class="vSwitchChkbox"><input type="checkbox" id="vSwitchC" name="vSwitchC" checked="checked"></div><div class="vSwitchLabel">Sortieren</div>' + selectHTML + iconHTML + '</div>'
 
+                    
                     $('.containerMiddle').prepend(switchHTML)
 
                     $('#vspalte').val(old_valueV)
@@ -5016,9 +9792,7 @@ function refreshDataTableOffert(p_datatable_id, p_kz_selectUID=0, p_kz_all=1, p_
                             {
                               infoContainerRight.append(getinfoContainerHTML('Geändert am',''))
                             }
-          
-
-          
+                    
                             posHeader = $('.posHeader')
                             posHeader.html('Arbeitspositionen - € ' + parseFloat(summe_arb).toFixed(2))
           
@@ -6054,9 +10828,407 @@ function fillDataTableSYNC(datatable_id, json_data)
 
 }
 
-function fillDataTable(datatable_id, json_data,callback)
+function fillDataTableProtkolle(datatable_id, json_data)
+{     
+    return new Promise(function (resolve, reject)
+    {        
+        var aktDate = new Date()
+        let aktDay = aktDate.getDate().toString()
+        let aktMonth = (aktDate.getMonth()+1).toString()
+        let aktYear = aktDate.getFullYear().toString()
+        let currentDate = aktYear.substring(2,2) + pad(aktMonth,2) + pad(aktDay,2)
+
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+          fixedHeader: {
+            header: true
+         },
+         paging: false,
+         scrollX: true,
+         scrollY: '600px',
+         scrollCollapse: true, 
+        //  buttons: ['excel'],     
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    title: currentDate + '_Protokolle'
+                }
+            ],          
+         layout: {
+          topStart: 'buttons',
+          topEnd: 'search'
+         },
+         stateSave: true,
+           
+         columnDefs: [
+           { 
+              targets: [1], 
+              render: DataTable.render.datetime('DD.MM.YYYY HH:mm')              
+           },
+           { 
+              targets: [2], 
+              render: DataTable.render.datetime('DD.MM.YYYY') 
+           }           
+          ],
+
+         "columns" : [          
+          { "data" : "uid", "visible":  false },            
+          { "data" : "datum", className: "termin_TH_EingabeDatum"},
+          { "data" : "erstellt_am", className: "dt-center"},
+          { "data" : "text", "visible":  true, className: "termin_TH_BeziehungBezeichnung" },        
+      ],             
+        
+        // "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        // "order": [[ 7, "asc" ]],        
+        // "stripeClasses": [],
+        // "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },        
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })
+};
+
+function fillDataTableSuche(datatable_id, json_data)
+{
+    return new Promise(function (resolve, reject)
+    {
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+
+          // columnDefs: [
+          //   { 
+          //      targets: [4], 
+          //      render: DataTable.render.datetime('YYMMDD,ddd','de') 
+ 
+          //   }
+          //  ],
+                  
+          scrollY: '700px',
+
+          "columns" : [
+            { "data" : "_dynamicContent_", "visible":  false, className: "dt-center" }, 
+            { "data" : "uid", "visible":  false },            
+            { "data" : "art", "visible":  true },            
+            { "data" : "bezeichnung", "visible":  true }, 
+            { "data" : "schluesselwort", "visible":  true }
+        ],    
+
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "stripeClasses": [],
+        "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })  
+}
+
+function fillDataTableAquise(datatable_id, json_data,p_kz_abgeschlossen)
+{    
+
+    if (p_kz_abgeschlossen == 1)
+    {
+      visible_aktionen = true
+      visible_erstellt = false
+      visible_transformiert = true
+    }
+    else
+    {
+      visible_aktionen = true
+      visible_erstellt = true
+      visible_transformiert = false
+    }
+
+    return new Promise(function (resolve, reject)
+    { 
+        var t = $('#'+datatable_id).DataTable({})
+        t.destroy()
+
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+          fixedColumns: {
+            start: 3
+        },
+          fixedHeader: {
+            header: true
+         },
+         paging: false,      
+         scrollX: false,
+         scrollY: '550px',
+         scrollCollapse: true, 
+         layout: {
+          // topStart: 'buttons',
+          topEnd: 'search'
+         },
+         searchDelay: 300,           
+         columnDefs: [
+          //  { 
+          //     targets: [15], 
+          //     render: DataTable.render.datetime('YYMMDD,ddd HH:mm','de')          
+          //  },
+           { 
+              targets: [14,15], 
+              //render: DataTable.render.datetime('DD.MM.YYYY') 
+              render: DataTable.render.datetime('YYMMDD,ddd','de') 
+           }           
+          ],
+
+         "columns" : [
+          { "data" : "_dynamicContent_", "visible":  visible_aktionen, "orderable": false, className: "dt-center aquise_TH_dC" },   
+          { "data" : "uid", "visible":  false },                      
+          { "data" : "jahr", "visible": false, className: "dt-center aquise_TH_jahr"},      
+          { "data" : "nummer", "visible": false, className: "dt-center aquise_TH_nummer" },        
+          { "data" : "KVNummer", "visible":  true, className: "dt-center aquise_TH_nummer" },          
+          { "data" : "googleGuid", "visible":  true, className: "dt-center aquise_TH_nummer" },  
+          { "data" : "vorname", className: "aquise_TH_vorname"},
+          { "data" : "nachname", className: "aquise_TH_nachname"},
+          { "data" : "email", className: "aquise_TH_email"},
+          { "data" : "telefon", className: "aquise_TH_telefon"},
+          { "data" : "adresse", className: "aquise_TH_adresse"},
+          { "data" : "ort", className: "aquise_TH_ort"},
+          { "data" : "status", className: "aquise_TH_status"}, 
+          { "data" : "notiz", className: "aquise_TH_notiz"},                   
+          { "data" : "erstellt_am", "visible":  visible_erstellt, className: "dt-center aquise_TH_nummer" },
+          { "data" : "abgeschlossen_am", "visible":  visible_transformiert, className: "dt-center aquise_TH_nummer" },
+          { "data" : "kvnummer", "visible":  visible_transformiert, className: "dt-center aquise_TH_nummer" }
+      ],             
+                
+         "order": [[ 3, "asc" ]],                
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },        
+        
+      });
+
+
+      
+        resolve(1)
+    })
+}
+
+function fillDataTableDivKunden(datatable_id, json_data,p_kz_abgeschlossen)
+{    
+
+    if (p_kz_abgeschlossen == 1)
+    {
+      visible_aktionen = true
+      visible_erstellt = false
+      visible_transformiert = true
+    }
+    else
+    {
+      visible_aktionen = true
+      visible_erstellt = true
+      visible_transformiert = false
+    }
+
+    return new Promise(function (resolve, reject)
+    { 
+        var t = $('#'+datatable_id).DataTable({})
+        t.destroy()
+
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+          fixedColumns: {
+            start: 3
+        },
+          fixedHeader: {
+            header: true
+         },
+         paging: false,      
+         scrollX: false,
+         scrollY: '550px',
+         scrollCollapse: true, 
+         layout: {
+          // topStart: 'buttons',
+          topEnd: 'search'
+         },
+         searchDelay: 300,           
+         columnDefs: [
+          //  { 
+          //     targets: [15], 
+          //     render: DataTable.render.datetime('YYMMDD,ddd HH:mm','de')          
+          //  },
+           { 
+              targets: [14,15], 
+              //render: DataTable.render.datetime('DD.MM.YYYY') 
+              render: DataTable.render.datetime('YYMMDD,ddd','de') 
+           }           
+          ],
+
+         "columns" : [
+          { "data" : "_dynamicContent_", "visible":  visible_aktionen, "orderable": false, className: "dt-center aquise_TH_dC" },   
+          { "data" : "uid", "visible":  false },                      
+          { "data" : "jahr", "visible": false, className: "dt-center aquise_TH_jahr"},      
+          { "data" : "nummer", "visible": false, className: "dt-center aquise_TH_nummer" },        
+          { "data" : "KVNummer", "visible":  true, className: "dt-center aquise_TH_nummer" },          
+          { "data" : "googleGuid", "visible":  true, className: "dt-center aquise_TH_nummer" },  
+          { "data" : "vorname", className: "aquise_TH_vorname"},
+          { "data" : "nachname", className: "aquise_TH_nachname"},
+          { "data" : "email", className: "aquise_TH_email"},
+          { "data" : "telefon", className: "aquise_TH_telefon"},
+          { "data" : "adresse", className: "aquise_TH_adresse"},
+          { "data" : "ort", className: "aquise_TH_ort"},
+          { "data" : "status", className: "aquise_TH_status"}, 
+          { "data" : "notiz", className: "aquise_TH_notiz"},                   
+          { "data" : "erstellt_am", "visible":  visible_erstellt, className: "dt-center aquise_TH_nummer" },
+          { "data" : "abgeschlossen_am", "visible":  visible_transformiert, className: "dt-center aquise_TH_nummer" },
+          { "data" : "kvnummer", "visible":  visible_transformiert, className: "dt-center aquise_TH_nummer" }
+      ],             
+                
+         "order": [[ 3, "asc" ]],                
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },        
+        
+      });
+      
+        resolve(1)
+    })
+}
+
+function fillDataTableTermine(datatable_id, json_data, filter_terminProtokoll)
+{     
+    // filter_terminProtokoll 0 - Termine, 1 - Protokolle
+
+    return new Promise(function (resolve, reject)
+    {        
+        var colPrio_visible
+        var colArt3_visible
+        var colTextkalender_visible
+        
+        switch (filter_terminProtokoll)
+        {
+          case 0: colPrio_visible = true
+                  colArt3_visible = true
+                  colTextkalender_visible = true
+                  excelTitle = "_Termine"
+              break;
+          case 1: colPrio_visible = false
+                  colArt3_visible = true
+                  colTextkalender_visible = false
+                  excelTitle = "_Protokolle"
+              break; 
+          case 2: colPrio_visible = true
+                  colArt3_visible = true
+                  colTextkalender_visible = true
+                  excelTitle = "_TermineProtokolle"
+              break;             
+        }
+
+        var aktDate = new Date()
+        let aktDay = aktDate.getDate().toString()
+        let aktMonth = (aktDate.getMonth()+1).toString()
+        let aktYear = aktDate.getFullYear().toString()        
+        let currentDate = aktYear.toString().substring(2,4) + pad(aktMonth,2) + pad(aktDay,2)
+        
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+          fixedColumns: {
+            start: 9
+        },
+          fixedHeader: {
+            header: true
+         },
+         paging: false,
+         scrollX: true,
+         scrollY: '440px',
+         scrollCollapse: true, 
+        //  buttons: ['colvis', 'csv', 'excel'],
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    title: currentDate + excelTitle
+                }
+            ],             
+         layout: {
+          topStart: 'buttons',
+          topEnd: 'search'
+         },
+         searchDelay: 300,
+        //  stateSave: true,
+
+        //  rowGroup: {
+        //     dataSrc: 3
+        //  },
+        //  colReorder: {
+        //   columns: ':not(:first-child, :nth-child(2), :nth-child(3), :nth-child(4))'
+        //  },
+           
+         columnDefs: [
+           { 
+              targets: [18], 
+              render: DataTable.render.datetime('YYMMDD,ddd HH:mm','de')          
+           },
+           { 
+              targets: [5,9], 
+              //render: DataTable.render.datetime('DD.MM.YYYY') 
+              render: DataTable.render.datetime('YYMMDD,ddd','de') 
+           }           
+          ],
+
+         "columns" : [
+          { "data" : "_dynamicContent_", "visible":  true, orderable: false, className: "dt-center" },   
+          { "data" : "uid", "visible":  false },                      
+          { "data" : "fk_terminbeziehungart_uid", className: "termin_TH_Art", orderable: "false"},      
+          { "data" : "beziehung_bezeichnung", "visible":  true, className: "dt-center termin_TH_BeziehungBezeichnung" },       
+          { "data" : "text_beziehungen", "visible":  true, className: "termin_TH_textBeziehungen" },                                 
+          { "data" : "termin_ab", className: "dt-center termin_TH_TerminAbBis" },
+          { "data" : "kw", className: "dt-center" },
+          { "data" : "von", className: "termin_TH_TerminZeitVonBis" },
+          { "data" : "bis", className: "termin_TH_TerminZeitVonBis" },
+          { "data" : "termin_bis", className: "termin_TH_TerminAbBis" },                      
+          { "data" : "prio1", className: "termin_TH_Prio", orderable: false, visible: colPrio_visible },
+          { "data" : "prio2", className: "termin_TH_Prio", orderable: false, visible: colPrio_visible },
+          { "data" : "prio3", className: "termin_TH_Prio", orderable: false, visible: colPrio_visible },
+          // { "data" : "prio_kommentar", "visible":  true },
+          { "data" : "terminart_1", className: "termin_TH_TArt", orderable: false },
+          { "data" : "terminart_2", className: "termin_TH_TArt", orderable: false },
+          { "data" : "terminart_3", className: "termin_TH_TArt", orderable: false, visible: colArt3_visible },        
+          { "data" : "freitext", className: "termin_TH_Freitext" },     
+          { "data" : "termintext", className: "termin_TH_Freitext" },     
+          { "data" : "geaendert_am", className: "dt-center termin_TH_LetzteAenderung"},           
+          { "data" : "text_kalender", "visible": colTextkalender_visible, className: "termin_TH_textKalender" }
+      ],             
+        
+        // "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        // "order": [[ 4, "asc" ],[ 6, "asc" ]],        
+        "order": [[ 18, "desc" ]],  
+        // "stripeClasses": [],
+        // "bPaginate": false,
+        "info": false,
+        "searching": true,
+        "language": { "search": "" },        
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })
+};
+
+function fillDataTableTermineKassen(datatable_id, json_data)
 {  
-    console.log('fillDataTable');
     //console.log('json_data: ' + json_data);
 
     return new Promise(function (resolve, reject)
@@ -6064,6 +11236,94 @@ function fillDataTable(datatable_id, json_data,callback)
 
         var t = $('#'+datatable_id).DataTable({});    
         t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+
+          columnDefs: [
+            { 
+               targets: [4], 
+               render: DataTable.render.datetime('YYMMDD,ddd','de') 
+ 
+            }
+           ],
+                          
+          "columns" : [
+            { "data" : "_dynamicContent_", "visible":  true, className: "dt-center" }, 
+            { "data" : "uid", "visible":  false },            
+            { "data" : "fk_termin_uid", "visible":  false },
+            { "data" : "kassa_art", className: "dt-center", "visible":  true },        
+            { "data" : "transaktionsdatum", className: "termin_TH_transaktionsDatum dt-center", "visible":  true },
+            { "data" : "betrag", className: "termin_TH_betrag",  "visible":  true },
+            { "data" : "grund", className: "termin_TH_grund",  "visible":  true }
+        ],    
+
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "stripeClasses": [],
+        "bPaginate": false,
+        "info": false,
+        "searching": false,
+        "language": { "search": "" },
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })
+};
+
+function fillDataTableTermineBeziehungen(datatable_id, json_data)
+{  
+    console.log('fillDataTableTermineBeziehungen');
+    //console.log('json_data: ' + json_data);
+
+    return new Promise(function (resolve, reject)
+    {
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+      
+        t = $('#'+datatable_id).DataTable( {
+
+          data: JSON.parse(json_data),
+                          
+          "columns" : [
+            { "data" : "_dynamicContent_", "visible":  true, className: "dt-center" }, 
+            { "data" : "uid", "visible":  false },            
+            { "data" : "fk_termin_uid", "visible":  false },
+            { "data" : "beziehung_art", className: "dt-center", "visible":  true },        
+            { "data" : "beziehung_bezeichnung", className: "terminBeziehung_TH_bezeichnung", "visible":  true }
+        ],    
+
+        "order": [[ 0, "desc" ]], 
+        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        "stripeClasses": [],
+        "bPaginate": false,
+        "info": false,
+        "searching": false,
+        "language": { "search": "" },
+        //"sDom": '<"top"pi>rt<"bottom"fl><"clear">' // Pagination on top
+      });
+
+      resolve(1);
+    })
+};
+
+
+function fillDataTable(datatable_id, json_data,callback)
+{  
+    console.log('fillDataTable');
+    //console.log('json_data: ' + json_data);
+
+    return new Promise(function (resolve, reject)
+    {
+        var t = $('#'+datatable_id).DataTable({});    
+        t.destroy();    
+
+        var aktDate = new Date()
+        let aktDay = aktDate.getDate().toString()
+        let aktMonth = (aktDate.getMonth()+1).toString()
+        let aktYear = aktDate.getFullYear().toString()      
+        let currentDate = aktYear.toString().substring(2,4) + pad(aktMonth,2) + pad(aktDay,2)
       
         t = $('#'+datatable_id).DataTable( {
 
@@ -6087,6 +11347,16 @@ function fillDataTable(datatable_id, json_data,callback)
 
         ],    
 
+                    buttons: [
+                {
+                    extend: 'excelHtml5',
+                    title: currentDate + '_Kontakte'
+                }
+            ],             
+         layout: {
+          topStart: 'buttons',
+          topEnd: 'search'
+         },
         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
         "order": [[ 2, "desc" ]],        
         "stripeClasses": [],
@@ -6117,6 +11387,10 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
       
         t = $('#'+datatable_id).DataTable( {
 
+          // paginate: true,
+          // info: false,
+          // topEnd: 'search',
+          // bottomEnd: 'paging',
           data: JSON.parse(json_data),
                           
           "columns" : [
@@ -6126,7 +11400,7 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
             { "data" : "KV_Nummer_B", "visible":  showColumnB },
             { "data" : "RechnungsNr", "visible":  false },
             { "data" : "Excel_Filename", "visible":  false },
-            { "data" : "Suche_Schluesselwort", "visible":  true },
+            { "data" : "Suche_Schluesselwort", "visible":  false },
             { "data" : "Kontakt", "visible":  false },  
             { "data" : "Kontakt_Firma", "visible":  false },  
             { "data" : "Kontakt_Nachname", "visible":  false },  
@@ -6148,14 +11422,14 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
             { "data" : "Summe", "visible":  false  },
 
             { "data" : "Erstellt_Am", "visible":  false  },
-            { "data" : "Geaendert_Am", "visible":  false  }
-
-
+            { "data" : "Geaendert_Am", "visible":  false  },
+            { "data" : "Aquisenummer", "visible":  false  }
 
         ],    
 
         "bDestroy": true,
-        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
+        "bLengthChange": false,
+        //"lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
         "order": [[ 2, "desc" ]],        
         "bPaginate": true,
         "pagingType": "full",
@@ -6163,9 +11437,13 @@ function fillDataTableOfferte(datatable_id, json_data, p_kz_all=1)
         "deferLoading": true,
         "info": true,
         "searching": true,
-        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
-        "stripeClasses": [],
-        "dom": '<flp<t>i>'
+        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_"},
+
+        layout: {         
+          topEnd: 'search'
+         },
+        // "stripeClasses": [],
+        // "dom": '<flp<t>i>'
         //"dom": '<"top"i>rt<"bottom"flp><"clear">',
       });
 
@@ -6201,7 +11479,8 @@ function fillDataTableProjekteSYNC(datatable_id, json_data)
         ],    
 
         "bDestroy": true,
-        "lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
+        "bLengthChange": false,
+        //"lengthMenu": [[10, 25, 50, -1], [10, 25, 50,  "All"]],
         "order": [[ 3, "desc" ]],        
         "bPaginate": true,
         "pagingType": "full",
@@ -6209,14 +11488,20 @@ function fillDataTableProjekteSYNC(datatable_id, json_data)
         "deferLoading": true,
         "info": true,
         "searching": true,
-        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_ / _MAX_"},
+        "language": { "search": "", "lengthMenu": "_MENU_ / Seite ", "info": "Seite _PAGE_ von _PAGES_"},
         "stripeClasses": [],
+
+        layout: {
+          topEnd: 'search',
+          bottomStart: 'info',
+          bottomEnd: 'paging'
+         },
 
         //"dom": '<"top"i>rt<"bottom"flp><"clear">'
         //"dom": '<flip<t>>',
         //"dom": '<"top"flip>rt<"bottom"><"clear">'
         //"dom": '<"top"flip>t'
-        "dom": 'f<"twrapperhead"li><"twrapper"p><t>'
+        //"dom": 'f<"twrapperhead"li><"twrapper"p><t>'
       })
 
       resolve(1)
@@ -6680,149 +11965,971 @@ function getAllMaterials(db, p_kz_alle, p_kz_moebelstoff, p_kz_aktuell)
 }
 
 //getAllKontakteSYNC = function(p_kontakt_art)
-function getAllKontakteSYNC(p_kontakt_art)
+// function getAllKontakteSYNC(p_kontakt_art)
+// {
+//     var mR = {};    
+//     var data_mR = [];    
+  
+//     let sql 
+
+//     switch (p_kontakt_art)
+//     {
+//       case 0: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
+//       case 6: sql = 'SELECT * FROM v_sub_lieferanten_dt ORDER BY GOOGLE_GUID DESC'; break;
+//       case 7: sql = 'SELECT * FROM v_sub_kunden_dt ORDER BY GOOGLE_GUID DESC'; break;
+//       case 8: sql = 'SELECT * FROM v_sub_sonstige ORDER BY GOOGLE_GUID DESC'; break;
+//       case 9: sql = 'SELECT * FROM v_sub_private ORDER BY GOOGLE_GUID DESC'; break;
+//       case 10: sql = 'SELECT * FROM v_sub_kollegen ORDER BY GOOGLE_GUID DESC'; break;
+//       case 11: sql = 'SELECT * FROM v_sub_shows4kids ORDER BY GOOGLE_GUID DESC'; break;
+//       case 12: sql = 'SELECT * FROM v_sub_familie ORDER BY GOOGLE_GUID DESC'; break;
+//       case 13: sql = 'SELECT * FROM v_sub_aerzte ORDER BY GOOGLE_GUID DESC'; break;
+//       case 14: sql = 'SELECT * FROM v_sub_restaurants ORDER BY GOOGLE_GUID DESC'; break;
+//       case 15: sql = 'SELECT * FROM v_sub_behoerden ORDER BY GOOGLE_GUID DESC'; break;
+//     }
+  
+//     console.log('vor db.all');
+
+//     var tmp
+
+//     sqliteSYNC.connect(dbPath)
+//     rows_kontakte = sqliteSYNC.run(sql)
+
+//     if (rows_kontakte.length == 0)
+//     {
+//         console.log('Keine Schlüsselwörter vorhanden')
+//     }
+//     else
+//     {       
+//       for (i = 0; i < rows_kontakte.length; ++i) 
+//       {
+//         //console.log(rows_kontakte[i].UID)
+
+//         mR = {};
+          
+//         mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
+//                       '<div class="action_icon_edit">' +
+//                          '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+//                             '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+//                             '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+//                          '</svg>' +
+//                        '</div>' +
+//                        '</a>' +
+//                        '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
+//                        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+//                          '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+//                        '</svg>' +                  
+//                      '</div>'                               
+              
+//         mR.uid = rows_kontakte[i].UID;                         
+//         mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
+//         mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
+//         mR.organisation = rows_kontakte[i].ORGANISATION;
+//         mR.name = rows_kontakte[i].NAME;
+//         mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
+//         mR.vorname = rows_kontakte[i].VORNAME;
+//         mR.nachname = rows_kontakte[i].NACHNAME;
+//         mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
+//         mR.notizen = rows_kontakte[i].NOTIZEN;
+//         mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+
+//         tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+
+//         mR.groupMembership = ""
+//         if (tmp.indexOf('Lieferanten') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
+//         }
+
+//         if (tmp.indexOf('Kunden') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
+//         }
+
+//         if (tmp.indexOf('Sonstiges') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
+//         }     
+        
+//         if (tmp.indexOf('Privat') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
+//         }          
+        
+//         if (tmp.indexOf('Kollegen') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
+//         }        
+        
+//         if (tmp.indexOf('Shows4Kids') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
+//         }           
+        
+//         if (tmp.indexOf('Ärzte') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
+//         }  
+        
+//         if (tmp.indexOf('Behörden') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
+//         }            
+
+//         if (tmp.indexOf('Restaurants') > -1) 
+//         {
+//           mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
+//         }            
+                  
+//         if (mR.groupMembership == "")
+//         {
+//           mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
+//         }
+                  
+//         data_mR.push(mR);
+
+//         // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
+//         //   console.log('click open kontakt window');
+//         //   ipcRenderer.send('open-contact-window','');                 
+//         //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
+//         // });
+      
+    
+//         //console.log('anzahl: ' + data_mR.length)
+    
+    
+//       }
+
+
+//       return data_mR
+
+//     }
+
+//     sqliteSYNC.close()
+
+    
+// }
+
+function getAllSuche()
 {
+  return new Promise(function(resolve, reject)
+  {
+      var mR = {};    
+      var data_mR = [];    
+    
+      let sql = ''
+
+      sql = "SELECT * FROM v_schluesselwoerter"
+
+      sqliteSYNC.connect(dbPath)
+      rows_suche = sqliteSYNC.run(sql)
+
+      for (i = 0; i < rows_suche.length; ++i) 
+      {
+        mR = {}
+
+        mR._dynamicContent_ = ''
+        mR.uid = rows_suche[i].UID     
+        mR.art = rows_suche[i].ART
+
+        switch (rows_suche[i].ART)
+        {
+
+          case 1: mR.art = '<div class="artIconProjekt" title="Projekt" data-suche-art="1" data-suche-uid="' + rows_suche[i].UID + '" data-suche-bez="' + rows_suche[i].BEZEICHNUNG + '"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-wrench-adjustable" viewBox="0 0 16 16"><path d="M16 4.5a4.492 4.492 0 0 1-1.703 3.526L13 5l2.959-1.11c.027.2.041.403.041.61Z"></path><path d="M11.5 9c.653 0 1.273-.139 1.833-.39L12 5.5 11 3l3.826-1.53A4.5 4.5 0 0 0 7.29 6.092l-6.116 5.096a2.583 2.583 0 1 0 3.638 3.638L9.908 8.71A4.49 4.49 0 0 0 11.5 9Zm-1.292-4.361-.596.893.809-.27a.25.25 0 0 1 .287.377l-.596.893.809-.27.158.475-1.5.5a.25.25 0 0 1-.287-.376l.596-.893-.809.27a.25.25 0 0 1-.287-.377l.596-.893-.809.27-.158-.475 1.5-.5a.25.25 0 0 1 .287.376ZM3 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg></div>'
+            break
+
+          case 2: mR.art = '<div class="artIconKontakt" title="Kontakt" data-suche-art="2" data-suche-uid="' + rows_suche[i].UID + '" data-suche-bez="' + rows_suche[i].BEZEICHNUNG + '"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg></div>'
+            break
+
+          case 3: mR.art = '<div class="artIconOffert" title="Offert" data-suche-art="3" data-suche-uid="' + rows_suche[i].UID + '" data-suche-bez="' + rows_suche[i].BEZEICHNUNG + '"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16"><path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"></path></svg></div>'
+            break
+        }
+
+        mR.bezeichnung = rows_suche[i].BEZEICHNUNG        
+        mR.schluesselwort = rows_suche[i].SCHLUESSELWORT
+
+        data_mR.push(mR)
+      }
+
+      sqliteSYNC.close()
+      resolve(data_mR)
+
+  })
+}
+
+function getAllTermine(filterMainuserArtUID=0, filterMainuserUID=0, filterBeziehungArtUID=0, filterBeziehungUID=0, filterLogicalOperator=0, filterDatumAb='', filterDatumBis='', filterArchiv=0, filterTerminProtokoll=0)
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql = ''
+    let whereSql = ''
+    let subSql = ''
+
+    console.log('filterMainuserArtUID: ' + filterMainuserArtUID)
+    console.log('filterMainuserUID: ' + filterMainuserUID)
+
+    if (parseInt(filterMainuserUID) == -1)
+      filterMainuserUID = 0
+
+    console.log('filterBeziehungArtUID: ' + filterBeziehungArtUID)
+    console.log('filterBeziehungUID: ' + filterBeziehungUID)
+
+    console.log('filterDatumAb: ' + filterDatumAb) 
+    console.log('filterDatumBis: ' + filterDatumBis)
+
+
+    //0 v_termine - nur Termine
+    //1 v_protokolle - nur Protokolle
+    //2 v_termine_protokolle - beides
+    switch (filterTerminProtokoll)
+    {
+      case 0: viewName = 'mv_termine'
+              orderSql = "  ORDER BY VON IS NULL OR VON = '', VON ASC, BIS ASC" 
+        break;
+      case 1: viewName = 'mv_protokolle'
+              orderSql = "  ORDER BY VON IS NULL OR VON = '', VON ASC, BIS ASC" 
+        break; 
+      case 2: viewName = 'mv_termine_protokolle_aktiv'
+              orderSql = "  ORDER BY VON IS NULL OR VON = '', VON ASC, BIS ASC" 
+        break;               
+    }
+
+    if (filterTerminProtokoll == 0)
+    {
+      if (filterArchiv == 0)
+        {
+          viewName = 'mv_termine '
+        }
+        else
+        {
+          viewName = 'mv_termine_archiv '
+        }      
+    }
+
+
+    mainSql = "SELECT * FROM " + viewName
+
+    noFilterSet = 0
+    if (filterMainuserArtUID == 0 && filterMainuserUID == 0 && filterBeziehungArtUID == 0 && filterBeziehungUID == 0)
+    {
+       noFilterSet = 1
+       mainSql = "SELECT * FROM " + viewName
+    }
+
+    // Erster Filterblock Art + Beziehung
+    if (filterMainuserArtUID != 0 || filterMainuserUID != 0)
+    {
+        mainSql += " WHERE"
+
+        switch (parseInt(filterMainuserArtUID))
+        {
+            case 2: mainSubSql = ' FK_KONTAKT_UID = ' + filterMainuserUID
+              break
+      
+            case 1: mainSubSql = ' FK_PROJEKT_UID = ' + filterMainuserUID
+              break       
+              
+            case 3: mainSubSql = ' FK_OFFERT_UID = ' + filterMainuserUID
+              break
+              
+            case 4: mainSubSql = ' FK_AQUISE_UID = ' + filterMainuserUID
+              break                
+              
+            case 5: mainSubSql = ' FK_DIVKUNDEN_UID = ' + filterMainuserUID
+              break 
+        }
+
+        if (filterMainuserArtUID != 0 && filterMainuserUID != 0)
+        {
+            mainSql += " FK_TERMINBEZIEHUNGART_UID = " + filterMainuserArtUID + " AND" + mainSubSql
+        }
+        else
+        {
+            if (filterMainuserUID != 0)
+            {
+                mainSql += " " + mainSubSql
+            }
+            else 
+            {
+                mainSql += " FK_TERMINBEZIEHUNGART_UID = " + filterMainuserArtUID 
+            }
+        }
+    }
+
+    console.log('mainSql: ' + mainSql)
+
+    if (filterBeziehungArtUID != 0 || filterBeziehungUID != 0)
+    {
+        if (filterMainuserArtUID == 0 && filterMainuserUID == 0)
+        {
+            mainSql += " WHERE"
+        }
+        else
+        {
+            if (filterLogicalOperator == 1)
+            {
+                mainSql += " AND"
+            }
+            else
+            {
+                mainSql += " OR"
+            }
+            
+        }
+
+        if (filterBeziehungUID != 0)
+        {
+            switch (parseInt(filterBeziehungArtUID))
+            {
+                case 2: subSqlWhere = ' FK_KONTAKT_UID = ' + filterBeziehungUID
+                  break
+          
+                case 1: subSqlWhere = ' FK_PROJEKT_UID = ' + filterBeziehungUID
+                  break       
+                  
+                case 3: subSqlWhere = ' FK_OFFERT_UID = ' + filterBeziehungUID
+                  break      
+                  
+                case 4: subSqlWhere = ' FK_AQUISE_UID = ' + filterBeziehungUID
+                  break                    
+
+                case 5: subSqlWhere = ' FK_DIVKUNDEN_UID = ' + filterBeziehungUID
+                  break                       
+            }
+
+            subSql = " UID IN (SELECT fk_termin_uid FROM termin_beziehung WHERE FK_TERMINBEZIEHUNG_ART_UID = " + filterBeziehungArtUID + " AND " + subSqlWhere + ")"
+        }
+        else
+        {
+            if (filterBeziehungArtUID != 0)
+            {
+                subSql = " UID IN (SELECT fk_termin_uid FROM termin_beziehung WHERE FK_TERMINBEZIEHUNG_ART_UID = " + filterBeziehungArtUID + ")"                           
+            }
+
+        }
+        console.log('subSql: ' + subSql) 
+    }
+    else
+    {
+        console.log('subSql: ' + subSql) 
+    }
+
+
+    if (filterDatumAb != '')
+    {
+        if (noFilterSet)
+          datumAbSql = " WHERE TERMIN_AB >= '" + filterDatumAb + "'"
+        else
+          datumAbSql = " AND TERMIN_AB >= '" + filterDatumAb + "'"
+    }
+
+    if (filterDatumBis != '')
+    {
+        if (noFilterSet && filterDatumAb == '')
+          datumBisSql = " WHERE TERMIN_AB <= '" + filterDatumBis + "'"
+        else
+          datumBisSql = " AND TERMIN_AB <= '" + filterDatumBis + "'"
+    }    
+
+    sql = mainSql + subSql
+    console.log('sql: ' + sql)
+
+    if (filterDatumAb != '')
+    {
+        sql += datumAbSql 
+    }
+
+    if (filterDatumBis != '')
+    {
+        sql += datumBisSql 
+    }    
+    
+    sql += orderSql
+    console.log('sql (date):' + sql)
+
+    sqliteSYNC.connect(dbPath)
+    rows_termine = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_termine.length; ++i) 
+    {
+      //console.log('loop i:' + i)
+      mR = {}
+
+      terminbez_uid = 0
+      switch (rows_termine[i].FK_TERMINBEZIEHUNGART_UID)
+      {
+        case 1: terminbez_uid = rows_termine[i].FK_PROJEKT_UID
+          break
+
+        case 2: terminbez_uid = rows_termine[i].FK_KONTAKT_UID
+          break
+
+        case 3: terminbez_uid = rows_termine[i].FK_OFFERT_UID
+          break
+
+        case 4: terminbez_uid = rows_termine[i].FK_AQUISE_UID
+          break    
+          
+        case 5: terminbez_uid = rows_termine[i].FK_DIVKUNDEN_UID
+          break
+      }      
+
+      if (rows_termine[i].IST_PROTOKOLL == 1)
+      {
+          mR._dynamicContent_ = '<div class="terminEntry protocol" id="' + rows_termine[i].UID + '" data-terminbezart-uid="' + rows_termine[i].FK_TERMINBEZIEHUNGART_UID  + '" data-terminbez-uid="' + terminbez_uid + '">' +                
+                                  '<div class="historyIcon" title="Zeige Protokoll Historie" data-termin="0">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">' +
+                                        '<path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>' +
+                                        '<path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>' +
+                                        '<path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>' +
+                                    '</svg>' +
+                                  '</div>' +                                                                       
+                                  '<div class="copyIconP" title="Erstelle Kopie vom Protokoll">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-copy" viewBox="0 0 16 16">' +
+                                      '<path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>' +
+                                     '</svg>' +
+                                  '</div>' +      
+                                  '<div class="delIconP" title="Lösche Protokoll">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">' +
+                                      '<path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0"/>' +
+                                    '</svg>' +
+                                  '</div>' +                                                                  
+                                '</div>'
+      }
+      else
+      {
+          mR._dynamicContent_ = '<div class="terminEntry" id="' + rows_termine[i].UID + '" data-terminbezart-uid="' + rows_termine[i].FK_TERMINBEZIEHUNGART_UID  + '" data-terminbez-uid="' + terminbez_uid + '">' +      
+                                  '<div class="historyIcon" title="Zeige Termin Historie" data-termin="1">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">' +
+                                        '<path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>' +
+                                        '<path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>' +
+                                        '<path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>' +
+                                    '</svg>' +
+                                  '</div>' +     
+                                  '<div class="copyIconT" title="Erstelle Kopie vom Termin">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-copy" viewBox="0 0 16 16">' +
+                                      '<path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>' +
+                                     '</svg>' +
+                                  '</div>'                                    
+                                    // '<div class="archiveIcon">' +
+                                    //   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-archive-fill" viewBox="0 0 16 16">' +
+                                    //     '<path d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z"/>' +
+                                    //   '</svg>' +
+                                    // '</div>' +
+                                    // '<div class="protocolIcon" title="Erstelle Protokoll wie Terminvorlage">' +
+                                    //   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-bar-graph-fill" viewBox="0 0 16 16">' +
+                                    //     '<path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m.5 10v-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5m-2.5.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5zm-3 0a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5z"/>' +
+                                    //   '</svg>' +
+                                    // '</div>' //+                                
+                                // '</div>'
+
+          if (rows_termine[i].TERMIN_ABGESCHLOSSEN == 0)
+          {
+              mR._dynamicContent_ +=  '<div class="protocolIcon" title="Erstelle Protokoll wie Terminvorlage">' +
+                                      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-bar-graph-fill" viewBox="0 0 16 16">' +
+                                        '<path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m.5 10v-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5m-2.5.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5zm-3 0a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5z"/>' +
+                                      '</svg>' +
+                                      '</div>' +
+                                      '<div class="archiveIcon" title="Termin abschliessen / archivieren">' +
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-archive-fill" viewBox="0 0 16 16">' +
+                                          '<path d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z"/>' +
+                                        '</svg>' +
+                                      '</div>' 
+            
+          }
+          else
+          {
+              mR._dynamicContent_ +=  '<div class="dearchiveIcon" title="Termin wieder aktivieren">' +
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-left-square" viewBox="0 0 16 16">' +
+                                          '<path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm11.5 5.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>' +
+                                        '</svg>' +
+                                      '</div>'             
+          }
+
+          mR._dynamicContent_ += '</div>'
+      }
+
+
+
+      mR.uid = rows_termine[i].UID   
+      
+      mR.eingabedatum = rows_termine[i].EINGABEDATUM
+      mR.geaendert_am = rows_termine[i].GEAENDERT_AM
+
+      switch (rows_termine[i].FK_TERMINBEZIEHUNGART_UID)
+      {
+        case 1: mR.fk_terminbeziehungart_uid = '<div class="artIconProjekt" title="Projekt"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-wrench-adjustable" viewBox="0 0 16 16"><path d="M16 4.5a4.492 4.492 0 0 1-1.703 3.526L13 5l2.959-1.11c.027.2.041.403.041.61Z"></path><path d="M11.5 9c.653 0 1.273-.139 1.833-.39L12 5.5 11 3l3.826-1.53A4.5 4.5 0 0 0 7.29 6.092l-6.116 5.096a2.583 2.583 0 1 0 3.638 3.638L9.908 8.71A4.49 4.49 0 0 0 11.5 9Zm-1.292-4.361-.596.893.809-.27a.25.25 0 0 1 .287.377l-.596.893.809-.27.158.475-1.5.5a.25.25 0 0 1-.287-.376l.596-.893-.809.27a.25.25 0 0 1-.287-.377l.596-.893-.809.27-.158-.475 1.5-.5a.25.25 0 0 1 .287.376ZM3 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg></div>'
+          break
+
+        case 2: mR.fk_terminbeziehungart_uid = '<div class="artIconKontakt" title="Kontakt"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg></div>'
+          break
+
+        case 3: mR.fk_terminbeziehungart_uid = '<div class="artIconOffert" title="Offert"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16"><path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"></path></svg></div>'
+          break
+
+        case 4: mR.fk_terminbeziehungart_uid = '<div class="artIconAquise" title="Aquise"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-plus-fill" viewBox="0 0 16 16"><path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"></path><path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"></path></svg></div>'
+          break          
+
+        case 5: mR.fk_terminbeziehungart_uid = '<div class="artIconDivKunden" title="diverse Kunden"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16"><path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1z"></path></svg></div>'
+          break          
+      }
+
+      
+      mR.beziehung_bezeichnung = rows_termine[i].BEZIEHUNG_BEZEICHNUNG     
+      mR.freitext = rows_termine[i].FREITEXT
+      mR.kw = rows_termine[i].KW
+      mR.termin_ab = rows_termine[i].TERMIN_AB
+      mR.von = rows_termine[i].VON
+      mR.bis = rows_termine[i].BIS
+      mR.termin_bis = rows_termine[i].TERMIN_BIS
+      mR.prio1 = rows_termine[i].PRIO_1
+      mR.prio2 = rows_termine[i].PRIO_2
+      mR.prio3 = rows_termine[i].PRIO_3
+      mR.prio_kommentar = rows_termine[i].PRIO_KOMMENTAR
+      mR.terminart_1 = rows_termine[i].TERMINART_1
+      mR.terminart_2 = rows_termine[i].TERMINART_2
+      mR.terminart_3 = rows_termine[i].TERMINART_3
+      mR.text_beziehungen = String(rows_termine[i].TEXT_BEZIEHUNGEN).replace(/\,/g,'<br/>').replace('null','<p class="info_KeineBeziehung">KEINE BEZIEHUNGEN</p>')
+      mR.text_kalender = rows_termine[i].TEXT_KALENDER
+      mR.saldo_heute = rows_termine[i].SALDO_HEUTE
+      mR.termintext = rows_termine[i].TERMINTEXT
+      if (mR.termintext == 'undefined')
+      {
+        mR.termintext = ''
+      }
+      // mR.termingrund = rows_termine[i].
+      // mR.termnintext = rows_termine[i].
+
+      data_mR.push(mR)      
+    }
+
+    sqliteSYNC.close()
+    resolve(data_mR)
+  })
+}
+
+function getAllTermineKassen(p_termin_uid)
+{
+  console.log('getAllTermineKassen')
+
+  return new Promise(function(resolve, reject)
+  {
     var mR = {};    
     var data_mR = [];    
   
     let sql 
 
-    switch (p_kontakt_art)
-    {
-      case 0: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
-      case 6: sql = 'SELECT * FROM v_sub_lieferanten ORDER BY GOOGLE_GUID DESC'; break;
-      case 7: sql = 'SELECT * FROM v_sub_kunden ORDER BY GOOGLE_GUID DESC'; break;
-      case 8: sql = 'SELECT * FROM v_sub_sonstige ORDER BY GOOGLE_GUID DESC'; break;
-      case 9: sql = 'SELECT * FROM v_sub_private ORDER BY GOOGLE_GUID DESC'; break;
-      case 10: sql = 'SELECT * FROM v_sub_kollegen ORDER BY GOOGLE_GUID DESC'; break;
-      case 11: sql = 'SELECT * FROM v_sub_shows4kids ORDER BY GOOGLE_GUID DESC'; break;
-      case 12: sql = 'SELECT * FROM v_sub_familie ORDER BY GOOGLE_GUID DESC'; break;
-      case 13: sql = 'SELECT * FROM v_sub_aerzte ORDER BY GOOGLE_GUID DESC'; break;
-      case 14: sql = 'SELECT * FROM v_sub_restaurants ORDER BY GOOGLE_GUID DESC'; break;
-      case 15: sql = 'SELECT * FROM v_sub_behoerden ORDER BY GOOGLE_GUID DESC'; break;
-    }
-  
-    console.log('vor db.all');
-
-    var tmp
+    sql = "SELECT * FROM v_termine_kassen WHERE FK_TERMIN_UID = " + p_termin_uid
 
     sqliteSYNC.connect(dbPath)
-    rows_kontakte = sqliteSYNC.run(sql)
+    rows_termine_kassen = sqliteSYNC.run(sql)
 
-    if (rows_kontakte.length == 0)
+    for (i = 0; i < rows_termine_kassen.length; ++i) 
     {
-        console.log('Keine Schlüsselwörter vorhanden')
-    }
-    else
-    {       
-      for (i = 0; i < rows_kontakte.length; ++i) 
-      {
-        //console.log(rows_kontakte[i].UID)
+      mR = {}
 
-        mR = {};
-          
-        mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
-                      '<div class="action_icon_edit">' +
-                         '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                            '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
-                            '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
-                         '</svg>' +
-                       '</div>' +
-                       '</a>' +
-                       '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
-                       '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
-                         '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
-                       '</svg>' +                  
-                     '</div>'                               
-              
-        mR.uid = rows_kontakte[i].UID;                         
-        mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
-        mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
-        mR.organisation = rows_kontakte[i].ORGANISATION;
-        mR.name = rows_kontakte[i].NAME;
-        mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
-        mR.vorname = rows_kontakte[i].VORNAME;
-        mR.nachname = rows_kontakte[i].NACHNAME;
-        mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
-        mR.notizen = rows_kontakte[i].NOTIZEN;
-        mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+      mR._dynamicContent_ = '<div class="terminKassaEntry">' +    
+                                '<div class="deleteKassaEntry" id="' + rows_termine_kassen[i].UID + '">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"></path></svg>' +
+                                '</div>' +   
+                                '<div class="editKassaEntry" id="' + rows_termine_kassen[i].UID + '">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">' +
+                                    '<path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>' +
+                                    '<path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>' +
+                                  '</svg>' +
+                                '</div>' +     
+                            '</div>'      
 
-        tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+      mR.uid = rows_termine_kassen[i].UID         
+      mR.fk_termin_uid = rows_termine_kassen[i].FK_TERMIN_UID
+      mR.kassa_art = rows_termine_kassen[i].KASSA_ART
+      mR.transaktionsdatum = rows_termine_kassen[i].VORRAUS_TRANSAKTIONSDATUM
+      if (parseFloat(rows_termine_kassen[i].BETRAG) > 0)
+        mR.betrag = '<span class="greenCurrency">' + parseFloat(rows_termine_kassen[i].BETRAG).toFixed(2).replace('.',',') + ' € </span>'
+      else
+        mR.betrag = '<span class="redCurrency">' + parseFloat(rows_termine_kassen[i].BETRAG).toFixed(2).replace('.',',') + ' € </span>'
 
-        mR.groupMembership = ""
-        if (tmp.indexOf('Lieferanten') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
-        }
+      mR.grund = rows_termine_kassen[i].GRUND_TRANSAKTION      
 
-        if (tmp.indexOf('Kunden') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
-        }
-
-        if (tmp.indexOf('Sonstiges') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
-        }     
-        
-        if (tmp.indexOf('Privat') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
-        }          
-        
-        if (tmp.indexOf('Kollegen') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
-        }        
-        
-        if (tmp.indexOf('Shows4Kids') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
-        }           
-        
-        if (tmp.indexOf('Ärzte') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
-        }  
-        
-        if (tmp.indexOf('Behörden') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
-        }            
-
-        if (tmp.indexOf('Restaurants') > -1) 
-        {
-          mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
-        }            
-                  
-        if (mR.groupMembership == "")
-        {
-          mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
-        }
-                  
-        data_mR.push(mR);
-
-        // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
-        //   console.log('click open kontakt window');
-        //   ipcRenderer.send('open-contact-window','');                 
-        //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
-        // });
-      
-    
-        //console.log('anzahl: ' + data_mR.length)
-    
-    
-      }
-
-
-      return data_mR
-
+      data_mR.push(mR)
     }
 
     sqliteSYNC.close()
+    console.log('getAllTermineKassen RESOLVE...')
+    resolve(data_mR)
+  })
+}
 
+function getAllTermineBeziehungen(p_termin_uid)
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql 
+
+    sql = "SELECT * FROM V_termine_beziehungen WHERE FK_TERMIN_UID = " + p_termin_uid + " ORDER BY UID DESC"
+
+    sqliteSYNC.connect(dbPath)
+    rows_termine_beziehungen = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_termine_beziehungen.length; ++i) 
+    {
+      mR = {}
+
+      terminBezUID = 0
+      switch(rows_termine_beziehungen[i].FK_TERMINBEZIEHUNG_ART_UID)
+      {
+        case 1: terminBezUID = rows_termine_beziehungen[i].FK_PROJEKT_UID
+          break
+
+        case 2: terminBezUID = rows_termine_beziehungen[i].FK_KONTAKT_UID
+          break
+
+        case 3: terminBezUID = rows_termine_beziehungen[i].FK_OFFERT_UID
+          break          
+          
+        case 4: terminBezUID = rows_termine_beziehungen[i].FK_AQUISE_UID
+          break      
+          
+        case 5: terminBezUID = rows_termine_beziehungen[i].FK_DIVKUNDEN_UID
+          break 
+      }
+
+      mR._dynamicContent_ = '<div class="terminBeziehungEntry" id="' + terminBezUID + '">' +
+                                '<div class="deleteBeziehungEntry" id="' + rows_termine_beziehungen[i].UID + '">' +
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"></path></svg>' +
+                                '</div>' +                              
+                            '</div>'
+
+      mR.uid = rows_termine_beziehungen[i].UID         
+      mR.fk_termin_uid = rows_termine_beziehungen[i].FK_TERMIN_UID
+      //mR.beziehung_art = rows_termine_beziehungen[i].BEZIEHUNG_ART
+      mR.beziehung_bezeichnung = rows_termine_beziehungen[i].BEZIEHUNG_BEZEICHNUNG 
+
+      switch (rows_termine_beziehungen[i].FK_TERMINBEZIEHUNG_ART_UID)
+      {
+        case 1: mR.beziehung_art = '<div class="artIconProjekt" title="Projekt">' +
+                                          '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-wrench-adjustable" viewBox="0 0 16 16">' +
+                                                '<path d="M16 4.5a4.492 4.492 0 0 1-1.703 3.526L13 5l2.959-1.11c.027.2.041.403.041.61Z"></path>' +
+                                                '<path d="M11.5 9c.653 0 1.273-.139 1.833-.39L12 5.5 11 3l3.826-1.53A4.5 4.5 0 0 0 7.29 6.092l-6.116 5.096a2.583 2.583 0 1 0 3.638 3.638L9.908 8.71A4.49 4.49 0 0 0 11.5 9Zm-1.292-4.361-.596.893.809-.27a.25.25 0 0 1 .287.377l-.596.893.809-.27.158.475-1.5.5a.25.25 0 0 1-.287-.376l.596-.893-.809.27a.25.25 0 0 1-.287-.377l.596-.893-.809.27-.158-.475 1.5-.5a.25.25 0 0 1 .287.376ZM3 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path>' +
+                                              '</svg>' +
+                                            '</div>'
+          break
+
+        case 2: mR.beziehung_art = '<div class="artIconKontakt" title="Kontakt">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">' +
+                                        '<path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path>' +
+                                    '</svg>'+
+                                  '</div>'
+          break
+            
+        case 3: mR.beziehung_art = '<div class="artIconOffert" title="Offert">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16">' +
+                                      '<path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"></path>' +
+                                    '</svg>'+
+                                    '</div>'
+          break            
+
+        case 4: mR.beziehung_art = '<div class="artIconAquise" title="Aquise">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">' +
+                                        '<path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path>' +
+                                    '</svg>'+
+                                  '</div>'
+          break         
+          
+        case 5: mR.beziehung_art = '<div class="artIconDivKunden" title="diverse Kunden">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16">' + 
+                                       '<path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1z"></path>' + 
+                                     '</svg>' +
+                                  '</div>'
+          break              
+      }      
+      
+
+      data_mR.push(mR)
+    }
+
+    sqliteSYNC.close()
+    resolve(data_mR)
+  })
+}
+
+function getMaxAquiseNummer()
+{
+    var rc   
+    sqliteSYNC.connect(dbPath)
+    rows_newKVNummer = sqliteSYNC.run('SELECT IFNULL(MAX(NUMMER),0)+1 AS NEW_KVNUMMER FROM aquise',[])
+   
+    if (rows_newKVNummer.length == 0)
+    {
+        rc = 0
+    }
+    else
+    {
+        rc = [rows_newKVNummer[0].NEW_KVNUMMER]
+        console.log('RC: ' + rc)
+    }
+
+     sqliteSYNC.close()
+     return rc
+}
+
+function getMaxDivKundenNummer()
+{
+    var rc   
+    sqliteSYNC.connect(dbPath)
+    rows_newKVNummer = sqliteSYNC.run('SELECT IFNULL(MAX(NUMMER),0)+1 AS NEW_KVNUMMER FROM diverseKunden',[])
+   
+    if (rows_newKVNummer.length == 0)
+    {
+        rc = 0
+    }
+    else
+    {
+        rc = [rows_newKVNummer[0].NEW_KVNUMMER]
+        console.log('RC: ' + rc)
+    }
+
+     sqliteSYNC.close()
+     return rc
+}
+
+function getAllAquise(p_kz_abgeschlossen)
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql 
+
+    if (p_kz_abgeschlossen != 1)
+    {
+      sql = "SELECT * FROM v_aquisen ORDER BY ERSTELLT_AM ASC"
+    }
+    else
+    {
+      sql = "SELECT * FROM v_aquisen_abgeschlossen ORDER BY ABGESCHLOSSEN_AM DESC"
+    }
     
-};
+
+    sqliteSYNC.connect(dbPath)
+    rows_aquise = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_aquise.length; ++i) 
+    {
+      mR = {}
+
+      mR.uid = rows_aquise[i].UID         
+
+      tmp_KVNummer = rows_aquise[i].JAHR.toString().substr(2,4) + '9999_' + pad(rows_aquise[i].NUMMER.toString(),4)
+      tmp_Filename = tmp_KVNummer + '_' + rows_aquise[i].K_NACHNAME + '.xlsx'
+
+      mR._dynamicContent_ = '<div class="aquiseEntry" id="' + rows_aquise[i].UID + '" data-kontaktUID="' + rows_aquise[i].FK_KONTAKT_UID + '">' +    
+                              '<div class="aquise_excelIcon" data-filename="' + tmp_Filename + '">' +
+                                '<div class="aquise_excelIconText">A</div>' +
+                                '<div class="aquise_excelIconImg"><img src="./src/images/excelIcon.png" title="' + tmp_Filename + ' öffnen" width="20px" height="18px"></div>' +    
+                               '</div>' +       
+                              '<div class="aquise_excelIconB" data-filename="' + tmp_Filename + '">' +
+                                '<div class="aquise_excelIconText">B</div>' +
+                                '<div class="aquise_excelIconImg"><img src="./src/images/excelIcon.png" title="' + tmp_Filename + ' öffnen" width="20px" height="18px"></div>' +    
+                               '</div>' +
+                               '<div class="folderIconAquise" id="'+ rows_aquise[i].UID +'" data-aquisebezeichnung="' + tmp_KVNummer + '">' +                       
+                                   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                                        '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                                   '</svg>' +                  
+                               '</div>'                                
+                               
+      if (p_kz_abgeschlossen == 0)
+      {
+        mR._dynamicContent_ +=  '<div class="transferIcon">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16">' +
+                                  '<path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"></path>' +
+                                '</svg>' +
+                               '</div>' +                                                                                                                         
+                            '<div class="archiveAquiseIcon" title="Aquise inaktiv setzen">' +
+                              '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-archive-fill" viewBox="0 0 16 16">' +
+                                '<path d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z"/>' +
+                              '</svg>' +
+                            '</div>' + 
+                            '</div>'
+      }    
+      else
+      {
+        mR._dynamicContent_ +=  '<div class="reactivateIconAquise" id="'+ rows_aquise[i].UID +'" data-aquisebezeichnung="' + tmp_KVNummer + '">' +                       
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-return-left" viewBox="0 0 16 16">' +
+                                    '<path fill-rule="evenodd" d="M14.5 1.5a.5.5 0 0 1 .5.5v4.8a2.5 2.5 0 0 1-2.5 2.5H2.707l3.347 3.346a.5.5 0 0 1-.708.708l-4.2-4.2a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 8.3H12.5A1.5 1.5 0 0 0 14 6.8V2a.5.5 0 0 1 .5-.5"/>' +
+                                  '</svg>' +                  
+                               '</div>' 
+                            '</div>'        
+      }                           
+
+       
+      mR.jahr = rows_aquise[i].JAHR
+      mR.nummer = rows_aquise[i].NUMMER
+      mR.KVNummer = tmp_KVNummer
+      mR.googleGuid = rows_aquise[i].K_GOOGLE_GUID
+      mR.vorname = rows_aquise[i].K_VORNAME
+      mR.nachname = rows_aquise[i].K_NACHNAME
+      mR.email = rows_aquise[i].K_EMAIL
+      mR.telefon = rows_aquise[i].K_TELEFON
+      mR.adresse = rows_aquise[i].K_ADRESSE
+      mR.ort = rows_aquise[i].K_ORT
+      mR.status = rows_aquise[i].STATUS
+      mR.notiz = rows_aquise[i].NOTIZ            
+      mR.erstellt_am = rows_aquise[i].ERSTELLT_AM
+      mR.abgeschlossen_am = rows_aquise[i].ABGESCHLOSSEN_AM
+      mR.kvnummer = rows_aquise[i].KV_NUMMER
+
+      data_mR.push(mR)
+    }
+
+    sqliteSYNC.close()
+    resolve(data_mR)
+  })
+}
+
+function getAllDivKunden(p_kz_abgeschlossen)
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql 
+
+    if (p_kz_abgeschlossen != 1)
+    {
+      sql = "SELECT * FROM v_diverseKunden ORDER BY ERSTELLT_AM ASC"
+    }
+    else
+    {
+      sql = "SELECT * FROM v_diverseKunden_abgeschlossen ORDER BY ABGESCHLOSSEN_AM DESC"
+    }
+    
+
+    sqliteSYNC.connect(dbPath)
+    rows_divKunden = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_divKunden.length; ++i) 
+    {
+      mR = {}
+
+      mR.uid = rows_divKunden[i].UID         
+
+      tmp_KVNummer = rows_divKunden[i].JAHR.toString().substr(2,4) + '0001_' + pad(rows_divKunden[i].NUMMER.toString(),4)
+      tmp_Filename = tmp_KVNummer + '_' + rows_divKunden[i].K_NACHNAME + '.xlsx'
+
+      mR._dynamicContent_ = '<div class="divKundenEntry" id="' + rows_divKunden[i].UID + '" data-kontaktUID="' + rows_divKunden[i].FK_KONTAKT_UID + '">' +    
+                              '<div class="divKunden_excelIcon" data-filename="' + tmp_Filename + '">' +
+                                '<div class="divKunden_excelIconText">A</div>' +
+                                '<div class="divKunden_excelIconImg"><img src="./src/images/excelIcon.png" title="' + tmp_Filename + ' öffnen" width="20px" height="18px"></div>' +    
+                               '</div>' +       
+                              '<div class="divKunden_excelIconB" data-filename="' + tmp_Filename + '">' +
+                                '<div class="divKunden_excelIconText">B</div>' +
+                                '<div class="divKunden_excelIconImg"><img src="./src/images/excelIcon.png" title="' + tmp_Filename + ' öffnen" width="20px" height="18px"></div>' +    
+                               '</div>' +
+                               '<div class="folderIconDivKunden" id="'+ rows_divKunden[i].UID +'" data-divKundenbezeichnung="' + tmp_KVNummer + '">' +                       
+                                   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                                        '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                                   '</svg>' +                  
+                               '</div>'                                
+                               
+      if (p_kz_abgeschlossen == 0)
+      {
+        mR._dynamicContent_ +=  '<div class="transferIconDivKunden">' +
+                                '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16">' +
+                                  '<path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"></path>' +
+                                '</svg>' +
+                               '</div>' +                                                                                                                         
+                            '<div class="archiveDivKundenIcon" title="Diversen Kunden inaktiv setzen">' +
+                              '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-archive-fill" viewBox="0 0 16 16">' +
+                                '<path d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z"/>' +
+                              '</svg>' +
+                            '</div>' + 
+                            '</div>'
+      }    
+      else
+      {
+        mR._dynamicContent_ +=  '<div class="reactivateIconDivKunden" id="'+ rows_divKunden[i].UID +'" data-divKundenbezeichnung="' + tmp_KVNummer + '">' +                       
+                                  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-return-left" viewBox="0 0 16 16">' +
+                                    '<path fill-rule="evenodd" d="M14.5 1.5a.5.5 0 0 1 .5.5v4.8a2.5 2.5 0 0 1-2.5 2.5H2.707l3.347 3.346a.5.5 0 0 1-.708.708l-4.2-4.2a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 8.3H12.5A1.5 1.5 0 0 0 14 6.8V2a.5.5 0 0 1 .5-.5"/>' +
+                                  '</svg>' +                  
+                               '</div>' 
+                            '</div>'        
+      }                           
+
+       
+      mR.jahr = rows_divKunden[i].JAHR
+      mR.nummer = rows_divKunden[i].NUMMER
+      mR.KVNummer = tmp_KVNummer
+      mR.googleGuid = rows_divKunden[i].K_GOOGLE_GUID
+      mR.vorname = rows_divKunden[i].K_VORNAME
+      mR.nachname = rows_divKunden[i].K_NACHNAME
+      mR.email = rows_divKunden[i].K_EMAIL
+      mR.telefon = rows_divKunden[i].K_TELEFON
+      mR.adresse = rows_divKunden[i].K_ADRESSE
+      mR.ort = rows_divKunden[i].K_ORT
+      mR.status = rows_divKunden[i].STATUS
+      mR.notiz = rows_divKunden[i].NOTIZ            
+      mR.erstellt_am = rows_divKunden[i].ERSTELLT_AM
+      mR.abgeschlossen_am = rows_divKunden[i].ABGESCHLOSSEN_AM
+      mR.kvnummer = rows_divKunden[i].KV_NUMMER
+
+      data_mR.push(mR)
+    }
+
+    sqliteSYNC.close()
+    resolve(data_mR)
+  })
+}
+
+function getAllProtokolle()
+{
+  return new Promise(function(resolve, reject)
+  {
+    var mR = {};    
+    var data_mR = [];    
+  
+    let sql 
+
+    sql = "SELECT * FROM protokoll ORDER BY ERSTELLT_AM ASC"
+
+    sqliteSYNC.connect(dbPath)
+    rows_protkolle = sqliteSYNC.run(sql)
+
+    for (i = 0; i < rows_protkolle.length; ++i) 
+    {
+      mR = {}
+
+      // mR._dynamicContent_ = '<div class="terminKassaEntry">' +    
+      //                           '<div class="deleteKassaEntry" id="' + rows_termine_kassen[i].UID + '">' +
+      //                             '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"></path></svg>' +
+      //                           '</div>' +   
+      //                           '<div class="editKassaEntry" id="' + rows_termine_kassen[i].UID + '">' +
+      //                             '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">' +
+      //                               '<path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>' +
+      //                               '<path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>' +
+      //                             '</svg>' +
+      //                           '</div>' +     
+      //                       '</div>'      
+
+      mR.uid = rows_protkolle[i].UID         
+      mR.datum = rows_protkolle[i].DATUM
+      mR.erstellt_am = rows_protkolle[i].ERSTELLT_AM
+      mR.text = rows_protkolle[i].TEXT
+
+      data_mR.push(mR)
+    }
+
+    sqliteSYNC.close()
+    resolve(data_mR)
+  })
+}
 
 function getAllKontakte(p_kontakt_art, callback)
 {
@@ -6835,18 +12942,18 @@ function getAllKontakte(p_kontakt_art, callback)
 
     switch (p_kontakt_art)
     {
-      case 0: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
-      case 6: sql = 'SELECT * FROM v_sub_lieferanten ORDER BY GOOGLE_GUID DESC'; break;
-      case 7: sql = 'SELECT * FROM v_sub_kunden ORDER BY GOOGLE_GUID DESC'; break;
-      case 8: sql = 'SELECT * FROM v_sub_sonstige ORDER BY GOOGLE_GUID DESC'; break;
-      case 9: sql = 'SELECT * FROM v_sub_private ORDER BY GOOGLE_GUID DESC'; break;
-      case 10: sql = 'SELECT * FROM v_sub_kollegen ORDER BY GOOGLE_GUID DESC'; break;
-      case 11: sql = 'SELECT * FROM v_sub_shows4kids ORDER BY GOOGLE_GUID DESC'; break;
-      case 12: sql = 'SELECT * FROM v_sub_familie ORDER BY GOOGLE_GUID DESC'; break;
-      case 13: sql = 'SELECT * FROM v_sub_aerzte ORDER BY GOOGLE_GUID DESC'; break;
-      case 14: sql = 'SELECT * FROM v_sub_restaurants ORDER BY GOOGLE_GUID DESC'; break;
-      case 15: sql = 'SELECT * FROM v_sub_behoerden ORDER BY GOOGLE_GUID DESC'; break;
-      default: sql = 'SELECT * FROM v_kontakte ORDER BY GOOGLE_GUID DESC'; break;
+      case 0: sql = 'SELECT * FROM v_kontakte_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 6: sql = 'SELECT * FROM v_sub_lieferanten_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 7: sql = 'SELECT * FROM v_sub_kunden_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 8: sql = 'SELECT * FROM v_sub_sonstige_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 9: sql = 'SELECT * FROM v_sub_private_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 10: sql = 'SELECT * FROM v_sub_kollegen_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 11: sql = 'SELECT * FROM v_sub_shows4kids_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 12: sql = 'SELECT * FROM v_sub_familie_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 13: sql = 'SELECT * FROM v_sub_aerzte_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 14: sql = 'SELECT * FROM v_sub_restaurants_dt ORDER BY GOOGLE_GUID DESC'; break;
+      case 15: sql = 'SELECT * FROM v_sub_behoerden_dt ORDER BY GOOGLE_GUID DESC'; break;
+      default: sql = 'SELECT * FROM v_kontakte_dt ORDER BY GOOGLE_GUID DESC'; break;
     }
   
     console.log('vor db.all');
@@ -6856,124 +12963,235 @@ function getAllKontakte(p_kontakt_art, callback)
     sqliteSYNC.connect(dbPath)
     rows_kontakte = sqliteSYNC.run(sql)
 
-    sqliteSYNC.runAsync(sql,[],function()
+    for (i = 0; i < rows_kontakte.length; ++i) 
     {
-      if (rows_kontakte.length == 0)
-      {
-          console.log('Keine Schlüsselwörter vorhanden')
-      }
-      else
-      {       
-        for (i = 0; i < rows_kontakte.length; ++i) 
-        {
-          //console.log(rows_kontakte[i].UID)
-  
-          mR = {};
-            
-          mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
-                        '<div class="action_icon_edit">' +
-                           '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
-                              '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
-                              '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
-                           '</svg>' +
-                         '</div>' +
-                         '</a>' +
-                         '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
-                         '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
-                           '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
-                         '</svg>' +                  
-                       '</div>'                               
-                
-          mR.uid = rows_kontakte[i].UID;                         
-          mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
-          mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
-          mR.organisation = rows_kontakte[i].ORGANISATION;
-          mR.name = rows_kontakte[i].NAME;
-          mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
-          mR.vorname = rows_kontakte[i].VORNAME;
-          mR.nachname = rows_kontakte[i].NACHNAME;
-          mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
-          mR.notizen = rows_kontakte[i].NOTIZEN;
-          mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
-  
-          tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
-  
-          mR.groupMembership = ""
-          if (tmp.indexOf('Lieferanten') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
-          }
-  
-          if (tmp.indexOf('Kunden') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
-          }
-  
-          if (tmp.indexOf('Sonstiges') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
-          }     
-          
-          if (tmp.indexOf('Privat') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
-          }          
-          
-          if (tmp.indexOf('Kollegen') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
-          }        
-          
-          if (tmp.indexOf('Shows4Kids') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
-          }           
-          
-          if (tmp.indexOf('Ärzte') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
-          }  
-          
-          if (tmp.indexOf('Behörden') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
-          }            
-  
-          if (tmp.indexOf('Restaurants') > -1) 
-          {
-            mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
-          }            
-                    
-          if (mR.groupMembership == "")
-          {
-            mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
-          }
-                    
-          data_mR.push(mR);
-  
-          // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
-          //   console.log('click open kontakt window');
-          //   ipcRenderer.send('open-contact-window','');                 
-          //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
-          // });
+      //console.log(rows_kontakte[i].UID)
+
+      mR = {};
         
-      
-          //console.log('anzahl: ' + data_mR.length)
-      
-      
-        }
-  
-  
-        resolve(data_mR)
-  
+      mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
+                    '<div class="action_icon_edit">' +
+                        '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+                          '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+                          '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+                        '</svg>' +
+                      '</div>' +
+                      '</a>' +
+                      '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
+                      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+                        '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+                      '</svg>' +                  
+                    '</div>'                               
+            
+      mR.uid = rows_kontakte[i].UID;                         
+      mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
+      mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
+      mR.organisation = rows_kontakte[i].ORGANISATION;
+      mR.name = rows_kontakte[i].NAME;
+      mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
+      mR.vorname = rows_kontakte[i].VORNAME;
+      mR.nachname = rows_kontakte[i].NACHNAME;
+      mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
+      mR.notizen = rows_kontakte[i].NOTIZEN;
+      mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+
+      tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+
+      mR.groupMembership = ""
+
+      if (tmp.indexOf('Lieferanten') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
       }
 
+      if (tmp.indexOf('Kunden') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
+      }
 
-    })
+      if (tmp.indexOf('Sonstiges') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
+      }     
+      
+      if (tmp.indexOf('Privat') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
+      }          
+      
+      if (tmp.indexOf('Kollegen') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
+      }        
+      
+      if (tmp.indexOf('Shows4Kids') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
+      }           
+      
+      if (tmp.indexOf('Ärzte') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
+      }  
+      
+      if (tmp.indexOf('Behörden') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
+      }            
 
+      if (tmp.indexOf('Restaurants') > -1) 
+      {
+        mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
+      }            
+                
+      if (mR.groupMembership == "")
+      {
+        mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
+      }
+                
+      data_mR.push(mR);
 
+      // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
+      //   console.log('click open kontakt window');
+      //   ipcRenderer.send('open-contact-window','');                 
+      //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
+      // });
+    
+  
+      //console.log('anzahl: ' + data_mR.length)
+  
+  
+    }
 
     sqliteSYNC.close()
+    resolve(data_mR)
+
+    // console.log('vor sqliteSYNC.runAsync')
+    // sqliteSYNC.runAsync(sql,[],function()
+    // {
+
+    // })
+    // console.log('nach sqliteSYNC.runAsync')
+
+    // sqliteSYNC.runAsync(sql,[],function()
+    // {
+    //   if (rows_kontakte.length == 0)
+    //   {
+    //       console.log('Keine Schlüsselwörter vorhanden')
+    //   }
+    //   else
+    //   {       
+    //     for (i = 0; i < rows_kontakte.length; ++i) 
+    //     {
+    //       //console.log(rows_kontakte[i].UID)
+  
+    //       mR = {};
+            
+    //       mR._actions_ = '<a id="a_action_icon_edit" class="open_kontakt" data-uid="' + rows_kontakte[i].UID + '" id="open-kundenWindow-button" href="#">' +
+    //                     '<div class="action_icon_edit">' +
+    //                        '<svg width="0.7em" height="0.7em" viewBox="0 0 16 16" class="bi bi-search" fill="currentColor" xmlns="http://www.w3.org/2000/svg">' +
+    //                           '<path fill-rule="evenodd" d="M10.442 10.442a1 1 0 0 1 1.415 0l3.85 3.85a1 1 0 0 1-1.414 1.415l-3.85-3.85a1 1 0 0 1 0-1.415z"/>' +
+    //                           '<path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z"/>' +
+    //                        '</svg>' +
+    //                      '</div>' +
+    //                      '</a>' +
+    //                      '<div class="folderIconContact" id="'+ String(rows_kontakte[i].GOOGLE_GUID) +'" data-name="' + rows_kontakte[i].NAME + '">' +                       
+    //                      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">' +
+    //                        '<path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14V3.5zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5V6zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7H1.633z"></path>' +
+    //                      '</svg>' +                  
+    //                    '</div>'                               
+                
+    //       mR.uid = rows_kontakte[i].UID;                         
+    //       mR.googleGuid = rows_kontakte[i].GOOGLE_GUID;
+    //       mR.kundennummer = rows_kontakte[i].KUNDENNUMMER;
+    //       mR.organisation = rows_kontakte[i].ORGANISATION;
+    //       mR.name = rows_kontakte[i].NAME;
+    //       mR.namePrefix = rows_kontakte[i].NAME_PREFIX;
+    //       mR.vorname = rows_kontakte[i].VORNAME;
+    //       mR.nachname = rows_kontakte[i].NACHNAME;
+    //       mR.nameSuffix = rows_kontakte[i].NAME_SUFFIX;
+    //       mR.notizen = rows_kontakte[i].NOTIZEN;
+    //       mR.sucheSchluesselwort = '<div class="kTableHeader_Schluesselwoerter">' + rows_kontakte[i].SUCHE_SCHLUESSELWORT + '</div'
+  
+    //       tmp = rows_kontakte[i].GROUP_MEMBERSHIP;
+  
+    //       mR.groupMembership = ""
+
+    //       if (tmp.indexOf('Lieferanten') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-primary kontaktartLabel'>Lieferant</span>"
+    //       }
+  
+    //       if (tmp.indexOf('Kunden') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-success kontaktartLabel'>Kunde</span>"
+    //       }
+  
+    //       if (tmp.indexOf('Sonstiges') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-default kontaktartLabel'>Sonstiges</span>"
+    //       }     
+          
+    //       if (tmp.indexOf('Privat') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-info kontaktartLabel'>Privat</span>"
+    //       }          
+          
+    //       if (tmp.indexOf('Kollegen') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-warning kontaktartLabel'>Kollegen</span>"
+    //       }        
+          
+    //       if (tmp.indexOf('Shows4Kids') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Shows4Kids</span>"
+    //       }           
+          
+    //       if (tmp.indexOf('Ärzte') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Ärzte</span>"
+    //       }  
+          
+    //       if (tmp.indexOf('Behörden') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Behörden</span>"
+    //       }            
+  
+    //       if (tmp.indexOf('Restaurants') > -1) 
+    //       {
+    //         mR.groupMembership += "<span class='label label-danger kontaktartLabel'>Restaurants</span>"
+    //       }            
+                    
+    //       if (mR.groupMembership == "")
+    //       {
+    //         mR.groupMembership = rows_kontakte[i].GROUP_MEMBERSHIP;
+    //       }
+                    
+    //       data_mR.push(mR);
+  
+    //       // $(document).on("click",'.open_kontakt_' + rows_kontakte[i].UID, function() {
+    //       //   console.log('click open kontakt window');
+    //       //   ipcRenderer.send('open-contact-window','');                 
+    //       //   ipcRenderer.send('send-data-to-kunde-window', [rows_kontakte[i]]);
+    //       // });
+        
+      
+    //       //console.log('anzahl: ' + data_mR.length)
+      
+      
+    //     }
+  
+  
+    //     resolve(data_mR)
+  
+    //   }
+
+
+    // })
+
+
+
+    // sqliteSYNC.close()
 
 
   })
@@ -7051,23 +13269,6 @@ function getDokument(db, p_dok_uid)
     })
 
   });  
-}
-
-function getAllOfferteByVariant(db, p_variant_id)
-{
-  console.log('Inside getAllOfferteVariants');
-
-  return new Promise(function(resolve, reject)
-  { 
-      var mR = {}
-      var data_mR = [];
-
-      let sql = 'SELECT * FROM v_offerte WHERE KV_3_VARIANTE = ' + p_variant_id
-      
-
-
-  })
-
 }
 
 
@@ -7240,6 +13441,178 @@ function getOffertDetails(db, p_offert_UID)
     })
 
   })
+}
+
+function getOffertSchluesselwoerter(offert_uid, kv_bez)
+{
+  console.log('inside getOffertSchluesselwoerter: ' + offert_uid)
+
+  $('.offertetableContainerHeader')[0].innerText = kv_bez
+
+  stdHeight = 200
+  stdMargin = 220
+
+  sqliteSYNC.connect(dbPath)
+        
+  $('.offertAktivitaetenRow').remove()
+
+  conAktivitaet = $('.offertAktivitaetenContainer')
+  editIcon = '<svg class="bi bi-pencil" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 1.293a1 1 0 0 1 1.414 0l2 2a1 1 0 0 1 0 1.414l-9 9a1 1 0 0 1-.39.242l-3 1a1 1 0 0 1-1.266-1.265l1-3a1 1 0 0 1 .242-.391l9-9zM12 2l2 2-9 9-3 1 1-3 9-9z"></path><path fill-rule="evenodd" d="M12.146 6.354l-2.5-2.5.708-.708 2.5 2.5-.707.708zM3 10v.5a.5.5 0 0 0 .5.5H4v.5a.5.5 0 0 0 .5.5H5v.5a.5.5 0 0 0 .5.5H6v-1.5a.5.5 0 0 0-.5-.5H5v-.5a.5.5 0 0 0-.5-.5H3z"></path></svg>'
+  deleteIcon = '<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>'
+
+  rows_schluesselwort = sqliteSYNC.run("SELECT * FROM v_offert_schluesselwoerter WHERE FK_OFFERT_UID = " + offert_uid + " ORDER BY ERSTELLT_AM DESC") 
+  rows_protokolle = sqliteSYNC.run("SELECT * FROM v_protokolle_module WHERE FK_OFFERT_UID = " + offert_uid + " OR MAIN_FK_OFFERT_UID = " + offert_uid) 
+
+  if (rows_schluesselwort.length == 0)
+  {
+      console.log('Keine Schlüsselwörter vorhanden')
+
+      $('.offerteSchluesselwortBox').css('height','200px')
+
+      $('.offertetableContainer .containerMiddle').css('margin-top','650px')
+      $('.offertetableContainer .containerRight').css('margin-top','650px')
+  }
+  else
+  {       
+    for (i = 0; i < rows_schluesselwort.length; ++i) 
+    {
+      //Datum
+      //Schlueselwort
+      //KZ_HAUPT
+
+      console.log('i: ' + rows_schluesselwort[i].UID)
+
+      if (rows_schluesselwort[i].KZ_HAUPT == 1)
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" checked disabled/>'
+        htmlBlockBegin = '<div class="offertAktivitaetenRow offertAktivitaetenRowHaupt" id="' + rows_schluesselwort[i].UID + '">'
+      }
+      else
+      {
+        cbHaupt = '<input type="checkbox" name="schluesselwortKZHaupt" class="schluesselwortKZHaupt" disabled/>'
+        htmlBlockBegin = '<div class="offertAktivitaetenRow" id="' + rows_schluesselwort[i].UID + '">'
+      }
+
+      htmlBlock = htmlBlockBegin +
+                      '<div class="offertAktivitaetenControlsEdit">' +
+                          editIcon +
+                      '</div>' +
+                      '<div class="offertAktivitaetenControlsDel">' +
+                          deleteIcon +
+                      '</div>' +                            
+                      '<div class="offertAktivitaetenDatum">' +
+                          rows_schluesselwort[i].DATUM +
+                      '</div>' +
+                      '<div class="offertAktivitaetenTitle">' +
+                          rows_schluesselwort[i].SCHLUESSELWORT +
+                      '</div>' +
+                      '<div class="offertAktivitaetenKZHaupt">' +
+                          cbHaupt +
+                      '</div>' +      
+                    '</div>'
+
+      conAktivitaet.append(htmlBlock)
+
+      if (i <= 4)
+      {
+        stdHeight += 33 
+        stdMargin += 33   
+      }
+    }
+
+    for (i = 0; i < rows_protokolle.length; ++i) 
+    {
+        if (i <= 5)
+        {
+          stdHeight += 25 
+          stdMargin += 25 
+        }        
+    }
+
+    //if (stdMargin > 400) stdMargin = 400    
+
+    setTimeout(function () 
+    {
+      protHeight = parseInt($('.offertProtocols').css('height')) 
+      console.log('protHeight: ' + protHeight)
+      stdMargin += protHeight
+
+      stdMargin -= 90
+      console.log('stdHeight: ' + stdHeight)
+      console.log('stdMargin: ' + stdMargin)    
+
+      //DEV
+      stdMargin = 650
+      $('.offerteSchluesselwortBox').css('height',stdHeight+'px')
+      $('.offertetableContainer .containerMiddle').css('margin-top',stdMargin+'px')
+      $('.offertetableContainer .containerRight').css('margin-top',stdMargin+'px')
+    }, 500)
+  
+    // protHeight = parseInt($('.offertProtocols').css('height')) 
+    // console.log('protHeight: ' + protHeight)
+    // stdMargin += protHeight
+
+    // console.log('stdHeight: ' + stdHeight)
+    // console.log('stdMargin: ' + stdMargin)    
+
+    // $('.offerteSchluesselwortBox').css('height',stdHeight+'px')
+    // $('.offertetableContainer .containerMiddle').css('margin-top',stdMargin+'px')
+    // $('.offertetableContainer .containerRight').css('margin-top',stdMargin+'px')
+  }
+
+  $('.offerteSchluesselwortBox').show()
+  
+
+  sqliteSYNC.close()
+
+}
+
+function getOffertProtokolle(offert_uid)
+{
+    console.log('inside getOffertProtokolle')
+    protokollContainer = $('.protokollContainer')
+    protokollContainer.empty()
+
+    sqliteSYNC.connect(dbPath)    
+    protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_OFFERT_UID = " + offert_uid + " OR MAIN_FK_OFFERT_UID = " + offert_uid + " OR OFFERT_UIDS LIKE '%" + offert_uid + "%' ORDER BY TERMIN_AB DESC, VON ASC LIMIT 100"  
+    //protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_OFFERT_UID = " + offert_uid 
+    console.log('protokollSql: ' + protokollSql)
+    var rows_protokolle = sqliteSYNC.run(protokollSql,[])
+
+    for (i = 0; i < rows_protokolle.length; ++i) 
+    {
+        console.log('UID Protokoll: ' + rows_protokolle[i].UID)
+
+        htmlBlockBegin = '<div class="protocolRow" id="' + rows_protokolle[i].UID + '" data-termin-uid="' + rows_protokolle[i].FK_TERMIN_UID + '">' 
+
+        actDate = new Date(rows_protokolle[i].TERMIN_AB)
+        var day = actDate.getDate()
+        var month = actDate.getMonth()+1        
+        dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+        weekday = getWeekday(dateWeekday)   
+        //var actualTime = pad(actDate.getHours(),2) + ':' + pad(actDate.getMinutes(),2)    
+        //forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ',' + weekday + '. ' + actualTime    
+        forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ', ' + rows_protokolle[i].VON
+
+        htmlBlockBegin +=   '<div class="protocolRowDatum">' +
+                                forDate + 
+                            '</div>' +
+                            '<div class="protocolRowKTerminBezeichnung">' +
+                                rows_protokolle[i].termin_bezeichnung +
+                            '</div>' +      
+                            '<div class="protocolRowKTerminBeziehungen">' +
+                                String(rows_protokolle[i].BEZIEHUNGEN).replace(/\,/g,'<br>') +
+                            '</div>' +                                                                 
+                            '<div class="protocolRowFreitext">' +
+                                rows_protokolle[i].freitext  + 
+                            '</div>' 
+
+        htmlBlockBegin += '</div>'
+
+        protokollContainer.append(htmlBlockBegin)
+    }    
+
+    sqliteSYNC.close()
 }
 
 function getOffertHistory(db, p_offert_UID, p_kz_offiziell, p_kz_sortdir=1)
@@ -7433,7 +13806,7 @@ function getAllProjekteSYNC(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p
         {       
           for (i = 0; i < rows_projekte.length; ++i) 
           {
-            console.log(rows_projekte[i].UID)
+            //console.log(rows_projekte[i].UID)
 
               mR = {};
 
@@ -7458,7 +13831,7 @@ function getAllProjekteSYNC(db, p_kz_all=1, p_jahr=0, p_projektart=0, p_num=1, p
               mR.Excel_Dateiname = rows_projekte[i].EXCELFILENAME
               mR.Suche_Schluesselwort = rows_projekte[i].SUCHE_SCHLUESSELWORT
                             
-              console.log(mR)
+              //console.log(mR)
               data_mR.push(mR)              
           }
           sqliteSYNC.close()
@@ -7891,6 +14264,7 @@ function getAllOfferte(db, p_kz_all=1, p_kv_jahr=0, p_kv_num=1,  p_variant_id=1,
 
             mR.Erstellt_Am = row.ERSTELLT_AM
             mR.Geaendert_Am = row.GEAENDERT_AM
+            mR.Aquisenummer = row.AQUISE_NUMMER
   
             //console.log(mR);
             data_mR.push(mR);    
@@ -8535,6 +14909,41 @@ function openPDFFile(strFilePath)
   shell.openPath(strFilePath)
 }
 
+function findAquiseExcelByName(dir, name)
+{
+  return new Promise(function(resolve, reject)
+  {   
+      console.log('findExcelByName dir: ' + dir)
+      console.log('findExcelByName name: ' + name)
+
+      rc_file = ""
+
+      fs.readdir(dir, (err, files) => 
+      {
+          if (err) 
+          {
+              throw err;
+          }
+      
+          files.forEach(file => 
+          {
+              console.log(file)
+
+              if (file.includes(name)) 
+              {
+                  console.log('file found!!!')
+                  rc_file = file
+                  //resolve(file)
+              }
+          })
+
+          resolve(rc_file)
+      })  
+
+      
+  })
+}
+
 function findByNameOpen(dir, name)
 {
 
@@ -8555,8 +14964,6 @@ function findByNameOpen(dir, name)
           }
       })
   })
-
-
 }
 
 function createDirectory(dirPath)
@@ -8671,11 +15078,200 @@ function refreshProjekteTableDetails(projekt_uid)
       }
     }
 
+    protokollContainer = $('.protokollContainer')
+    protokollContainer.empty()
+
+    //protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_PROJEKT_UID = " + projekt_uid + " OR MAIN_FK_PROJEKT_UID = " + projekt_uid + " OR PROJEKT_UIDS LIKE '%" + projekt_uid + ",%' OR PROJEKT_UIDS LIKE '%," + projekt_uid + "%'"
+    protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_PROJEKT_UID = " + projekt_uid + " OR MAIN_FK_PROJEKT_UID = " + projekt_uid + " OR PROJEKT_UIDS LIKE '%" + projekt_uid + "%' ORDER BY TERMIN_AB DESC, VON ASC"
+
+    console.log('protokollSql: ' + protokollSql)
+    var rows_protokolle = sqliteSYNC.run(protokollSql,[])
+
+    for (i = 0; i < rows_protokolle.length; ++i) 
+    {
+        console.log('UID Protokoll: ' + rows_protokolle[i].UID)
+
+        htmlBlockBegin = '<div class="protocolRow" id="' + rows_protokolle[i].UID + '" data-termin-uid="' + rows_protokolle[i].FK_TERMIN_UID + '">' 
+
+        actDate = new Date(rows_protokolle[i].TERMIN_AB)
+        var day = actDate.getDate()
+        var month = actDate.getMonth()+1        
+        dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+        weekday = getWeekday(dateWeekday)     
+        //var actualTime = pad(actDate.getHours(),2) + ':' + pad(actDate.getMinutes(),2)  
+        //forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ',' + weekday + '. ' + actualTime
+        forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ', ' + rows_protokolle[i].VON
+
+        htmlBlockBegin +=   '<div class="protocolRowDatum">' +
+                                forDate  + 
+                            '</div>' +
+                            '<div class="protocolRowKTerminBezeichnung">' +
+                                rows_protokolle[i].termin_bezeichnung +
+                            '</div>' +         
+                            '<div class="protocolRowKTerminBeziehungen">' +
+                                String(rows_protokolle[i].BEZIEHUNGEN).replace(/\,/g,'<br>') +
+                            '</div>' +                                                            
+                            '<div class="protocolRowFreitext">' +
+                                rows_protokolle[i].freitext  + 
+                            '</div>' 
+
+
+        htmlBlockBegin += '</div>'
+
+        protokollContainer.append(htmlBlockBegin)
+    }
+
   }   
 
   sqliteSYNC.close()
 }
 
+function getDivKundenProtocols(divKunden_uid)
+{
+    protokollContainer = $('.protokollContainer')
+    protokollContainer.empty()
+
+    sqliteSYNC.connect(dbPath)    
+    protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_DIVKUNDEN_UID = " + divKunden_uid + " OR MAIN_FK_DIVKUNDEN_UID = " + divKunden_uid + " OR DIVKUNDEN_UIDS LIKE '%" + divKunden_uid + "%' ORDER BY TERMIN_AB DESC, VON ASC"
+
+    console.log('protokollSql: ' + protokollSql)
+    var rows_protokolle = sqliteSYNC.run(protokollSql,[])
+
+    for (i = 0; i < rows_protokolle.length; ++i) 
+    {
+        console.log('UID Protokoll: ' + rows_protokolle[i].UID)
+
+        htmlBlockBegin = '<div class="protocolRow" id="' + rows_protokolle[i].UID + '" data-termin-uid="' + rows_protokolle[i].FK_TERMIN_UID + '">' 
+
+        actDate = new Date(rows_protokolle[i].TERMIN_AB)
+        var day = actDate.getDate()
+        var month = actDate.getMonth()+1        
+        dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+        weekday = getWeekday(dateWeekday)     
+        //var actualTime = pad(actDate.getHours(),2) + ':' + pad(actDate.getMinutes(),2)  
+        //forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ',' + weekday + '. ' + actualTime
+        forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ', ' + rows_protokolle[i].VON
+
+        htmlBlockBegin +=   '<div class="protocolRowDatum">' +
+                                forDate  + 
+                            '</div>' +
+                            '<div class="protocolRowKTerminBezeichnung">' +
+                                rows_protokolle[i].termin_bezeichnung +
+                            '</div>' +         
+                            '<div class="protocolRowKTerminBeziehungen">' +
+                                String(rows_protokolle[i].BEZIEHUNGEN).replace(/\,/g,'<br>') +
+                            '</div>' +                                                            
+                            '<div class="protocolRowFreitext">' +
+                                rows_protokolle[i].freitext  + 
+                            '</div>' 
+
+        htmlBlockBegin += '</div>'
+
+        protokollContainer.append(htmlBlockBegin)
+    }
+
+    sqliteSYNC.close()
+}
+
+function getAquiseProtocols(aquise_uid)
+{
+    protokollContainer = $('.protokollContainer')
+    protokollContainer.empty()
+
+    sqliteSYNC.connect(dbPath)
+    //protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_PROJEKT_UID = " + projekt_uid + " OR MAIN_FK_PROJEKT_UID = " + projekt_uid + " OR PROJEKT_UIDS LIKE '%" + projekt_uid + ",%' OR PROJEKT_UIDS LIKE '%," + projekt_uid + "%'"
+    protokollSql = "SELECT * FROM v_protokolle_module_grouped WHERE FK_AQUISE_UID = " + aquise_uid + " OR MAIN_FK_AQUISE_UID = " + aquise_uid + " OR AQUISE_UIDS LIKE '%" + aquise_uid + "%' ORDER BY TERMIN_AB DESC, VON ASC"
+
+    console.log('protokollSql: ' + protokollSql)
+    var rows_protokolle = sqliteSYNC.run(protokollSql,[])
+
+    for (i = 0; i < rows_protokolle.length; ++i) 
+    {
+        console.log('UID Protokoll: ' + rows_protokolle[i].UID)
+
+        htmlBlockBegin = '<div class="protocolRow" id="' + rows_protokolle[i].UID + '" data-termin-uid="' + rows_protokolle[i].FK_TERMIN_UID + '">' 
+
+        actDate = new Date(rows_protokolle[i].TERMIN_AB)
+        var day = actDate.getDate()
+        var month = actDate.getMonth()+1        
+        dateWeekday = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + actDate.getFullYear() 
+        weekday = getWeekday(dateWeekday)     
+        //var actualTime = pad(actDate.getHours(),2) + ':' + pad(actDate.getMinutes(),2)  
+        //forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ',' + weekday + '. ' + actualTime
+        forDate = String(actDate.getFullYear()).substring(2,4) + ((''+month).length<2 ? '0' : '') + month + ((''+day).length<2 ? '0' : '') + day + ', ' + rows_protokolle[i].VON
+
+        htmlBlockBegin +=   '<div class="protocolRowDatum">' +
+                                forDate  + 
+                            '</div>' +
+                            '<div class="protocolRowKTerminBezeichnung">' +
+                                rows_protokolle[i].termin_bezeichnung +
+                            '</div>' +         
+                            '<div class="protocolRowKTerminBeziehungen">' +
+                                String(rows_protokolle[i].BEZIEHUNGEN).replace(/\,/g,'<br>') +
+                            '</div>' +                                                            
+                            '<div class="protocolRowFreitext">' +
+                                rows_protokolle[i].freitext  + 
+                            '</div>' 
+
+
+        htmlBlockBegin += '</div>'
+
+        protokollContainer.append(htmlBlockBegin)
+    }
+
+    sqliteSYNC.close()
+}
+
+
+  // $(document).on('click','#terminTable tbody tr', function (event) 
+  // {    
+  //   beziehung_uid = $(this).children().first().children().attr('id')
+  //   console.log(beziehung_uid)
+
+  //   $('#terminTable tr td').removeClass('terminEntrySelected')
+  //   $(this).children().addClass('terminEntrySelected')
+  //   $('#selectedTerminUID').val(beziehung_uid)
+  //   $('.terminetableContainer .p_containerRight').css('display','flex')
+  //   //$('.p_containerRight').show()
+  //   // $('#add_terminbeziehung').prop('disabled',false)
+
+  //   if ($(this).children().first().children().hasClass('protocol'))
+  //   {
+  //       $('.terminKassen').hide()
+  //       $('.tDF_row.Mainuser').hide()
+  //       $('.tDF_row.Kalenderwoche').hide()
+  //       $('.tDF_row.DatumAb').hide()
+  //       $('.tDF_row.ZeitVon').hide()
+  //       $('.tDF_row.Prio1').hide()
+  //       $('.tDF_row.PrioKommentar').hide()
+  //       $('.tDF_row.Terminart1').hide()
+  //       $('.tDF_row.Termintext').hide()
+
+  //       $(".terminBeziehungenHeaderLabel")[0].innerText = 'Protokolldetails'
+      
+  //       refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid)
+  //       refreshTerminDetails(beziehung_uid)      
+  //   }
+  //   else
+  //   {
+  //       $('.terminKassen').css('display','flex')
+  //       $('.tDF_row.Mainuser').css('display','flex')
+  //       $('.tDF_row.Kalenderwoche').css('display','flex')
+  //       $('.tDF_row.DatumAb').css('display','flex')
+  //       $('.tDF_row.ZeitVon').css('display','flex')
+  //       $('.tDF_row.Prio1').css('display','flex')
+  //       $('.tDF_row.PrioKommentar').css('display','flex')
+  //       $('.tDF_row.Terminart1').css('display','flex')
+  //       $('.tDF_row.Termintext').css('display','flex')
+
+  //       $(".terminBeziehungenHeaderLabel")[0].innerText = 'Termindetails'
+
+  //       refreshTermineKassen("terminKassenTable", beziehung_uid).then(function() {
+  //         refreshTermineBeziehungen("terminBeziehungenTable", beziehung_uid)
+  //         refreshTerminDetails(beziehung_uid)
+  //       })
+  //   }
+  // })
 
 $(document).on('click','.projektEntry', function (event) 
 {
@@ -8693,7 +15289,7 @@ $(document).on('click','.projektEntry', function (event)
 
     refreshProjekteTableDetails(p_uid)
 
-    $('.p_containerRight').show()
+    $('.projektetableContainer .p_containerRight').show()
     //$('.offertFormOverlayIndex').css('display','none')
 })
 
@@ -8768,13 +15364,16 @@ $(document).on('click','#printProjekte', function (event)
 
 $(document).on('click','.open_kontakt', function (event)     
 {   
+  ipcRenderer.send('open-contact-window','')   
   kUID = $(this).attr('data-uid')
-  kTable = $('#kontaktTable').DataTable()
+  //kTable = $('#kontaktTable').DataTable()
 
-  console.log('click open kontakt window: ' + kUID)
+  console.log('click open kontakt window: ' + kUID)  
 
   sqliteSYNC.connect(dbPath)
-  rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte WHERE UID = ?',[kUID])
+  console.log('vor run sql')
+  rows_kontakt = sqliteSYNC.run('SELECT * FROM v_kontakte_edit WHERE UID = ?',[kUID])
+  console.log('nach run sql')
 
   if (rows_kontakt.length == 0)
   {
@@ -8782,13 +15381,746 @@ $(document).on('click','.open_kontakt', function (event)
   }
   else
   {
-    ipcRenderer.send('open-contact-window','')      
+    console.log('ipcRenderer.send send-data-to-kunde-window')
     ipcRenderer.send('send-data-to-kunde-window', [rows_kontakt[0]])
   }
 
   sqliteSYNC.close()
-
 })
+
+$(document).on('click','.divKunden_excelIcon', function (event)     
+{   
+  filename = $(this).attr('data-filename')
+  console.log('open: ' + filename)
+
+  fName = 'KV' + filename.substring(0,11)
+  fpath = _filepath + 'DivKunden\\'
+
+  findByNameOpen(fpath, fName)
+})
+
+$(document).on('click','.divKunden_excelIconB', function (event)     
+{   
+  filename = $(this).attr('data-filename')
+  console.log('openB: ' + filename)
+
+  fName = filename.substring(0,11)
+  fpath = _filepath + 'DivKunden\\B\\'
+
+  findByNameOpen(fpath, fName)
+})
+
+$(document).on('click','.aquise_excelIcon', function (event)     
+{   
+  filename = $(this).attr('data-filename')
+  console.log('open: ' + filename)
+
+  fName = 'KV' + filename.substring(0,11)
+  fpath = _filepath + 'KVAquise\\'
+
+  findByNameOpen(fpath, fName)
+})
+
+$(document).on('click','.aquise_excelIconB', function (event)     
+{   
+  filename = $(this).attr('data-filename')
+  console.log('openB: ' + filename)
+
+  fName = filename.substring(0,11)
+  fpath = _filepath + 'KVAquise\\B\\'
+
+  findByNameOpen(fpath, fName)
+})
+
+
+function fillDD_TerminForm_AddProtokollArt(selectName)
+{
+  sql = "SELECT * FROM _stamm_protokollart"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminarten = sqliteSYNC.run(sql)  
+
+  $('#' + selectName).empty()
+  firstOption = new Option('-----',-1)
+  $('#' + selectName).append(firstOption)
+
+  for (i = 0; i < rows_terminarten.length; ++i) 
+  {
+      option_val = rows_terminarten[i].UID
+      option = new Option(rows_terminarten[i].KUERZEL,option_val)                               
+      $('#' + selectName).append(option)
+  }
+     
+  $('#' + selectName).select2()  
+
+  sqliteSYNC.close()
+}
+
+
+function fillDD_TerminForm_AddTerminArt(selectName)
+{
+  sql = "SELECT * FROM _stamm_terminart"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminarten = sqliteSYNC.run(sql)  
+
+  $('#' + selectName).empty()
+  firstOption = new Option('0 - Keine Auswahl',-1)
+  $('#' + selectName).append(firstOption)
+
+  for (i = 0; i < rows_terminarten.length; ++i) 
+  {
+      option_val = rows_terminarten[i].UID
+      option = new Option(rows_terminarten[i].KUERZEL,option_val)                               
+      $('#' + selectName).append(option)
+  }
+     
+  $('#' + selectName).select2()  
+
+  sqliteSYNC.close()
+}
+
+function fillDD_TerminForm_AddTerminPrioritaet(selectName)
+{
+  sql = "SELECT * FROM _stamm_terminprioritaet"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminprioritaeten = sqliteSYNC.run(sql)  
+
+  $('#' + selectName).empty()
+  firstOption = new Option('0 - Keine Auswahl',-1)
+  $('#' + selectName).append(firstOption)
+
+  for (i = 0; i < rows_terminprioritaeten.length; ++i) 
+  {
+      option_val = rows_terminprioritaeten[i].UID
+      option = new Option(rows_terminprioritaeten[i].KUERZEL,option_val)                               
+      $('#' + selectName).append(option)
+  }
+     
+  $('#' + selectName).select2()  
+
+  sqliteSYNC.close()
+}
+
+
+function fillDD_TerminForm_AddTerminBeziehung(p_datatable_id)
+{
+  console.log('fillDD_TerminForm_AddTerminBeziehung')
+
+  sql = "SELECT * FROM v_ddl_terminbeziehung"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminbeziehungen = sqliteSYNC.run(sql)  
+
+  $('#' + p_datatable_id).empty()
+
+  firstOption = new Option('0 - Keine Auswahl',-1)
+  $('#' + p_datatable_id).append(firstOption)
+
+  for (i = 0; i < rows_terminbeziehungen.length; ++i) 
+  {
+      optionText = rows_terminbeziehungen[i].BEZEICHNUNG  
+
+      // if (rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT != "")
+      // {
+      //     optionText += ' [ ' + rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT  + ' ] '
+      // }
+
+      option_val = rows_terminbeziehungen[i].KAT + '_' + rows_terminbeziehungen[i].UID
+      option = new Option(optionText,option_val)                               
+      $('#' + p_datatable_id).append(option)
+  }
+     
+  $('#' + p_datatable_id).select2()  
+
+  sqliteSYNC.close()
+}
+
+function fillSelect(targetSelect, targetTable, firstRowText)
+{
+    dbAquise = connectToDB()
+
+    var t_sel = $(targetSelect);
+    t_sel.empty()
+
+    let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT uid, bezeichnung FROM ' + targetTable;
+    
+    dbAquise.all(sql, [], (err, rows) => 
+    {
+        if (err) 
+        {
+          console.log('DB Fehler: ' + err);
+          throw err;
+        }
+
+        rows.forEach((row) => 
+        {  
+            //console.log('inner row: ' + row.uid)
+            t_sel.append($('<option value='+ row.uid +'>').text(row.bezeichnung));
+        });        
+
+    });    
+
+    dbAquise.close()
+
+    // let sql = 'SELECT -1 as uid, "' + firstRowText + '" as bezeichnung UNION SELECT uid, bezeichnung FROM ' + targetTable
+
+    // sqliteSYNC.connect(dbPath)
+    // rows_aquisen = sqliteSYNC.run(sql)  
+
+    //  $(targetSelect).empty()
+
+    // for (i = 0; i < rows_aquisen.length; ++i) 
+    // {
+    //     option_val = rows_aquisen[i].UID
+    //     option = new Option(rows_aquisen[i].BEZEICHNUNG,option_val)                               
+    //     $(targetSelect).append(option)
+    // }     
+
+    // $(targetSelect).select2()  
+
+    // sqliteSYNC.close()    
+}
+
+function fillDDAddTerminKassaArt()
+{
+  sql = "SELECT * FROM v_ddl_termin_belegkreise"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminkassen = sqliteSYNC.run(sql)  
+
+  $('#insert_selectArt').empty()
+
+  firstOption = new Option('-----',-1)
+  $('#insert_selectArt').append(firstOption)  
+
+  for (i = 0; i < rows_terminkassen.length; ++i) 
+  {
+      option_val = rows_terminkassen[i].UID
+      option = new Option(rows_terminkassen[i].BEZEICHNUNG,option_val)                               
+      $('#insert_selectArt').append(option)
+  }
+     
+  $('#insert_selectArt').select2()  
+
+  sqliteSYNC.close()
+}
+
+function fillDDAddTerminBeziehung()
+{
+  sql = "SELECT * FROM v_ddl_terminbeziehung"
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminbeziehungen = sqliteSYNC.run(sql)  
+
+  $('#insert_selectBeziehung').empty()
+
+  firstOption = new Option('-----',-1)
+  $('#insert_selectBeziehung').append(firstOption)  
+
+  for (i = 0; i < rows_terminbeziehungen.length; ++i) 
+  {
+      optionText = rows_terminbeziehungen[i].BEZEICHNUNG  
+
+      // if (rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT != "")
+      // {
+      //     optionText += ' [ ' + rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT  + ' ] '
+      // }
+
+      option_val = rows_terminbeziehungen[i].KAT + '_' + rows_terminbeziehungen[i].UID
+      option = new Option(optionText,option_val)                               
+      $('#insert_selectBeziehung').append(option)
+  }
+     
+  $('#insert_selectBeziehung').select2()  
+
+  sqliteSYNC.close()
+}
+
+function fillDDMainuser(inputName, ddName)
+{
+  console.log('fillDDMainuser')
+  chkValue = $('input[name="' + inputName + '"]:checked')[0].id
+
+  sql = "SELECT * FROM v_ddl_terminbeziehung"
+
+  switch(chkValue)
+  {
+    case "mu_alle": sql = "SELECT * FROM v_ddl_terminbeziehung"
+      break
+
+    case "mu_offert": sql = "SELECT * FROM v_ddl_terminbeziehung WHERE kat = 3"
+      break      
+
+    case "mu_projekt": sql = "SELECT * FROM v_ddl_terminbeziehung WHERE kat = 1"
+      break      
+
+    case "mu_kontakt": sql = "SELECT * FROM v_ddl_terminbeziehung WHERE kat = 2"
+      break          
+      
+    case "mu_aquise": sql = "SELECT * FROM v_ddl_terminbeziehung WHERE kat = 4"
+      break         
+  }
+
+  sqliteSYNC.connect(dbPath)
+  rows_terminbeziehungen = sqliteSYNC.run(sql)  
+
+  $('#' + ddName).empty()
+
+  firstOption = new Option('Eintrag auswählen...',-1)                               
+  $('#' + ddName).append(firstOption)
+
+  for (i = 0; i < rows_terminbeziehungen.length; ++i) 
+  {
+      optionText = rows_terminbeziehungen[i].BEZEICHNUNG  
+
+      // if (rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT != "")
+      // {
+      //     optionText += ' [ ' + rows_terminbeziehungen[i].SUCHE_SCHLUESSELWORT  + ' ] '
+      // }
+
+      option = new Option(optionText,rows_terminbeziehungen[i].UID)                               
+
+      //option = new Option(rows_terminbeziehungen[i].BEZEICHNUNG,rows_terminbeziehungen[i].UID)                               
+      $('#' + ddName).append(option)
+  }
+     
+  $('#' + ddName).select2()
+
+  sqliteSYNC.close()
+}
+
+function fillDivKundenform(p_kontakt_uid, p_transform=0)
+{  
+    let sql = 'SELECT * FROM v_kontakte WHERE UID = ' + p_kontakt_uid
+
+    console.log(sql)
+
+    if (isNaN(p_kontakt_uid)) return
+
+    db_aquiseForm = connectToDB()
+
+    if (p_transform == 0)
+    {
+        db_aquiseForm.all(sql, [], (err, rows) => 
+        {
+            if (err) 
+            {
+              console.log('DB Fehler: ' + err)
+              throw err
+            }
+
+            rows.forEach((row) => 
+            {              
+              $('#dkF_rowKundennummer_val').val(row.GOOGLE_GUID)
+              $('#dkF_rowNachname_val').val(row.NACHNAME)
+              $('#dkF_rowVorname_val').val(row.VORNAME)
+
+              if (row.EMAILS != null)
+              {                
+                  let sql_emails = 'SELECT * FROM v_ddl_kontaktdaten_emails WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_e = 0
+
+                  db_aquiseForm.all(sql_emails, [], (err, rows_emails) => 
+                  {
+                      rows_emails.forEach((row_email) => 
+                      {
+                          if (c_e == 0) 
+                          {
+                              $('#dkF_rowEmail_val').val(row_email.bezeichnung)                            
+                          }
+
+                          c_e++
+                      })
+
+                  })
+              }   
+
+              if (row.TELEFONNUMMERN != null)
+              {                            
+                  let sql_nummern = 'SELECT * FROM v_ddl_kontaktdaten_telnummern WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_t = 0
+
+                  db_aquiseForm.all(sql_nummern, [], (err, rows_nummern) => 
+                  {
+                      rows_nummern.forEach((row_nummer) => 
+                      {
+                          if (c_t == 0) 
+                          {
+                              $('#dkF_rowTelefon_val').val(row_nummer.bezeichnung)                            
+                          }
+
+                          c_t++
+                      })
+                  })                
+              }
+
+
+                if (row.ADRESSEN != null)
+                {
+                    let sql_adressen = 'SELECT * FROM v_ddl_kontaktdaten_adressen WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                    let c_a = 0
+
+                    db_aquiseForm.all(sql_adressen, [], (err, rows_adressen) => 
+                    {
+                        rows_adressen.forEach((row_adresse) => 
+                        {
+                            if (c_a == 0) 
+                            {
+                                $('#dkF_rowAdresse_val').val(row_adresse.strasse)
+                                $('#dkF_rowOrt_val').val(row_adresse.plz + ' ' + row_adresse.ort)
+                            }
+
+                            c_a++
+                        })
+
+                    })         
+                }          
+
+
+            })
+        })
+    }
+
+    db_aquiseForm.close()
+}
+
+
+function fillAquiseform(p_kontakt_uid, p_transform=0)
+{  
+    let sql = 'SELECT * FROM v_kontakte WHERE UID = ' + p_kontakt_uid
+
+    console.log(sql)
+
+    if (isNaN(p_kontakt_uid)) return
+
+    db_aquiseForm = connectToDB()
+
+    if (p_transform == 0)
+    {
+        db_aquiseForm.all(sql, [], (err, rows) => 
+        {
+            if (err) 
+            {
+              console.log('DB Fehler: ' + err)
+              throw err
+            }
+
+            rows.forEach((row) => 
+            {              
+              $('#tF_rowKundennummer_val').val(row.GOOGLE_GUID)
+              $('#tF_rowNachname_val').val(row.NACHNAME)
+              $('#tF_rowVorname_val').val(row.VORNAME)
+
+              if (row.EMAILS != null)
+              {                
+                  let sql_emails = 'SELECT * FROM v_ddl_kontaktdaten_emails WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_e = 0
+
+                  db_aquiseForm.all(sql_emails, [], (err, rows_emails) => 
+                  {
+                      rows_emails.forEach((row_email) => 
+                      {
+                          if (c_e == 0) 
+                          {
+                              $('#tF_rowEmail_val').val(row_email.bezeichnung)                            
+                          }
+
+                          c_e++
+                      })
+
+                  })
+              }   
+
+              if (row.TELEFONNUMMERN != null)
+              {                            
+                  let sql_nummern = 'SELECT * FROM v_ddl_kontaktdaten_telnummern WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_t = 0
+
+                  db_aquiseForm.all(sql_nummern, [], (err, rows_nummern) => 
+                  {
+                      rows_nummern.forEach((row_nummer) => 
+                      {
+                          if (c_t == 0) 
+                          {
+                              $('#tF_rowTelefon_val').val(row_nummer.bezeichnung)                            
+                          }
+
+                          c_t++
+                      })
+                  })                
+              }
+
+
+                if (row.ADRESSEN != null)
+                {
+                    let sql_adressen = 'SELECT * FROM v_ddl_kontaktdaten_adressen WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                    let c_a = 0
+
+                    db_aquiseForm.all(sql_adressen, [], (err, rows_adressen) => 
+                    {
+                        rows_adressen.forEach((row_adresse) => 
+                        {
+                            if (c_a == 0) 
+                            {
+                                $('#tF_rowAdresse_val').val(row_adresse.strasse)
+                                $('#tF_rowOrt_val').val(row_adresse.plz + ' ' + row_adresse.ort)
+                            }
+
+                            c_a++
+                        })
+
+                    })         
+                }          
+
+
+            })
+        })
+    }
+    else
+    {
+              db_aquiseForm.all(sql, [], (err, rows) => 
+        {
+            if (err) 
+            {
+              console.log('DB Fehler: ' + err)
+              throw err
+            }
+
+            rows.forEach((row) => 
+            {              
+              $('#aF_rowKundennummer_val').val(row.GOOGLE_GUID)
+              $('#aF_rowNachname_val').val(row.NACHNAME)
+              $('#aF_rowVorname_val').val(row.VORNAME)
+
+              if (row.EMAILS != null)
+              {                
+                  let sql_emails = 'SELECT * FROM v_ddl_kontaktdaten_emails WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_e = 0
+
+                  db_aquiseForm.all(sql_emails, [], (err, rows_emails) => 
+                  {
+                      rows_emails.forEach((row_email) => 
+                      {
+                          if (c_e == 0) 
+                          {
+                              $('#aF_rowEmail_val').val(row_email.bezeichnung)                            
+                          }
+
+                          c_e++
+                      })
+
+                  })
+              }   
+
+              if (row.TELEFONNUMMERN != null)
+              {                            
+                  let sql_nummern = 'SELECT * FROM v_ddl_kontaktdaten_telnummern WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                  let c_t = 0
+
+                  db_aquiseForm.all(sql_nummern, [], (err, rows_nummern) => 
+                  {
+                      rows_nummern.forEach((row_nummer) => 
+                      {
+                          if (c_t == 0) 
+                          {
+                              $('#aF_rowTelefon_val').val(row_nummer.bezeichnung)                            
+                          }
+
+                          c_t++
+                      })
+                  })                
+              }
+
+
+                if (row.ADRESSEN != null)
+                {
+                    let sql_adressen = 'SELECT * FROM v_ddl_kontaktdaten_adressen WHERE fk_kontakt_uid = ' + p_kontakt_uid
+                    let c_a = 0
+
+                    db_aquiseForm.all(sql_adressen, [], (err, rows_adressen) => 
+                    {
+                        rows_adressen.forEach((row_adresse) => 
+                        {
+                            if (c_a == 0) 
+                            {
+                                $('#aF_rowAdresse_val').val(row_adresse.strasse)
+                                $('#aF_rowOrt_val').val(row_adresse.plz + ' ' + row_adresse.ort)
+                            }
+
+                            c_a++
+                        })
+
+                    })         
+                }          
+
+
+            })
+        })
+    }
+
+
+    db_aquiseForm.close()
+}
+
+function createFileStructureKV(folderName)
+{
+    folderName = "KV" + folderName
+
+    main_dir = _filepath + "KVData\\"+folderName
+    pdf_dir = _filepath + "KVData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "KVData\\"+folderName+"\\Bilder"
+    images_pkbs_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PKBS"
+    images_plik_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PLIK"
+    images_pmea_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PMEA"
+    images_puma_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PUMA"
+    images_pvbn_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PVBN"
+    images_pvbv_dir = _filepath + "KVData\\"+folderName+"\\Bilder\\PVBV"    
+
+    rechnungen_dir = _filepath + "KVData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "KVData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "KVData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "KVData\\"+folderName+"\\Verwaltung"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
+
+    createDirectory(images_pkbs_dir)
+    createDirectory(images_plik_dir)
+    createDirectory(images_pmea_dir)
+    createDirectory(images_puma_dir)
+    createDirectory(images_pvbn_dir)
+    createDirectory(images_pvbv_dir)    
+}
+
+function createFileStructureKVAquise(folderName)
+{
+    folderName = "KV" + folderName
+
+    main_dir = _filepath + "KVAquiseData\\"+folderName
+    pdf_dir = _filepath + "KVAquiseData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder"
+    images_pkbs_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PKBS"
+    images_plik_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PLIK"
+    images_pmea_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PMEA"
+    images_puma_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PUMA"
+    images_pvbn_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PVBN"
+    images_pvbv_dir = _filepath + "KVAquiseData\\"+folderName+"\\Bilder\\PVBV"    
+
+    rechnungen_dir = _filepath + "KVAquiseData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "KVAquiseData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "KVAquiseData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "KVAquiseData\\"+folderName+"\\Verwaltung"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
+
+    createDirectory(images_pkbs_dir)
+    createDirectory(images_plik_dir)
+    createDirectory(images_pmea_dir)
+    createDirectory(images_puma_dir)
+    createDirectory(images_pvbn_dir)
+    createDirectory(images_pvbv_dir)    
+}
+
+function createFileStructureDivKunden(folderName)
+{
+    folderName = "KV" + folderName
+
+    main_dir = _filepath + "DivKundenData\\"+folderName
+    pdf_dir = _filepath + "DivKundenData\\"+folderName+"\\PDF"
+    images_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder"
+    images_pkbs_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PKBS"
+    images_plik_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PLIK"
+    images_pmea_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PMEA"
+    images_puma_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PUMA"
+    images_pvbn_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PVBN"
+    images_pvbv_dir = _filepath + "DivKundenData\\"+folderName+"\\Bilder\\PVBV"    
+
+    rechnungen_dir = _filepath + "DivKundenData\\"+folderName+"\\Rechnungen"
+    sonstiges_dir = _filepath + "DivKundenData\\"+folderName+"\\Sonstiges"
+    mails_dir = _filepath + "DivKundenData\\"+folderName+"\\Mails"
+    verwaltungs_dir = _filepath + "DivKundenData\\"+folderName+"\\Verwaltung"
+
+    createDirectory(main_dir)
+    createDirectory(pdf_dir)
+    createDirectory(images_dir)
+    createDirectory(rechnungen_dir)
+    createDirectory(sonstiges_dir)
+    createDirectory(mails_dir)
+    createDirectory(verwaltungs_dir)
+
+    createDirectory(images_pkbs_dir)
+    createDirectory(images_plik_dir)
+    createDirectory(images_pmea_dir)
+    createDirectory(images_puma_dir)
+    createDirectory(images_pvbn_dir)
+    createDirectory(images_pvbv_dir)    
+}
+
+
+async function copyFolder(srcFolder, destFolder) 
+{
+  const source = _filepath + "KV"
+  const destination = "C:\\temp";
+
+  try 
+  {
+    await fs_extra.copy(srcFolder, destFolder, { recursive: true });
+    console.log("Folder copied successfully!");
+  } 
+  catch (err) 
+  {
+    console.error("Error copying folder:", err);
+  }
+}
+
+function showMessageBox(p_type, p_message)
+{
+    // type info, warning, error
+
+    var options
+
+    if (p_type == 'info')
+    {
+        options = {
+              type: p_type,
+              buttons: ["Ok"],
+              defaultId: 0,
+              cancelId:0,
+              detail: '',
+              message: p_message
+            }
+    }
+
+    if (p_type == 'question')
+    {
+        options = {
+              type: p_type,
+              buttons: ["Ok","Cancel"],
+              defaultId: 0,
+              cancelId:0,
+              detail: '',
+              message: p_message
+            }
+    }
+
+    return dialog.showMessageBoxSync(null,options)
+}
+
+
+
 
 
 $(document).on('click','.box1', function (event)     
@@ -8810,11 +16142,6 @@ $(document).on('click','.box4', function (event)
 {   
   console.log('click box4')
 })
-
-
-
-
-
 
 
   

@@ -41,6 +41,7 @@ require('../../js/modules/dateFunctions')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
+console.log('1 connectToDB 24')
 
 var windowTitle = $('#edit_sidebar .inner h2');
 

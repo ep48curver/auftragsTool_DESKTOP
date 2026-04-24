@@ -18,6 +18,7 @@ const _filepath = "C:\\Software\\"
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
+console.log('1 connectToDB 9')
 
 
 var pdf_filepath = path.join(__dirname, '../print2.pdf'); 

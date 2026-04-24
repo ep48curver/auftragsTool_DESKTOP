@@ -14,7 +14,6 @@ const dbPath = path.resolve(__dirname, '../../../../auftraege.db');
 console.log('dbPath: ' + dbPath);
 
 
-
 connectToDB = function () {
 
     var db = new sqlite.Database(dbPath, (err) => 

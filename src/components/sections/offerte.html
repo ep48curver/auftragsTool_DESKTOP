@@ -14,6 +14,7 @@
 
           <div class="offertetableContainer">
 
+
             <div class="hideContainerLeft">
               <div class="hideContainerIcon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-bar-left svgClass" viewBox="0 0 16 16">
@@ -27,6 +28,15 @@
 
 
             <div class="containerLeft">
+
+                <!-- <div class="add_button">
+                  <button id="add_aquise" type="button" class="btn btn-success btn-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                      <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                      <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                    </svg>
+                    <span class="button_label">Kundenaquise</span></button>                            
+                </div> -->
 
                 <div class="add_button">
                   <button id="add_offert" type="button" class="btn btn-primary btn-sm">
@@ -75,14 +85,68 @@
 
                           <th>Erstellt am</th>
                           <th>Geändert am</th>
+
+                          <th>Aquisenummer</th>
                       </tr>
                   </thead>            
                 </table>
              </div>
 
+             <div class="offerteSchluesselwortBox">
 
+              <div class="offertetableContainerHeader">KV XXXXX</div>
+
+              <button id="add_offertAktivitaet" type="button" class="btn btn-success btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                  <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                </svg>
+                <span class="button_label">Schlüsselwort hinzufügen</span>
+              </button>
+
+              <div class="offertAktivitaetenContainer">
+                <div class="offertAktivitaetenRow">
+                    <div class="offertAktivitaetenDatum">
+                      03.01.2022
+                    </div>   
+                    <div class="offertAktivitaetenTitle">
+                      Staubsaugereinkauf
+                    </div>   
+                    <div class="offertAktivitaetenKZHaupt">
+                      1
+                    </div>                            
+                  </div>          
+              </div>
+
+              <div class="offertProtocols">
+                <div class="protokollContHeader">
+                  <div class="protokollContHeader_Title">Protokolle</div>
+                  <div class="protokollContHeader_HeaderColumns">
+                    <div class="protokollContHeader_HeaderColumns_Date">     
+                     Termin ab                      
+                    </div>
+                    <div class="protokollContHeader_HeaderColumns_Mainuser"> 
+                     Mainuser                           
+                    </div>
+                    <div class="protokollContHeader_HeaderColumns_Rel">          
+                     Beziehung                  
+                    </div>
+                    <div class="protokollContHeader_HeaderColumns_Text">      
+                     Freitext                      
+                    </div>
+                  </div>
+                  </div>
+                  <div class="protokollContainer">                    
+                  </div> 
+                </div>
+            </div>
 
              <div class="containerMiddle">
+
+<!-- 
+              <div class="offertSchluesselContainer">
+
+              </div> -->
 
               <div class="variantHeader">
                   
@@ -104,7 +168,8 @@
 
                 <div class="variantSwitchC">
                   <div class="vSwitchChkbox">
-                    <input type="checkbox" id="vSwitchC" name="vSwitchC" checked="checked">
+                    <!-- <input type="checkbox" id="vSwitchC" name="vSwitchC" checked="checked"> -->
+                    <input type="checkbox" id="vSwitchC" name="vSwitchC">
                   </div>
                   <div class="vSwitchLabel">Sortierung</div>
                   <div class="vSwitchDropdown">
@@ -157,6 +222,8 @@
                     <div class="divoffertBody">
 
                         <div class="divoffertBodyL">
+
+
 
                           <div class="pdfInfoContainer">
                             <div class="infoContainer">

@@ -126,6 +126,42 @@ body
     padding-bottom: 3px;
 }
 
+#terminTable 
+{
+    width: 100% !important;    
+}
+
+/* #terminTable th 
+{
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
+    font-size: 13px;
+    padding-left: 5px;
+    padding-bottom: 3px;
+} */
+
+
+#terminBeziehungenTable th 
+{
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
+    font-size: 13px;
+    padding-left: 5px;
+    padding-bottom: 3px;
+}
+
+#terminKassenTable th 
+{
+    color: #f7b63f;
+    font-weight: 800;
+    border-bottom: 1px solid #f7b63f !important;
+    font-size: 13px;
+    padding-left: 5px;
+    padding-bottom: 3px;
+}
+
 #kontaktTable 
 {
     width: 100% !important;
@@ -203,16 +239,18 @@ body
     min-width: 300px;
 }
 
-::-webkit-scrollbar {
-    width: 14px;
-  }
+/* ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  } */
+   
   
-  ::-webkit-scrollbar-thumb {
-    border: 4px solid rgba(0, 0, 0, 0);
+  /* ::-webkit-scrollbar-thumb {
+    border: 0px solid rgba(0, 0, 0, 0);
     background-clip: padding-box;
     border-radius: 9999px;
     background-color: orange;
-  }
+  }  */
 
 .dokumentetableContainer .containerRight header
 {
@@ -465,7 +503,7 @@ body
 
 #edit_sidebar
 {
-    left: 0;
+    /* left: 0; */
     line-height: 35px;
     overflow: hidden;
     padding: 5px;
@@ -476,9 +514,9 @@ body
     font-size: 22px;
     background-color: rgb(0, 72, 129);
     color: white;
-    position: fixed;
+    /* position: fixed; */
     z-index: 9;
-    margin-left: 20px;
+    /* margin-left: 20px; */
     /* margin-top: 15px; */
     border-bottom: 1px solid orange;
 }
@@ -747,7 +785,7 @@ body
 {
     font-size: 14px;
     font-weight: bold;
-    margin-top: 10px;
+    /* margin-top: 10px; */
     background-color: #033c73;
     padding: 7px;
     margin-bottom: 0px;
@@ -758,7 +796,7 @@ body
 {
     font-size: 14px;
     font-weight: bold;
-    margin-top: 10px;
+    /* margin-top: 10px; */
     background-color: #033c73;
     padding: 7px;
     margin-bottom: 0px;
@@ -893,9 +931,7 @@ label
 
 #edit_kunde
 {
-    margin-top: 70px;
-    margin-left: 35px;
-    margin-bottom: 7.0em;
+    margin-left: 15px;
 }
 
 .action_icon_show
@@ -1123,6 +1159,29 @@ label
     height: 100%;
 }
 
+.aquisetableContainer
+{
+    display: flex;
+    flex-direction: column;
+    max-height: 550px;
+}
+
+.divKundentableContainer
+{
+    display: flex;
+    flex-direction: column;
+    max-height: 550px;
+}
+
+
+.terminetableContainer
+{
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+}
+
+
 .projektetableContainer
 {
     display: flex;
@@ -1132,6 +1191,19 @@ label
 .offertetableContainer label
 {
     margin: 20px 0px 0px 0px !important;
+    font-size: 18px;
+    width: 100%;    
+}
+
+.filterZeitraumContainer label
+{
+    /* margin: 20px 0px 0px 0px !important; */
+    font-size: 16px !important;
+}
+
+.terminetableContainer label
+{
+    /* margin: 20px 0px 0px 0px !important; */
     font-size: 18px;
     width: 100%;    
 }
@@ -1195,6 +1267,48 @@ label
     width: 100%;
     background-color: #d69827;
     color: #ffffff;
+    height: 40px;
+}
+
+#add_aquise
+{
+    font-size: 16px;
+    width: 100%;
+    background-color: #bf8314;
+    color: #ffffff;
+    height: 32px;
+    padding-top: 2px !important;
+}
+
+#add_divKunden
+{
+    font-size: 16px;
+    width: 100%;
+    background-color: #bf8314;
+    color: #ffffff;
+    height: 32px;
+    padding-top: 2px !important;
+}
+
+#add_termin
+{
+    font-size: 16px;
+    width: 100%;
+    background-color: #bf8314;
+    color: #ffffff;
+    height: 32px;
+    padding-top: 2px !important;
+    margin-right: 10px;
+}
+
+#add_protocol
+{
+    font-size: 16px;
+    width: 100%;
+    background-color: #bf8314;
+    color: #ffffff;
+    height: 32px;
+    padding-top: 2px !important;
 }
 
 #add_projekt
@@ -1274,7 +1388,41 @@ label
     
 }
 
+.create_button .btn
+{
+    display: inline-block;
+    /* padding: 6px 12px; */
+    padding-bottom: 0px;
+    padding-top: 6px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 25px;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 2px;    
+}
+
 .add_button .button_label
+{
+    position: relative;
+    left: 2px;
+    top: -6px !important;
+    font-size: 14px;
+    /* font-weight: bold; */
+    text-shadow: 1px 1px 3px black;
+    padding-right: 5px;
+}
+
+.create_button .button_label
 {
     position: relative;
     left: 2px;
@@ -1406,8 +1554,8 @@ label
 .select2-container--default .select2-selection--single .select2-selection__rendered
 {
     color: orange !important;
-    line-height: 28px !important;
-    font-size: 16px !important;
+    line-height: 25px !important;
+    font-size: 15px !important;
 }
 
 .select2-container--default .select2-results__option[aria-selected=true] 
@@ -1537,6 +1685,79 @@ label
     box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 14px 1em 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset;
 }
 
+.terminetableContainer .p_containerLeft header
+{
+    font-size: 18px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid #00213c;
+}
+
+.divKundentableContainer .p_containerLeft
+{ 
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background-color: #003c6c;
+    left: 0px;
+    padding: 10px;
+}
+
+.divKundentableContainer .p_containerRight
+{ 
+    flex: 1 1 auto;
+}
+
+.aquisetableContainer .p_containerLeft
+{ 
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background-color: #003c6c;
+    left: 0px;
+    padding: 10px;
+}
+
+.aquisetableContainer .p_containerRight
+{ 
+    flex: 1 1 auto;
+}
+
+.terminetableContainer .p_containerLeft
+{ 
+    flex: 0 1 auto;
+    /* margin: 10px; */
+    /* margin-top: 5px; */
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    background-color: #003c6c;
+    left: 0px;
+    /* overflow-y: scroll; */
+    padding: 10px;
+    transition-duration: 0.4s;
+    /* position: absolute; */
+    /* bottom: 0; */
+    /* top: 0; */
+    /* box-shadow: rgba(0, 0, 0, 0.25) 0px 0.0625em 0.0625em, rgba(0, 0, 0, 0.25) 3px 0px 0.5em, rgba(255, 255, 255, 0.1) 0px 0px 0px 1px inset; */
+    /* max-height: 675px; */
+}
+
+.terminetableContainer .p_containerRight
+{ 
+    flex: 1 1 auto;
+}
+
+.terminetableContainer .p_containerRight .detailsTable
+{ 
+    display: flex;
+    padding: 10px;
+    padding-top: 0px;
+    flex: 1 1 auto;
+}
+
+
 .projektetableContainer .p_containerLeft header
 {
     font-size: 18px;
@@ -1601,7 +1822,7 @@ label
 .offertetableContainer .containerMiddle
 {
 
-    min-width: 450px;
+    min-width: 455px;
     width: 450px;
     margin: 20px;
     overflow-x: hidden;
@@ -1609,6 +1830,7 @@ label
     /* padding-right: 10px; */
     transition-duration: 0.4s;
     margin-right: 0px;
+    margin-top: 350px;
 }
 
 .variant
@@ -1745,9 +1967,9 @@ label
     /* width: 100%; */
     padding-bottom: 20px;
     border-radius: 5px;
-    padding-top: 10px;
+    /* padding-top: 10px; */
     height: 100%;
-    margin: 10px;
+    margin-right: 10px;
 }
 
 .offertetableContainer .containerRight .detailsTable .dataRow
@@ -1928,12 +2150,24 @@ label
     height: 100%;
 }
 
+.offertetableContainerHeader
+{
+    width: 100%;
+    height: 50px;
+    font-size: 30px;
+    text-shadow: 4px 2px 3px #00182b;
+    color: orange;
+    letter-spacing: 0px;
+    margin-bottom: 5px;
+}
+
 .offertetableContainer .containerRight
 {
-    height: 100%;
+    /* height: 100%; */
     width: 100%;
     overflow-x: scroll;
     overflow-y: hidden;
+    margin-top: 330px;
 }
 
 #kollektionTable
@@ -2081,4 +2315,13 @@ label
     vertical-align: middle;
     padding-left: 15px !important;
     
+}
+
+.terminDetailsForm .select2-container--default .select2-selection--single
+{
+    border-radius: 2px !important;
+    box-shadow: 1px 1px 3px 0px rgba(0,0,0,0.5) !important;
+    background-color: #02233e !important;
+    border: 1px solid #428bca !important;
+    height: 25px;
 }

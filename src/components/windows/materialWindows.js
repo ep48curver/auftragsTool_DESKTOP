@@ -15,6 +15,7 @@ require('../../js/modules/dateFunctions')
 
 var connectToDB = require('../../js/modules/db/db');
 var db = connectToDB();
+console.log('1 connectToDB 8')
 
 var v_UID;
 var v_kz_aktuell;

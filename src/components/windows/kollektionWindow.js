@@ -10,6 +10,7 @@ require('../../js/modules/dateFunctions')
 
 
 var connectToDB = require('../../js/modules/db/db')
+console.log('1 connectToDB 6')
 var db = connectToDB()
 
 var v_UID;

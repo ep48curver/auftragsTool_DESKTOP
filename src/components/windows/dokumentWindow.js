@@ -18,6 +18,7 @@ var DateTimePicker = require('../../js/date-time-picker.min.js')
 //var connectToDB = require('../../js/modules/db/db');
 
 var db = connectToDB();
+console.log('1 connectToDB 4')
 
 var windowTitle = $('#edit_sidebar .inner h2');
 
@@ -741,6 +742,7 @@ function refreshSelects()
     //alert('refreshSelects')
 
     db.close()
+    console.log('1 connectToDB 5')
     db = connectToDB()
 
     /***** DOKUMENTARTEN SELECT **************/

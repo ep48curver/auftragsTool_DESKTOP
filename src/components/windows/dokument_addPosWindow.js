@@ -16,6 +16,7 @@ require('../objects/dokument_position');
 var DateTimePicker = require('../../js/date-time-picker.min.js')
 
 var connectToDB = require('../../js/modules/db/db');
+console.log('1 connectToDB 3')
 var db = connectToDB();
 
 var windowTitle = $('#edit_sidebar .inner h2');

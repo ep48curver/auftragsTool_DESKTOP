@@ -4,6 +4,45 @@ function mydate()
     document.getElementById("ndt").hidden=true;
 }
 
+function formatDateforDB(pDateFromForm)
+{
+    var rc = ""
+    var d = new Date(pDateFromForm)
+    var month = d.getMonth()+1
+
+    if (isNaN(month))
+    {     
+        rc = ''     
+    }
+    else
+    {
+        var day = d.getDate()
+        rc = ((''+day).length<2 ? '0' : '') + day  + '.' + ((''+month).length<2 ? '0' : '') + month + '.' + d.getFullYear()
+        console.log('rc: ' + rc)
+    }
+
+    return rc
+}
+
+function formatDateNewFormatForDateField(d)
+{
+    var year = '20' + d.toString().substring(0,2)
+    var month = d.toString().substring(2,4)
+    var day = d.toString().substring(4,6)
+    var chr_date = ''
+
+    try
+    {            
+        chr_date = year + '-' + month + '-' + day     
+    }
+    catch(e)
+    {
+        console.log('Fehler formatDateNewFormatForDateField: ' + e)
+    }
+
+    return chr_date
+}
+
 function formatDateForDateField(d)
 {
     var parts = d.split('.')
@@ -159,7 +198,7 @@ function getWeekday(p_date) // format dd.mm.yyyy
         case 5: day = 'Fr'; break; 
         case 6: day = 'Sa'; break; 
 
-        default: day = 'xx'; break;
+        default: day = ''; break;
     }
 
     return day
@@ -169,4 +208,19 @@ function pad (str, max)
 {
     str = str.toString();
     return str.length < max ? pad("0" + str, max) : str;
+}
+
+function getWeekNumber(d) 
+{
+    // Copy date so don't modify original
+    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    // Set to nearest Thursday: current date + 4 - current day number
+    // Make Sunday's day number 7
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+    // Get first day of year
+    var yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    // Calculate full weeks to nearest Thursday
+    var weekNo = Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
+    // Return array of year and week number
+    return [d.getUTCFullYear(), weekNo];
 }

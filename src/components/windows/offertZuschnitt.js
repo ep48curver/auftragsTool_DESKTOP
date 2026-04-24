@@ -27,6 +27,7 @@ var async_DBMODULE = require('../../js/modules/db/async_db.js');
 var connectToDB = require('../../js/modules/db/db');
 const { GridStack } = require('gridstack');
 var db = connectToDB();
+console.log('1 connectToDB 23')
 
 var board_elem
 var drag_elem
