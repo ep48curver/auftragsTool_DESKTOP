@@ -1,0 +1,185 @@
+<!DOCTYPE HTML>
+
+<html>
+	<head>
+		<title>Material bearbeiten</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />        
+		<!--<link rel="stylesheet" href="../../css/main.css" />-->
+		<!-- <link rel="stylesheet" href="../../css/main_umini.css" /> -->
+		<link rel="stylesheet" href="../../css/style.css" />
+		<link rel="stylesheet" href="../../css/styleNEW.css" />
+		<link rel="stylesheet" href="../../css/style_forms.css" />			
+		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
+		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
+		<link rel="stylesheet" href="../../css/select2.min.css" />
+	</head>
+	<body>
+
+		<!-- Sidebar -->
+			<section id="edit_sidebar">
+				<div class="inner">
+					<h2>Material hinzufügen</h2>					
+										
+				</div>
+			</section>
+
+		<!-- Wrapper -->
+			<div>
+				<section id="edit_material" class="wrapper style1">
+					<div class="inner" id="inner_mat_left">						  
+							  
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="aktuell">Aktuell</label>
+									<input type="checkbox" class="form-control edit_material_field edit_material_checkbox" id="aktuell" name="aktuell" />
+								</div>
+							</div>
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="kz_moebelsteoff">Möbelstoff</label>
+									<input type="checkbox" class="form-control edit_material_field edit_material_checkbox" id="kz_moebelstoff" name="kz_moebelstoff" />
+								</div>
+							</div>
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="letzterEinkauf">letzter Einkauf</label>
+									<input type="date" onchange="formatDateDDMMYYYY('letzterEinkauf');" class="form-control edit_material_field letzterEinkauf" id="letzterEinkauf" name="letzterEinkauf" />
+									<input type="text" class="letzterEinkaufText" name="letzterEinkaufText"/>
+								</div>
+							</div>
+
+							<!-- <div class="form-group field">
+								<label for="fortlaufende Nummer">fortlaufende Nummer</label>
+								<input type="text" class="form-control edit_material_field" id="fortlNummer" name="fortlNummer" />
+							</div>							 -->
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="artikelnummer">Artikelnummer</label>
+									<input type="text" class="form-control edit_material_field" id="artikelnummer" name="artikelnummer" />
+								</div>
+							</div>			
+							
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="artikelname">Artikelname</label>
+									<input type="text" class="form-control edit_material_field" id="artikelname" name="artikelname" />
+								</div>
+							</div>								
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="einheit">Einheit</label>
+									<!--<input type="text" class="form-control edit_material_field" id="einheit" name="einheit" />-->
+									<select class="form-control edit_material_select" id="einheit" name="einheit">
+									</select>
+								</div>
+							</div>			
+							
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="material_einheit">Verkaufseinheit</label>
+									<input type="text" class="form-control edit_material_field" id="material_einheit" name="material_einheit" />
+								</div>
+							</div>								
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="lieferant">Lieferant</label>
+									<!-- <input type="text" class="form-control edit_material_field" id="lieferant" name="lieferant" /> -->
+									<select class="form-control edit_lieferant_select" id="lieferant" name="lieferant">
+									</select>
+								</div>
+							</div>								
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="einkaufspreis">Einkaufspreis</label>
+									<!-- <input type="text" class="form-control edit_material_field" id="einkaufspreis" name="einkaufspreis" /> -->
+									<input type="text" class="form-control edit_material_field edit_material_field_currency" name="einkaufspreis" id="einkaufspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0,00" data-type="currency" placeholder="€ 0,00">
+								</div>
+							</div>	
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="einstandspreis">Einstandspreis</label>
+									<!-- <input type="text" class="form-control edit_material_field" id="einstandspreis" name="einstandspreis" /> -->
+									<input type="text" class="form-control edit_material_field edit_material_field_currency" name="einstandspreis" id="einstandspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0,00" data-type="currency" placeholder="€ 0,00">
+								</div>
+							</div>										
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="verkaufspreis">Verkaufspreis</label>
+									<!-- <input type="text" class="form-control edit_material_field" id="verkaufspreis" name="verkaufspreis" /> -->
+									<input type="text" class="form-control edit_material_field edit_material_field_currency" name="verkaufspreis" id="verkaufspreis" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0,00" data-type="currency" placeholder="€ 0,00">
+								</div>
+							</div>		
+
+							<div class="form-group field">
+								<div class="row_100">
+									<label for="verkaufspreis_freund">Freundschaftspreis</label>
+									<!-- <input type="text" class="form-control edit_material_field" id="verkaufspreis_freund" name="verkaufspreis_freund" /> -->
+									<input type="text" class="form-control edit_material_field edit_material_field_currency" name="verkaufspreis_freund" id="verkaufspreis_freund" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="0,00" data-type="currency" placeholder="€ 0,00">
+								</div>
+							</div>																		
+					
+					</div>
+
+					<div id="inner_mat_right">	
+						
+						<!-- <div class="form-group field">
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_von_header">Von</p>
+							</div>							
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_bis_header">Bis</p>
+							</div>							
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_vpO_header">VP Offiziel</p>
+							</div>
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_vpF_header">VP Freund</p>
+							</div>
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_ekP_header">Einkaufspreis</p>
+							</div>
+							<div class='preisverlauf_header'>    								
+								<p class="p_preisverlauf_eiP_header">Einstandspreis</p>
+							</div>
+						</div> -->
+
+					</div>
+
+				  </section>
+			</div>
+
+
+		<section id="edit_footer">
+
+					<div class="editMaterial_ButtonContainer">
+						<button id="saveMaterial" type="button" class="btn btn-primary">Speichern</button>
+						<button id="addMaterial" type="button" class="btn btn-primary">Hinzufügen</button>
+						<button id="close-me-button-material" type="button" class="btn btn-warning">Abbrechen</button>						
+					</div>
+		</section>
+
+		<!-- Scripts -->
+      
+        <script src="./materialWindows.js"></script>
+        
+        
+        <script src="../../js/jquery.scrollex.min.js"></script>
+        <script src="../../js/jquery.scrolly.min.js"></script>
+        <script src="../../js/skel.min.js"></script>
+        <script src="../../js//util.js"></script>
+		<script src="../../js//main.js"></script>
+		<script src="../../components/objects/kunde.js"></script>
+		<script src="../../js/select2.min.js"></script>
+        <script src="../../js/modules/dateFunctions.js"></script>                
+            		     
+	</body>
+</html>

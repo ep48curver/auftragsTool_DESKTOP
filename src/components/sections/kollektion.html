@@ -1,0 +1,57 @@
+<template class="section-template">
+    <section id="kollektion" class="wrapper style3" style="display:none">
+      
+      <div id="wrapperMenu">
+        <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="kz_alle_true">Alle Kollektionen</div>
+        <div class="wrapperMenu_entry" id="kz_moebelstoff_true">Möbelstoffe</div>
+        <div class="wrapperMenu_entry" id="kz_aktuell_true">Aktuelle: Ja</div>
+        <div class="wrapperMenu_entry" id="kz_aktuell_false">Aktuell: Nein</div>
+      </div>
+
+      <div class="inner">
+
+          <div class="tableContainer">
+
+            <div class="add_button">
+              <button id="add_kollektion" type="button" class="btn btn-primary btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                  <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                </svg>
+                <span class="button_label">Neue Kollektion hinzufügen</span></button>                            
+            </div>            
+
+            <table id="kollektionTable" class="table table-responsive table-striped">
+              <thead>
+                  <tr>
+                      <th style='min-width: 70px'></th>
+                      <th>Aktuell</th>
+                      <th>Möbelstoff</th>
+                      <th>letzter Einkauf</th>
+                      <th>Artikelname</th>
+                      <th>Artikelnummer</th>
+                      <th>fk_kontakt_uid</th>
+                      <th>Lieferant</th>
+                      <th>Material Einheit</th>
+                      <th>Einheit</th>
+                      <th>fortl. Nummer</th>                      
+                      <th>Verkaufs Preis</th>        
+                      <th>Freundschafts Preis</th>
+                      <th>Einstands Preis</th>
+                      <th>Einkaufs Preis</th>
+                  </tr>
+              </thead>            
+            </table>
+
+        </div>
+  
+        </div>
+
+        <div id='loaderAnimation'>
+          <div class='import-loader'>
+            
+          </div>
+        </div>
+
+      </section>
+</template>

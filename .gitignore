@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Generated Electron builds
+dist/
+out/
+release/
+
+# Backup directories
+/code backups/
+/db backups/
+
+# Archive files
+*.zip
+*.7z
+*.rar
+*.tar.gz
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Backup source files
+index_BACKUPGANZNEU.js
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Windows system files
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,89 @@
+<template class="section-template">
+    <section id="aquise" class="wrapper style3 sectionAquise" style="display:none">
+      
+      <div id="wrapperMenu">
+        <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="aktiv">Aktiv</div>
+        <div class="wrapperMenu_entry" id="inaktiv">Inaktiv</div>
+      </div>  
+
+      <div class="inner sectionAquise">
+
+        <div class="add_button">
+          <button id="add_aquise" type="button" class="btn btn-primary btn-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+              <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+            </svg>
+            <span class="button_label">Neuen Kundenaquise erstellen</span></button>                            
+        </div> 
+
+        <div class="aquisetableContainer"> 
+
+            <div class="p_containerLeft">
+
+              <table id="aquiseTable">
+                <thead>
+                    <tr>
+                        <th>Aktionen</th>
+                        <th>UID</th>      
+                        <th>Jahr</th>                                                                 
+                        <th>Nummer</th> 
+                        <th>KVNummer</th>                        
+                        <th>Google GUID</th>
+                        <th>Vorname</th> 
+                        <th>Nachname</th> 
+                        <th>Email</th>
+                        <th>Telefon</th>
+                        <th>Adresse</th>
+                        <th>Ort</th>
+                        <th>Status</th>
+                        <th>Notiz</th>                        
+                        <th>Erstellt am</th>
+                        <th>Transformiert am</th>
+                        <th>KV Nummer</th>
+                    </tr>
+                </thead>            
+              </table>
+
+            </div>  
+
+            <div class="p_containerRight">
+
+                  <div class="aquiseProtocols">
+                    <div class="protokollContHeader">
+                        <div class="protokollContHeader_Title">Protokolle</div>
+                        <div class="protokollContHeader_HeaderColumns">
+                          <div class="protokollContHeader_HeaderColumns_Date">     
+                             Termin ab                      
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Mainuser"> 
+                             Mainuser                           
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Rel">          
+                             Beziehung                  
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Text">      
+                             Freitext                      
+                          </div>
+                        </div>
+                      </div>
+                      <div class="protokollContainer">                    
+                      </div> 
+                  </div>
+              
+            </div>                
+
+        </div>          
+
+      </div>
+
+
+
+      <div id='loaderAnimation'>
+          <div class='import-loader'>
+            
+          </div>
+      </div>
+
+    </section>
+</template>

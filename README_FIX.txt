@@ -1,0 +1,1 @@
+Phase 1.2 HTML Imports compatibility patch. Close Electron. Copy src/js/menu.js over the corresponding file in your Phase 1.1 project. Keep your test database unchanged. Run npm start. This patch uses Node filesystem access as a temporary legacy compatibility measure; a future migration should use a secure preload/main-process loader. Not runtime tested on Windows.

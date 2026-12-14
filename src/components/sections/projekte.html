@@ -1,0 +1,210 @@
+<template class="section-template">
+    <section id="projekte" class="wrapper style3 sectionProjekte" style="display:none">
+      
+      <div id="wrapperMenu">
+        <div class="wrapperMenu_entry wrapperMenu_entry_selected" id="alle">Projekte 2022</div>
+        <!-- <div class="wrapperMenu_entry" id="uv">Alle Offerte</div> -->
+      </div>      
+
+
+      <div class="inner sectionProjekte">
+
+          <div class="add_button">
+            <button id="add_projekt" type="button" class="btn btn-primary btn-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+              </svg>
+              <span class="button_label">Neues Projekt erstellen</span></button>                            
+          </div> 
+
+          <div class="projektetableContainer"> 
+
+              <div class="p_containerLeft">
+
+                <div class="printContainer">
+
+                  <button type="button" id="printProjekte" class="btn btn-success">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-printer" viewBox="0 0 16 16">
+                            <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"></path>
+                            <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"></path>
+                          </svg>
+                          <span class="btnPrintPListeLabel">Projektliste drucken</span>
+                  </button>
+                  
+                </div>
+
+                <div class="erwSucheProjekte">
+
+                    <fieldset id="filterJahrDropdown">
+                      <legend>Filter Jahr:</legend>
+                  
+                      <div>
+                        <select id="selectProjektJahr" name="selectProjektJahr">
+                          <option value="0">Alle Jahre</option>
+                          <option value="2025">2025</option>
+                          <option value="2024">2024</option>
+                          <option value="2023">2023</option>
+                          <option value="2022">2022</option>
+                        </select>
+                      </div>                      
+
+                    </fieldset>
+
+                    <fieldset id="filterProjekteRadioGroup">
+                      <legend>Filter Projektart:</legend>
+                  
+                      <div>
+                        <input type="radio" id="alle" name="projektArt" value="alle" checked>
+                        <label for="alle">Alle</label>
+                      </div>                      
+
+                      <div>
+                        <input type="radio" id="privat" name="projektArt" value="privat">
+                        <label for="privat">Privat</label>
+                      </div>
+                  
+                      <div>
+                        <input type="radio" id="investition" name="projektArt" value="investition">
+                        <label for="investition">Investition</label>
+                      </div>
+                  
+                  </fieldset>
+
+
+
+                </div>
+
+
+
+
+
+
+                <table id="projektTable" class="table table-responsive table-striped">
+                  <thead>
+                      <tr>
+                          <th style="width:40px">UID</th>
+                          <th>Jahr</th>
+                          <th>Art</th>
+                          <th>Nummer</th>                        
+                          <th>Projekt</th> <!--dynamicContent-->
+                          <th>Projektart</th>
+                          <th>Projektnummer</th>
+                          <th>Projektbezeichnung</th>
+                          <th>Excel Dateiname</th>                          
+                          <th>Suche Schluesselwort</th>
+                      </tr>
+                  </thead>            
+                </table>
+
+              </div>  
+
+              <div class="p_containerRight">
+
+                <div class="detailsTable">
+
+                  <div class="projektDetails">
+                     <div class="projektDetailsRow">
+                        IH 220001
+                     </div>
+                     <div class="projektDetailsRowTitle">
+                        Projektbeschreibung
+                    </div>                     
+                  </div>
+
+                  <div class="projektAktivitaeten">
+                      <button id="add_projektAktivitaet" type="button" class="btn btn-success btn-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                          <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+                        </svg>
+                        <span class="button_label">Schlüsselwort hinzufügen</span>
+                      </button>
+
+                      <div class="projektAktivitaetenHeader">
+                          Schlüsselwörter
+                      </div>
+                      <div class="projektAktivitaetenContainer">
+                        <div class="projektAktivitaetenRow">
+                            <div class="projektAktivitaetenDatum">
+                              03.01.2022
+                            </div>   
+                            <div class="projektAktivitaetenTitle">
+                              Staubsaugereinkauf
+                            </div>   
+                            <div class="projektAktivitaetenKZHaupt">
+                              1
+                            </div>                            
+                          </div>
+                  
+                      </div>
+                  </div>
+
+                  <div class="projektProtocols">
+                    <div class="protokollContHeader">
+                        <div class="protokollContHeader_Title">Protokolle</div>
+                        <div class="protokollContHeader_HeaderColumns">
+                          <div class="protokollContHeader_HeaderColumns_Date">     
+                             Termin ab                        
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Mainuser"> 
+                             Mainuser                           
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Rel">          
+                             Beziehung                  
+                          </div>
+                          <div class="protokollContHeader_HeaderColumns_Text">      
+                             Freitext                      
+                          </div>
+                        </div>
+                      </div>
+                      <div class="protokollContainer">                    
+                      </div> 
+                  </div>
+
+                  <div class="grid2x2">
+                    <div class="box box1">
+                      <div class="boxLabel">Bilder</div>
+                      <div class="pdfFilesIcon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-folder-symlink-fill" viewBox="0 0 16 16"><path d="M13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3zM2.19 3c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672a1 1 0 0 1 .707.293L7.586 3H2.19zm9.608 5.271-3.182 1.97c-.27.166-.616-.036-.616-.372V9.1s-2.571-.3-4 2.4c.571-4.8 3.143-4.8 4-4.8v-.769c0-.336.346-.538.616-.371l3.182 1.969c.27.166.27.576 0 .742z"></path></svg>
+                      </div>
+                    </div>
+
+                    <div class="box box2">
+                      <div class="boxLabel">PDF</div>
+                      <div class="pdfFilesIcon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-folder-symlink-fill" viewBox="0 0 16 16"><path d="M13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3zM2.19 3c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672a1 1 0 0 1 .707.293L7.586 3H2.19zm9.608 5.271-3.182 1.97c-.27.166-.616-.036-.616-.372V9.1s-2.571-.3-4 2.4c.571-4.8 3.143-4.8 4-4.8v-.769c0-.336.346-.538.616-.371l3.182 1.969c.27.166.27.576 0 .742z"></path></svg>
+                      </div>                      
+                    </div>
+
+                    <div class="box box3">
+                      <div class="boxLabel">Rechnungen</div>
+                      <div class="pdfFilesIcon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-folder-symlink-fill" viewBox="0 0 16 16"><path d="M13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3zM2.19 3c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672a1 1 0 0 1 .707.293L7.586 3H2.19zm9.608 5.271-3.182 1.97c-.27.166-.616-.036-.616-.372V9.1s-2.571-.3-4 2.4c.571-4.8 3.143-4.8 4-4.8v-.769c0-.336.346-.538.616-.371l3.182 1.969c.27.166.27.576 0 .742z"></path></svg>
+                      </div>                      
+                    </div>
+
+                    <div class="box box4">
+                      <div class="boxLabel">Sonstiges</div>
+                      <div class="pdfFilesIcon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-folder-symlink-fill" viewBox="0 0 16 16"><path d="M13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2l.04.87a1.99 1.99 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3zM2.19 3c-.24 0-.47.042-.683.12L1.5 2.98a1 1 0 0 1 1-.98h3.672a1 1 0 0 1 .707.293L7.586 3H2.19zm9.608 5.271-3.182 1.97c-.27.166-.616-.036-.616-.372V9.1s-2.571-.3-4 2.4c.571-4.8 3.143-4.8 4-4.8v-.769c0-.336.346-.538.616-.371l3.182 1.969c.27.166.27.576 0 .742z"></path></svg>
+                      </div>                      
+                    </div>
+                  </div>
+                  
+                </div>
+                
+              </div>                
+
+          </div>          
+  
+      </div>
+
+        <div id='loaderAnimation'>
+          <div class='import-loader'>
+            
+          </div>
+      </div>
+
+      </section>
+</template>

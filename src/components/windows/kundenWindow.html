@@ -1,0 +1,428 @@
+<!DOCTYPE HTML>
+<!--
+	Hyperspace by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Kontaktdaten</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />        
+		<!--<link rel="stylesheet" href="../../css/main.css" />-->
+		<!-- <link rel="stylesheet" href="../../css/main_umini.css" /> -->
+		<link rel="stylesheet" href="../../css/style.css" />
+		<link rel="stylesheet" href="../../css/styleNEW.css" />
+		<link rel="stylesheet" href="../../css/style_forms.css" />			
+		<link rel="stylesheet" href="../../css/bootstrap.min.css" />
+		<link rel="stylesheet" href="../../css/date-time-picker.min.css" />
+	</head>
+	<body class="bodyKundenWindow">
+
+		<div class="loadOverlayKunde"></div>
+
+		<!-- Sidebar -->
+			<section id="edit_sidebar">
+				<div class="inner" id="kundenWindowEditTitle">
+					GOOGLE_GUID VORNAME NACHNAME									
+				</div>
+			</section>
+
+		<!-- Wrapper -->
+			<div>				
+				<div class="errorBar">Fehler!</div>
+				<section id="edit_kunde" class="wrapper style1">  
+
+					<div class="inner_kunde">
+						
+						<div class="inner_left">
+
+							<div class="kontaktArtContainer">
+
+								<div class="kontaktArtContainer_left">
+									<div class="kontaktArtRow" id="Lieferant">
+										<input type="checkbox" name="kA_Lieferant" id="kA_Lieferant" value="6">
+										<label for="kA_Lieferant">Lieferant</label>
+								  </div>
+								  <div class="kontaktArtRow" id="Kunden">
+									  <input type="checkbox" name="kA_Kunde" id="kA_Kunde" value="7">
+									  <label for="kA_Kunde">Kunde</label>
+								  </div>
+								  <div class="kontaktArtRow" id="Sonstiges">
+									  <input type="checkbox" name="kA_Sonstiges" id="kA_Sonstiges" value="8">
+									  <label for="kA_Sonstiges">Sonstiges</label>
+								  </div>
+								  <div class="kontaktArtRow" id="Privat">
+									  <input type="checkbox" name="kA_Privat" id="kA_Privat" value="9">
+									  <label for="kA_Privat">Privat</label>
+								  </div>
+								</div>
+
+								<div class="kontaktArtContainer_middle">
+									<div class="kontaktArtRow" id="Kollege">
+										<input type="checkbox" name="kA_Kollege" id="kA_Kollege" value="10">
+										<label for="kA_Kollege">Kollege</label>
+									</div>			
+									<div class="kontaktArtRow" id="Shows4Kids">
+										<input type="checkbox" name="kA_Shows4Kids" id="kA_Shows4Kids" value="11">
+										<label for="kA_Shows4Kids">Shows4Kids</label>
+									</div>	
+									<div class="kontaktArtRow" id="Familie">
+										<input type="checkbox" name="kA_Familie" id="kA_Familie" value="12">
+										<label for="kA_Familie">Familie</label>
+									</div>				
+									<div class="kontaktArtRow" id="Arzt">
+										<input type="checkbox" name="kA_Arzt" id="kA_Arzt" value="13">
+										<label for="kA_Arzt">Arzt</label>
+									</div>																
+								</div>		
+
+								<div class="kontaktArtContainer_right">
+									<div class="kontaktArtRow" id="Restaurant">
+										<input type="checkbox" name="kA_Restaurant" id="kA_Restaurant" value="14">
+										<label for="kA_Restaurant">Restaurant</label>
+									</div>
+									<div class="kontaktArtRow" id="Behoerde">
+										<input type="checkbox" name="kA_Behoerde" id="kA_Behoerde" value="15">
+										<label for="kA_Behoerde">Behoerde</label>
+									</div>										
+								</div>							
+							</div>	
+
+							<div class="inner_formDiv">
+
+							</div>
+
+							<div class="inner_kontakt_email">
+
+								<div class="form-group field">
+									<div class='col-sm-1'>    																		
+										<div id="addEmail">
+											<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+												<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+												<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+											</svg>												
+										</div>
+									</div>
+									<div class='col-sm-11'>    								
+										<p class="p_emails_header">Emailadressen</p>
+									</div>
+								</div>
+		
+								<div class="inputemail_row">
+									<div class='inputEmail_cancel'>										
+										<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>
+									</div>			
+									<div class='inputEmail_save'>
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg>
+									</div>			
+									<div class='inputEmailArtLabel'>    								
+										<label for="emailArt">Art</label>
+									</div>							
+									<div class='inputEmailArt'>    								
+										<input type="text" id="emailArt" name="emailArt">
+									</div>
+									<div class='inputEmailLabel'>    								
+										<label for="email">Email</label>
+									</div>											
+									<div class='inputEmail'>
+										<input type="text" id="email" name="email">
+									</div>									
+								</div>
+
+								<div class="form-group email_row1">
+									<div class='col-sm-5'>    								
+										<p class="p_email1_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_email1_email"></p>
+									</div>
+								</div>
+								
+								<div class="form-group email_row2">
+									<div class='col-sm-5'>    								
+										<p class="p_email2_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_email2_email"></p>
+									</div>
+								</div>
+		
+								<div class="form-group field email_row3">
+									<div class='col-sm-5'>    								
+										<p class="p_email3_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_email3_email"></p>
+									</div>
+								</div>
+								
+								<div class="form-group field email_row4">
+									<div class='col-sm-5'>    								
+										<p class="p_email4_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_email4_email"></p>
+									</div>
+								</div>						
+		
+							</div>
+
+							<div class="inner_kontakt_telefon">
+		
+								<div class="form-group field">
+									<div class='col-sm-1'>    																		
+										<div id="addPhone">
+											<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+												<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+												<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+											</svg>												
+										</div>
+									</div>									
+									<div class='col-sm-11'>    								
+										<p class="p_telefon_header">Telefonnummern</p>
+									</div>
+								</div>
+		
+								<div class="inputtelefon_row">
+									<div class='inputTelefon_cancel'>										
+										<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>
+									</div>			
+									<div class='inputTelefon_save'>
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg>
+									</div>			
+									<div class='inputTelefonArtLabel'>    								
+										<label for="telefonArt">Art</label>
+									</div>																
+									<div class='inputTelefonArt'>    								
+										<input type="text" id="telefonArt" name="telefonArt">
+									</div>
+									<div class='inputTelefonLabel'>    								
+										<label for="telefon">Telefon</label>
+									</div>										
+									<div class='inputTelefon'>
+										<input type="text" id="telefon" name="telefon">
+									</div>									
+								</div>
+
+								<div class="form-group telefon_row1">
+									<div class='col-sm-5'>    								
+										<p class="p_telefon1_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_telefon1_nummer"></p>
+									</div>
+								</div>
+								
+								<div class="form-group telefon_row2">
+									<div class='col-sm-5'>    								
+										<p class="p_telefon2_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_telefon2_nummer"></p>
+									</div>
+								</div>
+		
+								<div class="form-group field telefon_row3">
+									<div class='col-sm-5'>    								
+										<p class="p_telefon3_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_telefon3_nummer"></p>
+									</div>
+								</div>
+								
+								<div class="form-group field telefon_row4">
+									<div class='col-sm-5'>    								
+										<p class="p_telefon4_art"></p>
+									</div>
+									<div class='col-sm-7'>
+										<p class="p_telefon4_nummer"></p>
+									</div>									
+								</div>						
+		
+							</div>
+
+	
+							<div class="inner_kontakt_adresse">
+	
+								<div class="form-group field">
+									<div class='col-sm-1'>    																		
+										<div id="addAddress">
+											<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+												<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+												<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+											</svg>												
+										</div>
+									</div>
+									<div class='col-sm-11'>    								
+										<p class="p_adresse_header">Adressen</p>
+									</div>
+								</div>
+
+								<div class="inputadress_row">
+									<div class='inputAdresse_cancel'>										
+										<svg class="bi bi-trash" width="16px" height="16px" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"></path><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"></path></svg>
+									</div>			
+									<div class='inputAdresse_save'>
+										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-check2" viewBox="0 -2 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"></path></svg>
+									</div>		
+									<div class='inputAdresseArtLabel'>    								
+										<label for="adresseArt">Art</label>
+									</div>																			
+									<div class='inputAdresseArt'>    								
+										<input type="text" id="adresseArt" name="adresseArt">
+									</div>
+
+									<div class='inputStrasseLabel'>    								
+										<label for="strasse">Strasse</label>
+									</div>																			
+									<div class='inputStrasse'>    								
+										<input type="text" id="strasse" name="strasse">
+									</div>
+
+									<div class='inputPostleitzahlLabel'>    								
+										<label for="postleitzahl">Postleitzahl</label>
+									</div>										
+									<div class='inputPostleitzahl'>
+										<input type="text" id="postleitzahl" name="postleitzahl">
+									</div>														
+
+									<div class='inputOrtLabel'>    								
+										<label for="ort">Ort</label>
+									</div>										
+									<div class='inputOrt'>
+										<input type="text" id="ort" name="ort">
+									</div>										
+
+								</div>								
+		
+								<div class="form-group adresse_row1">
+									<div class='col-sm-3'>    								
+										<p class="p_adresse1_art"></p>
+									</div>
+									<div class='col-sm-9'>
+										<p class="p_adresse1_adresse"></p>
+									</div>
+								</div>
+
+								<div class="form-group adresse_row2">
+									<div class='col-sm-3'>    								
+										<p class="p_adresse2_art"></p>
+									</div>
+									<div class='col-sm-9'>
+										<p class="p_adresse2_adresse"></p>
+									</div>
+								</div>								
+	
+								<div class="form-group adresse_row3">
+									<div class='col-sm-3'>    								
+										<p class="p_adresse3_art"></p>
+									</div>
+									<div class='col-sm-9'>
+										<p class="p_adresse3_adresse"></p>
+									</div>
+								</div>
+
+								<div class="form-group adresse_row4">
+									<div class='col-sm-3'>    								
+										<p class="p_adresse4_art"></p>
+									</div>
+									<div class='col-sm-9'>
+										<p class="p_adresse4_adresse"></p>
+									</div>
+								</div>
+
+							</div>							
+
+						</div>
+
+
+						<div class="inner_right">
+
+
+
+							<div class="inner_kontakt_schluesselwoerter">
+
+								<button id="add_kontaktAktivitaet" type="button" class="btn btn-success btn-sm">
+									<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+									  <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+									  <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
+									</svg>
+									<span class="button_label">Schlüsselwort hinzufügen</span>
+								  </button>
+
+								  <div class="projektAktivitaetenHeader">
+									Schlüsselwörter
+								  </div>
+
+								  <div class="kontaktAktivitaetenContainer">
+									
+								  </div> 
+
+							</div>
+
+							<div class="inner_kontakt_protokolle">
+
+								<div class="kontaktProtocols">
+									<div class="protokollContHeader">
+										<div class="protokollContHeader_Title">Protokolle</div>
+										<div class="protokollContHeader_HeaderColumns">
+										  <div class="protokollContHeader_HeaderColumns_Date">     
+											 Termin ab                   
+										  </div>
+										  <div class="protokollContHeader_HeaderColumns_Mainuser"> 
+											 Mainuser                           
+										  </div>
+										  <div class="protokollContHeader_HeaderColumns_Rel">          
+											 Beziehung                  
+										  </div>
+										  <div class="protokollContHeader_HeaderColumns_Text">      
+											 Freitext                      
+										  </div>
+										</div>
+									  </div>
+									  <div class="protokollContainer">                    
+									  </div> 
+								  </div>
+
+							</div>							
+
+
+						</div>
+						
+
+
+																	
+					</div>
+
+
+
+				</section>
+			</div>
+
+
+		<section id="edit_footer">
+					<div class="editKunde_ButtonContainer">
+						<!--<button id="saveKunde" type="button" class="btn btn-primary">Speichern</button>
+						<button id="addKunde" type="button" class="btn btn-primary">Hinzufügen</button>-->
+						<button id="close-me-button-kunde" type="button" class="btn btn-warning">Fenster schliessen</button>
+						<button id="create-kunde-button-kunde" type="button" class="btn btn-success">Kontakt erstellen</button>
+					</div>
+		</section>
+
+		<!-- Scripts -->
+      
+        <script src="./kundenWindows.js"></script>
+        
+        
+        <script src="../../js/jquery.scrollex.min.js"></script>
+        <script src="../../js/jquery.scrolly.min.js"></script>
+        <script src="../../js/skel.min.js"></script>
+        <script src="../../js//util.js"></script>
+		<script src="../../js//main.js"></script>
+		<script src="../../components/objects/kunde.js"></script>
+		<script src="../../js/modules/dateFunctions.js"></script>
+	                    		     
+	</body>
+</html>

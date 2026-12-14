@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval'">
+    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auftragstool V7.0.8</title>
+
+    <link rel="stylesheet" href="./src/css/styleNEW.css" />
+    <link rel="stylesheet" href="./src/css/style.css" />
+    <link rel="stylesheet" href="./src/css/offertePreviewWindow.css" />
+
+    <!-- <link rel="stylesheet" href="./src/css/jquery.dataTables.min.css" /> -->
+    <link rel="stylesheet" href="./src/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="./src/css/fixedHeader.dataTables.min.css" />
+    <link rel="stylesheet" href="./src/css/fixedColumns.dataTables.css" />
+    <link rel="stylesheet" href="./src/css/rowGroup.dataTables.css" />
+    <link rel="stylesheet" href="./src/css/buttons.dataTables.css" />
+    <link rel="stylesheet" href="./src/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./src/css/bootstrap-toggle.min.css" />
+    <!-- <link rel="stylesheet" href="./src/css/date-time-picker.min.css" /> -->
+    <link rel="stylesheet" href="./src/css/select2.min.css" />    
+    <link rel="stylesheet" href="./src/css/w3.css" />  
+    <link rel="stylesheet" href="./src/css/flatpickr.min.css" /> 
+
+    <link rel="import" href="./src/components/sections/startseite.html">
+    <link rel="import" href="./src/components/sections/kollektion.html">    
+    <link rel="import" href="./src/components/sections/material.html">
+    <link rel="import" href="./src/components/sections/kontakt.html">
+    <link rel="import" href="./src/components/sections/dokumente.html">
+    <link rel="import" href="./src/components/sections/buchhaltung.html">
+    <link rel="import" href="./src/components/sections/aquise.html">
+    <link rel="import" href="./src/components/sections/divKunden.html">
+    <link rel="import" href="./src/components/sections/offerte.html">
+    <link rel="import" href="./src/components/sections/projekte.html">
+    <link rel="import" href="./src/components/sections/termine.html">
+    <link rel="import" href="./src/components/sections/budget.html">
+    <link rel="import" href="./src/components/sections/protokoll.html">
+    <link rel="import" href="./src/components/sections/suche.html">
+
+  <link rel="stylesheet" href="./src/css/budget-monthly.css">
+  <link rel="stylesheet" href="./src/css/budget-snapshots.css">
+</head>
+  <body>
+
+    <div class="loadingOverlay">
+        <p class="loadingOverlayText"></p>
+    </div>
+
+    <div class="offertFormOverlayIndex">
+        <div class="dialogEditProjektbezeichnung">
+            <div class="EditProjektbezeichnungTitle">Projektbezeichnung ändern</div>
+            <div class="EditProjektbezeichnungValue">
+                <textarea id="editProjektzeichnungValue" name="editProjektzeichnungValue" rows="6">Hier die projektzeichnung</textarea>
+            </div>
+            <div class="closeIndexFormOverlay">
+				<button id="close-me-button-editProjektbezeichnung" type="button" class="btn btn-warning">Abbrechen</button>
+				<button id="save-action-editProjektbezeichnung" type="button" class="btn btn-primary">Speichern</button>
+			</div>
+        </div>
+    </div>
+        
+    <div class="importOverlay">
+
+        <div class="importContainer">
+
+            <div class="importHeader">
+                <div class="importHeaderLabel"></div>
+                <div class="importHeaderSummary">
+                    <div class="importHeaderSummaryColumn"></div>
+                    <div class="importHeaderSummaryColumn"></div>
+                    <button id="open-file-dialog-importBank" type="button" class="btn btn-warning">CSV Datei auswählen</button>
+                </div>
+            </div>
+            <div class="importBody">
+                <div class="csvSummary">
+                    <div class="csvName"></div>
+                    <div class="csvCount"></div>
+                </div>
+                <div class="csvTable">
+
+                </div>
+            </div>
+
+        </div>
+
+        <button id="close-me-button-importBank" type="button" class="btn btn-warning">Fenster schliessen</button>
+    </div>
+
+    <div class="sideBar_addTermin">
+
+        <div class="switchTerminProtokoll">
+            <div class="checkbox-wrapper-8">
+                <input class="tgl tgl-skewed" id="cb3-8" type="checkbox" disabled/>
+                <label class="tgl-btn" data-tg-off="Neuer Termin" data-tg-on="Neues Protokoll" for="cb3-8"></label>
+              </div>
+        </div>
+
+        <input type="hidden" id="hiddenVal_terminUID" value="0">
+
+        <div class="terminForm">
+
+            <div class="tF_row Eingabedatum">
+                <div class="tF_row_label">
+                    Eingabedatum
+                </div>             
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatum_val" type="date" class="flatpickr_form"/>
+                    <input id="tF_rowEingabedatum_day" type="text" class="flatpickr_form_day"/>
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatumtime_val" type="time"/>
+                </div>                   
+            </div>
+
+            <div class="tF_row Hauptterminart">
+                <div class="tF_row_label">
+                    Hauptart
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_HauptterminartContainer">
+                        <select id="add_selectHauptterminart" name="add_selectHauptterminart">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>
+
+            <div class="tF_row HTerminart2">
+                <div class="tF_row_label">
+                    Hauptart
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_Terminart2Container">
+                        <input id="tF_rowTermint2_val" type="text">
+                        <select id="add_selectHauptterminart2" name="add_selectHauptterminart2">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>            
+
+            <div class="tF_row Mainuser">
+                <div class="tF_row_label">
+                    Mainuser
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_MainuserContainer">
+                        <select id="add_selectMainuser" name="add_selectBeziehung">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>      
+            
+            <div class="tF_row Freitext">
+                <div class="tF_row_label">
+                    Freitext
+                </div>
+                <div class="tF_row_control">
+                    <!-- <input id="tF_rowFreitext_val" type="text"/> -->
+                    <textarea id="tF_rowFreitext_val" rows="5" cols="55"></textarea>
+                </div>
+            </div>
+
+            <div class="tF_row Termintext">
+                <div class="tF_row_label">
+                    Empfänger/Absender
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowTermintext_val" type="text"/>
+                </div>
+            </div>               
+
+            <div class="tF_row Kalenderwoche">
+                <div class="tF_row_label">
+                    Kalenderwoche
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowKW_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row DatumAb">
+                <div class="tF_row_label">
+                    Datum ab
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowDatumAb_val" type="date" class="flatpickr_form"/>
+                    <input id="tF_rowDatumAb_day" type="text" class="flatpickr_form_day"/>
+                </div>
+            </div>            
+
+            <div class="tF_row ZeitVon">
+                <div class="tF_row_label">
+                    Zeit von
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowZeitVon_val" type="time"/>
+                </div>
+            </div>              
+            
+            <div class="tF_row ZeitBis">
+                <div class="tF_row_label">
+                    Zeit bis
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowZeitBis_val" type="time"/>
+                </div>
+            </div>               
+
+            <div class="tF_row DatumBis">
+                <div class="tF_row_label">
+                    Datum bis
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowDatumBis_val" type="date" class="flatpickr_form"/>
+                    <input id="tF_rowDatumBis_day" type="text" class="flatpickr_form_day"/>
+                </div>
+            </div>               
+
+            <div class="tF_row Prio1">
+                <div class="tF_row_label">
+                    Priorität 
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_Prio1Container">
+                        <select id="add_selectPrio1" name="add_selectPrio1">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>               
+
+            <div class="tF_row Prio2">
+                <div class="tF_row_label">
+                    Priorität 2
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_Prio2Container">
+                        <select id="add_selectPrio2" name="add_selectPrio2">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>             
+            
+            <div class="tF_row Prio3">
+                <div class="tF_row_label">
+                    Priorität 3
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_Prio3Container">
+                        <select id="add_selectPrio3" name="add_selectPrio3">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>            
+            
+            <!-- <div class="tF_row PrioKommentar">
+                <div class="tF_row_label">
+                    Priorität Kommentar
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowPrioKommentar_val" type="text"/>
+                </div>
+            </div>             -->
+
+            <div class="tF_row Terminart1">
+                <div class="tF_row_label">
+                    Terminart
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_TerminArtContainer">
+                        <select id="add_selectTerminart1" name="add_selectTerminart1">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>   
+
+            <div class="tF_row Terminart2">
+                <div class="tF_row_label">
+                    Terminart 2
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_TerminArtContainer">
+                        <select id="add_selectTerminart2" name="add_selectTerminart2">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>     
+
+            <div class="tF_row Terminart3">
+                <div class="tF_row_label">
+                    Terminart 3
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_TerminArtContainer">
+                        <select id="add_selectTerminart3" name="add_selectTerminart3">
+                          <option value="0">Bitte auswählen...</option>
+                        </select>
+                      </div>    
+                </div>
+            </div>                                
+
+        </div>
+
+        <div class="closeSidemenuTermin">
+            <button id="close-me-button-addTermin" type="button" class="btn btn-warning">Abbrechen</button>
+            <button id="save-action-addTermin" type="button" class="btn btn-primary">Speichern</button>
+        </div>
+    </div>
+
+    <div class="sideBar_addAquise">
+
+        <div class="auqiseForm_KVNummer">
+            KV 25999 / 001
+        </div>
+
+        <div class="aquiseForm">
+
+            <!-- <div class="tF_row Eingabedatum">
+                <div class="tF_row_label">
+                    Eingabedatum
+                </div>             
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatum_val" type="date"/>
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatumtime_val" type="time"/>
+                </div>                   
+            </div> -->
+
+            <div class="tF_row Kontakt">
+                <div class="tF_row_label">
+                    Kontakt
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_KontaktContainer">
+                        <select id="add_selectKontaktAquise" name="add_selectKontaktAquise">
+                        </select>
+                      </div>    
+                </div>
+            </div>  
+
+            <div class="tF_row Kundennummer">
+                <div class="tF_row_label">
+                    Kundennummer
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowKundennummer_val" type="text"/>
+                </div>
+            </div>              
+
+            <div class="tF_row Nachname">
+                <div class="tF_row_label">
+                    Nachname
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowNachname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Vorname">
+                <div class="tF_row_label">
+                    Vorname
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowVorname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Email">
+                <div class="tF_row_label">
+                    Email
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowEmail_val" type="text"/>
+                </div>
+            </div>            
+            
+            <div class="tF_row Telefon">
+                <div class="tF_row_label">
+                    Telefon
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowTelefon_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Adresse">
+                <div class="tF_row_label">
+                    Adresse
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowAdresse_val" type="text"/>
+                </div>
+            </div>         
+            
+            <div class="tF_row Ort">
+                <div class="tF_row_label">
+                    Ort
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowOrt_val" type="text"/>
+                </div>
+            </div>    
+            
+            <div class="tF_row Status">
+                <div class="tF_row_label">
+                    Status
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowStatus_val" type="text"/>
+                </div>
+            </div>              
+            
+            <div class="tF_row Notiztext">
+                <div class="tF_row_label">
+                    Notiz
+                </div>
+                <div class="tF_row_control">
+                    <textarea id="tF_rowNotiztext_val" rows="4" cols="50"></textarea>
+                </div>
+            </div>             
+
+        </div>
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-addAquise" type="button" class="btn btn-warning">Abbrechen</button>
+            <button id="save-action-addAquise" type="button" class="btn btn-primary">Speichern</button>
+        </div>
+
+    </div>
+
+    <div class="sideBar_transformAquise">
+
+        <div class="transform_auqiseForm_Header">
+            KV 25999 / 001
+        </div>
+
+        <input type="hidden" id="hiddenVal_transformAquise_KontaktUID" value="0">
+
+        <div class="transform_aquiseForm">
+
+            <div class="tF_row Nachname">
+                <div class="tF_row_label">
+                    Nachname
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowNachname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Vorname">
+                <div class="tF_row_label">
+                    Vorname
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowVorname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Email">
+                <div class="tF_row_label">
+                    Email
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowEmail_val" type="text"/>
+                </div>
+            </div>            
+            
+            <div class="tF_row Telefon">
+                <div class="tF_row_label">
+                    Telefon
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowTelefon_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Adresse">
+                <div class="tF_row_label">
+                    Adresse
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowAdresse_val" type="text"/>
+                </div>
+            </div>   
+
+            <div class="tF_row Ort">
+                <div class="tF_row_label">
+                    Ort
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowOrt_val" type="text"/>
+                </div>
+            </div>              
+            
+            <div class="tF_row Status">
+                <div class="tF_row_label">
+                    Status
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowStatus_val" type="text"/>
+                </div>
+            </div>             
+            
+            <div class="tF_row Notiztext">
+                <div class="tF_row_label">
+                    Notiz
+                </div>
+                <div class="tF_row_control">
+                    <textarea id="aF_rowNotiztext_val" rows="4" cols="50"></textarea>
+                </div>
+            </div>               
+
+            <div class="tF_row KontaktFehlt">
+                <div class="KontaktFehlt">
+                    Sie müssen noch einen Kontakt auswählen.
+                </div>
+            </div>  
+            
+            <div class="tF_row Kontakt">
+                <div class="tF_row_label">
+                    Kontakt
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_transformKontaktContainer">
+                        <select id="add_selecttransformKontaktAquise" name="add_selecttransformKontaktAquise">
+                        </select>
+                      </div>    
+                </div>
+            </div>  
+
+            <div class="tF_row Kundennummer">
+                <div class="tF_row_label">
+                    Kundennummer
+                </div>
+                <div class="tF_row_control">
+                    <input id="aF_rowKundennummer_val" type="text" disabled/>
+                </div>
+            </div>                
+            
+        </div>
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-transformAquise" type="button" class="btn btn-warning">Abbrechen</button>
+            <button id="save-action-transformAquise" type="button" class="btn btn-primary">Speichern</button>
+            <button id="transform-action-transformAquise" type="button" class="btn btn-success">Transformieren</button>
+        </div>
+
+    </div>    
+
+    <div class="sideBar_addDivKunden">
+
+        <div class="divKundenForm_KVNummer">
+            KV 26001 / 
+        </div>
+
+        <input type="hidden" id="hiddenVal_editDivKunden_KontaktUID" value="0">
+
+        <div class="divKundenForm">
+
+            <!-- <div class="tF_row Eingabedatum">
+                <div class="tF_row_label">
+                    Eingabedatum
+                </div>             
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatum_val" type="date"/>
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowEingabedatumtime_val" type="time"/>
+                </div>                   
+            </div> -->
+
+            <div class="tF_row Kontakt">
+                <div class="tF_row_label">
+                    Kontakt
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_KontaktContainer">
+                        <select id="add_selectKontaktDivKunden" name="add_selectKontaktDivKunden">
+                        </select>
+                      </div>    
+                </div>
+            </div>  
+
+            <div class="tF_row Kundennummer">
+                <div class="tF_row_label">
+                    Kundennummer
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowKundennummer_val" type="text"/>
+                </div>
+            </div>              
+
+            <div class="tF_row Nachname">
+                <div class="tF_row_label">
+                    Nachname
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowNachname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Vorname">
+                <div class="tF_row_label">
+                    Vorname
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowVorname_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Email">
+                <div class="tF_row_label">
+                    Email
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowEmail_val" type="text"/>
+                </div>
+            </div>            
+            
+            <div class="tF_row Telefon">
+                <div class="tF_row_label">
+                    Telefon
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowTelefon_val" type="text"/>
+                </div>
+            </div>            
+
+            <div class="tF_row Adresse">
+                <div class="tF_row_label">
+                    Adresse
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowAdresse_val" type="text"/>
+                </div>
+            </div>         
+            
+            <div class="tF_row Ort">
+                <div class="tF_row_label">
+                    Ort
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowOrt_val" type="text"/>
+                </div>
+            </div>    
+            
+            <div class="tF_row Status">
+                <div class="tF_row_label">
+                    Status
+                </div>
+                <div class="tF_row_control">
+                    <input id="dkF_rowStatus_val" type="text"/>
+                </div>
+            </div>              
+            
+            <div class="tF_row Notiztext">
+                <div class="tF_row_label">
+                    Notiz
+                </div>
+                <div class="tF_row_control">
+                    <textarea id="dkF_rowNotiztext_val" rows="4" cols="50"></textarea>
+                </div>
+            </div>             
+
+        </div>
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-addDivKunden" type="button" class="btn btn-warning">Abbrechen</button>
+            <button id="save-action-addDivKunden" type="button" class="btn btn-primary">Speichern</button>
+            <button id="save-action-updateDivKunden" type="button" class="btn btn-primary">Speichern</button>
+        </div>
+
+    </div>
+
+    <div class="sideBar_reactivateDivKunden">
+
+        <div class="reactivate_divKundenForm_Header">
+            KV 260001 / 0001 reaktivieren
+        </div>
+
+        <input type="hidden" id="hiddenVal_reactivate_divKundenUID" value="0">
+
+        <div class="reactivate_divKundenForm">
+            <div class="tF_row Status">
+                <div class="tF_row_label">
+                    Status
+                </div>
+                <div class="tF_row_control">
+                    <input id="aDKF_rowStatus_val" type="text"/>
+                </div>
+            </div>                  
+        </div>
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-reactivateDivKunden" type="button" class="btn btn-warning">Abbrechen</button>   
+            <button id="save-action-reactivateDivKunden" type="button" class="btn btn-primary">Speichern</button>         
+        </div>
+
+    </div>     
+
+    <div class="sideBar_reactivateAquise">
+
+        <div class="reactivate_auqiseForm_Header">
+            KV 25999 / 001 reaktivieren
+        </div>
+
+        <input type="hidden" id="hiddenVal_transformAquise_KontaktUID" value="0">
+
+        <div class="reactivate_aquiseForm">
+
+            <div class="tF_row Status">
+                <div class="tF_row_label">
+                    Status
+                </div>
+                <div class="tF_row_control">
+                    <input id="aRF_rowStatus_val" type="text"/>
+                </div>
+            </div>                  
+        </div>
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-reactivateAquise" type="button" class="btn btn-warning">Abbrechen</button>   
+            <button id="save-action-reactivateAquise" type="button" class="btn btn-primary">Speichern</button>         
+            <button id="transform-action-reactivateAquise" type="button" class="btn btn-success">Reaktivieren</button>
+        </div>
+
+    </div>       
+
+    <div class="sideBar_TerminHistory">
+        <div class="terminHistory_closeBar">
+            <div class="terminHistory_header">Terminverlauf</div>
+            <div class="terminHistory_closeBar_icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/>
+                  </svg>
+            </div>
+        </div>
+        <div class="terminHistory_body">          
+            <div class="terminHistory_body_Row">           
+                <div class="terminHistory_body_Row_Datum">          
+                    10.03.2025 10:15  
+                </div>  
+                <div class="terminHistory_body_Row_Ereignis">      
+                    Termin wurde erstellt      
+                </div>   
+            </div>  
+            <div class="terminHistory_body_Row">           
+                <div class="terminHistory_body_Row_Datum">          
+                    10.03.2025 10:15  
+                </div>  
+                <div class="terminHistory_body_Row_Ereignis">      
+                    Termin wurde erstellt      
+                </div>   
+            </div>  
+            <div class="terminHistory_body_Row">           
+                <div class="terminHistory_body_Row_Datum">          
+                    10.03.2025 10:15  
+                </div>  
+                <div class="terminHistory_body_Row_Ereignis">      
+                    Termin wurde erstellt      
+                </div>   
+            </div>  
+            <div class="terminHistory_body_Row">           
+                <div class="terminHistory_body_Row_Datum">          
+                    10.03.2025 10:15  
+                </div>  
+                <div class="terminHistory_body_Row_Ereignis">      
+                    Termin wurde erstellt      
+                </div>   
+            </div>                                      
+        </div>
+    </div>
+
+    <div class="sideBar_TermineSOKE">
+        <div class="termineSOKE_closeBar">
+            <div class="termineSOKE_header">SOKE Termine</div>
+            <div class="termineSOKE_closeBar_icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/>
+                  </svg>
+            </div>
+        </div>
+        <div class="termineSOKE_body">          
+            <div class="termineSOKE_body_Row">           
+                <div class="termineSOKE_body_Row_Datum">          
+                    10.03.2025 10:15  
+                </div>  
+                <div class="termineSOKE_body_Row_Anzahl">      
+                    Termin wurde erstellt      
+                </div>   
+            </div>                                   
+        </div>
+    </div>    
+
+    <div class="sideBar_changeBudget">
+        <div class="changeBudget_closeBar">
+            <div class="changeBudget_header">Budgetänderung</div>
+            <div class="changeBudget_closeBar_icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/>
+                  </svg>
+            </div>
+        </div>
+
+        <input type="hidden" id="hiddenVal_changeBudget_UID" value="0">
+
+        <div class="changeBudgetForm">
+
+            <div class="tF_row TerminInfo">
+                <div class="changeBudgetForm_terminDatum">
+                    
+                </div>
+                <div class="changeBudgetForm_terminBezeichnung">
+
+                </div>
+            </div>  
+
+            <div class="tF_row Art">
+                <div class="tF_row_label">
+                    Art
+                </div>
+                <div class="tF_row_control">
+                    <div class="select_budgetArtContainer">
+                        <select id="add_selectBudgetArt" name="add_selectBudgetArt">
+                        </select>
+                      </div>    
+                </div>
+            </div>  
+
+            <div class="tF_row budgetDatum">
+                <div class="tF_row_label">
+                    Datum ab
+                </div>
+                <div class="tF_row_control">
+                    <input id="tF_rowbudgetDatum_val" type="date" class="flatpickr_form"/>
+                    <input id="tF_rowbudgetDatum_day" type="text" class="flatpickr_form_day"/>
+                </div>
+            </div>               
+        
+            <div class="tF_row budgetForm_Grund">
+                <div class="tF_row_label">
+                    Grund
+                </div>
+                <div class="tF_row_control">
+                    <input id="cbF_grund_val" type="text"/>
+                </div>
+            </div>                        
+
+            <div class="tF_row budgetForm_Betrag">
+                <div class="tF_row_label">
+                    Betrag
+                </div>
+                <div class="tF_row_control">
+                    <input id="cbF_betrag_val" type="number"/>
+                </div>
+            </div>             
+
+        </div>        
+
+        <div class="closeSidemenuAquise">
+            <button id="close-me-button-changeBudget" type="button" class="btn btn-warning">Abbrechen</button>
+            <button id="save-action-changeBudget" type="button" class="btn btn-primary">Speichern</button>            
+        </div>        
+    </div>        
+
+    <div class="topbar">
+
+        <div class="topbar_title">
+            Dashboard
+        </div>
+
+    </div>
+
+
+    <div class="standardControls">
+
+        <div class="closeMainWindow">
+            <a class="topBar_close" id="close-app" href="#">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-square" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M14 1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                <path fill-rule="evenodd" d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+            </svg>
+            </a>
+        </div>     
+
+        <div class="minimizeMainWindow">
+            <a class="topBar_minimize" id="minimize-app" href="#">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-dash-square" viewBox="0 0 16 16">
+                    <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+                    <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z"/>
+                  </svg>
+            </a>
+        </div>  
+
+    </div>    
+    
+
+    <div class="sidebar">
+        <div class="navigation">
+            <div class="navigation_entry" id="welcome">
+                <a class="navEntry_dashboard" id="dashboard-menu" data-section="dashboard" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-textarea-resize" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M0 3.5A2.5 2.5 0 0 1 2.5 1h11A2.5 2.5 0 0 1 16 3.5v8.854a2.5 2.5 0 0 1-2.5 2.5h-11a2.5 2.5 0 0 1-2.5-2.5V3.5zM2.5 2A1.5 1.5 0 0 0 1 3.5v8.854a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V3.5A1.5 1.5 0 0 0 13.5 2h-11zm10.854 6.5a.5.5 0 0 1 0 .707l-3 3a.5.5 0 1 1-.708-.707l3-3a.5.5 0 0 1 .708 0zm0 2.5a.5.5 0 0 1 0 .707l-.5.5a.5.5 0 0 1-.708-.707l.5-.5a.5.5 0 0 1 .708 0z"/>
+                    </svg>                  
+                    <p>Dashboard</p>
+                </a>
+            </div>
+
+            <div class="navigation_entry" id="suche">
+                <a class="navEntry_suche" id="suche-menu" data-section="suche" href="#">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                        </svg>    
+                    <p>Suche</p>
+                 </a>
+            </div> 
+
+            <div class="navigation_entry" id="aquise">
+                <a class="navEntry_aquise" id="aquise-menu" data-section="aquise" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-person-plus-fill" viewBox="0 0 16 16">
+                        <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/>
+                    </svg>       
+                    <p>Aquise</p>
+                 </a>
+            </div> 
+
+            <div class="navigation_entry" id="divKunden">
+                <a class="navEntry_divKunden" id="aquise-menu" data-section="aquise" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16">
+                    <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1z"/>
+                    </svg>    
+                    <p>div. Kunden</p>
+                 </a>
+            </div>             
+
+            <div class="navigation_entry" id="offerte">
+                <a class="navEntry_offerte" id="offerte-menu" data-section="offerte" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-hammer" viewBox="0 0 16 16">
+                        <path d="M9.972 2.508a.5.5 0 0 0-.16-.556l-.178-.129a5.009 5.009 0 0 0-2.076-.783C6.215.862 4.504 1.229 2.84 3.133H1.786a.5.5 0 0 0-.354.147L.146 4.567a.5.5 0 0 0 0 .706l2.571 2.579a.5.5 0 0 0 .708 0l1.286-1.29a.5.5 0 0 0 .146-.353V5.57l8.387 8.873A.5.5 0 0 0 14 14.5l1.5-1.5a.5.5 0 0 0 .017-.689l-9.129-8.63c.747-.456 1.772-.839 3.112-.839a.5.5 0 0 0 .472-.334z"/>
+                      </svg>       
+                    <p>Offerte</p>
+                 </a>
+            </div> 
+
+            <div class="navigation_entry" id="projekte">
+                <a class="navEntry_projekte" id="projekte-menu" data-section="projekte" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-wrench-adjustable" viewBox="0 0 16 16">
+                        <path d="M16 4.5a4.492 4.492 0 0 1-1.703 3.526L13 5l2.959-1.11c.027.2.041.403.041.61Z"/>
+                        <path d="M11.5 9c.653 0 1.273-.139 1.833-.39L12 5.5 11 3l3.826-1.53A4.5 4.5 0 0 0 7.29 6.092l-6.116 5.096a2.583 2.583 0 1 0 3.638 3.638L9.908 8.71A4.49 4.49 0 0 0 11.5 9Zm-1.292-4.361-.596.893.809-.27a.25.25 0 0 1 .287.377l-.596.893.809-.27.158.475-1.5.5a.25.25 0 0 1-.287-.376l.596-.893-.809.27a.25.25 0 0 1-.287-.377l.596-.893-.809.27-.158-.475 1.5-.5a.25.25 0 0 1 .287.376ZM3 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+                      </svg>    
+                    <p>Projekte</p>
+                 </a>
+            </div> 
+
+            <div class="navigation_entry" id="termine">
+                <a class="navEntry_termine" id="termine-menu" data-section="termine" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-calendar-date-fill" viewBox="0 0 16 16">
+                        <path d="M4 .5a.5.5 0 0 0-1 0V1H2a2 2 0 0 0-2 2v1h16V3a2 2 0 0 0-2-2h-1V.5a.5.5 0 0 0-1 0V1H4V.5zm5.402 9.746c.625 0 1.184-.484 1.184-1.18 0-.832-.527-1.23-1.16-1.23-.586 0-1.168.387-1.168 1.21 0 .817.543 1.2 1.144 1.2z"/>
+                        <path d="M16 14V5H0v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2zm-6.664-1.21c-1.11 0-1.656-.767-1.703-1.407h.683c.043.37.387.82 1.051.82.844 0 1.301-.848 1.305-2.164h-.027c-.153.414-.637.79-1.383.79-.852 0-1.676-.61-1.676-1.77 0-1.137.871-1.809 1.797-1.809 1.172 0 1.953.734 1.953 2.668 0 1.805-.742 2.871-2 2.871zm-2.89-5.435v5.332H5.77V8.079h-.012c-.29.156-.883.52-1.258.777V8.16a12.6 12.6 0 0 1 1.313-.805h.632z"/>
+                      </svg>         
+                    <p>Termine / Protokolle</p>
+                 </a>
+            </div> 
+
+            <div class="navigation_entry" id="budget">
+                <a class="navEntry_budget" id="budget-menu" data-section="budget" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-currency-dollar" viewBox="0 0 16 16">
+                        <path d="M4 10.781c.148 1.667 1.513 2.85 3.591 3.003V15h1.043v-1.216c2.27-.179 3.678-1.438 3.678-3.3 0-1.59-.947-2.51-2.956-3.028l-.722-.187V3.467c1.122.11 1.879.714 2.07 1.616h1.47c-.166-1.6-1.54-2.748-3.54-2.875V1H7.591v1.233c-1.939.23-3.27 1.472-3.27 3.156 0 1.454.966 2.483 2.661 2.917l.61.162v4.031c-1.149-.17-1.94-.8-2.131-1.718zm3.391-3.836c-1.043-.263-1.6-.825-1.6-1.616 0-.944.704-1.641 1.8-1.828v3.495l-.2-.05zm1.591 1.872c1.287.323 1.852.859 1.852 1.769 0 1.097-.826 1.828-2.2 1.939V8.73z"/>
+                      </svg>       
+                    <p>Budget</p>
+                 </a>
+            </div>             
+
+            <div class="navigation_entry" id="kontakte">
+                <a class="navEntry_kundenliste" id="kunden-menu" data-section="kunden" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    </svg>             
+                    <p>Kontakte</p>
+                 </a>
+            </div>            
+
+            <!-- <div class="navigation_entry" id="protocol">
+                <a class="navEntry_protocol" id="protocol-menu" data-section="protocol" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-file-earmark-bar-graph-fill" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m.5 10v-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5m-2.5.5a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5zm-3 0a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5z"></path></svg>            
+                    <p>Protokolle</p>
+                 </a>
+            </div>                 -->
+
+            <div class="navigation_entry" id="kollektionen">
+                <a class="navEntry_kollektionen" id="kollektion-menu" data-section="kollektion" href="#">      
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-collection" viewBox="0 0 16 16">
+                        <path d="M2.5 3.5a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-11zm2-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1h-7zM0 13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 13V6a1.5 1.5 0 0 0-1.5-1.5h-13A1.5 1.5 0 0 0 0 6v7zm1.5.5A.5.5 0 0 1 1 13V6a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-13z"/>
+                      </svg>                        
+                    <p>Kollektionen</p>
+                </a>
+            </div>     
+
+            <div class="navigation_entry" id="materialliste">
+                <a class="navEntry_materialliste" id="material-menu" data-section="material" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-receipt-cutoff" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v13h-1V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51L2 2.118V15H1V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27zM0 15.5a.5.5 0 0 1 .5-.5h15a.5.5 0 0 1 0 1H.5a.5.5 0 0 1-.5-.5z"/>
+                        <path fill-rule="evenodd" d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm8-8a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z"/>
+                    </svg>               
+                    <p>Materialliste</p>
+                </a>
+            </div>     
+
+            <div class="navigation_entry" id="dokumente">
+                <a class="navEntry_dokumentenbibliothek" id="dokumente-menu" data-section="dokumente" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-inboxes-fill" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M4.98 1a.5.5 0 0 0-.39.188L1.54 5H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0A.5.5 0 0 1 10 5h4.46l-3.05-3.812A.5.5 0 0 0 11.02 1H4.98zM3.81.563A1.5 1.5 0 0 1 4.98 0h6.04a1.5 1.5 0 0 1 1.17.563l3.7 4.625a.5.5 0 0 1 .106.374l-.39 3.124A1.5 1.5 0 0 1 14.117 10H1.883A1.5 1.5 0 0 1 .394 8.686l-.39-3.124a.5.5 0 0 1 .106-.374L3.81.563zM.125 11.17A.5.5 0 0 1 .5 11H6a.5.5 0 0 1 .5.5 1.5 1.5 0 0 0 3 0 .5.5 0 0 1 .5-.5h5.5a.5.5 0 0 1 .496.562l-.39 3.124A1.5 1.5 0 0 1 14.117 16H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .121-.393z"/>
+                    </svg>            
+                    <p>Dokumente</p>
+                </a>
+            </div>   
+
+            <div class="navigation_entry" id="buchhaltung">
+                <a class="navEntry_buchhaltung" id="buchhaltung-menu" data-section="buchhaltung" href="#">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="currentColor" class="bi bi-bank" viewBox="0 0 16 16">
+                            <path d="M8 .95 14.61 4h.89a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v7a.5.5 0 0 1 .485.379l.5 2A.5.5 0 0 1 15.5 17H.5a.5.5 0 0 1-.485-.621l.5-2A.5.5 0 0 1 1 14V7H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 4h.89L8 .95zM3.776 4h8.447L8 2.05 3.776 4zM2 7v7h1V7H2zm2 0v7h2.5V7H4zm3.5 0v7h1V7h-1zm2 0v7H12V7H9.5zM13 7v7h1V7h-1zm2-1V5H1v1h14zm-.39 9H1.39l-.25 1h13.72l-.25-1z"/>
+                    </svg>       
+                    <p>Buchhaltung</p>
+                </a>
+                <div class="submenu">
+                    <div class="submenu_entry">
+                        <span>Belegkreise</span>
+                    </div>
+                </div>
+            </div>               
+
+
+        </div>
+        <div class="versionBox">
+            Ver 7.0.8
+        </div>
+    </div>
+
+    <div class="notificationbar">
+        <span class="notificationtext">Erfolgreich gespeichert!</span>
+    </div>
+
+    <div id="wrapper">
+        <!-- <div id="wrapperMenu">
+
+        </div> -->
+    </div>
+      
+    
+
+
+    <!-- You can also require other files to run in this process -->
+    <script src="./src/js/jquery-3.7.1.js"></script>
+    <script src="./index.js"></script>
+    <script src="./src/js/budget-monthly.js"></script>
+    <script src="./src/js/budget-snapshots.js"></script>
+        
+    <script src="./src/js/bootstrap-toggle.min.js"></script>
+    <script src="./src/js/date-time-picker.min.js"></script>
+    <!-- <script src="./src/js/jquery.dataTables.min.js"></script> -->
+    <script src="./src/js/dataTables.js"></script>
+    <script src="./src/js/dataTables.fixedHeader.min.js"></script>
+    <script src="./src/js/fixedHeader.dataTables.js"></script>
+    <script src="./src/js/dataTables.fixedColumns.js"></script>
+    <script src="./src/js/fixedColumns.dataTables.js"></script>    
+    <script src="./src/js/dataTables.colReorder.js"></script>
+    <script src="./src/js/colReorder.dataTables.js"></script>     
+    <script src="./src/js/dataTables.rowGroup.js"></script>
+    <script src="./src/js/rowGroup.dataTables.js"></script>        
+    <script src="./src/js/dataTables.buttons.js"></script>
+    <script src="./src/js/buttons.dataTables.js"></script>      
+    <script src="./src/js/buttons.html5.min.js"></script> 
+    <script src="./src/js/buttons.print.min.js"></script> 
+    <script src="./src/js/buttons.colVis.min.js"></script> 
+    <script src="./src/js/jszip.min.js"></script> 
+    <script src="./src/js/select2.min.js"></script>
+    <script src="./src/js/flatpickr.js"></script>
+    <script src="./src/js/modules/dateFunctions.js"></script> 
+    <script src="./src/js/modules/excelFunctions.js"></script> 
+    <!-- <script src="./src/js/moment.min.js"></script> 
+    <script src="./src/js/moment.locale.de.js"></script>  -->
+  </body>
+</html>

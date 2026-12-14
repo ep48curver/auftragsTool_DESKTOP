@@ -1,0 +1,192 @@
+/* Scoped styles: existing budget view is intentionally unaffected. */
+#budgetMonthlyView {padding:14px 20px 30px;background:#063e69;color:#f2f7fc;min-height:70vh;}
+#budgetMonthlyView .bm-page {width:100%;}
+#budgetMonthlyView h2,#budgetMonthlyView h3 {color:#ffb000;margin:14px 0 10px;font-size:18px;}
+#budgetMonthlyView h3 small {color:#c0d2e4;font-size:12px;}
+#budgetMonthlyView button,#budgetMonthlyView select {background:#002c4c;border:1px solid #d29a20;border-radius:3px;color:#fff;padding:7px 11px;cursor:pointer;}
+#budgetMonthlyView button:hover {background:#145c87;}
+#budgetMonthlyView .bm-nav {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:15px;}
+#budgetMonthlyView .bm-nav select {min-width:190px;color:#ffb000;font-weight:bold;}
+#budgetMonthlyView .bm-metrics {display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;}
+#budgetMonthlyView .bm-metrics>div,#budgetMonthlyView .bm-balances>div {background:#004c7c;border:1px solid #205b81;padding:12px;border-radius:4px;}
+#budgetMonthlyView small {display:block;color:#c2d5e6;font-size:12px;}
+#budgetMonthlyView strong {display:block;font-size:19px;margin-top:5px;}
+#budgetMonthlyView .bm-balances {display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;}
+#budgetMonthlyView .bm-balances>div {flex:1 0 110px;min-width:110px;}
+#budgetMonthlyView .bm-balances strong {font-size:15px;}
+#budgetMonthlyView .bm-negative {color:#ff8c9f!important;}
+#budgetMonthlyView .bm-positive {color:#a5ead0!important;}
+#budgetMonthlyView .bm-scroll {overflow:auto;max-height:570px;border:1px solid #215677;}
+#budgetMonthlyView table {border-collapse:collapse;width:100%;font-size:12px;}
+#budgetMonthlyView .bm-table {min-width:max-content;}
+#budgetMonthlyView th {background:#002f50;color:#ffb000;text-align:center;position:sticky;top:0;z-index:2;}
+#budgetMonthlyView .bm-table thead tr:nth-child(2) th {top:32px;}
+#budgetMonthlyView th,#budgetMonthlyView td {padding:7px 9px;border:1px solid #205477;vertical-align:top;}
+#budgetMonthlyView td {background:#064571;}
+#budgetMonthlyView tbody tr:nth-child(even) td {background:#073a61;}
+#budgetMonthlyView .bm-table td:first-child,#budgetMonthlyView .bm-table td:nth-child(2) {min-width:115px;}
+#budgetMonthlyView .bm-table td:nth-child(2) {min-width:220px;max-width:300px;white-space:normal;}
+#budgetMonthlyView .bm-table td:not(:nth-child(2)) {white-space:nowrap;}
+#budgetMonthlyView .bm-amount {text-align:right;}
+#budgetMonthlyView .bm-table tfoot td {position:sticky;bottom:0;background:#00304d;font-weight:bold;}
+#budgetMonthlyView .bm-footer-negative {background:#744352!important;}
+#budgetMonthlyView .bm-footer-positive {background:#285e4c!important;}
+#budgetMonthlyView .bm-forecast {margin-top:22px;}
+#budgetMonthlyView .bm-forecast p {font-size:12px;color:#c4d7e6;}
+#budgetMonthlyView .bm-chart-wrap {background:#002f50;padding:12px;border:1px solid #24587a;}
+#budgetMonthlyView .bm-chart {display:block;width:100%;height:auto;max-height:260px;}
+#budgetMonthlyView .bm-chart-labels {display:flex;justify-content:space-between;font-size:12px;color:#bcd1e0;}
+#budgetMonthlyView .bm-forecast-scroll {max-height:360px;overflow:auto;margin-top:12px;}
+#budgetMonthlyView .bm-forecast-scroll table {max-width:800px;}
+#budgetMonthlyView .bm-forecast-scroll td:nth-child(n+2) {text-align:right;}
+#budgetMonthlyView .bm-active td {outline:1px solid #ffb000;}
+#budgetMonthlyView .bm-error {color:#ffb1b1;}
+@media(max-width:720px){#budgetMonthlyView .bm-metrics{grid-template-columns:1fr;}#budgetMonthlyView{padding:10px;}}
+/* Monthly-only multi-select and collapsible account-type breakdown */
+#budgetMonthlyView .bm-account-filter{background:#002e4e;border:1px solid #205b81;padding:10px;margin:12px 0;}
+#budgetMonthlyView .bm-filter-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px;}
+#budgetMonthlyView .bm-filter-heading strong{font-size:14px;margin:0;color:#ffb000;}
+#budgetMonthlyView .bm-filter-heading small{margin-left:auto;}
+#budgetMonthlyView .bm-account-options{display:flex;gap:7px;flex-wrap:wrap;}
+#budgetMonthlyView .bm-account-options label{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid #397096;background:#064571;color:#fff;cursor:pointer;white-space:nowrap;}
+#budgetMonthlyView .bm-account-options input{accent-color:#ffb000;}
+#budgetMonthlyView .bm-balance-breakdown{margin-bottom:14px;}
+#budgetMonthlyView #bmToggleBalances{margin-bottom:10px;color:#ffb000;font-weight:bold;}
+#budgetMonthlyView .bm-type-summary{display:flex;gap:9px;flex-wrap:wrap;}
+#budgetMonthlyView .bm-type-summary>div{flex:1 1 130px;padding:10px;background:#004c7c;border:1px solid #205b81;}
+#budgetMonthlyView .bm-type-group{margin-top:12px;}
+#budgetMonthlyView .bm-type-group h4{color:#ffb000;margin:5px 0 7px;}
+#budgetMonthlyView .bm-breakdown-details[hidden]{display:none;}
+/* Fixed first two and final columns in the horizontal and vertical scrolling table. */
+#budgetMonthlyView .bm-table{--bm-date-width:115px;--bm-name-width:260px;border-collapse:separate;border-spacing:0;}
+#budgetMonthlyView .bm-table .bm-pin-date{position:sticky;left:0;min-width:var(--bm-date-width);width:var(--bm-date-width);max-width:var(--bm-date-width);box-sizing:border-box;z-index:3;background:#00263f;}
+#budgetMonthlyView .bm-table .bm-pin-name{position:sticky;left:var(--bm-date-width);min-width:var(--bm-name-width);width:var(--bm-name-width);max-width:var(--bm-name-width);box-sizing:border-box;z-index:3;background:#00263f;white-space:normal;}
+#budgetMonthlyView .bm-table .bm-pin-total{position:sticky;right:0;min-width:115px;background:#00263f;z-index:3;box-shadow:-2px 0 4px #001b2a;}
+#budgetMonthlyView .bm-table thead .bm-pin-date,#budgetMonthlyView .bm-table thead .bm-pin-name,#budgetMonthlyView .bm-table thead .bm-pin-total{z-index:6;background:#001f35;}
+#budgetMonthlyView .bm-table tfoot .bm-pin-date,#budgetMonthlyView .bm-table tfoot .bm-pin-name,#budgetMonthlyView .bm-table tfoot .bm-pin-total{z-index:5;background:#00263f;}
+#budgetMonthlyView .bm-table tbody tr:nth-child(even) .bm-pin-date,#budgetMonthlyView .bm-table tbody tr:nth-child(even) .bm-pin-name,#budgetMonthlyView .bm-table tbody tr:nth-child(even) .bm-pin-total{background:#002238;}
+
+/* V4: only the forecast chart and 18-month totals table are placed side by side. */
+#budgetMonthlyView .bm-forecast-columns {display:grid;grid-template-columns:minmax(0, 1.6fr) minmax(380px, 1fr);gap:14px;align-items:start;}
+#budgetMonthlyView .bm-forecast-columns > * {min-width:0;}
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll {margin-top:0;max-height:360px;overflow:auto;border:1px solid #24587a;}
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll table {max-width:none;}
+@media(max-width:1000px){#budgetMonthlyView .bm-forecast-columns{grid-template-columns:minmax(0,1fr);}}
+
+/* V5: Keep the V4 two-column layout; scroll additional selected-account columns inside the right-hand table. */
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll table {width:max-content;min-width:100%;}
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll th {white-space:nowrap;}
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll td {white-space:nowrap;}
+
+/* V6: Only the right-hand forecast table gets expandable monthly account details. */
+#budgetMonthlyView .bm-forecast-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 9px;background:#002f50;color:#ffb000;font-weight:bold;font-size:12px;min-width:max-content;}
+#budgetMonthlyView .bm-forecast-toolbar>div{display:flex;gap:6px;}
+#budgetMonthlyView .bm-forecast-toolbar button{padding:4px 7px;font-size:11px;color:#fff;border-color:#477491;}
+#budgetMonthlyView .bm-forecast-toggle{padding:2px 5px;margin-right:5px;border:0;background:transparent;color:#fff;font-size:16px;}
+#budgetMonthlyView .bm-forecast-detail[hidden]{display:none;}
+#budgetMonthlyView .bm-forecast-detail td{background:#05385d;color:#d9e7f3;padding-top:4px;padding-bottom:4px;}
+#budgetMonthlyView .bm-forecast-detail .bm-detail-account{padding-left:30px;text-align:left;font-weight:600;}
+#budgetMonthlyView .bm-forecast-detail .bm-detail-empty{color:#8ca5b9;text-align:center;}
+#budgetMonthlyView .bm-forecast-month td{background:#064571;}
+
+/* V7: compact monthly header only. No changes to data, filtering or forecast. */
+#budgetMonthlyView{padding-top:7px;}
+#budgetMonthlyView .bm-page>h2{display:none;}
+#budgetMonthlyView .bm-nav{gap:6px;margin:3px 0 7px;flex-wrap:nowrap;}
+#budgetMonthlyView .bm-nav button,#budgetMonthlyView .bm-nav select{padding:5px 9px;min-height:29px;}
+#budgetMonthlyView .bm-nav select{min-width:165px;}
+#budgetMonthlyView .bm-account-filter{display:flex;align-items:center;gap:12px;margin:5px 0 7px;padding:5px 8px;min-width:0;}
+#budgetMonthlyView .bm-filter-heading{flex:0 0 auto;margin:0;gap:5px;}
+#budgetMonthlyView .bm-filter-heading strong{font-size:12px;}
+#budgetMonthlyView .bm-filter-heading button{padding:4px 7px;font-size:11px;}
+#budgetMonthlyView .bm-filter-heading small{font-size:10px;white-space:nowrap;margin-left:4px;}
+#budgetMonthlyView .bm-account-options{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:5px;padding-bottom:2px;}
+#budgetMonthlyView .bm-account-options label{padding:3px 5px;font-size:11px;}
+#budgetMonthlyView .bm-metrics{gap:8px;}
+#budgetMonthlyView .bm-metrics>div{padding:7px 10px;}
+#budgetMonthlyView .bm-metrics small{font-size:11px;}
+#budgetMonthlyView .bm-metrics strong{font-size:17px;margin-top:2px;}
+#budgetMonthlyView .bm-compact-balances{display:flex;align-items:stretch;gap:7px;margin:7px 0 5px;min-width:0;}
+#budgetMonthlyView .bm-compact-balances>h3{display:flex;align-items:center;flex:0 0 180px;margin:0;padding:7px 9px;background:#002f50;border:1px solid #205b81;border-radius:4px;font-size:12px;}
+#budgetMonthlyView .bm-compact-balances>.bm-balances{flex:1 1 auto;min-width:0;padding:0;gap:5px;}
+#budgetMonthlyView .bm-compact-balances .bm-balances>div{flex:1 0 94px;min-width:94px;padding:6px 8px;}
+#budgetMonthlyView .bm-compact-balances .bm-balances strong{font-size:13px;margin-top:2px;}
+#budgetMonthlyView .bm-compact-balances .bm-balances small{font-size:10px;}
+#budgetMonthlyView .bm-balance-breakdown{margin-bottom:7px;}
+#budgetMonthlyView #bmToggleBalances{width:100%;text-align:left;margin-bottom:0;padding:6px 9px;font-size:12px;}
+#budgetMonthlyView .bm-breakdown-details{padding-top:5px;}
+#budgetMonthlyView .bm-page>h3{margin:9px 0 7px;}
+@media(max-width:950px){#budgetMonthlyView .bm-account-filter{flex-wrap:wrap;}#budgetMonthlyView .bm-account-options{width:100%;}#budgetMonthlyView .bm-compact-balances>h3{flex-basis:145px;}}
+@media(max-width:620px){#budgetMonthlyView .bm-nav{flex-wrap:wrap;}#budgetMonthlyView .bm-compact-balances{flex-direction:column;}#budgetMonthlyView .bm-compact-balances>h3{flex-basis:auto;}}
+
+/* V8: original Budget navigation/edit affordances */
+#budgetMonthlyView .bm-open-termin {color:#ffb000;text-decoration:underline;cursor:pointer;}
+#budgetMonthlyView .bm-edit-booking {cursor:pointer;}
+#budgetMonthlyView .bm-edit-booking:hover {text-decoration:underline;filter:brightness(1.3);}
+
+/* Full-HD budget forecast: two truly equal-width panels with independent scrolling. */
+#budgetMonthlyView .bm-forecast-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;width:100%;}
+#budgetMonthlyView .bm-forecast-columns > *{box-sizing:border-box;min-width:0;width:100%;}
+#budgetMonthlyView .bm-chart-wrap{border-radius:7px;padding:12px;display:flex;flex-direction:column;min-height:390px;}
+#budgetMonthlyView .bm-chart-wrap h4{margin:0;color:#ffb000;font-size:15px;}
+#budgetMonthlyView .bm-chart-intro,#budgetMonthlyView .bm-chart-hint{margin:5px 0 9px;color:#b9d0df;font-size:11px;}
+#budgetMonthlyView .bm-chart{width:100%;height:auto;max-height:350px;display:block;flex:1 1 auto;min-height:185px;}
+#budgetMonthlyView .bm-chart-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0;}
+#budgetMonthlyView .bm-chart-stats>div,#budgetMonthlyView .bm-chart-foot>div{background:#073d64;border:1px solid #27648a;border-radius:5px;padding:9px;min-width:0;}
+#budgetMonthlyView .bm-chart-stats small,#budgetMonthlyView .bm-chart-foot small{display:block;color:#bdd6e6;font-size:10px;}
+#budgetMonthlyView .bm-chart-stats strong{display:block;color:white;font-size:clamp(12px,1vw,18px);margin-top:4px;overflow-wrap:anywhere;}
+#budgetMonthlyView .bm-chart-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:auto;}
+#budgetMonthlyView .bm-chart-foot b{display:block;font-size:13px;margin-top:4px;}
+#budgetMonthlyView .bm-chart-foot span{font-size:10px;color:#c4d6e4;}
+#budgetMonthlyView .bm-forecast-columns .bm-forecast-scroll{max-height:none;height:100%;min-height:390px;overflow:auto;border-radius:7px;}
+#budgetMonthlyView .bm-forecast-scroll table{width:max-content;min-width:100%;}
+#budgetMonthlyView .bm-forecast-scroll thead th{position:sticky;top:0;z-index:2;background:#003657;}
+#budgetMonthlyView .bm-forecast-month.bm-active td{box-shadow:inset 0 1px #ffb000,inset 0 -1px #ffb000;}
+@media(max-width:1000px){#budgetMonthlyView .bm-forecast-columns{grid-template-columns:minmax(0,1fr);}}
+
+/* Zusätzliche Zeitraum-Navigation; ursprüngliche Monatsnavigation bleibt erhalten. */
+#budgetMonthlyView .bm-range-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 9px;margin:0 0 9px;background:#06375a;border:1px solid #23648b;border-radius:4px;color:#fff;}
+#budgetMonthlyView .bm-range-toolbar button{border:1px solid #c99300;background:#052d49;color:#ffb900;border-radius:4px;padding:6px 12px;cursor:pointer;}
+#budgetMonthlyView .bm-range-toolbar button.bm-range-active,#budgetMonthlyView .bm-range-toolbar #bmApplyRange{background:#ffb900;color:#07273c;font-weight:bold;}
+#budgetMonthlyView .bm-range-toolbar label{display:flex;align-items:center;gap:5px;color:#d5e9f4;font-size:12px;}
+#budgetMonthlyView .bm-range-toolbar input{background:#052d49;border:1px solid #4c86a6;border-radius:4px;color:white;padding:5px;color-scheme:dark;}
+#budgetMonthlyView .bm-range-caption{color:#c3d8e5;font-size:12px;}
+#budgetMonthlyView .bm-range-summary{color:#b6d8eb;font-size:12px;}
+
+/* Budget monatlich: main user orange/bold; every relationship on its own white line. */
+#budgetMonthlyView .bm-table tbody .bm-pin-name .bm-mainuser,
+#budgetMonthlyView .bm-table tbody .bm-pin-name .bm-mainuser:visited {
+  display:block; color:#ff9800; font-weight:700; text-decoration:none;
+  white-space:normal; overflow-wrap:anywhere; line-height:1.4;
+}
+#budgetMonthlyView .bm-table tbody .bm-pin-name .bm-mainuser:hover {text-decoration:underline;}
+#budgetMonthlyView .bm-table tbody .bm-pin-name .bm-relation-line {
+  display:block; color:#fff; font-weight:400; line-height:1.4;
+  white-space:normal; overflow-wrap:anywhere;
+}
+
+/* Ensure mainuser link is orange even if global anchor rules override it. */
+#budgetMonthlyView .bm-table tbody td.bm-pin-name a.bm-open-termin.bm-mainuser,
+#budgetMonthlyView .bm-table tbody td.bm-pin-name a.bm-open-termin.bm-mainuser:link,
+#budgetMonthlyView .bm-table tbody td.bm-pin-name a.bm-open-termin.bm-mainuser:visited,
+#budgetMonthlyView .bm-table tbody td.bm-pin-name a.bm-open-termin.bm-mainuser:hover { color:#ff9800 !important; font-weight:700 !important; }
+
+/* Monthly booking search and Excel toolbar (scoped to monthly view). */
+#budgetMonthlyView .bm-table-tools{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:5px 0 9px;}
+#budgetMonthlyView .bm-table-tools #bmExcelExport{background:#084b75;color:#fff;border:1px solid #387da1;min-width:65px;}
+#budgetMonthlyView .bm-search-label{margin-left:auto;display:flex;align-items:center;gap:8px;color:#d7e8f3;font-size:12px;}
+#budgetMonthlyView .bm-search-label input{background:#00283f;color:#fff;border:1px solid #e1a500;border-radius:3px;padding:7px 10px;min-width:230px;}
+#budgetMonthlyView .bm-search-count{font-size:11px;color:#b6cedc;}
+
+/* Single-row booking heading, Excel and search (monthly view only). */
+#budgetMonthlyView .bm-bookings-header{display:flex;align-items:center;gap:16px;min-height:48px;margin:6px 0 5px;flex-wrap:nowrap;}
+#budgetMonthlyView .bm-bookings-header h3{margin:0;flex:1 1 auto;min-width:0;}
+#budgetMonthlyView .bm-bookings-header h3 small{font-size:12px;color:#c6dbea;font-weight:400;white-space:nowrap;}
+#budgetMonthlyView .bm-bookings-header .bm-table-tools{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:12px;margin:0;flex-wrap:nowrap;}
+#budgetMonthlyView .bm-bookings-header .bm-search-label{margin-left:0;}
+#budgetMonthlyView .bm-bookings-header .bm-search-count{display:none;}
+@media(max-width:1050px){
+ #budgetMonthlyView .bm-bookings-header{flex-wrap:wrap;}
+ #budgetMonthlyView .bm-bookings-header h3{flex-basis:100%;}
+ #budgetMonthlyView .bm-bookings-header .bm-table-tools{width:100%;justify-content:space-between;}
+}
